@@ -332,6 +332,8 @@
     setTop('surface');
     var bill = billOf(o);
     var st = E.paymentState(bill.total, o.payments);
+    // While a payment QR is out, only Online shows, so the customer can't be charged twice (cancel the QR first).
+    if (o.olp) UI.payMethod = 'online';
     var m = UI.payMethod;
     var mb = function (key, icon, label, soon) {
       return '<button class="method" data-act="payMethod" data-arg="' + key + '" aria-pressed="' + (m === key) + '"' + (soon ? ' aria-label="' + label + ', coming soon"' : '') + '>' + ic(icon, 22, 1.9) + label + (soon ? '<span class="soon" aria-hidden="true">Soon</span>' : '') + '</button>';
@@ -345,6 +347,7 @@
       field('card-ref', 'Approval code or last 4 digits (optional)', '<input class="input" id="card-ref" maxlength="20" autocomplete="off">') +
       '<button class="btn btn-primary block" data-act="payCard">' + ic('check', 20, 2.2) + 'Card payment received</button></div>';
     else if (m === 'split') body = splitPanel(o, st.due);
+    else if (m === 'online') body = olpPanel(o, st.due);
     else body = creditPanel(o, st.due);
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="collectBack" aria-label="' + (o.status === 'open' ? 'Back to the bill' : 'Back to home') + '">' + ic('back', 24, 2) + '</button><h1>Collect payment</h1>' +
@@ -353,14 +356,14 @@
       '<span class="big" id="due-amount">' + moneyC(st.due) + '</span>' +
       '<span class="t2">' + (st.paid ? money(st.paid) + ' already paid. ' : '') + (bill.tax ? 'Includes ' + money(bill.tax) + (bill.taxRows.some(function (t) { return t.code === 'VAT'; }) ? ' tax (GST and liquor VAT)' : ' GST') : taxNote(bill)) + '</span></div>' +
       '<div style="padding:12px 16px 0;display:flex;flex-direction:column;gap:14px">' +
-      (bill.total ? '<div class="methods" role="group" aria-label="Payment method">' + (S.settings.pay.methods.upi ? mb('upi', 'qr', 'UPI') : '') + mb('cash', 'cash', 'Cash') + (S.settings.pay.methods.card ? mb('card', 'card', 'Card') : '') + mb('split', 'split', 'Split') + (featOK('credit') ? mb('credit', 'book', 'Credit', false) : '') + '</div>' : '') +
+      (bill.total ? '<div class="methods" role="group" aria-label="Payment method">' + (S.settings.pay.methods.upi ? mb('upi', 'qr', 'UPI') : '') + mb('cash', 'cash', 'Cash') + (S.settings.pay.methods.card ? mb('card', 'card', 'Card') : '') + (olpOn() ? mb('online', 'link', 'Online') : '') + mb('split', 'split', 'Split') + (featOK('credit') ? mb('credit', 'book', 'Credit', false) : '') + '</div>' : '') +
       body +
-      (o.status === 'billed' && !o.payments.length && can('sell') ? '<div class="card cb-card"><span class="t1">Change this bill</span><span class="t2">Before payment only. ' + (can('void') ? 'Save & Print again after.' : 'Needs the Manager PIN.') + '</span><div class="cb-row">' +
+      (o.status === 'billed' && !o.payments.length && !o.olp && can('sell') ? '<div class="card cb-card"><span class="t1">Change this bill</span><span class="t2">Before payment only. ' + (can('void') ? 'Save & Print again after.' : 'Needs the Manager PIN.') + '</span><div class="cb-row">' +
         '<button type="button" class="btn btn-outline cb-btn" data-act="editBill" data-arg="' + o.id + '">' + ic('pencil', 18, 2) + 'Items</button>' +
         '<button type="button" class="btn btn-outline cb-btn" data-act="editBillDisc" data-arg="' + o.id + '">' + ic('percent', 18, 2) + 'Discount</button>' +
         '<button type="button" class="btn btn-outline cb-btn" data-act="editBillTax" data-arg="' + o.id + '">' + ic('receipt', 18, 2) + 'GST</button></div></div>' : '') +
       collectItems(o, bill) +
-      (o.payments.length ? '<div class="card"><span class="t1">Paid so far</span>' + o.payments.map(function (p) { return '<div class="sumrow"><span>' + (p.method === 'upi' ? UPI_UNVERIFIED + (p.ref ? ' · ' + esc(p.ref) : '') : METHOD_LABEL[p.method]) + ', ' + fmtTime(p.at) + '</span><span>' + money(p.amountPaise) + '</span></div>'; }).join('') + '</div>' : '') +
+      (o.payments.length ? '<div class="card"><span class="t1">Paid so far</span>' + o.payments.map(function (p) { return '<div class="sumrow"><span>' + (p.gateway ? payLabel(p) + ' · ' + esc(p.ref) : p.method === 'upi' ? UPI_UNVERIFIED + (p.ref ? ' · ' + esc(p.ref) : '') : METHOD_LABEL[p.method]) + ', ' + fmtTime(p.at) + '</span><span>' + money(p.amountPaise) + '</span></div>'; }).join('') + '</div>' : '') +
       '</div></div>';
   };
   // The bill's items on Collect payment, token-wise (owner request 7 Dec 2026), plus Cancel bill for the cashier
@@ -572,7 +575,7 @@
         // Owner 8 Dec 2026: the card opens the Collect form with the full bill, not the menu screen.
         '<div class="ord-btns">' + (can('collect') ? '<button type="button" class="btn btn-primary ord-pay" data-act="openCollect" data-arg="' + o.id + '">Collect ' + moneyC(b.total) + '</button>' : '<button type="button" class="btn btn-outline ord-pay" data-act="billDetail" data-arg="' + o.id + '">View bill</button>') +
         (o.status === 'open' && can('sell') ? '<button type="button" class="link ord-add" data-act="openOrder" data-arg="' + o.id + '">+ Add dishes</button>' : '') +
-        (o.status === 'billed' && !o.payments.length && can('sell') ? '<button type="button" class="link ord-add" data-act="editBill" data-arg="' + o.id + '">✎ Edit bill</button>' : '') + '</div></article>';
+        (o.status === 'billed' && !o.payments.length && !o.olp && can('sell') ? '<button type="button" class="link ord-add" data-act="editBill" data-arg="' + o.id + '">✎ Edit bill</button>' : '') + '</div></article>';
     }).join('');
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Orders</h1></div>' +
@@ -1733,7 +1736,7 @@
     var r = { paise: 0, bills: 0, payments: 0, noRef: 0 };
     S.orders.forEach(function (o) {
       var hit = false;
-      (o.payments || []).forEach(function (p) { if (p.method === 'upi' && dayKeyOf(p.at) === tk && o.status !== 'void' && o.status !== 'cancelled') { r.paise += p.amountPaise; r.payments++; if (!p.ref) r.noRef++; hit = true; } });
+      (o.payments || []).forEach(function (p) { if (p.method === 'upi' && !p.gateway && dayKeyOf(p.at) === tk && o.status !== 'void' && o.status !== 'cancelled') { r.paise += p.amountPaise; r.payments++; if (!p.ref) r.noRef++; hit = true; } });
       if (hit) r.bills++;
     });
     return r;
@@ -1805,6 +1808,7 @@
     item('app', 'shortcutsEdit', '', 'list', 'Edit home shortcuts', 'Choose the buttons on Home');
     item('app', 'setupReopen', '', 'check', 'Show the setup guide', 'The first-steps card on Home');
     item('app', 'aboutKiro', '', 'note', 'About KIRO', 'Version ' + APP_VERSION);
+    if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay: customers pay by UPI or card, KIRO checks it');
     if (isOwner()) item('app', 'reviewToggle', '', 'receipt', 'View bill before KOT', reviewOn() ? 'On' : 'Off');
     if (UI.cloud) item('plan', 'goto', 'plan', 'lock', 'Plan and account', planName(UI.cloud.plan) + ', ' + (UI.cloud.status === 'trial' ? 'trial' : UI.cloud.status));
     else if (can('settings')) { var pl = curPlan(), trl = trialInfo(); item('plan', 'goto', 'plan', 'userplus', 'Plan', trl.on ? 'Free trial · ' + plural(trl.left, 'day', 'days') + ' left' : pl.name + ' · ' + moneyC(pl.pricePaise) + ' a year' + (planExpiry() ? ' · ' + planExpiryText(true) : '')); }
@@ -1817,6 +1821,7 @@
     activity: 'rgb(99 102 241)', errors: 'rgb(249 115 22)', backup: 'rgb(5 170 110)', reportPdf: 'rgb(220 30 20)', restore: 'rgb(2 140 220)', resetAsk: 'rgb(239 38 38)', plan: 'rgb(168 85 247)',
     shortcutsEdit: 'rgb(250 168 12)', setupReopen: 'rgb(34 197 94)', aboutKiro: 'rgb(99 102 241)', ledger: 'rgb(13 148 136)', stock: 'rgb(217 119 6)', kitchenToggle: 'rgb(255 106 20)', accounts: 'rgb(13 148 136)', expenses: 'rgb(255 106 20)', credit: 'rgb(22 178 74)', money: 'rgb(124 58 237)', closeday: 'rgb(79 70 229)' };
   // Distinct colours inside "Menu and kitchen" so no two neighbours look alike (3 Dec 2026).
+  MORE_COLOURS.onlinePay = 'rgb(2 132 199)';
   MORE_COLOURS.kitchenToggle = 'rgb(244 63 94)'; MORE_COLOURS.stations = 'rgb(99 102 241)'; MORE_COLOURS.scaleSetup = 'rgb(6 182 212)'; MORE_COLOURS.reportPdf = 'rgb(139 92 246)';
   SCREENS.more = function () {
     // Wide screens (iPad, computer) have no More tab: More opens Settings, which then shows the Shop and Team icons on top.
@@ -1835,7 +1840,7 @@
     var SGROUPS = [
       ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
-      ['business', 'Business', 'store', ['shop', 'branches', 'counter', 'upi', 'reminders', 'plan'], 'Shop details, UPI and plan'],
+      ['business', 'Business', 'store', ['shop', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'colours', 'shortcutsEdit'], 'Language, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
@@ -1884,6 +1889,7 @@
       if (k === 'lockSetup') return lockCfg().on ? 'On' : 'Off';
       if (k === 'pinSetup') return S.settings.pin.hash ? 'Set' : 'Not set';
       if (k === 'upi') return S.settings.pay.upiId ? 'On' : 'Not set';
+      if (k === 'onlinePay') return olpOn() ? (olpCfg().mode === 'live' ? 'Live' : 'Test') : 'Off';
       if (k === 'kitchenToggle') return kitchenOn() ? 'On' : 'Off';
       if (k === 'plan' && !UI.cloud) return curPlan().name;
       if (k === 'menu') return String(S.items.filter(function (x) { return x.active; }).length);
@@ -1905,7 +1911,7 @@
     // Settings groups as icon cards (same style as Shop on More): 4 icons per row, a short name under each.
     var SSHORT = { branches: 'Branches', shop: 'Business', counter: 'Counters', scaleSetup: 'Scale', kitchenToggle: 'Kitchen', reminders: 'Reminders', language: 'Language', colours: 'Colours', chanPicsOpen: 'Pictures',
       pinSetup: 'PIN', lockSetup: 'Lock', nfc: 'NFC card', backup: 'Backup', reportPdf: 'PDF report', restore: 'Restore', activity: 'Activity', errors: 'Error log', resetAsk: 'Reset',
-      shortcutsEdit: 'Shortcuts', setupReopen: 'Setup guide', plan: 'Plan', aboutKiro: 'About', upi: 'UPI' };
+      shortcutsEdit: 'Shortcuts', setupReopen: 'Setup guide', plan: 'Plan', aboutKiro: 'About', upi: 'UPI', onlinePay: 'Online pay' };
     // Light or dark as a normal row with its own icon, inside the same list (owner request 7 Dec 2026).
     var lookRow = '<div class="mg-item mg-trow mg-ctlrow" role="group" aria-label="Light or dark: Auto, Light or Dark" data-q="light or dark theme look"><span class="mg-li" aria-hidden="true">' + ic(th === 'dark' ? 'moon' : 'sun', 24, 1.7) + '</span><span class="mg-tx"><span class="mg-l">Light or dark</span></span><div class="seg" role="group" aria-label="Light or dark">' +
       [['auto', 'Auto'], ['light', 'Light'], ['dark', 'Dark']].map(function (x) { return '<button data-act="theme" data-arg="' + x[0] + '" aria-pressed="' + (th === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>';
