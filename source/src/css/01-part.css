@@ -1,0 +1,601 @@
+/* Hindi and Telugu: fonts with the right letters, and taller lines so the marks don't touch. */
+html[lang="hi"] body, html[lang="te"] body { font-family: 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Nirmala UI', 'Mangal', 'Gautami', 'Nirmala', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; line-height: 1.55; }
+html[lang="hi"] .big-money, html[lang="te"] .big-money { line-height: 1.2; }
+
+/* Settings: one big button per group. */
+.groupgrid { display: flex; flex-direction: column; gap: 12px; }
+.groupcard { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 84px; padding: 14px 16px; border-radius: 20px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); text-align: left; box-shadow: 0 2px 0 rgba(11,74,88,.08); }
+.groupcard:active { transform: translateY(1px); }
+.groupcard .t1 { font-size: clamp(16px, 1rem + 0.3vw, 19px); }
+.groupcard .t2 { font-size: clamp(13px, 0.85rem + 0.2vw, 15px); }
+@media (min-width: 900px) { .groupgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .groupgrid > .card { grid-column: 1 / -1; } }
+
+/* ===== Billing screen: bigger buttons for faster tapping ===== */
+#app:has(.actionbar) .topbar .back, #app:has(.actionbar) .topbar .iconbtn { width: 52px; height: 52px; }
+#app:has(.actionbar) .topbar .chipbtn { height: 52px; font-size: 16px; }
+#app:has(.actionbar) .seg button { height: 50px; font-size: 17px; }
+#app:has(.actionbar) .chip { height: 48px; font-size: 16px; padding: 0 18px; }
+#app:has(.actionbar) .search { height: 56px; }
+#app:has(.actionbar) .search input { height: 52px; font-size: 17px; }
+#app:has(.actionbar) .tile { min-height: 118px; padding: 14px 16px; }
+#app:has(.actionbar) .tile .nm { font-size: 19px; }
+#app:has(.actionbar) .tile .pr { font-size: 17px; }
+#app:has(.actionbar) .tile .qty { min-width: 38px; height: 38px; font-size: 18px; border-radius: 19px; }
+#app:has(.actionbar) .actionbar .btn { min-height: 66px; font-size: 19px; border-radius: 18px; }
+#app:has(.actionbar) .actionbar .btn-sm { min-height: 60px; font-size: 17px; }
+#app:has(.actionbar) .actionbar .totals { font-size: 16px; }
+#app:has(.actionbar) .actionbar .btnrow { gap: 12px; }
+
+/* ===== Computers (1100 px and wider): proportions that suit a monitor ===== */
+@media (min-width: 1100px) {
+  #app { max-width: 1200px; }
+  /* Focused screens (payment, sign-in, forms) keep a comfortable reading width and sit in the middle. */
+  #app:has(.methods) .screen > div:not(.topbar):not(.banner),
+  #app:has(.amount-hero) .screen > div:not(.topbar):not(.banner),
+  #app:has(.setup-hero) .screen > form,
+  #app:has(.setup-hero) .screen > div:not(.setup-hero):not(.banner),
+  #app:has(.topbar) .screen > .content.form { max-width: 760px; margin-left: auto; margin-right: auto; width: 100%; }
+  .actionbar .inner, .nav .inner { max-width: 960px; }
+  .nav .inner { height: 84px; }
+  .nav svg { width: 28px; height: 28px; }
+  .nav button, .nav a { font-size: 14px; min-height: 60px; }
+  .nav .fab { width: 68px; height: 68px; margin-top: -34px; }
+  .big-money { font-size: 64px; }
+  .amount-hero .big { font-size: 56px; }
+  .setup-hero h1 { font-size: 44px; }
+  .actionbar .btn { min-height: 56px; font-size: 17px; }
+  #app:has(.actionbar) .actionbar .btn { min-height: 56px; font-size: 17px; }
+  #app:has(.actionbar) .tile { min-height: 96px; }
+  #app:has(.actionbar) .tile .nm { font-size: 17px; }
+  #app:has(.actionbar) .tile .pr { font-size: 15px; }
+  .methods .method { height: 58px; }
+  .groupcard { min-height: 72px; }
+}
+
+
+/* ===== KIRO intro (every launch, and after sign-in or sign-up) ===== */
+.splash { position: fixed; inset: 0; z-index: 1000; background: radial-gradient(circle at 50% 42%, #FBF8F3 0%, #F3E7D3 45%, #EFE3CE 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; overflow: hidden; color: #1D1D1F; font-family: inherit; animation: spIn .25s ease-out both; }
+.splash.sp-out { animation: spOut .6s cubic-bezier(.4,0,.2,1) both; pointer-events: none; }
+.splash.sp-out .sp-mark, .splash.sp-out .sp-tag, .splash.sp-out .sp-line { transition: transform .6s cubic-bezier(.4,0,.2,1); transform: scale(1.05); }
+.sp-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 56px 56px; }
+.sp-mark { position: relative; display: flex; align-items: center; justify-content: center; }
+.sp-ring { position: absolute; width: 120px; height: 120px; border-radius: 60px; border: 2px solid rgba(244,165,28,0.7); animation: spRing 1.6s ease-out infinite; }
+.sp-ring.r2 { border-color: rgba(255,255,255,0.5); animation-delay: .8s; }
+.sp-logo { position: relative; width: 104px; height: 104px; border-radius: 30px; background: linear-gradient(135deg, #F3E7D3, #F3E7D3); display: flex; align-items: center; justify-content: center; box-shadow: 0 20px 50px rgba(0,0,0,0.35); animation: spPop .7s cubic-bezier(.2,.8,.2,1) .1s both; }
+.sp-word { position: relative; font-size: clamp(68px, 15vw, 150px); font-weight: 800; letter-spacing: 0.08em; line-height: 1; }
+.sp-word span { display: inline-block; animation: spLetter .6s cubic-bezier(.2,.8,.2,1) both; }
+.sp-word span:nth-child(1) { animation-delay: .35s; } .sp-word span:nth-child(2) { animation-delay: .47s; }
+.sp-word span:nth-child(3) { animation-delay: .59s; } .sp-word span:nth-child(4) { animation-delay: .71s; color: #F3E7D3; }
+.sp-line { position: relative; width: clamp(180px, 40vw, 380px); height: 6px; border-radius: 3px; background: linear-gradient(90deg, #F3E7D3, #F3E7D3, #6E6E73); transform-origin: left; animation: spLine .6s ease-out .9s both; }
+.sp-tag { position: relative; color: #E7DCC8; font-size: clamp(17px, 2vw, 22px); font-weight: 600; text-align: center; padding: 0 24px; animation: spFade .5s ease-out 1.1s both; }
+.sp-skip { position: absolute; right: 24px; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.3); color: #FFFFFF; font: inherit; font-weight: 700; font-size: 15px; padding: 10px 18px; min-height: 44px; border-radius: 999px; cursor: pointer; animation: spFade .5s ease-out .4s both; }
+.sp-orb { position: absolute; display: flex; align-items: center; justify-content: center; animation: spOrb .5s cubic-bezier(.2,.8,.2,1) both; }
+.sp-orb.o1 { left: 18%; top: 18%; width: 58px; height: 58px; border-radius: 50%; background: #F3E7D3; transform: rotate(-12deg); animation-delay: .9s; }
+.sp-orb.o2 { right: 18%; top: 16%; width: 58px; height: 58px; border-radius: 18px; background: #FFFFFF; animation-delay: 1s; }
+.sp-orb.o3 { left: 8%; top: 48%; width: 52px; height: 52px; border-radius: 26px; background: #6E6E73; animation-delay: 1.1s; }
+.sp-orb.o4 { right: 8%; top: 50%; width: 52px; height: 52px; border-radius: 26px; background: #FFE6B0; color: #6B5A3E; font-weight: 800; font-size: 26px; animation-delay: 1.15s; }
+.sp-orb.o5 { left: 22%; bottom: 16%; width: 54px; height: 54px; border-radius: 18px; background: #DCF8C6; transform: rotate(10deg); animation-delay: 1.25s; }
+.sp-orb.o6 { right: 22%; bottom: 14%; width: 54px; height: 54px; border-radius: 50%; background: #F3E7D3; transform: rotate(-8deg); animation-delay: 1.3s; }
+@keyframes spIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes spPop { 0% { opacity: 0; transform: scale(.3) rotate(-40deg); } 60% { opacity: 1; transform: scale(1.12) rotate(6deg); } 100% { opacity: 1; transform: none; } }
+@keyframes spLetter { 0% { opacity: 0; transform: translateY(48px) scale(.7); filter: blur(8px); } 100% { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes spLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes spFade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes spOrb { from { opacity: 0; scale: 0; } to { opacity: 1; scale: 1; } }
+@keyframes spRing { 0% { transform: scale(.6); opacity: .55; } 100% { transform: scale(2.4); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .splash { display: none !important; } }
+@media print { .splash { display: none !important; } }
+
+/* ===== Layout grid tokens: tablet 8 columns, 32 px margins, 16 px gutters; computer 12 columns, 80-120 px margins, 24 px gutters ===== */
+:root { --grid-cols: 4; --gutter: 12px; }
+@media (min-width: 700px) and (max-width: 1099px) {
+  :root { --grid-cols: 8; --gutter: 16px; --space-x: 32px; }
+  .items, .ttiles, .kots { gap: var(--gutter); }
+}
+body.desk { --grid-cols: 12; --gutter: 24px; --space-x: 0px; font-size: 16px; }
+body.desk #app { max-width: 1440px; margin: 0 auto; padding: 0 clamp(80px, 6vw, 120px); box-sizing: border-box; }
+body.desk .content, body.desk .items, body.desk .chips, body.desk .subbar { padding-left: 0; padding-right: 0; }
+body.desk .items, body.desk .ttiles, body.desk .content { gap: var(--gutter); }
+body.desk .nav { display: none !important; }
+body.desk .screen { padding-bottom: 40px; }
+body.desk .topbar h1 { font-size: calc(40px * var(--ui)); line-height: 1.1; }
+body.desk .topbar { padding-left: 0; padding-right: 0; background: transparent; border-bottom: 0; }
+
+/* Top navigation bar on computers (replaces the bottom bar). */
+.deskbar { position: sticky; top: 0; z-index: 40; margin: 0 calc(-1 * clamp(80px, 6vw, 120px)); padding: 0 clamp(80px, 6vw, 120px); background: var(--surface); border-bottom: 1px solid var(--line); }
+.deskbar .dinner { display: flex; align-items: center; gap: 14px; height: 72px; }
+.dlogo { display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); }
+.kmark { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg, #F3E7D3, #E7DCC8); color: #1D1D1F; font-weight: 800; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12); }
+.kword { font-size: 24px; font-weight: 800; letter-spacing: 0.04em; color: var(--brand-text); padding-bottom: 3px; background: linear-gradient(90deg, #E7DCC8, #F3E7D3, #8A6F4D) bottom / 100% 3px no-repeat; }
+.kword span { color: #E7DCC8; }
+.dlinks { display: flex; gap: 4px; margin-left: 12px; flex: 1; }
+.dlink { background: none; border: 0; font: inherit; font-size: 16px; font-weight: 600; color: var(--ink-2); padding: 10px 14px; min-height: 44px; border-radius: 12px; cursor: pointer; }
+.dlink[aria-current="page"] { color: var(--brand-text); background: var(--brand-soft); }
+.dsearch { display: flex; align-items: center; gap: 8px; min-width: 220px; height: 44px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--ink-2); font: inherit; font-size: 15px; cursor: pointer; }
+.dsearch span { flex: 1; text-align: left; }
+.dsearch kbd { font: inherit; font-size: 12px; font-weight: 700; border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; background: var(--surface); }
+.dnew { min-height: 44px !important; padding: 0 16px; font-size: 16px !important; }
+.dicon { position: relative; width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.dicon .dot { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #E7CFA6; color: #1D1D1F; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 5px; box-sizing: border-box; }
+.dprofile { position: relative; }
+.pchip { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 10px 0 4px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.pav { width: 38px; height: 38px; border-radius: 19px; background: var(--brand); color: #1D1D1F; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.pname { display: flex; flex-direction: column; text-align: left; line-height: 1.15; }
+.pname span:first-child { font-weight: 700; font-size: 15px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pname span:last-child { font-size: 12.5px; color: var(--ink-2); }
+.pmenu { position: absolute; right: 0; top: calc(100% + 8px); width: 280px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 20px 50px rgba(18,38,44,0.18); padding: 8px; z-index: 50; display: flex; flex-direction: column; }
+.phead { display: flex; flex-direction: column; padding: 10px 12px 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+.pitem { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px; border: 0; background: none; border-radius: 10px; color: var(--ink); font: inherit; font-size: 15.5px; text-align: left; cursor: pointer; }
+.psep { height: 1px; background: var(--line); margin: 6px 0; }
+.crumbs { height: 44px; display: flex; align-items: center; border-top: 1px solid var(--line); }
+.crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; list-style: none; margin: 0; padding: 0; font-size: 15px; }
+.crumbs li { display: flex; align-items: center; gap: 6px; color: var(--ink-2); }
+.crumbs li + li::before { content: "›"; color: var(--ink-2); }
+.crumbs [aria-current="page"] { color: var(--ink); font-weight: 700; }
+.crumb { background: none; border: 0; padding: 4px 2px; font: inherit; color: var(--brand-text); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+
+/* Billing on computers: the bill stays beside the menu (sticky live preview). */
+.bill-live { display: none; }
+body.desk[data-chrome="bar"] .screen { padding-right: 404px; }
+body.desk[data-chrome="bar"] .actionbar { left: auto; right: max(clamp(80px, 6vw, 120px), calc((100vw - 1440px) / 2 + clamp(80px, 6vw, 120px))); top: 136px; bottom: 24px; width: 380px; max-width: 380px; margin: 0; border: 1px solid var(--line); border-radius: 24px; padding: 16px; box-shadow: 0 20px 50px rgba(18,38,44,0.10); display: flex; }
+body.desk[data-chrome="bar"] .actionbar .inner { max-width: none; width: 100%; height: 100%; display: flex; flex-direction: column; }
+body.desk[data-chrome="bar"] .actionbar .barinfo { order: 0; }
+body.desk[data-chrome="bar"] .bill-live { display: flex; flex-direction: column; gap: 10px; order: 1; flex: 1; min-height: 0; }
+body.desk[data-chrome="bar"] .actionbar .btnrow { order: 2; }
+.bl-lines { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.bl-line { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.bl-line .grow { display: flex; flex-direction: column; min-width: 0; }
+.stepper.sm button { width: 36px; height: 36px; }
+.bl-sums { border-top: 1px solid var(--line); padding-top: 8px; }
+
+/* Help marks beside complex labels. */
+.tip { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 10px; border: 1.5px solid var(--ink-2); color: var(--ink-2); font-size: 12px; font-weight: 800; font-style: italic; position: relative; cursor: help; vertical-align: middle; margin-left: 4px; }
+.tip::after { content: attr(data-tip); position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); width: 260px; background: #12262C; color: #FFFFFF; font-size: 14px; font-weight: 500; font-style: normal; line-height: 1.4; padding: 10px 12px; border-radius: 10px; opacity: 0; pointer-events: none; transition: opacity .15s; z-index: 30; }
+.tip:hover::after, .tip:focus::after, .tip:focus-visible::after { opacity: 1; }
+
+/* States: default, hover, focus, error. */
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .li:hover, .pitem:hover, .dlink:hover { background: var(--brand-soft); }
+  .chip:hover, .dsearch:hover, .dicon:hover, .pchip:hover { border-color: var(--brand-text); }
+  .tile:hover { border-color: var(--action); }
+  .groupcard:hover { border-color: var(--brand-text); box-shadow: 0 6px 18px rgba(11,74,88,0.12); }
+}
+.input:focus, select.input:focus, textarea.input:focus { outline: none; border-color: var(--brand-text); box-shadow: 0 0 0 3px rgba(244,165,28,0.45); }
+:focus-visible { outline: 3px solid #F3E7D3; outline-offset: 2px; }
+.input[aria-invalid="true"] { border-color: var(--danger); background-color: rgba(179,38,30,0.06); box-shadow: 0 0 0 3px rgba(179,38,30,0.16); }
+.err:not(:empty)::before { content: "⚠ "; }
+body.desk .dnew, body.desk .actionbar .btn, body.desk .actionbar .btn-sm { white-space: nowrap; }
+body.desk .actionbar .barinfo { flex-wrap: wrap; }
+.dicon, .pchip, .dnew, .dsearch, .dlogo { flex: none; }
+.dlinks { min-width: 0; }
+@media all { /* was max-width 1399px; owner 8 Dec 2026: same top bar as iPad on every computer */
+  .pname { display: none; }
+  .dsearch { min-width: 0; width: 44px; justify-content: center; padding: 0; }
+  .dsearch span, .dsearch kbd { display: none; }
+  .dlink { padding: 10px 10px; }
+  .deskbar .dinner { gap: 10px; }
+}
+@media (max-width: 1199px) {
+  .kword { display: none; }
+  .dlinks { margin-left: 4px; }
+}
+.crumb { min-height: 40px; padding: 4px 4px; }
+.stepper.sm button { width: 40px; height: 40px; }
+/* Kitchen keeps the same desktop padding and width as Home */
+.pname { display: none; }
+.dlink { padding: 10px 12px; }
+.dsearch { flex: 0 1 220px; min-width: 44px; }
+@media (max-width: 1399px) { .dsearch { flex: none; width: 44px; } }
+
+/* Brand sync with the KIRO artwork: orange K tile on deep slate-teal, gradient underline. */
+.splash { background: radial-gradient(circle at 50% 42%, #2C5966 0%, #1D1D1F 48%, #11262C 100%); }
+.sp-logo { background: linear-gradient(135deg, #F3E7D3, #E7DCC8); border-radius: 28px; box-shadow: inset 0 -4px 0 rgba(0,0,0,0.12), 0 20px 50px rgba(0,0,0,0.35); }
+.sp-k { font-size: 66px; font-weight: 800; color: #1D1D1F; line-height: 1; }
+.sp-word span:nth-child(4) { color: #E7DCC8; }
+.sp-line { background: linear-gradient(90deg, #E7DCC8, #F3E7D3, #8A6F4D); }
+
+/* ===== Billing on phones and tablets: compact bottom bar, easier dish grid ===== */
+@media (max-width: 1099px) {
+  #app:has(.actionbar) .actionbar { padding: 8px 12px calc(10px + env(safe-area-inset-bottom, 0px)); border-radius: 18px 18px 0 0; }
+  #app:has(.actionbar) .actionbar .inner { gap: 8px; }
+  #app:has(.actionbar) .barinfo { gap: 8px; }
+  #app:has(.actionbar) .barinfo .btn-sm { min-height: 40px; font-size: 14px; padding: 0 12px; border-radius: 12px; }
+  #app:has(.actionbar) .actionbar .totals { font-size: 13px; line-height: 1.3; text-align: right; }
+  #app:has(.actionbar) .actionbar .btnrow { gap: 8px; }
+  #app:has(.actionbar) .actionbar .btn { min-height: 44px; font-size: 15px; border-radius: 14px; padding: 0 12px; line-height: 1.15; }
+  #app:has(.actionbar) .actionbar .btn svg { width: 17px; height: 17px; }
+
+  /* Dish grid: quicker to scan, clear selected state, a visible add mark on every dish. */
+  #app:has(.actionbar) .items { gap: 8px; padding: 10px 12px 12px; }
+  #app:has(.actionbar) .tile { min-height: 76px; padding: 10px 40px 10px 12px; border-radius: 14px; gap: 2px; justify-content: center; }
+  #app:has(.actionbar) .tile .nm { font-size: 15px; font-weight: 700; line-height: 1.2; }
+  #app:has(.actionbar) .tile .pr { font-size: 13.5px; color: var(--ink-2); }
+  #app:has(.actionbar) .tile.in .nm { padding-right: 0; }
+  #app:has(.actionbar) .tile:not(:disabled)::after { content: "+"; position: absolute; right: 10px; bottom: 9px; width: 26px; height: 26px; border-radius: 13px; background: var(--brand-soft); color: var(--brand-text); font-size: 18px; font-weight: 800; line-height: 26px; text-align: center; }
+  #app:has(.actionbar) .tile.in::after { background: var(--action); color: var(--on-action); }
+  #app:has(.actionbar) .tile.in { box-shadow: inset 0 0 0 1px var(--action); }
+  #app:has(.actionbar) .tile .qty { top: 8px; right: 8px; min-width: 26px; height: 26px; font-size: 13px; border-radius: 13px; padding: 0 6px; }
+  #app:has(.actionbar) .tile:active { transform: scale(.98); }
+  #app:has(.actionbar) .tile:disabled { min-height: 64px; }
+
+  /* Category chips stay on one scrollable line, so the grid starts higher. */
+  #app:has(.actionbar) .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 6px; padding: 8px 12px; }
+  #app:has(.actionbar) .chips::-webkit-scrollbar { display: none; }
+  #app:has(.actionbar) .chip { height: 42px; font-size: 14px; padding: 0 14px; flex: none; }
+  #app:has(.actionbar) .search { height: 44px; }
+  #app:has(.actionbar) .search input { height: 42px; font-size: 16px; }
+}
+.rangebox { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 16px 8px; }
+.rangebox label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 160px; }
+
+/* ===== Business profile, payment methods and setup progress ===== */
+.sect { font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); margin: 14px 0 0; }
+.hrs { display: flex; flex-direction: column; gap: 10px; }
+.hrsrow { display: grid; grid-template-columns: minmax(130px, 1.2fr) 1fr 1fr; gap: 10px; align-items: end; }
+.hrsrow label { display: flex; flex-direction: column; gap: 4px; }
+.hrsday { flex-direction: row !important; align-items: center; gap: 10px; font-weight: 700; }
+/* Time boxes are wide on phones (iPhone shows "10:00 PM"), so they must be allowed to shrink. */
+.hrsrow > label { min-width: 0; } .hrsrow .input { min-width: 0; width: 100%; box-sizing: border-box; }
+/* Date and time boxes: iPhone and iPad give them a minimum width and centred text, which made them stick out of
+   pop-ups and let the pop-up slide sideways. Make them fill their space like every other box, text on the left. */
+/* iPad/iPhone draw the date at the top of the box once the native look is removed, so the box gets a fixed
+   height with equal top and bottom space: the date sits in the middle, the same as every other box (52 px). */
+html body input.input[type=date], html body input.input[type=time], html body input.input[type=datetime-local] { -webkit-appearance: none; appearance: none; display: block; width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; text-align: left; height: 52px !important; min-height: 52px !important; padding: 13px 14px !important; line-height: 22px; }
+input.input[type=date]::-webkit-date-and-time-value, input.input[type=time]::-webkit-date-and-time-value { text-align: left; margin: 0; padding: 0; line-height: 22px; min-height: 22px; }
+input.input[type=date]::-webkit-datetime-edit, input.input[type=time]::-webkit-datetime-edit { padding: 0; line-height: 22px; }
+.sheet { overflow-x: hidden; }
+.sheet .field, .sheet .form { min-width: 0; }
+@media (max-width: 520px) {
+  /* Phone: the day and its switch on one line, From and To side by side under it. */
+  .hrsrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px 10px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .hrsrow:last-child { border-bottom: 0; padding-bottom: 0; }
+  .hrsday { grid-column: 1 / -1; }
+}
+/* Safety net: no page can be dragged sideways on a phone. */
+.content { overflow-x: clip; }
+.setupcard { display: flex; flex-direction: column; gap: 10px; }
+.setup-title { font-size: 20px; margin: 0; }
+.setup-row { align-items: center; }
+.check, .num { width: 32px; height: 32px; border-radius: 16px; flex: none; display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.check { background: #FBF8F3; color: #1E5E37; }
+.num { background: var(--brand-soft, #E3EEEC); color: var(--brand-text, #F3E7D3); }
+.setup-lead { font-size: 18px; font-weight: 600; margin: 8px 0 0; }
+.setup-sub { margin: 4px 0 0; max-width: 520px; }
+
+/* ===== Home: one medium top box, editable shortcuts ===== */
+.today-box { display: flex; flex-direction: column; gap: 12px; margin: 0 16px 16px; padding: 16px 18px; border-radius: 20px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.14); }
+.tb-top { display: flex; flex-direction: column; gap: 2px; }
+.tb-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tstat { background: rgba(255,255,255,0.10); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tv { font-size: 17px; font-weight: 700; color: #FFFFFF; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 360px) { .tv { font-size: 15px; } }
+.homesec { display: flex; flex-direction: column; gap: 12px; }
+.shortcut-add { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* ===== KIRO round logo: opening screen, welcome, sign-in and the computer header ===== */
+.kmark-img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
+.sp-logo { background: none !important; border-radius: 50% !important; box-shadow: 0 20px 50px rgba(0,0,0,0.35) !important; overflow: hidden; padding: 0; width: 112px !important; height: 112px !important; }
+.logo-round { background: none !important; box-shadow: 0 12px 30px rgba(11,74,88,0.22) !important; border-radius: 50% !important; overflow: hidden; width: 96px; height: 96px; padding: 0; display: flex; align-items: center; justify-content: center; }
+.logo-round .kmark-img { width: 100%; height: 100%; }
+.kmark { background: none !important; box-shadow: none !important; border-radius: 50% !important; overflow: hidden; width: 42px; height: 42px; padding: 0; }
+.kmark .kmark-img { width: 100%; height: 100%; }
+
+/* Brand rule: the orange logo is always round, never a square tile. */
+.kmark, .logo-round, .sp-logo, .kmark-img { border-radius: 50% !important; }
+.logo img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+
+/* ===== Opening screen: the full KIRO logo in the middle ===== */
+.sp-logo { width: 164px !important; height: 164px !important; }
+.sp-mark { margin-bottom: 4px; }
+.sp-word { font-size: clamp(64px, 14vw, 132px) !important; }
+.sp-langs { position: relative; color: #E7DCC8; font-size: clamp(13px, 1.6vw, 16px); font-weight: 600; letter-spacing: .02em; text-align: center; padding: 0 24px; opacity: .9; animation: spFade .5s ease-out 1.3s both; }
+
+/* ===== Profile logo box: no yellow until a logo is uploaded ===== */
+.logo.logo-empty-box { background: #E9EEF0 !important; color: #4D6168 !important; box-shadow: inset 0 0 0 1.5px #C9D6D8; }
+
+/* ===== Opening screen: the logo always fits the screen ===== */
+.splash { padding: 16px; box-sizing: border-box; }
+.sp-logo { width: min(164px, 28vh, 46vw) !important; height: min(164px, 28vh, 46vw) !important; }
+.sp-word { font-size: min(132px, 15vh, 17vw) !important; }
+.sp-line { width: min(380px, 60vw) !important; }
+.sp-langs { font-size: clamp(12px, 1.4vw, 16px); }
+@media (max-width: 500px), (max-height: 720px) {
+  .sp-orb { display: none; }
+}
+
+/* ===== Payment reminders ===== */
+.rem-preview { font-style: italic; line-height: 1.4; }
+.rem-action { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; max-width: 46%; }
+.rem-action a { text-decoration: none; }
+.wrapchips { flex-wrap: wrap; overflow: visible; }
+
+/* ===== Computer layout: real tables (phones keep their lists) ===== */
+.desk-content { display: flex; flex-direction: column; gap: 16px; }
+.deskbar-sub { padding-top: 12px; }
+.dtable { background: var(--surface, #FFFFFF); border: 1px solid var(--line); border-radius: 16px; overflow-x: auto; }
+.dtable table { width: 100%; border-collapse: collapse; font-size: 15px; }
+.dtable th { text-align: left; font-size: 13px; font-weight: 700; color: var(--ink-2); padding: 12px 14px; border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; white-space: nowrap; }
+.dtable td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.dtable tr:last-child td { border-bottom: 0; }
+.dtable tbody tr.drow { cursor: pointer; }
+.dtable tbody tr:hover td { background: var(--brand-soft, #EEF5F4); }
+.dtable .tnum { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 700; }
+.dtable th.tnum { text-align: right; }
+.dtable.compact td, .dtable.compact th { padding: 8px 12px; }
+.dtable .link { min-height: 36px; }
+.inline-switch { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.tag-off { font-size: 12px; font-weight: 700; color: #6B5A3E; background: #FBF1E4; border-radius: 8px; padding: 2px 8px; margin-left: 6px; }
+.topbar-actions { margin-left: auto; display: flex; gap: 8px; }
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.stat-big { font-size: 28px; font-weight: 800; }
+.desk-only { display: none; }
+@media (min-width: 1100px) { .desk-only { display: flex; flex-direction: column; gap: 12px; } }
+
+.desk-content { width: 100%; align-self: stretch; box-sizing: border-box; }
+.dtable { width: 100%; box-sizing: border-box; align-self: stretch; }
+
+/* ===== Owner dashboard on computers: a calmer, premium layout (phones unchanged) ===== */
+@media (min-width: 1100px) {
+  body.desk { font-feature-settings: "cv11", "ss01"; letter-spacing: -0.005em; }
+  body.desk .desk-content, body.desk .screen > .content { max-width: 1240px; margin: 0 auto; }
+  body.desk .deskbar { box-shadow: 0 1px 0 var(--line), 0 6px 20px rgba(18, 38, 44, 0.04); }
+  body.desk .topbar h1 { font-weight: 700; letter-spacing: -0.02em; }
+  body.desk .card { border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(18, 38, 44, 0.04), 0 8px 24px rgba(18, 38, 44, 0.04); padding: 20px 22px; transition: box-shadow .2s ease, border-color .2s ease; }
+  body.desk .card:hover { box-shadow: 0 2px 4px rgba(18, 38, 44, 0.05), 0 14px 32px rgba(18, 38, 44, 0.07); }
+  body.desk .today-box { border-radius: 22px; background: linear-gradient(135deg, #F3E7D3 0%, #EFE3CE 100%); border: 0; box-shadow: 0 16px 40px rgba(11, 74, 88, 0.22); padding: 24px 28px; }
+  body.desk .today-box .big-money { font-size: 52px; letter-spacing: -0.02em; }
+  body.desk .tstat { background: rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 14px 16px; }
+  body.desk .tv { font-size: 20px; }
+  body.desk .homesec { gap: 14px; }
+  body.desk .homesec > .h2row .h2, body.desk .h2 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+  body.desk .shortcuts { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px; }
+  body.desk .sc { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 10px; box-shadow: 0 1px 2px rgba(18, 38, 44, 0.04); }
+  body.desk .sc:hover { border-color: var(--line-2); transform: translateY(-1px); }
+  body.desk .sc span:nth-child(2) { font-weight: 600; font-size: 14px; }
+  body.desk .stat-row { gap: 14px; }
+  body.desk .stat-row .card { padding: 18px 20px; }
+  body.desk .stat-big { font-size: 30px; letter-spacing: -0.02em; }
+  body.desk .dtable { border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(18, 38, 44, 0.04); }
+  body.desk .dtable th { background: var(--surface-2); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+  body.desk .dtable td { font-size: 15px; }
+  body.desk .dtable tbody tr:hover td { background: var(--surface-2); }
+  body.desk .chip { border-radius: 999px; }
+  body.desk .btn-primary { box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+  body.desk .dsearch { border-radius: 12px; }
+  body.desk .panel { border-radius: 16px; border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(18, 38, 44, 0.04); }
+}
+
+/* KIRO channel cards and wordmark header */
+.chan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.chan-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; box-shadow: 0 1px 2px rgba(29,29,31,.04); }
+.chan-name { font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--brand-text); }
+.chan-amt { font-size: 22px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.chan-meta { font-size: 13px; color: var(--ink-2); }
+.logo img { width: 34px; height: auto; display: block; }
+
+/* KIRO cream-and-white: dark text on the cream panels so it stays readable */
+
+/* Pure black-and-white POS: white and black in light mode, black and white in dark mode */
+:root{--bg:#FFFFFF;--surface:#FFFFFF;--surface-2:#FFFFFF;--ink:#000000;--ink-2:#000000;--line:#D9D9D9;--line-2:#BFBFBF;--brand:#FFFFFF;--on-brand-2:#000000;--brand-text:#000000;--brand-soft:#FFFFFF;--action:#FFFFFF;--on-action:#000000;--action-soft:#FFFFFF;--action-soft-ink:#000000;--danger:#000000;--danger-soft:#FFFFFF;--ok:#000000;--ok-soft:#FFFFFF;--top-fill:#FFFFFF;color-scheme:light;}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-kiro-theme="light"]){--bg:#000000;--surface:#000000;--surface-2:#000000;--ink:#FFFFFF;--ink-2:#FFFFFF;--line:#333333;--line-2:#4D4D4D;--brand:#000000;--on-brand-2:#FFFFFF;--brand-text:#FFFFFF;--brand-soft:#000000;--action:#FFFFFF;--on-action:#000000;--action-soft:#000000;--action-soft-ink:#FFFFFF;--danger:#FFFFFF;--danger-soft:#000000;--ok:#FFFFFF;--ok-soft:#000000;--top-fill:#000000;color-scheme:dark;}}
+:root[data-theme="dark"]:not([data-kiro-theme="light"]), :root[data-kiro-theme="dark"]{--bg:#000000;--surface:#000000;--surface-2:#000000;--ink:#FFFFFF;--ink-2:#FFFFFF;--line:#333333;--line-2:#4D4D4D;--brand:#000000;--on-brand-2:#FFFFFF;--brand-text:#FFFFFF;--brand-soft:#000000;--action:#FFFFFF;--on-action:#000000;--action-soft:#000000;--action-soft-ink:#FFFFFF;--danger:#FFFFFF;--danger-soft:#000000;--ok:#FFFFFF;--ok-soft:#000000;--top-fill:#000000;color-scheme:dark;}
+body, body *{color:var(--ink) !important;}
+.btn-primary, .btn-primary *{color:var(--on-action) !important;}
+.band, .band *{color:var(--ink) !important;}
+.today-box, .today-box *{color:var(--ink) !important;}
+.today-box{background:var(--surface) !important;}
+.splash{background:var(--bg) !important;}
+
+.today-box{background:var(--surface) !important;border:1px solid var(--line) !important;box-shadow:none !important;}
+body.desk .today-box{background:var(--surface) !important;}
+.today-box .tstat{background:var(--surface) !important;border:1px solid var(--line) !important;}
+.band .pill-ghost,.band .round-ghost{background:var(--surface) !important;border:1px solid var(--line) !important;}
+.btn-primary{background:#FFFFFF !important;border:1.5px solid #000000 !important;}
+[data-theme="dark"] .btn-primary, :root[data-kiro-theme="dark"] .btn-primary{background:#FFFFFF !important;border-color:#FFFFFF !important;}
+
+/* Today's sales box sits up and to the right of the top band */
+.band > .today-box{align-self:flex-end;width:min(100%,460px);margin-top:0;}
+
+/* Phones and computers: the three figures sit side by side; the legend sits side by side */
+.today-box .tb-stats{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:8px !important;}
+.today-box .tb-stats > *{min-width:0;}
+.today-box .legend{display:flex !important;flex-wrap:nowrap !important;justify-content:space-between !important;gap:6px;}
+@media (max-width:640px){.today-box .tb-stats > *{padding:8px 10px !important;}.today-box .legend{font-size:11px !important;}}
+/* Channel cards live inside the Today's sales box */
+.today-box .chan-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+.today-box .chan-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 8px; gap: 2px; min-width: 0; box-shadow: none; }
+.today-box .chan-name { font-size: 11px; color: var(--ink); }
+.today-box .chan-amt { font-size: 14px; }
+.today-box .chan-meta { font-size: 11px; }
+@media (max-width: 640px) { .today-box .chan-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Phones: the channel cards run in one scrolling row so the sales box stays compact */
+@media (max-width: 640px) {
+  .today-box .chan-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 104px; overflow-x: auto; scrollbar-width: none; }
+  .today-box .chan-grid::-webkit-scrollbar { display: none; }
+}
+/* The sales box sits on the left and is the same width as the Shortcuts row */
+.band > .today-box { align-self: flex-start !important; width: min(608px, calc(100vw - 30px), 100%) !important; max-width: none !important; margin-top: 0 !important; margin-left: -5px !important; }
+/* Sales box lines up exactly with the Shortcuts row (phones: same side padding as the content) */
+@media (max-width: 640px) {
+  .band { padding-left: 15px !important; padding-right: 15px !important; }
+  .band > .today-box { width: 100% !important; margin-left: 0 !important; }
+}
+@media (min-width: 641px) {
+  .band > .today-box { margin-left: -6px !important; }
+}
+/* Home: the sales box and the Shortcuts row share one column, so they always match in length */
+.home-main > .today-box, .home-main > .homesec { width: 100%; margin: 0; align-self: stretch; box-sizing: border-box; }
+@media (min-width: 1100px) { .home-main { display: flex !important; flex-direction: column !important; } }
+
+/* KIRO brand: red #B81104 logo and New bill button, #EDEBDD for every background */
+:root, :root[data-theme="light"], :root[data-kiro-theme="light"]{--bg:#EDEBDD;--surface:#EDEBDD;--surface-2:#EDEBDD;--brand:#EDEBDD;--on-brand-2:#000000;--brand-text:#B81104;--brand-soft:#EDEBDD;--action:#B81104;--on-action:#FFFFFF;--action-soft:#EDEBDD;--action-soft-ink:#B81104;--top-fill:#EDEBDD;--ink:#000000;--ink-2:#000000;}
+.btn-primary{background:#B81104 !important;border:1.5px solid #B81104 !important;color:#FFFFFF !important;}
+.btn-primary *{color:#FFFFFF !important;}
+.logo{background:transparent !important;}
+.logo img{width:40px;height:auto;}
+.band, .today-box, .band .pill-ghost, .band .round-ghost{background:#EDEBDD !important;}
+
+/* Header: no profile picture; the KIRO wordmark only */
+.dprofile .pav { display: none !important; }
+/* Computer top bar: the KIRO wordmark at a fixed size inside its button */
+.dlogo { height: 44px; display: flex; align-items: center; }
+.dlogo img.kmark-img { height: 34px !important; width: auto !important; max-width: none; display: block; }
+/* Profile button in the computer top bar: a comfortable tap target without the picture */
+.dprofile .pchip { min-width: 48px; min-height: 44px; justify-content: center; }
+
+/* The logo is a clear wordmark, never inside a circle; the small logo above Today's sales is removed */
+.dlogo img.kmark-img { height: 42px !important; }
+.dlogo { height: 56px; }
+.logo, .kmark { background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+/* No round shape behind the logo: the wordmark sits straight on the background */
+.sp-logo, .kmark, .kmark-img, .logo-round, .logo img, .dlogo img, .sp-logo img {
+  border-radius: 0 !important; background: transparent !important; box-shadow: none !important; overflow: visible !important;
+}
+.sp-ring, .sp-ring.r2 { display: none !important; }
+/* The setup screen logo: a clear wordmark, centred, at a sensible size */
+.setup-hero .logo, .setup-hero .logo-round { width: auto !important; height: auto !important; display: block; margin: 0 auto 14px; background: transparent !important; }
+.setup-hero .logo img, .setup-hero .logo-round img, .setup-hero img.kmark-img { height: 64px !important; width: auto !important; margin: 0 auto; display: block; }
+/* Brand: white background, #F5F5F7 buttons */
+:root, :root[data-theme="light"], :root[data-kiro-theme="light"] { --bg: #FFFFFF; --surface: #FFFFFF; --surface-2: #FFFFFF; --top-fill: #FFFFFF; --brand: #FFFFFF; --brand-soft: #FFFFFF; --action: #F5F5F7; --on-action: #000000; --action-soft: #F5F5F7; }
+body, .band, .today-box, .splash { background-color: var(--bg) !important; }
+.btn, .btn-primary, .btn-soft, .btn-ghost, .btn-danger, .fab, .dnew, .chip, .round-ghost, .pill-ghost, .shopbtn, .dlink, .dprofile .pchip, .link-btn {
+  background: #F5F5F7 !important; border-color: #F5F5F7 !important; color: #000000 !important;
+}
+.btn-primary *, .btn *, .fab *, .dnew * { color: #000000 !important; }
+
+/* The KIRO wordmark at the top of the phone screen (computers use the top bar logo) */
+.phone-logo { display: flex; justify-content: center; padding: 6px 0 4px; }
+.phone-logo img.kmark-img { height: 44px !important; width: auto !important; display: block; }
+@media (min-width: 641px) { .phone-logo { display: none; } }
+/* Phone header: no empty strip under the logo when no one is signed in */
+@media (max-width: 640px) { .band .row1 { min-height: 0 !important; height: auto !important; } .band .row1 .shopbtn { min-height: 0 !important; padding: 0 !important; } .band .row1:empty { display: none; } }
+/* Phone header: the profile row stays tappable (44px) but is invisible when empty */
+@media (max-width: 640px) { .band .row1 { min-height: 44px !important; height: auto !important; } .band .row1 .shopbtn { min-height: 44px !important; min-width: 44px !important; padding: 0 !important; background: transparent !important; } .band .row1:empty { display: none; } }
+/* Computers and tablets: remove the empty profile strip under the top bar */
+@media (min-width: 641px) { .band .row1 { display: none !important; } }
+
+/* The full name of KIRO, in an elegant serif, in the top-right corner of the sales box */
+.today-box { position: relative; }
+.tb-fullform { position: absolute; top: 20px; right: 24px; max-width: 46%; text-align: right; font-family: 'Great Vibes', 'Brush Script MT', 'Segoe Script', cursive; font-style: normal; font-weight: 400; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.1; color: #B81104; letter-spacing: 0; text-transform: none; }
+@media (max-width: 640px) { .tb-fullform { position: static; max-width: none; text-align: left; margin: 0 0 6px; font-size: 26px; } }
+/* The full name of KIRO is always the logo red */
+.today-box .tb-fullform, .today-box .tb-fullform * { color: var(--ink) !important; }
+.today-box .tb-fullform .fk { color: #B81104 !important; }
+.today-box .tb-fullform .fk-i { text-transform: lowercase !important; }
+
+/* Full name of KIRO: high-contrast capital serif, logo red (sample: TULIP) */
+.tb-fullform { font-family: 'Bodoni FLF', 'Bodoni Moda', Didot, 'Bodoni 72', Bodoni, Georgia, serif !important; font-style: normal !important; font-weight: 400 !important; text-transform: uppercase !important; letter-spacing: 0.14em !important; font-size: clamp(14px, 1.4vw, 18px) !important; line-height: 1.3 !important; }
+@media (max-width: 640px) { .tb-fullform { font-size: 15px !important; } }
+/* Full name: one line in the space beside Today's sales, condensed capital serif (sample: PERANDORY) */
+.today-box .tb-fullform { font-family: 'Perandory', 'Bodoni Moda', 'Bodoni FLF', Didot, Bodoni, Georgia, serif !important; text-transform: uppercase !important; letter-spacing: 0.06em !important; font-weight: 500 !important; white-space: nowrap !important; max-width: none !important; font-size: clamp(17px, 1.8vw, 24px) !important; line-height: 1.2 !important; transform: scaleX(0.84); transform-origin: right top; }
+@media (min-width: 641px) { .today-box .tb-fullform { position: absolute; top: 20px; right: 24px; left: auto; } }
+@media (max-width: 640px) { .today-box .tb-fullform { position: static; transform: scaleX(0.9); transform-origin: left top; font-size: 13px !important; margin: 0 0 6px; text-align: left; } }
+/* Phones are narrow: the full name may wrap; computers and tablets keep it on one line */
+@media (max-width: 640px) { .today-box .tb-fullform { white-space: normal !important; transform: none; } }
+
+/* Full name: thin wide geometric sans, like the Peridot sample */
+.today-box .tb-fullform { font-family: 'Peridot', 'Sansumi', 'Jost', 'Montserrat', 'Helvetica Neue', Arial, sans-serif !important; font-weight: 300 !important; letter-spacing: 0.08em !important; transform: none !important; font-size: clamp(16px, 1.7vw, 22px) !important; font-style: normal !important; }
+@media (max-width: 640px) { .today-box .tb-fullform { font-size: 15px !important; transform: none !important; } }
+/* Background: the light grey of the sample (#E5E4E8) in light mode */
+:root, :root[data-theme="light"], :root[data-kiro-theme="light"] { --bg: #E5E4E8; --top-fill: #E5E4E8; }
+body, .band, .splash { background-color: var(--bg) !important; }
+/* Phones: no logo at the top of the screen */
+/* Phones: the full name is removed from the top of the sales box */
+@media (max-width: 640px) { .today-box .tb-fullform { display: none !important; } }
+/* Opening screen: the red KIRO wordmark on the background, with no circle */
+.sp-logo, .sp-logo img { background: transparent !important; border-radius: 0 !important; box-shadow: none !important; }
+.sp-logo { width: min(340px, 78vw) !important; height: auto !important; }
+.sp-logo img { width: 100% !important; height: auto !important; }
+/* Opening screen text: dark on the light background */
+.sp-tag, .sp-langs { color: #1D1D1F !important; }
+/* Dark mode (system or the app's own choice): the background is the grey #363636 */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-kiro-theme="light"]) { --bg: #363636; --surface: #363636; --surface-2: #363636; --top-fill: #363636; } }
+:root[data-theme="dark"]:not([data-kiro-theme="light"]), :root[data-kiro-theme="dark"] { --bg: #363636; --surface: #363636; --surface-2: #363636; --top-fill: #363636; }
+/* Dark mode background: the navy-slate of the sample (#171F2A) */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-kiro-theme="light"]) { --bg: #171F2A; --surface: #171F2A; --surface-2: #171F2A; --top-fill: #171F2A; } }
+:root[data-theme="dark"]:not([data-kiro-theme="light"]), :root[data-kiro-theme="dark"] { --bg: #171F2A; --surface: #171F2A; --surface-2: #171F2A; --top-fill: #171F2A; }
+/* Opening screen: no progress line; the full name is small text at the bottom, white in dark mode */
+.sp-line { display: none !important; }
+.sp-tag { position: absolute !important; left: 0; right: 0; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); margin: 0 !important; padding: 0 24px; text-align: center; font-size: 13px !important; font-weight: 500 !important; letter-spacing: 0.14em; line-height: 1.5; text-transform: uppercase; color: var(--ink) !important; }
+.sp-langs { color: var(--ink) !important; }
+/* Removed as marked: the full name in the sales box, the floating icons and the language line on the opening screen */
+.today-box .tb-fullform { display: none !important; }
+.sp-orb { display: none !important; }
+.sp-langs { display: none !important; }
+/* Sales channel cards: a logo or badge at the top of each card */
+.chan-head { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.chan-logo { width: 22px; height: 22px; border-radius: 6px; background: #E5E4E8; color: #000000; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.chan-logo-img { height: 18px !important; width: auto !important; display: block; flex: none; }
+.chan-globe { width: 20px; height: 20px; flex: none; display: block; }
+/* Zomato and Swiggy written in the bold KIRO style, in their brand colours (text, not logo artwork) */
+.chan-word { font-weight: 800; letter-spacing: -0.02em; line-height: 1; flex: none; white-space: nowrap; }
+.chan-word-zomato { color: #CB202D; font-size: 17px; text-transform: lowercase; }
+.chan-word-swiggy { color: #FC8019; font-size: 15px; }
+.chan-word-zomato { color: #CB202D !important; }
+.chan-word-swiggy { color: #FC8019 !important; }
+/* New bill: colour veg and non-veg marks, a clear size, and dish cards that line up */
+.mark { width: 18px !important; height: 18px !important; }
+.tile { display: flex; flex-direction: column; align-items: stretch; min-height: 116px !important; }
+.tile .mark { margin-bottom: 6px; }
+.tile .nm { min-height: 2.4em; display: block; }
+.tile .pr { margin-top: auto; padding-top: 6px; }
+.subbar { border-radius: 16px 16px 0 0; }
+/* Dark mode: the dish cards stand out from the background, with a visible edge */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-kiro-theme="light"]) .tile { background: #243244 !important; border: 1.5px solid #3A4B60 !important; } }
+:root[data-theme="dark"]:not([data-kiro-theme="light"]) .tile, :root[data-kiro-theme="dark"] .tile { background: #243244 !important; border: 1.5px solid #3A4B60 !important; }
+/* The quantity on a dish that is in the bill: a black number on a light badge, in both modes */
+.tile .qty { background: #FFFFFF !important; color: #000000 !important; }
+/* Opening screen grid lines: white lines in dark mode, dark lines in light mode */
+:root { --grid-line: rgba(0,0,0,0.07); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-kiro-theme="light"]) { --grid-line: rgba(255,255,255,0.05); } }
+:root[data-theme="dark"]:not([data-kiro-theme="light"]), :root[data-kiro-theme="dark"] { --grid-line: rgba(255,255,255,0.05); }
+.sp-grid { background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px) !important; background-size: 56px 56px !important; }
+/* Light theme grid lines: the navy of the sample, #181F29 */
+:root, :root[data-theme="light"], :root[data-kiro-theme="light"] { --grid-line: #181F29; }
+/* Sales channel cards: the logo sits above the label, so the label is never cut off */
+.chan-card .chan-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+.chan-card .chan-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.chan-card img.chan-logo-img { height: 18px !important; width: auto !important; max-width: 64px !important; }
+/* Light appearance background: Claude's ivory (#FAF9F5). Cards and buttons keep their colours. */
+:root, :root[data-theme="light"], :root[data-kiro-theme="light"] { --bg: #FAF9F5; --top-fill: #FAF9F5; }
+/* The round New bill "+" button in the bottom bar: red, with a white plus */
+.fabwrap .fab { background: #B81104 !important; border-color: #B81104 !important; box-shadow: 0 10px 26px rgba(184,17,4,.35) !important; }
+.fabwrap .fab, .fabwrap .fab * { color: #FFFFFF !important; stroke: #FFFFFF !important; }
+
+/* Phones: the full name in a classic serif, in the empty space at the top of the home screen */
+@media (max-width: 640px) {
+  .phone-logo { display: block !important; text-align: center; padding: 14px 18px 8px; }
+  .phone-logo img.kmark-img { display: none !important; }
+  .phone-logo::before { content: "Kitchen Intelligence and Restaurant Operations"; display: block; font-family: 'Bodoni FLF', 'Bodoni Moda', Didot, 'Bodoni 72', Bodoni, Georgia, serif; font-size: 18px; line-height: 1.3; letter-spacing: 0.02em; color: var(--ink); }
+}
+/* 1. Add-on sheet: the quick note buttons (Less spicy, No onion, Extra hot, Parcel) are white with a clear edge */
+.sheet .chip:not([data-act="tablePick"]) { background: #FFFFFF !important; border: 1px solid #D9D9D9 !important; color: #1D1D1F !important; }
+/* 2. Bill screen: the Collect button is solid logo red, with no yellow glow underneath */
+[data-act="toCollect"] { background: #B81104 !important; border: 0 !important; color: #FFFFFF !important; box-shadow: 0 8px 20px rgba(184,17,4,.25) !important; }
+[data-act="toCollect"] * { color: #FFFFFF !important; }
+/* 3. Home screen top: the full name in a rich deep red, in the classic serif */
+@media (max-width: 640px) {
+  .phone-logo::before { color: #8B1A10 !important; font-weight: 600 !important; font-size: 20px !important; letter-spacing: 0.03em !important; }
+}
+/* 4. Opening screen (light): blue landing background, light grid lines, white text */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --grid-line: rgba(29,29,31,0.12); }
+  .splash { background-color: #FBF8F3 !important; }
+  .sp-tag, .sp-langs { color: #1D1D1F !important; }
+}
+:root[data-theme="light"] { --grid-line: rgba(29,29,31,0.12); }
+:root[data-theme="light"] .splash { background-color: #FBF8F3 !important; }
+:root[data-theme="light"] .sp-tag, :root[data-theme="light"] .sp-langs { color: #1D1D1F !important; }
+/* Phones: remove the empty space around the full name, so it sits directly above Today's sales */
+@media (max-width: 640px) {
+  .band { position: relative; }
+  .band .row1 { position: absolute !important; top: 6px; right: 8px; min-height: 0 !important; height: auto !important; width: auto; display: block !important; }
+  .band .row1 .shopbtn { min-height: 44px !important; min-width: 44px !important; padding: 0 !important; background: transparent !important; }
+  .phone-logo { padding: 4px 16px 0 !important; }
+  .band > .today-box { margin-top: 0 !important; }
+}
+/* toast: always white text on a dark box, in light and dark mode (overrides the global theme colour) */
+.toastbox, .toastbox span { color: #FFFFFF !important; }
+.toastbox button { color: #F4A51C !important; }

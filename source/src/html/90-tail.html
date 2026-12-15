@@ -1,0 +1,188 @@
+</script>
+
+<canvas id="kiro-bg" aria-hidden="true"></canvas>
+<script>
+// KIRO background: one fine guilloche rosette in navy lines, drawn once per screen size.
+// It sits behind everything, so it only shows in the empty space around the cards. No animation, to save battery.
+(function () {
+  var cv = document.getElementById('kiro-bg'), last = '';
+  function enabled() { try { return !(window.__kiro && window.__kiro.S && window.__kiro.S.settings && window.__kiro.S.settings.bgArt === false); } catch (e) { return true; } }
+  function isDark() {
+    var m = getComputedStyle(document.documentElement).backgroundColor.match(/\d+(\.\d+)?/g);
+    if (!m) return false;
+    return (0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]) / 255 < 0.45;
+  }
+  // One rosette made of rounded squares (8 lobes, each a bundle of lines that cross into a fine mesh).
+  function lobe(ctx, x0, y0, a, rot) {
+    var cr = Math.cos(rot), sr = Math.sin(rot);
+    ctx.beginPath();
+    for (var j = 0; j <= 240; j++) {
+      var t = j * Math.PI / 120, c = Math.cos(t), s = Math.sin(t);
+      var x = a * (c < 0 ? -1 : 1) * Math.pow(Math.abs(c), 0.56), y = a * (s < 0 ? -1 : 1) * Math.pow(Math.abs(s), 0.56);
+      var X = x0 + x * cr - y * sr, Y = y0 + x * sr + y * cr;
+      if (j) ctx.lineTo(X, Y); else ctx.moveTo(X, Y);
+    }
+    ctx.stroke();
+  }
+  function rosette(ctx, cx, cy, S) {
+    for (var k = 0; k < 8; k++) {
+      var dir = k * Math.PI / 4, big = k % 2 === 0;
+      for (var i = 0; i < 44; i++) {
+        var s = i / 43, a = S * (0.10 + 0.34 * s) * (big ? 1.06 : 0.92), d = S * (0.30 + 0.18 * s) * (big ? 1.04 : 0.94);
+        lobe(ctx, cx + d * Math.cos(dir), cy + d * Math.sin(dir), a, dir + Math.PI / 4);
+      }
+    }
+  }
+  function draw(force) {
+    if (!cv || !document.body) return;
+    var on = enabled();
+    cv.style.display = on ? 'block' : 'none';
+    if (!on) { last = ''; return; }
+    // The canvas carries the page colour (CSS var(--bg)) and sits on its own layer, so a theme change repaints
+    // the whole screen at once. Clear any colour an older version put on the page itself.
+    try { if (document.documentElement.style.backgroundColor) document.documentElement.style.backgroundColor = ''; } catch (e) {}
+    var W = window.innerWidth, H = Math.max(window.innerHeight, Math.round(cv.getBoundingClientRect().height) || 0), dark = isDark(), key = W + 'x' + H + (dark ? 'd' : 'l') + (document.documentElement.getAttribute('data-palette') || '');
+    if (key === last && !force) return;
+    last = key;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    ctx.lineWidth = 0.9;
+    // KIRO logo red lines, a little thicker and stronger (softer in dark mode so they don't glare)
+    var sage = document.documentElement.getAttribute('data-palette') === 'sage';
+    ctx.strokeStyle = sage ? (dark ? 'rgba(190,205,170,0.035)' : 'rgba(70,84,60,0.04)') : dark ? 'rgba(239,90,78,0.03)' : 'rgba(184,17,4,0.034)'; // v324: 20% of the old strength, a light shade only
+    // The same rosette in the empty side space, so it shows beside the cards and never behind numbers.
+    // Background pattern removed at the owner's request (1 Dec 2026, evening): plain page colour only.
+    if (false) { if (W >= 900) { rosette(ctx, 0, H * 0.58, H * 0.62); rosette(ctx, W, H * 0.30, H * 0.52); } else rosette(ctx, W / 2, H * 0.80, W * 0.85); }
+  }
+  var timer = null;
+  function soon(force) { clearTimeout(timer); timer = setTimeout(function () { draw(force); }, 150); }
+  window.KIRO_BG = { update: function (force) { soon(force); } };
+  window.addEventListener('resize', function () { soon(false); if (window.__kiroCartFit) window.__kiroCartFit(); });
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { soon(false); }); } catch (e) {}
+  try { new MutationObserver(function () { soon(false); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-kiro-theme', 'data-theme', 'class', 'data-size', 'data-palette'] }); new MutationObserver(function () { soon(false); }).observe(document.body, { attributes: true, attributeFilter: ['class'] }); } catch (e) {}
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { soon(true); }); else soon(true);
+  setTimeout(function () { soon(false); }, 1200);
+})();
+</script>
+
+<script>
+/* Lock zoom (v278). The viewer page may add its own viewport tag, so every one is set the same.
+   iOS ignores some of these, so pinch zoom is also blocked directly. Double-tap zoom is off through CSS touch-action, which never swallows a quick second tap on + buttons. */
+(function () {
+  var V = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  function fix() {
+    var m = document.querySelectorAll('meta[name="viewport"]');
+    if (!m.length) { var n = document.createElement('meta'); n.name = 'viewport'; n.content = V; document.head.appendChild(n); }
+    for (var i = 0; i < m.length; i++) if (m[i].content !== V) m[i].content = V;
+  }
+  fix(); document.addEventListener('DOMContentLoaded', fix);
+  var stop = function (e) { e.preventDefault(); };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
+  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+})();
+</script>
+
+<script>
+/* Keeps the expense amount centred: the box grows with what is typed (owner request 1 Dec 2026). */
+(function () {
+  function fit(el) { var n = Math.max(1, (el.value || '').length); el.style.width = (n * 0.66 + 0.9) + 'em'; }
+  document.addEventListener('input', function (e) { if (e.target && e.target.id === 'exp-amt') fit(e.target); }, true);
+  new MutationObserver(function () { var el = document.getElementById('exp-amt'); if (el && !el.dataset.fit) { el.dataset.fit = '1'; fit(el); } }).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+<script>
+/* Smooth slide-open lists for the Ledger choices in Add an expense (owner request 2 Dec 2026).
+   The real <select> stays in the form (hidden) and is what gets saved; this list just sets it. */
+(function () {
+  var SVG = function (d, w) { return '<svg width="' + (w || 18) + '" height="' + (w || 18) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
+  var TAG = SVG('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>');
+  var CH = SVG('<path d="M6 9l6 6 6-6"/>', 18), TICK = SVG('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18);
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function build(sel) {
+    if (sel.dataset.kdd) return; sel.dataset.kdd = '1';
+    sel.classList.add('kdd-native'); sel.tabIndex = -1;
+    var box = document.createElement('div'); box.className = 'kdd';
+    var listId = sel.id + '-list';
+    box.innerHTML = '<button type="button" class="kdd-btn" aria-haspopup="listbox" aria-expanded="false" aria-controls="' + listId + '"><span class="kdd-ic">' + TAG + '</span><span class="kdd-t"></span><span class="kdd-ch">' + CH + '</span></button>' +
+      '<div class="kdd-list"><div class="kdd-in" id="' + listId + '" role="listbox"></div></div>';
+    sel.parentNode.insertBefore(box, sel.nextSibling);
+    var btn = box.querySelector('.kdd-btn'), inner = box.querySelector('.kdd-in');
+    function paint() {
+      var html = '';
+      [].forEach.call(sel.children, function (n) {
+        if (n.tagName === 'OPTGROUP') { html += '<div class="kdd-g">' + esc(n.label) + '</div>'; [].forEach.call(n.children, function (o) { html += opt(o); }); }
+        else html += opt(n);
+      });
+      inner.innerHTML = html;
+      var cur = sel.options[sel.selectedIndex]; box.querySelector('.kdd-t').textContent = cur ? cur.text : '';
+    }
+    function opt(o) {
+      var on = o.selected, add = o.value === '__new';
+      return '<button type="button" role="option" aria-selected="' + on + '" class="kdd-o' + (on ? ' on' : '') + (add ? ' kdd-add' : '') + '" data-v="' + esc(o.value) + '"><span>' + esc(o.text) + '</span><span class="kdd-tick">' + TICK + '</span></button>';
+    }
+    function open(v) { box.classList.toggle('open', v); btn.setAttribute('aria-expanded', v ? 'true' : 'false'); if (v) { var on = inner.querySelector('.kdd-o.on'); if (on) setTimeout(function () { on.scrollIntoView({ block: 'nearest' }); }, 120); } }
+    btn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); document.querySelectorAll('.kdd.open').forEach(function (k) { if (k !== box) k.classList.remove('open'); }); open(!box.classList.contains('open')); });
+    inner.addEventListener('click', function (e) {
+      var b = e.target.closest('.kdd-o'); if (!b) return; e.preventDefault(); e.stopPropagation();
+      sel.value = b.getAttribute('data-v');
+      sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+      paint(); open(false);
+      if (sel.value === '__new') { var n = document.getElementById('exp-newcat'); if (n) setTimeout(function () { n.focus(); }, 60); }
+    });
+    paint();
+  }
+  document.addEventListener('click', function (e) { if (!e.target.closest('.kdd')) document.querySelectorAll('.kdd.open').forEach(function (k) { k.classList.remove('open'); k.querySelector('.kdd-btn').setAttribute('aria-expanded', 'false'); }); });
+  function scan() { document.querySelectorAll('.exp-modern #exp-cat, .exp-modern #exp-for, .kx #kd-section').forEach(build); }
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+})();
+</script>
+
+<script>
+/* Business type as icon tiles instead of a plain list (owner request 2 Dec 2026).
+   The real <select> stays in the form (hidden) and is what gets saved; a tap on a tile just sets it. */
+(function () {
+  var P = {
+    'Restaurant': ['#ef4444', '<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2.2 0-3.5 2.5-3.5 6v4H17"/>'],
+    'Café': ['#b45309', '<path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9z"/><path d="M16 11h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8 3c-.8 1 .8 2 0 3M12 3c-.8 1 .8 2 0 3"/>'],
+    'Bakery or sweet shop': ['#ec4899', '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7"/><path d="M5 16c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 5 0"/><path d="M12 12V8M12 5.5v.01"/>'],
+    'Cloud kitchen': ['#8b5cf6', '<path d="M6 13.9A4 4 0 0 1 7.5 6a5 5 0 0 1 9 0A4 4 0 0 1 18 13.9V20H6z"/><path d="M6 17h12"/>'],
+    'Quick service or food court': ['#f59e0b', '<path d="M4 10a8 5 0 0 1 16 0z"/><path d="M3.5 13.5h17"/><path d="M4.5 17h15a2.5 2.5 0 0 1-2.5 3H7a2.5 2.5 0 0 1-2.5-3z"/>'],
+    'Bar or pub': ['#0ea5e9', '<path d="M6 4h9v15a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4z"/><path d="M15 8h2a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M6 8h9"/>'],
+    'Juice or tea shop': ['#16a34a', '<path d="M6 8h12l-1.5 12a1.5 1.5 0 0 1-1.5 1.3H9a1.5 1.5 0 0 1-1.5-1.3z"/><path d="M12 8l2-5h3"/><path d="M7 12h10"/>'],
+    'Other': ['#64748b', '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.5V20h14v-8.5"/><path d="M10 20v-5h4v5"/>']
+  };
+  var TICK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function build(sel) {
+    if (sel.dataset.btg) return; sel.dataset.btg = '1';
+    sel.classList.add('btg-native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+    var box = document.createElement('div'); box.className = 'btg'; box.setAttribute('role', 'radiogroup');
+    var lab = document.querySelector('label[for="' + sel.id + '"]'); if (lab) { if (!lab.id) lab.id = sel.id + '-lbl'; box.setAttribute('aria-labelledby', lab.id); }
+    sel.parentNode.insertBefore(box, sel.nextSibling);
+    function paint() {
+      box.innerHTML = [].filter.call(sel.options, function (o) { return o.value; }).map(function (o) {
+        var p = P[o.value] || P.Other, on = o.selected;
+        return '<button type="button" role="radio" aria-checked="' + on + '" class="btg-o' + (on ? ' on' : '') + '" data-v="' + esc(o.value) + '" style="--c:' + p[0] + '">' +
+          '<span class="btg-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p[1] + '</svg></span>' +
+          '<span class="btg-t">' + esc(o.text) + '</span><span class="btg-tick">' + TICK + '</span></button>';
+      }).join('');
+    }
+    box.addEventListener('click', function (e) {
+      var b = e.target.closest('.btg-o'); if (!b) return; e.preventDefault(); e.stopPropagation();
+      sel.value = b.getAttribute('data-v');
+      sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true }));
+      paint(); var n = box.querySelector('.btg-o.on'); if (n) n.focus();
+    });
+    paint();
+  }
+  function scan() { document.querySelectorAll('#setup-type, #sh-category').forEach(build); }
+  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true });
+  scan();
+})();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Offline cache for KIRO POS: the app opens even when the internet is down.
 // Network first (so updates arrive as soon as they are online), cached copy when offline.
-var CACHE = 'kiro-pos-v1';
+var CACHE = 'kiro-pos-v2'; // v2.0.0: new cache name so phones drop the old app
 var SHELL = ['./', './index.html'];
 
 self.addEventListener('install', function (e) {
