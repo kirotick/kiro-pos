@@ -1855,7 +1855,7 @@
     var txItem = function (i) {
       // WhatsApp-style row (owner sample, 6 Dec 2026): a plain line icon, the name, and an arrow. The one-line
       // help text is kept for search and screen readers only.
-      return '<button class="mg-item mg-trow' + (key(i) === 'resetAsk' ? ' mg-danger' : '') + '" data-act="' + i.act + '" data-arg="' + i.arg + '" aria-label="' + esc(title(i)) + ': ' + esc(i.sub) + '" data-q="' + esc((title(i) + ' ' + String(i.sub).replace(/<[^>]*>/g, '')).toLowerCase()) + '">' +
+      return '<button class="mg-item mg-trow' + (key(i) === 'resetAsk' ? ' mg-danger' : '') + '" data-act="' + i.act + '" data-arg="' + i.arg + '" aria-label="' + esc(title(i)) + ': ' + esc(i.sub) + '" data-q="' + esc((title(i) + ' ' + String(i.sub).replace(/<[^>]*>/g, '').replace(/[<>]/g, '')).toLowerCase()) + '">' +
         '<span class="mg-li" aria-hidden="true">' + ic(i.icon, 24, 1.7) + '</span><span class="mg-tx"><span class="mg-l">' + title(i) + '</span></span>' + (rowVal(i) ? '<span class="mg-val">' + esc(rowVal(i)) + '</span>' : '') + '<span class="mg-go" aria-hidden="true">' + ic('chevron', 18, 2.2) + '</span></button>';
     };
     // A short value on the right of some rows, like "English" next to Language in the owner's sample.

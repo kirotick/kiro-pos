@@ -96,7 +96,7 @@
           pgH.className = 'pgt-h'; pgH.parentNode.insertBefore(pgW, pgH); pgW.appendChild(pgH);
           var pgDl = UI.screen === 'history' && appEl.querySelector('.hx-dl[data-act]');
           if (pgDl) {
-            pgW.insertAdjacentHTML('beforeend', '<button type="button" class="pgt-btn" data-act="' + pgDl.getAttribute('data-act') + '">' + ic('download', 19, 2.2) + '<span>Statements</span></button>');
+            pgW.insertAdjacentHTML('beforeend', '<button type="button" class="pgt-btn" data-act="' + esc(pgDl.getAttribute('data-act')) + '">' + ic('download', 19, 2.2) + '<span>Statements</span></button>');
             pgDl.parentNode.removeChild(pgDl);
           }
           pgH.parentNode.parentNode.classList.add('has-pgt');
