@@ -14,8 +14,16 @@ Major version: the screens and many workflows changed, so browser tests written 
 - Plans: Basic ₹9,999, Pro ₹24,999 (one location), Custom ₹24,999 + ₹7,999 per extra outlet (device-side only).
 - Code: app now built from `source/src/` parts; about 720 lines of unreachable code removed (old PC dashboard and others).
 - Service worker cache renamed `kiro-pos-v2` so phones load the new app.
-- **Not carried over from v1.1.0 (owner decision needed):** the required UPI reference (UTR) and the
-  "UPI (confirmed by cashier, not verified)" label (G-01 interim). The artifact line of the app was built without it.
+- UPI (G-01 interim, owner decision 15 Dec 2026, carried over from v1.1.0): a UPI reference (UTR, 6 to 30 letters or
+  numbers) is required before "Payment received", in the UPI tab and for UPI in split payments, and is also checked where
+  the payment is saved. Every UPI payment is saved with `verified: false`, `confirmedBy: "cashier"` and shown as
+  "UPI (confirmed by cashier, not verified)" on the collect screen, paid screen, bill details and printed bill (with the
+  reference). Close day: "UPI to check with your bank" card, also on the printed day report and in the activity log.
+- Accessibility: pinch zoom is allowed again (the page no longer sets maximum-scale=1 / user-scalable=no, a critical
+  WCAG finding); double-tap zoom on buttons is still prevented with touch-action: manipulation.
+- Fix: adding a UPI ID on the collect screen now also switches the UPI button on, so it stays after choosing cash.
+- Two HTML strings escaped (CodeQL).
+- Not in v2.0.0: links to the website and the KIRO LUX shop from the app (owner to decide).
 
 ## v1.1.0 (2026-11-05)
 - UPI payments (G-01, interim): a UPI reference (UTR) is now required before "Payment received", in the UPI tab and in split payments. 6 to 30 letters or numbers.

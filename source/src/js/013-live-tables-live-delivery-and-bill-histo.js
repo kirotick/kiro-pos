@@ -360,7 +360,7 @@
         '<button type="button" class="btn btn-outline cb-btn" data-act="editBillDisc" data-arg="' + o.id + '">' + ic('percent', 18, 2) + 'Discount</button>' +
         '<button type="button" class="btn btn-outline cb-btn" data-act="editBillTax" data-arg="' + o.id + '">' + ic('receipt', 18, 2) + 'GST</button></div></div>' : '') +
       collectItems(o, bill) +
-      (o.payments.length ? '<div class="card"><span class="t1">Paid so far</span>' + o.payments.map(function (p) { return '<div class="sumrow"><span>' + METHOD_LABEL[p.method] + ', ' + fmtTime(p.at) + '</span><span>' + money(p.amountPaise) + '</span></div>'; }).join('') + '</div>' : '') +
+      (o.payments.length ? '<div class="card"><span class="t1">Paid so far</span>' + o.payments.map(function (p) { return '<div class="sumrow"><span>' + (p.method === 'upi' ? UPI_UNVERIFIED + (p.ref ? ' · ' + esc(p.ref) : '') : METHOD_LABEL[p.method]) + ', ' + fmtTime(p.at) + '</span><span>' + money(p.amountPaise) + '</span></div>'; }).join('') + '</div>' : '') +
       '</div></div>';
   };
   // The bill's items on Collect payment, token-wise (owner request 7 Dec 2026), plus Cancel bill for the cashier
@@ -407,8 +407,8 @@
       '<span class="t1" style="font-size:17px">Scan with any UPI app to pay ' + money(due) + '</span>' +
       '<span class="t2" style="max-width:300px">The money goes straight to ' + esc(pay.payeeName || S.settings.shop.name) + '’s bank account (' + esc(pay.upiId) + ').</span>' +
       '<div class="statusrow"><span class="aic info" aria-hidden="true">' + ic('refresh', 20, 2) + '</span><span class="grow" style="text-align:left"><span class="t1">Check your UPI app or sound box</span>' +
-      '<span class="t2">Tap Payment received when the money shows.</span></span></div>' +
-      '<div style="align-self:stretch;text-align:left">' + field('upi-ref', 'UPI reference (optional)', '<input class="input" id="upi-ref" maxlength="30" inputmode="numeric" autocomplete="off">') + '</div>' +
+      '<span class="t2">When the money shows, type its UPI reference and tap Payment received. KIRO cannot check UPI payments itself.</span></span></div>' +
+      '<div style="align-self:stretch;text-align:left">' + field('upi-ref', 'UPI reference (UTR), needed', '<input class="input" id="upi-ref" maxlength="30" inputmode="numeric" autocomplete="off" required aria-required="true">') + '</div>' +
       '<button class="btn btn-primary block" data-act="payUpi">' + ic('check', 20, 2.2) + 'Payment received</button></div>';
   }
   function cashPanel(due) {
@@ -433,6 +433,7 @@
       '<p class="t2" style="margin:0">Take part of the bill one way, the rest another way. ' + money(due) + ' is still due.</p>' +
       field('split-amt', 'Amount for this part', '<div class="prefix"><span class="pre" aria-hidden="true">' + esc(CURSYM()) + '</span><input class="input" id="split-amt" data-in="splitInput" inputmode="decimal" autocomplete="off" value="' + (amt != null ? E.paiseToDecimal(amt) : '') + '" placeholder="' + E.paiseToDecimal(due) + '"></div>') +
       (pay.upiId && amt ? '<div style="display:flex;justify-content:center"><div class="qrbox">' + qrSvg(E.upiLink({ vpa: pay.upiId, name: pay.payeeName || S.settings.shop.name, amountPaise: amt, note: whereOf(o) }), 180) + '</div></div>' : '') +
+      field('split-ref', 'UPI reference (UTR), needed for UPI', '<input class="input" id="split-ref" maxlength="30" inputmode="numeric" autocomplete="off">') +
       '<div class="btnrow"><button class="btn btn-outline flex1" data-act="splitPay" data-arg="upi">UPI</button><button class="btn btn-outline flex1" data-act="splitPay" data-arg="cash">Cash</button><button class="btn btn-outline flex1" data-act="splitPay" data-arg="card">Card</button></div>' +
       '</div>'; // how-to tip removed (owner request 1 Dec 2026)
   }
@@ -443,7 +444,7 @@
     setTop('brand');
     var b = o.snapshot;
     var last = o.payments[o.payments.length - 1];
-    var methods = o.payments.map(function (p) { return METHOD_LABEL[p.method]; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' and ');
+    var methods = o.payments.map(function (p) { return payLabel(p); }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(' and ');
     var change = o.payments.reduce(function (s, p) { return s + (p.changePaise || 0); }, 0);
     var lines = liveLines(o);
     return '<div class="screen">' + banner() +
@@ -1717,6 +1718,7 @@
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Close day</h1></div>' +
       '<div class="content"><div class="card"><span class="t2">' + fmtDate(nowIso()) + ', ' + esc(S.settings.device.name) + '</span>' +
       [['Bills', String(st.count)], ['Sales', money(st.sales)], ['UPI', money(st.by.upi)], ['Cash', money(st.by.cash)], ['Card', money(st.by.card)], ['Not paid yet', money(st.unpaid)], ['Discounts given', money(st.discounts)], ['Cash expenses', money(st.cashExp)], ['Cash from credit repayments', money(st.repayCash)], ['Voided bills', st.voidCount + ' (' + money(st.voidTotal) + ')']].map(function (r) { return '<div class="sumrow"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>' +
+      upiCheckCard(tk) +
       '<div class="card"><h2 class="h2" style="margin:0">Count your cash</h2>' +
       field('open-cash', 'Cash in the drawer when you opened', '<div class="prefix"><span class="pre" aria-hidden="true">' + esc(CURSYM()) + '</span><input class="input" id="open-cash" data-in="openCash" inputmode="decimal" autocomplete="off" value="' + (UI.openCash ? E.paiseToDecimal(UI.openCash) : '') + '" placeholder="0"></div>') +
       field('counted-cash', 'Cash you counted now', '<div class="prefix"><span class="pre" aria-hidden="true">' + esc(CURSYM()) + '</span><input class="input" id="counted-cash" data-in="countedCash" inputmode="decimal" autocomplete="off" value="' + (counted != null ? E.paiseToDecimal(counted) : '') + '"></div>') +
@@ -1726,6 +1728,21 @@
       (can('reports') ? '<button class="btn btn-soft block" data-act="dayReport">' + ic('send', 20) + 'Send day report on WhatsApp' + (dayReportTo().length ? ' (' + dayReportTo().length + ')' : '') + '</button>' : '') +
       '<p class="hint" style="margin:0">Saving puts these numbers in the activity log and opens the WhatsApp report: bills, expenses, stock expiry and attendance in one PDF. You can keep billing after closing.</p></div></div>';
   };
+  // UPI to check with the bank (G-01): every UPI payment today was confirmed by the cashier only.
+  function upiCheckStats(tk) {
+    var r = { paise: 0, bills: 0, payments: 0, noRef: 0 };
+    S.orders.forEach(function (o) {
+      var hit = false;
+      (o.payments || []).forEach(function (p) { if (p.method === 'upi' && dayKeyOf(p.at) === tk && o.status !== 'void' && o.status !== 'cancelled') { r.paise += p.amountPaise; r.payments++; if (!p.ref) r.noRef++; hit = true; } });
+      if (hit) r.bills++;
+    });
+    return r;
+  }
+  function upiCheckCard(tk) {
+    var u = upiCheckStats(tk);
+    return '<div class="card" id="upi-check"><h2 class="h2" style="margin:0">UPI to check with your bank</h2><p class="t2" style="margin:0">KIRO cannot see your bank account. These UPI payments were confirmed by the cashier only. Match each reference with your bank or UPI app statement.</p>' +
+      [['UPI, not verified', money(u.paise)], ['Bills with UPI', String(u.bills)], ['UPI payments', String(u.payments)], ['UPI payments with no reference', String(u.noRef)]].map(function (r) { return '<div class="sumrow"><span>' + r[0] + '</span><span>' + r[1] + '</span></div>'; }).join('') + '</div>';
+  }
   function diffText(diff) {
     if (diff == null) return 'Type the cash you counted to see if it matches.';
     if (diff === 0) return 'Cash matches exactly.';

@@ -276,7 +276,7 @@
       (o.status === 'cancelled' ? '<p class="err" style="margin:0">Cancelled. Reason: ' + esc(o.voidReason) + '</p>' : '') +
       '<div class="sums">' + lines.map(function (l, i) { return '<div class="sumrow"><span>' + esc(lineTitle(l)) + (l.unit === 'kg' ? ', ' + E.qtyLabel(l) : l.qty > 1 ? ' × ' + l.qty : '') + '</span><span>' + money(b.lines[i] ? b.lines[i].gross : 0) + '</span></div>'; }).join('') + '</div>' +
       '<div class="dash"></div>' + sumsHtml(b) + cxDetailHtml(o) +
-      (o.payments.length ? '<div class="sums"><span class="t1">Payments</span>' + o.payments.map(function (p) { return '<div class="sumrow muted"><span>' + METHOD_LABEL[p.method] + ', ' + fmtTime(p.at) + (p.ref ? ', ref ' + esc(p.ref) : '') + '</span><span>' + money(p.amountPaise) + '</span></div>'; }).join('') + '</div>' : '') +
+      (o.payments.length ? '<div class="sums"><span class="t1">Payments</span>' + o.payments.map(function (p) { return '<div class="sumrow muted"><span>' + payLabel(p) + (p.method === 'upi' ? ' · ' + (p.ref ? esc(p.ref) : 'no reference') : '') + ', ' + fmtTime(p.at) + (p.ref ? ', ref ' + esc(p.ref) : '') + '</span><span>' + money(p.amountPaise) + '</span></div>'; }).join('') + '</div>' : '') +
       (acts.length ? '<div class="btnrow">' + acts.join('') + '</div>' : '') + slipsHtml +
       (o.invoiceNo ? '<button class="btn btn-soft block btn-sm" data-act="shareBill" data-arg="' + o.id + '">' + ic('send', 18) + 'Send on WhatsApp</button>' : '') +
       ((o.status === 'billed' || o.status === 'paid') ? '<button class="link danger" style="align-self:center" data-act="voidAsk" data-arg="' + o.id + '">Void this bill</button>' : '') };

@@ -586,9 +586,10 @@ document.addEventListener('click', function (ev) {
   }
   ACT.payUpi = function () {
     var o = curOrder();
-    var ref = (document.getElementById('upi-ref') || {}).value || '';
+    var ref = ((document.getElementById('upi-ref') || {}).value || '').trim();
+    if (upiRefError(ref)) { showErr('upi-ref', upiRefError(ref)); return; }
     var due = E.paymentState(billOf(o).total, o.payments).due;
-    payThen(o, recordPayment(o, 'upi', due, { ref: ref.trim().slice(0, 30) }));
+    payThen(o, recordPayment(o, 'upi', due, { ref: ref.slice(0, 30) }));
   };
   ACT.payCard = function () {
     var o = curOrder();
@@ -617,8 +618,10 @@ document.addEventListener('click', function (ev) {
     var a = raw.trim() === '' ? due : E.parseRupees(raw);
     if (a == null || a <= 0) { showErr('split-amt', 'Type the amount for this part.'); return; }
     if (a > due) { showErr('split-amt', 'Only ' + money(due) + ' is due.'); return; }
+    var sref = ((document.getElementById('split-ref') || {}).value || '').trim();
+    if (el.dataset.arg === 'upi' && upiRefError(sref)) { showErr('split-ref', upiRefError(sref)); return; }
     UI.splitAmount = null;
-    payThen(o, recordPayment(o, el.dataset.arg, a));
+    payThen(o, recordPayment(o, el.dataset.arg, a, el.dataset.arg === 'upi' ? { ref: sref.slice(0, 30) } : {}));
   };
   ACT.closeZero = function () {
     var o = curOrder();
@@ -1313,7 +1316,7 @@ document.addEventListener('click', function (ev) {
   ACT.printDay = function () {
     var st = dayStats(todayKey());
     var h = '<div class="r-center r-big">' + esc(S.settings.shop.name) + '</div><div class="r-center">Day report, ' + fmtDate(nowIso()) + '</div><div class="r-center">' + esc(S.settings.device.name) + '</div><div class="r-hr"></div>' +
-      rRow('Bills', String(st.count)) + rRow('Sales', money(st.sales)) + rRow('UPI', money(st.by.upi)) + rRow('Cash', money(st.by.cash)) + rRow('Card', money(st.by.card)) + rRow('Not paid', money(st.unpaid)) + rRow('Discounts', money(st.discounts)) + rRow('Voided', st.voidCount + ' / ' + money(st.voidTotal)) +
+      rRow('Bills', String(st.count)) + rRow('Sales', money(st.sales)) + rRow('UPI', money(st.by.upi)) + rRow('Cash', money(st.by.cash)) + rRow('Card', money(st.by.card)) + rRow('Not paid', money(st.unpaid)) + (function () { var u = upiCheckStats(todayKey()); return '<div class="r-hr"></div>' + rRow('UPI not verified', money(u.paise)) + rRow('UPI payments', String(u.payments)) + rRow('UPI with no reference', String(u.noRef)); })() + rRow('Discounts', money(st.discounts)) + rRow('Voided', st.voidCount + ' / ' + money(st.voidTotal)) +
       '<div class="r-hr"></div>' + rRow('Taxable value', money(st.taxable)) + Object.keys(st.taxRows).map(function (k) { return rRow(esc(k), money(st.taxRows[k])); }).join('');
     printHtml(h);
   };
@@ -1321,7 +1324,7 @@ document.addEventListener('click', function (ev) {
     var st = dayStats(todayKey());
     var expected = (UI.openCash || 0) + st.by.cash + st.repayCash - st.cashExp;
     var d = UI.countedCash == null ? 'not counted' : (UI.countedCash - expected === 0 ? 'matched' : (UI.countedCash - expected > 0 ? 'over by ' : 'short by ') + money(Math.abs(UI.countedCash - expected)));
-    persist([auditOp('Day closed', st.count + ' bills, sales ' + money(st.sales) + ', cash ' + money(st.by.cash) + ', UPI ' + money(st.by.upi) + ', card ' + money(st.by.card) + '. Cash ' + d + '.')]);
+    persist([auditOp('Day closed', st.count + ' bills, sales ' + money(st.sales) + ', cash ' + money(st.by.cash) + ', UPI ' + money(st.by.upi) + ' (not verified: ' + upiCheckStats(todayKey()).payments + ' payments, ' + upiCheckStats(todayKey()).noRef + ' with no reference), card ' + money(st.by.card) + '. Cash ' + d + '.')]);
     toast('Day close saved in the activity log.');
     if (can('reports')) openSheet('dayReport');
   };

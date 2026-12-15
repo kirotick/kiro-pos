@@ -56,7 +56,8 @@
     var v = form.querySelector('#inline-upi').value.trim();
     if (!E.valid.vpa(v)) return showErr('inline-upi', 'This doesn’t look like a UPI ID. It looks like name@bank.');
     S.settings.pay.upiId = v;
-    persist([kvOp('settings')]);
+    S.settings.pay.methods = Object.assign({}, S.settings.pay.methods, { upi: true }); // the UPI button stays after switching to cash
+    persist([kvOp('settings'), auditOp('Payment methods changed', 'UPI on (added on the collect screen)')]);
     render();
   };
   SUB.upi = function (form) {

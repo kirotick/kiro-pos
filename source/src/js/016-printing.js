@@ -42,7 +42,7 @@
     h += rRow('TOTAL', money(b.total), 'r-big');
     if (o.payments.length) {
       h += '<div class="r-hr"></div>';
-      o.payments.forEach(function (p) { h += rRow('Paid by ' + METHOD_LABEL[p.method], money(p.amountPaise)); if (p.changePaise) h += rRow('Change given', money(p.changePaise)); });
+      o.payments.forEach(function (p) { h += rRow('Paid by ' + payLabel(p), money(p.amountPaise)); if (p.method === 'upi') h += rRow('UPI reference', p.ref ? esc(p.ref) : 'none'); if (p.changePaise) h += rRow('Change given', money(p.changePaise)); });
     }
     h += receiptUpiQr(o, b);
     if (S.settings.print.footer) h += '<div class="r-hr"></div><div class="r-center">' + esc(S.settings.print.footer) + '</div>';

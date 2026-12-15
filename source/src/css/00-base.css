@@ -597,3 +597,5 @@ body { font-size: calc(var(--fs-body) * var(--ui)); }
 @media (min-width: 1100px) and (max-width: 1400px) {
   .ttiles { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
+/* v568: pinch zoom allowed again (WCAG); taps on buttons never double-tap-zoom */
+html { touch-action: manipulation; }
