@@ -1869,10 +1869,12 @@
       kitchenToggle: 'Kitchen', stations: 'Kitchens', scaleSetup: 'Scale', nfc: 'NFC card' };
     // Phones and tablets (owner request 6 Dec 2026): every setting as words, not icons. Each row has the full
     // name, one line saying what it is, and an arrow. Same look as a phone's own Settings app.
+    // Text only, for the search index: drop every tag without a regular expression (CodeQL-safe), then esc() it.
+    var plainText = function (h) { return String(h).split('<').map(function (part, k) { return k ? part.slice(part.indexOf('>') + 1) : part; }).join(''); };
     var txItem = function (i) {
       // WhatsApp-style row (owner sample, 6 Dec 2026): a plain line icon, the name, and an arrow. The one-line
       // help text is kept for search and screen readers only.
-      return '<button class="mg-item mg-trow' + (key(i) === 'resetAsk' ? ' mg-danger' : '') + '" data-act="' + i.act + '" data-arg="' + i.arg + '" aria-label="' + esc(title(i)) + ': ' + esc(i.sub) + '" data-q="' + esc((title(i) + ' ' + String(i.sub).replace(/<[^>]*>/g, '').replace(/[<>]/g, '')).toLowerCase()) + '">' +
+      return '<button class="mg-item mg-trow' + (key(i) === 'resetAsk' ? ' mg-danger' : '') + '" data-act="' + i.act + '" data-arg="' + i.arg + '" aria-label="' + esc(title(i)) + ': ' + esc(i.sub) + '" data-q="' + esc((title(i) + ' ' + plainText(i.sub)).toLowerCase()) + '">' +
         '<span class="mg-li" aria-hidden="true">' + ic(i.icon, 24, 1.7) + '</span><span class="mg-tx"><span class="mg-l">' + title(i) + '</span></span>' + (rowVal(i) ? '<span class="mg-val">' + esc(rowVal(i)) + '</span>' : '') + '<span class="mg-go" aria-hidden="true">' + ic('chevron', 18, 2.2) + '</span></button>';
     };
     // A short value on the right of some rows, like "English" next to Language in the owner's sample.
