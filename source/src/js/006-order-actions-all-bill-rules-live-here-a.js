@@ -104,7 +104,9 @@
     if (!can('collect')) return Promise.reject(new Error('Only a cashier or manager can take payment.'));
     if (method === 'credit' && !custKey(o.customer)) return Promise.reject(new Error('Add the customer’s name or mobile number before recording credit.'));
     if (!(amountPaise > 0)) return Promise.reject(new Error('Enter an amount more than ' + CURSYM() + '0.'));
-    if (method === 'upi' && upiRefError(extra.ref)) return Promise.reject(new Error(upiRefError(extra.ref)));
+    // Razorpay payments were checked by the server with Razorpay itself, so they carry Razorpay's id instead of a UTR.
+    if (extra.gateway && (o.payments || []).some(function (p) { return p.gatewayId === extra.gatewayId; })) return Promise.reject(new Error('This online payment is already on the bill.'));
+    if (method === 'upi' && !extra.gateway && upiRefError(extra.ref)) return Promise.reject(new Error(upiRefError(extra.ref)));
     var before = { status: o.status, invoiceNo: o.invoiceNo, paidAt: o.paidAt, n: o.payments.length };
     var counterBefore = JSON.stringify(S.counters);
     var preview;
@@ -115,7 +117,8 @@
     } catch (e) { return Promise.reject(e); }
     var ops = finalizeOps(o);
     var pay = { id: uid(), by: UI.user ? UI.user.id : null, method: method, amountPaise: amountPaise, at: nowIso(), ref: String(extra.ref || '').trim(), tenderedPaise: extra.tenderedPaise || null, changePaise: extra.changePaise || 0 };
-    if (method === 'upi') { pay.verified = false; pay.confirmedBy = 'cashier'; }
+    if (extra.gateway) { pay.gateway = extra.gateway; pay.gatewayId = extra.gatewayId; pay.gwMethod = extra.gwMethod || ''; pay.gwMode = extra.gwMode || ''; pay.verified = true; pay.confirmedBy = extra.gateway; }
+    else if (method === 'upi') { pay.verified = false; pay.confirmedBy = 'cashier'; }
     o.payments.push(pay);
     var after = E.paymentState(o.snapshot.total, o.payments);
     if (after.due === 0) { o.status = 'paid'; o.paidAt = nowIso(); }

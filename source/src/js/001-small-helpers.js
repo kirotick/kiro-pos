@@ -120,7 +120,7 @@
   // UPI (G-01 interim, owner decision 15 Dec 2026, carried over from kiro-pos v1.1.0): KIRO cannot see the bank, so every
   // UPI payment needs the reference (UTR) the customer's app shows, and is marked as confirmed by the cashier only.
   var UPI_UNVERIFIED = 'UPI (confirmed by cashier, not verified)';
-  function payLabel(p) { return p.method === 'upi' ? UPI_UNVERIFIED : METHOD_LABEL[p.method]; }
+  function payLabel(p) { return p.gateway ? 'Online (Razorpay checked)' : p.method === 'upi' ? UPI_UNVERIFIED : METHOD_LABEL[p.method]; }
   function upiRefError(ref) {
     ref = String(ref || '').trim();
     if (!ref) return 'Type the UPI reference (UTR) shown in your UPI app for this payment.';
