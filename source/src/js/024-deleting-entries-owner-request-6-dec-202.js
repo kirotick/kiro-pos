@@ -2910,7 +2910,7 @@
   // --- NFC tags (Chrome on Android only) ---
   // A tag's serial number is stored only as a hash. Tags can be copied, so treat a tap as a quick check-in, not proof.
   function nfcSupported() { return 'NDEFReader' in window; }
-  function nfcHash(serial) { return hashStaff(S.settings.device.series || 'kiro', 'nfc:' + String(serial).toLowerCase()); }
+  function nfcHash(serial) { return hashStaff(S.settings.device.series || 'kiro', 'nfc:' + String(serial).toLowerCase(), 'card-id'); }
   var NFC = { reader: null, abort: null };
   function nfcStop() { if (NFC.abort) { try { NFC.abort.abort(); } catch (e) {} } NFC.abort = null; NFC.reader = null; UI.nfcMode = null; }
   function nfcStart(onSerial) {
@@ -3038,9 +3038,10 @@
     if (!who) return;
     var pin = form.querySelector('#sp-pin').value;
     var sheet = UI.sheet;
-    hashStaff(who.salt, pin).then(function (h) {
+    hashStaff(who.salt, pin, who.hash).then(function (h) {
       if (UI.sheet !== sheet) return;
       if (h === who.hash) {
+        if (pinIsOld(who.hash)) hashStaff(who.salt, pin).then(function (nh) { who.hash = nh; persist([kvOp('staff')]); });
         UI.tries[who.id] = 0;
         UI.user = { id: who.id, name: who.name, role: who.role };
         // No second splash after signing in (owner request 29 Nov 2026): the dashboard opens straight away and only the total flips in.

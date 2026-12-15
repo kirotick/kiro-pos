@@ -193,7 +193,7 @@
     var pin = LK.pin; LK.pin = '';
     if (Date.now() < LK.waitUntil) { lockPaint(); return; }
     var who = UI.user && staffMode() ? staffById(UI.user.id) : null;
-    Promise.all([hashPin(pin), who && who.hash ? hashStaff(who.salt, pin) : Promise.resolve(null)]).then(function (h) {
+    Promise.all([hashPin(pin, S.settings.pin.hash), who && who.hash ? hashStaff(who.salt, pin, who.hash) : Promise.resolve(null)]).then(function (h) {
       if (h[0] === S.settings.pin.hash || (h[1] && h[1] === who.hash)) return lockOpen();
       LK.tries++;
       if (LK.tries >= 5) { LK.waitUntil = Date.now() + 30000; LK.tries = 0; LK.msg = 'Too many wrong PINs. Wait 30 seconds.'; persist([auditOp('Screen lock: 5 wrong PINs', '')]); setTimeout(lockPaint, 30500); }

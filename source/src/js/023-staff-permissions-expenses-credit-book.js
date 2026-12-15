@@ -97,12 +97,7 @@
     if (UI.user && UI.user.role === 'owner') return ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'member'];
     return ['manager', 'cashier', 'waiter', 'kitchen', 'member'];
   }
-  function hashStaff(salt, pin) {
-    var data = new TextEncoder().encode('kiro-staff:' + salt + ':' + pin);
-    return crypto.subtle.digest('SHA-256', data).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-    });
-  }
+  function hashStaff(salt, pin, stored) { return pinDigest('kiro-staff', salt, pin, stored); }
   function staffById(id) { for (var i = 0; i < S.staff.length; i++) if (S.staff[i].id === id) return S.staff[i]; return null; }
   // Who a credit sale belongs to: mobile number first, otherwise the name.
   function custKey(c) {
