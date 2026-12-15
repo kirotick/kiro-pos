@@ -69,19 +69,17 @@
 </script>
 
 <script>
-/* Lock zoom (v278). The viewer page may add its own viewport tag, so every one is set the same.
-   iOS ignores some of these, so pinch zoom is also blocked directly. Double-tap zoom is off through CSS touch-action, which never swallows a quick second tap on + buttons. */
+/* Viewport (v278, changed 15 Dec 2026): the viewer page may add its own viewport tag, so every one is set the same.
+   Pinch zoom is allowed again (WCAG: zoom must not be disabled; the release checks treat it as critical).
+   Double-tap zoom on buttons stays off through CSS touch-action, which never swallows a quick second tap on + buttons. */
 (function () {
-  var V = 'width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+  var V = 'width=device-width, initial-scale=1, viewport-fit=cover';
   function fix() {
     var m = document.querySelectorAll('meta[name="viewport"]');
     if (!m.length) { var n = document.createElement('meta'); n.name = 'viewport'; n.content = V; document.head.appendChild(n); }
     for (var i = 0; i < m.length; i++) if (m[i].content !== V) m[i].content = V;
   }
   fix(); document.addEventListener('DOMContentLoaded', fix);
-  var stop = function (e) { e.preventDefault(); };
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) { document.addEventListener(t, stop, { passive: false }); });
-  document.addEventListener('touchmove', function (e) { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 })();
 </script>
 

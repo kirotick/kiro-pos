@@ -19,8 +19,9 @@ Major version: the screens and many workflows changed, so browser tests written 
   the payment is saved. Every UPI payment is saved with `verified: false`, `confirmedBy: "cashier"` and shown as
   "UPI (confirmed by cashier, not verified)" on the collect screen, paid screen, bill details and printed bill (with the
   reference). Close day: "UPI to check with your bank" card, also on the printed day report and in the activity log.
-- Accessibility: pinch zoom is allowed again (the page no longer sets maximum-scale=1 / user-scalable=no, a critical
-  WCAG finding); double-tap zoom on buttons is still prevented with touch-action: manipulation.
+- Accessibility: pinch zoom is allowed again. The page no longer sets maximum-scale=1 / user-scalable=no (in the head
+  and in the v278 script that rewrote every viewport tag) and no longer blocks pinch gestures; axe rates a zoom lock as a
+  critical WCAG failure. Double-tap zoom on buttons is still prevented with touch-action: manipulation.
 - Fix: adding a UPI ID on the collect screen now also switches the UPI button on, so it stays after choosing cash.
 - Two HTML strings escaped (CodeQL).
 - Not in v2.0.0: links to the website and the KIRO LUX shop from the app (owner to decide).
