@@ -76,8 +76,12 @@
       document.body.classList.toggle('desk', deskOn);
       // Top-menu pages on iPad / computer: the highlighted top link already names the page, so the page's own big title and back arrow are hidden (owner request 29 Nov 2026).
       document.body.classList.toggle('navpage', deskOn && ['home', 'tables', 'kitchen', 'bills', 'reports', 'accounts', 'msettings', 'more'].indexOf(UI.screen) >= 0);
-      appEl.innerHTML = (deskOn ? deskbarHtml() : '') + fn();
+      // Computers (owner 16 Dec 2026, 10:08 am): the icon rail is on every screen and every screen fills the window.
+      var dbar = deskOn ? deskbarHtml() : '', shell = deskOn && !!dbar && typeof dashOn === 'function' && dashOn();
+      document.body.classList.toggle('kdshell', shell);
+      appEl.innerHTML = dbar + (shell ? '<div class="kd-shell">' + dashRail(dashCounts()) + '<div class="kd-page">' + fn() + '</div></div>' : fn());
       cxNoteDraw();
+      if (shell) kdFitRail();
       document.body.classList.toggle('sidenav', !!appEl.querySelector('header.dside'));
       // Floating Menu button sits just above the bottom action bar on phones, near the bottom of the dishes elsewhere.
       var cdock = appEl.querySelector('.catdock');

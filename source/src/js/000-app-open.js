@@ -20,6 +20,35 @@
   };
   var COUNTRY_ORDER = ['US', 'GB', 'CA', 'AU', 'AE', 'IN', 'ZZ'];
   var COUNTRY_FLAG = { US: '🇺🇸', GB: '🇬🇧', CA: '🇨🇦', AU: '🇦🇺', AE: '🇦🇪', IN: '🇮🇳', ZZ: '🌐' };
+  // Delivery apps by country (owner decision 16 Dec 2026): orders come in through UrbanPiper, which KIRO will set up for
+  // each shop on request. Lists checked on 16 Dec 2026 against UrbanPiper's own pages and docs. Australia is not listed by
+  // UrbanPiper, so it shows "ask us". No app is live until UrbanPiper and the app itself approve the shop.
+  // Letters and colours only: no app logos (each app's brand rules come with its approval).
+  var DELIVERY_APPS = {
+    IN: [['zomato', 'Zomato', 'z', '#CB202D'], ['swiggy', 'Swiggy', 'S', '#C2410C']],
+    AE: [['talabat', 'Talabat', 't', '#E55B13'], ['careem', 'Careem', 'C', '#0F8A4F'], ['deliveroo', 'Deliveroo', 'D', '#00857B'], ['noonfood', 'Noon Food', 'N', '#7A6A00']],
+    GB: [['deliveroo', 'Deliveroo', 'D', '#00857B'], ['justeat', 'Just Eat', 'J', '#C2410C'], ['ubereats', 'Uber Eats', 'U', '#047857']],
+    US: [['doordash', 'DoorDash', 'D', '#C8170A'], ['ubereats', 'Uber Eats', 'U', '#047857']],
+    CA: [['ubereats', 'Uber Eats', 'U', '#047857'], ['doordash', 'DoorDash', 'D', '#C8170A']],
+    AU: [['ubereats', 'Uber Eats', 'U', '#047857'], ['doordash', 'DoorDash', 'D', '#C8170A']],
+    ZZ: []
+  };
+  var APPS_CONFIRMED = { IN: 1, AE: 1, GB: 1, US: 1, CA: 1 };
+  // Ways to take money by scanning or tapping, by country. The shop ticks the ones it wants and KIRO sets them up.
+  var SCAN_PAY = {
+    IN: [['upiqr', 'UPI QR on the bill', 'Any UPI app: PhonePe, Google Pay, Paytm, BHIM'], ['razorpay', 'Razorpay', 'UPI, cards and payment links'], ['cashfree', 'Cashfree', 'UPI, cards and payment links'], ['phonepebiz', 'PhonePe for Business', 'PhonePe QR and card machine'], ['paytmbiz', 'Paytm for Business', 'Paytm QR and card machine']],
+    AE: [['cardtap', 'Card machine (tap or chip)', 'Visa, Mastercard, Apple Pay, Google Pay'], ['stripe', 'Stripe', 'QR code that opens a card payment page'], ['network', 'Network International', 'Card machine from your bank']],
+    GB: [['cardtap', 'Card machine (tap or chip)', 'Visa, Mastercard, Apple Pay, Google Pay'], ['stripe', 'Stripe', 'QR code that opens a card payment page'], ['square', 'Square', 'Card reader and QR payment links']],
+    US: [['cardtap', 'Card machine (tap or chip)', 'Visa, Mastercard, Amex, Apple Pay, Google Pay'], ['stripe', 'Stripe', 'QR code that opens a card payment page'], ['square', 'Square', 'Card reader and QR payment links']],
+    CA: [['cardtap', 'Card machine (tap or chip)', 'Interac, Visa, Mastercard, Apple Pay'], ['stripe', 'Stripe', 'QR code that opens a card payment page'], ['square', 'Square', 'Card reader and QR payment links']],
+    AU: [['cardtap', 'Card machine (tap or chip)', 'EFTPOS, Visa, Mastercard, Apple Pay'], ['stripe', 'Stripe', 'QR code that opens a card payment page'], ['square', 'Square', 'Card reader and QR payment links']],
+    ZZ: [['cardtap', 'Card machine (tap or chip)', 'Cards from your bank'], ['stripe', 'Stripe', 'QR code that opens a card payment page, where Stripe works']]
+  };
+  function deliveryApps() { return (DELIVERY_APPS[ccode()] || []).map(function (a) { return { id: a[0], name: a[1], letter: a[2], color: a[3] }; }); }
+  function deliveryAppIds() { return deliveryApps().map(function (a) { return a.id; }); }
+  function deliveryAppsText() { var n = deliveryApps().map(function (a) { return a.name; }); return n.length ? n.join(', ') : 'delivery apps'; }
+  function appName(id) { var all = [].concat.apply([], Object.keys(DELIVERY_APPS).map(function (k) { return DELIVERY_APPS[k]; })); var a = all.filter(function (x) { return x[0] === id; })[0]; return a ? a[1] : ''; }
+  function appLook(id) { var all = [].concat.apply([], Object.keys(DELIVERY_APPS).map(function (k) { return DELIVERY_APPS[k]; })); var a = all.filter(function (x) { return x[0] === id; })[0]; return a ? [a[1], a[2], a[3]] : null; }
   function ccode() { return (S.settings && S.settings.country) || 'IN'; }
   function ctry() { return COUNTRY[ccode()] || COUNTRY.IN; }
   function isIN() { return ccode() === 'IN'; }

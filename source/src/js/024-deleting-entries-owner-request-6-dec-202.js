@@ -1298,7 +1298,7 @@
   // Amounts are paise (whole numbers). Voided bills post nothing.
   var ACC = {
     cash: ['Cash', 'asset'], upi: ['UPI', 'asset'], card: ['Card', 'asset'], bank: ['Bank', 'asset'],
-    platform: ['Online apps (Swiggy, Zomato)', 'asset'], otherpay: ['Other payments', 'asset'], debtors: ['Customers owe you', 'asset'],
+    platform: ['Online apps (delivery apps)', 'asset'], otherpay: ['Other payments', 'asset'], debtors: ['Customers owe you', 'asset'],
     creditors: ['You owe suppliers', 'liability'], cgst: ['GST collected (CGST)', 'liability'], sgst: ['GST collected (SGST)', 'liability'], igst: ['GST collected (IGST)', 'liability'],
     sales: ['Sales', 'income'], roundoff: ['Round off', 'income'], capital: ['Owner’s own money', 'equity']
   };
@@ -2139,10 +2139,10 @@
   SUB.rptCommission = function (form) {
     if (!need('settings', 'Only the owner or a manager can change this.')) return;
     var o = {}, bad = '';
-    ['zomato', 'swiggy'].forEach(function (k) { var v = form.querySelector('#com-' + k).value.trim(); if (!v) return; var n = Number(v); if (!(n >= 0 && n <= 60)) bad = 'Type a % between 0 and 60.'; else o[k] = Math.round(n * 100); });
+    deliveryAppIds().forEach(function (k) { var el = form.querySelector('#com-' + k); if (!el) return; var v = el.value.trim(); if (!v) return; var n = Number(v); if (!(n >= 0 && n <= 60)) bad = 'Type a % between 0 and 60.'; else o[k] = Math.round(n * 100); });
     if (bad) { var e = document.getElementById('com-err'); if (e) e.textContent = bad; return; }
     S.settings.appCommission = o;
-    persist([kvOp('settings'), auditOp('App commission changed', 'Zomato ' + (o.zomato != null ? o.zomato / 100 + '%' : 'not set') + ', Swiggy ' + (o.swiggy != null ? o.swiggy / 100 + '%' : 'not set'))]);
+    persist([kvOp('settings'), auditOp('App commission changed', deliveryAppIds().map(function (k) { return appName(k) + ' ' + (o[k] != null ? o[k] / 100 + '%' : 'not set'); }).join(', '))]);
     render(); toast('Commission saved.');
   };
   ACT.rlMode = function (el) { UI.rlMode = el.dataset.arg; S.settings.rlMode = UI.rlMode; persist([kvOp('settings')]); render(); };

@@ -233,7 +233,7 @@
     ['Expenses', 0, 1, 1],
     ['Credit book (udhar)', 0, 1, 1],
     ['Reports, PDF, day close', 0, 1, 1],
-    ['Zomato and Swiggy orders', 0, 1, 1],
+    ['Delivery app orders', 0, 1, 1],
     ['Attendance and NFC check-in', 0, 1, 1],
     ['Salaries', 0, 1, 1],
     ['Weighing scale', 0, 1, 1],
@@ -349,7 +349,7 @@
     return '<div class="plan-tbl"><h2 class="pt-h">Compare plans</h2><div class="pt-wrap"><table class="pt"><thead><tr><th scope="col"><span class="sr">Feature</span></th>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div></div>';
   }
   // Custom plan: no price; the KIRO team talks to the business. Number and email are filled in once support is set up.
-  var SUPPORT = { phone: '', email: '' };
+  var SUPPORT = { phone: '+91 99489 66018', email: '' }; // the number on kiro's website (owner, Contact page)
   ACT.planContact = function () { openSheet('planContact'); };
   SHEETS.planContact = function () {
     var ph = SUPPORT.phone.replace(/\D/g, ''), msg = encodeURIComponent('Hi KIRO, I want the Custom plan for ' + ((S.settings && S.settings.shop && S.settings.shop.name) || 'my business') + '.');

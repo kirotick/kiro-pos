@@ -1,0 +1,435 @@
+/* ===== Computer dashboard Home (owner request 15 Dec 2026, 11:40 pm): white cards on soft grey, big money, bar chart,
+   payment ring, live table grid, recent bills. Laptops and desktops with a mouse only; phones and iPads keep the classic Home. ===== */
+html body .kd {
+  --kd-bg: #EEF0F4; --kd-card: #FFFFFF; --kd-ink: #14151A; --kd-mute: #6B6F7B; --kd-line: #E6E8EE; --kd-track: #EEF0F5; --kd-soft: #F5F6F9;
+  --kd-violet: #6C5CE7; --kd-violet-bg: #EEEBFE; --kd-green: #16A34A; --kd-green-bg: #E6F6EC; --kd-blue: #2563EB; --kd-blue-bg: #E8EFFE;
+  --kd-amber: #D97706; --kd-amber-bg: #FDF1E1; --kd-pink: #E0457B; --kd-pink-bg: #FDE8EF; --kd-red: #DC2626; --kd-red-bg: #FDECEC;
+  background: var(--kd-bg); color: var(--kd-ink);
+}
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd {
+  --kd-bg: #0E0F12; --kd-card: #17181C; --kd-ink: #F1F1F3; --kd-mute: #A2A5AE; --kd-line: #2A2C33; --kd-track: #24262D; --kd-soft: #1E2025;
+  --kd-violet: #A99CFF; --kd-violet-bg: rgb(140 124 255 / .16); --kd-green: #4ADE80; --kd-green-bg: rgb(34 197 94 / .15); --kd-blue: #8AB4F8; --kd-blue-bg: rgb(96 140 240 / .16);
+  --kd-amber: #FBBF24; --kd-amber-bg: rgb(245 158 11 / .16); --kd-pink: #F78DB2; --kd-pink-bg: rgb(236 72 153 / .16); --kd-red: #F87171; --kd-red-bg: rgb(239 68 68 / .16);
+}
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd {
+    --kd-bg: #0E0F12; --kd-card: #17181C; --kd-ink: #F1F1F3; --kd-mute: #A2A5AE; --kd-line: #2A2C33; --kd-track: #24262D; --kd-soft: #1E2025;
+    --kd-violet: #A99CFF; --kd-violet-bg: rgb(140 124 255 / .16); --kd-green: #4ADE80; --kd-green-bg: rgb(34 197 94 / .15); --kd-blue: #8AB4F8; --kd-blue-bg: rgb(96 140 240 / .16);
+    --kd-amber: #FBBF24; --kd-amber-bg: rgb(245 158 11 / .16); --kd-pink: #F78DB2; --kd-pink-bg: rgb(236 72 153 / .16); --kd-red: #F87171; --kd-red-bg: rgb(239 68 68 / .16);
+  }
+}
+html body .kd .kd-wrap { max-width: 1480px !important; width: 100% !important; margin: 0 auto !important; padding: 28px 32px 48px !important; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 20px !important; }
+html body .kd .kd-wrap > * { grid-column: 1 / -1 !important; margin: 0 !important; }
+html body .kd .kd-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
+html body .kd .kd-h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.02em; color: var(--kd-ink); }
+html body .kd .kd-date { margin: 4px 0 0; color: var(--kd-mute); font-size: 15px; }
+html body .kd .kd-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 999px; border: 1.5px solid var(--kd-line); background: var(--kd-card); color: var(--kd-ink); font: inherit; font-weight: 700; cursor: pointer; }
+html body .kd .kd-btn:hover { border-color: var(--kd-mute); }
+
+html body .kd .kd-card {
+  display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 22px 24px; border-radius: 24px; border: 1px solid var(--kd-line);
+  background: var(--kd-card); color: var(--kd-ink); box-shadow: 0 1px 2px rgb(16 24 40 / .04), 0 8px 24px rgb(16 24 40 / .05); text-align: left; font: inherit;
+}
+html body .kd button.kd-card { cursor: pointer; transition: transform .15s ease, box-shadow .15s ease; }
+html body .kd button.kd-card:hover { transform: translateY(-2px); box-shadow: 0 2px 4px rgb(16 24 40 / .06), 0 14px 30px rgb(16 24 40 / .09); }
+html body .kd .kd-card:focus-visible, html body .kd .kd-link:focus-visible, html body .kd .kd-tb:focus-visible { outline: 3px solid var(--kd-violet); outline-offset: 3px; }
+html body .kd .kd-title { margin: 0; font-size: 18px; font-weight: 700; color: var(--kd-ink); }
+html body .kd .kd-ch { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+html body .kd .kd-link { border: 0; background: none; padding: 4px 0; color: var(--kd-violet); font: inherit; font-weight: 700; cursor: pointer; }
+html body .kd .kd-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+html body .kd .kd-empty { margin: 6px 0 0; color: var(--kd-mute); }
+
+/* Money: whole rupees big, paise small and faded */
+html body .kd .kd-big { font-size: 38px; line-height: 1.05; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--kd-ink); }
+html body .kd .kd-ps { font-size: .62em; font-weight: 700; color: var(--kd-mute); letter-spacing: 0; }
+
+/* KPI cards */
+html body .kd .kd-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+html body .kd .kd-kpi { gap: 14px; padding-bottom: 0; }
+html body .kd .kd-kh { display: flex; align-items: center; justify-content: space-between; }
+html body .kd .kd-label { font-size: 17px; color: var(--kd-mute); font-weight: 600; }
+html body .kd .kd-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 15px; }
+html body .kd .kd-foot { margin: 4px -24px 0; padding: 14px 24px 18px; border-top: 1px solid var(--kd-line); }
+html body .kd .kd-sub { color: var(--kd-mute); font-size: 14.5px; }
+html body .kd .kd-sub b { color: var(--kd-ink); font-weight: 700; }
+html body .kd .kd-pct { display: inline-flex; align-items: center; gap: 2px; padding: 2px 8px; border-radius: 999px; font-size: 12.5px; font-weight: 800; }
+html body .kd .kd-pct.up { background: var(--kd-green-bg); color: var(--kd-green); }
+html body .kd .kd-pct.down { background: var(--kd-red-bg); color: var(--kd-red); }
+html body .kd .kd-violet { background: var(--kd-violet-bg); color: var(--kd-violet); }
+html body .kd .kd-green { background: var(--kd-green-bg); color: var(--kd-green); }
+html body .kd .kd-blue { background: var(--kd-blue-bg); color: var(--kd-blue); }
+html body .kd .kd-amber { background: var(--kd-amber-bg); color: var(--kd-amber); }
+html body .kd .kd-pink { background: var(--kd-pink-bg); color: var(--kd-pink); }
+
+html body .kd .kd-row { display: grid; gap: 20px; }
+html body .kd .kd-r2 { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+html body .kd .kd-r3 { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+html body .kd .kd-r4 { grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); }
+
+/* Sales by hour */
+html body .kd .kd-legend { display: inline-flex; align-items: center; gap: 6px; color: var(--kd-mute); font-size: 13.5px; }
+html body .kd .kd-legend i { width: 10px; height: 10px; border-radius: 50%; margin-left: 10px; }
+html body .kd .kd-legend i.now { background: var(--kd-violet); } html body .kd .kd-legend i.past { background: var(--kd-track); border: 1px solid var(--kd-line); }
+html body .kd .kd-chart { position: relative; height: 230px; margin-top: 8px; }
+html body .kd .kd-grid { position: absolute; inset: 0 0 26px 0; display: flex; flex-direction: column; justify-content: space-between; }
+html body .kd .kd-gl { position: relative; border-top: 1px dashed var(--kd-line); height: 0; }
+html body .kd .kd-gl i { position: absolute; left: 0; top: -9px; padding-right: 6px; background: var(--kd-card); color: var(--kd-mute); font-size: 11.5px; font-style: normal; }
+html body .kd .kd-bars { position: absolute; inset: 0 0 0 54px; display: flex; align-items: stretch; gap: 6px; margin: 0; padding: 0; list-style: none; }
+html body .kd .kd-bar { position: relative; flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 26px; }
+html body .kd .kd-col { position: relative; display: block; width: 100%; border-radius: 10px; min-height: 0;
+  background: repeating-linear-gradient(135deg, var(--kd-track) 0 6px, var(--kd-soft) 6px 12px); border: 1px solid var(--kd-line); }
+html body .kd .kd-bar.now .kd-col { background: linear-gradient(180deg, var(--kd-violet), color-mix(in srgb, var(--kd-violet) 78%, #000)); border-color: transparent; }
+html body .kd .kd-x { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); color: var(--kd-mute); font-size: 11.5px; white-space: nowrap; }
+html body .kd .kd-tip { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 4px 9px; border-radius: 8px; background: var(--kd-violet); color: #FFFFFF; font-size: 12.5px; font-weight: 700; white-space: nowrap; }
+html body .kd .kd-tip::after { content: ""; position: absolute; left: 50%; top: 100%; margin-left: -5px; border: 5px solid transparent; border-top-color: var(--kd-violet); }
+
+/* Payment ring */
+html body .kd .kd-pay { align-items: stretch; }
+html body .kd .kd-ring { position: relative; width: 210px; height: 210px; margin: 6px auto; }
+html body .kd .kd-ring svg { width: 100%; height: 100%; }
+html body .kd .kd-rc { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+html body .kd .kd-rc b { font-size: 34px; font-weight: 800; letter-spacing: -.02em; }
+html body .kd .kd-rc span { color: var(--kd-mute); font-size: 13.5px; }
+html body .kd .kd-leg { display: grid; gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; }
+html body .kd .kd-leg li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 10px; font-size: 15px; }
+html body .kd .kd-leg i { width: 14px; height: 14px; border-radius: 4px; }
+html body .kd .kd-leg b { font-variant-numeric: tabular-nums; }
+
+/* Tables right now */
+html body .kd .kd-tgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 10px; margin: 6px 0 0; padding: 0; list-style: none; }
+html body .kd .kd-tb { width: 100%; height: 50px; border-radius: 12px; border: 1px solid var(--kd-line); background: var(--kd-soft); color: var(--kd-ink); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 6px; }
+html body .kd .kd-tb.eat { background: var(--kd-green); border-color: var(--kd-green); color: #FFFFFF; }
+html body .kd .kd-tb.bill { background: var(--kd-red); border-color: var(--kd-red); color: #FFFFFF; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd .kd-tb.eat, html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd .kd-tb.bill { color: #0E0F12; }
+html body .kd .kd-tb:hover { filter: brightness(.96); }
+html body .kd .kd-tkey { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 6px 0 0; padding: 10px 14px; border-radius: 999px; background: var(--kd-soft); list-style: none; align-self: flex-start; font-size: 14px; color: var(--kd-mute); }
+html body .kd .kd-tkey li { display: inline-flex; align-items: center; gap: 6px; }
+html body .kd .kd-tkey b { color: var(--kd-ink); }
+html body .kd .kd-tkey i { width: 10px; height: 10px; border-radius: 3px; background: var(--kd-soft); border: 1px solid var(--kd-line); }
+html body .kd .kd-tkey i.eat { background: var(--kd-green); border-color: var(--kd-green); } html body .kd .kd-tkey i.bill { background: var(--kd-red); border-color: var(--kd-red); }
+
+/* Last 7 days: soft gradient card with a line */
+html body .kd .kd-grad { background: linear-gradient(135deg, color-mix(in srgb, var(--kd-pink-bg) 90%, var(--kd-card)) 0%, color-mix(in srgb, var(--kd-violet-bg) 90%, var(--kd-card)) 60%, color-mix(in srgb, var(--kd-blue-bg) 90%, var(--kd-card)) 100%); }
+html body .kd .kd-spark { width: 100%; height: 120px; margin-top: auto; overflow: visible; }
+html body .kd .kd-spark .a { fill: color-mix(in srgb, var(--kd-violet) 18%, transparent); }
+html body .kd .kd-spark .l { fill: none; stroke: var(--kd-violet); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+html body .kd .kd-spark circle { fill: var(--kd-card); stroke: var(--kd-violet); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
+html body .kd .kd-spark circle.today { fill: var(--kd-violet); }
+html body .kd .kd-days { display: flex; justify-content: space-between; color: var(--kd-mute); font-size: 12.5px; }
+
+/* Recent bills table */
+html body .kd .kd-tw { overflow-x: auto; border: 1px solid var(--kd-line); border-radius: 16px; }
+html body .kd .kd-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+html body .kd .kd-table th { padding: 12px 16px; background: var(--kd-soft); color: var(--kd-mute); font-weight: 600; text-align: left; white-space: nowrap; }
+html body .kd .kd-table td { padding: 12px 16px; border-top: 1px solid var(--kd-line); white-space: nowrap; }
+html body .kd .kd-table .tnum { text-align: right; font-variant-numeric: tabular-nums; }
+html body .kd .kd-table tbody tr { cursor: pointer; }
+html body .kd .kd-table tbody tr:hover { background: var(--kd-soft); }
+
+/* Best sellers: one coloured bar per dish */
+html body .kd .kd-blist { display: grid; gap: 14px; margin: 4px 0 0; padding: 0; list-style: none; }
+html body .kd .kd-blist li { display: grid; grid-template-columns: minmax(0, 1fr) 2fr auto; align-items: center; gap: 12px; font-size: 14.5px; }
+html body .kd .kd-bn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .kd .kd-bt { height: 14px; border-radius: 999px; background: var(--kd-track); overflow: hidden; }
+html body .kd .kd-bf { display: block; height: 100%; border-radius: 999px; background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / .28) 0 5px, transparent 5px 10px) !important; }
+html body .kd .kd-bf.kd-violet { background-color: var(--kd-violet); } html body .kd .kd-bf.kd-green { background-color: var(--kd-green); }
+html body .kd .kd-bf.kd-blue { background-color: var(--kd-blue); } html body .kd .kd-bf.kd-amber { background-color: var(--kd-amber); } html body .kd .kd-bf.kd-pink { background-color: var(--kd-pink); }
+
+/* Shortcuts keep the app's own tiles, in a wide row */
+html body .kd .kd-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+
+@media (max-width: 1320px) {
+  html body .kd .kd-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html body .kd .kd-r2, html body .kd .kd-r3, html body .kd .kd-r4 { grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); }
+}
+@media (prefers-reduced-motion: reduce) { html body .kd button.kd-card { transition: none; } html body .kd button.kd-card:hover { transform: none; } }
+
+/* Desktop feel: a left side panel (New bill + the owner's shortcuts, in the owner's order) beside the cards */
+html body .kd .kd-layout { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 24px; align-items: start; }
+html body .kd .kd-main { display: grid; gap: 20px; min-width: 0; }
+html body .kd .kd-side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; border-radius: 20px; border: 1px solid var(--kd-line); background: var(--kd-card); box-shadow: 0 1px 2px rgb(16 24 40 / .04); }
+html body .kd .kd-new { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; margin-bottom: 8px; border: 0; border-radius: 14px; background: #B81104; color: #FFFFFF; font: inherit; font-weight: 800; font-size: 16px; cursor: pointer; }
+html body .kd .kd-new:hover { background: #9E0E03; }
+html body .kd .kd-new:focus-visible, html body .kd .kd-nav:focus-visible { outline: 3px solid var(--kd-violet); outline-offset: 2px; }
+html body .kd .kd-sh { margin: 6px 10px 4px; color: var(--kd-mute); font-size: 12.5px; font-weight: 700; }
+html body .kd .kd-navs { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+html body .kd .kd-nav { position: relative; display: flex; align-items: center; gap: 12px; width: 100%; height: 42px; padding: 0 10px; border: 0; border-radius: 11px; background: transparent; color: var(--kd-ink); font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+html body .kd .kd-nav:hover { background: var(--kd-soft); }
+html body .kd .kd-nic { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 9px; background: rgb(var(--pk) / .12); color: rgb(var(--pk)); }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd .kd-nic { background: rgb(var(--pk) / .28); color: #FFFFFF; }
+html body .kd .kd-nl { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html body .kd .kd-scount { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #B81104; color: #FFFFFF; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+html body .kd .kd-sdot { width: 8px; height: 8px; border-radius: 50%; background: #B81104; }
+html body .kd .kd-edit { display: inline-flex; align-items: center; gap: 6px; margin: 8px 10px 0; font-size: 14px; }
+@media (max-width: 1320px) { html body .kd .kd-layout { grid-template-columns: 210px minmax(0, 1fr); gap: 18px; } }
+
+/* ===== Proper boundaries (owner 16 Dec 2026, 8:37 am): one 12-column grid, equal gutters, every card in a row the same height,
+   edges that line up, and the grey page edge to edge. ===== */
+html:has(.kd), html body:has(.kd) { background: #EEF0F4 !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]):has(.kd), html[data-theme="dark"]:not([data-kiro-theme="light"]) body:has(.kd) { background: #0E0F12 !important; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]):has(.kd), html:not([data-theme="light"]):not([data-kiro-theme="light"]) body:has(.kd) { background: #0E0F12 !important; } }
+html body .screen.kd { max-width: none !important; width: 100% !important; min-height: calc(100vh - 64px); }
+html body .kd .kd-wrap { max-width: 1440px !important; padding: 24px 28px 40px !important; }
+html body .kd .kd-layout { grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: stretch; }
+html body .kd .kd-side { position: sticky; top: 88px; align-self: start; min-height: calc(100vh - 136px); padding: 18px 14px; border-radius: 24px; }
+html body .kd .kd-main { gap: 24px; }
+html body .kd .kd-kpis { gap: 24px; }
+html body .kd .kd-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
+html body .kd .kd-r2 > .kd-hours { grid-column: span 8; }
+html body .kd .kd-r2 > .kd-pay { grid-column: span 4; }
+html body .kd .kd-r3 > .kd-tables { grid-column: span 5; }
+html body .kd .kd-r3 > .kd-week { grid-column: span 3; }
+html body .kd .kd-r3 > .kd-best { grid-column: span 4; }
+html body .kd .kd-r4 > .kd-recent { grid-column: 1 / -1; }
+html body .kd .kd-card { height: 100%; padding: 24px; border-radius: 24px; gap: 14px; }
+html body .kd .kd-kpi { padding-bottom: 0; }
+html body .kd .kd-foot { margin: auto -24px 0; }
+/* charts grow to fill their card so the bottoms line up */
+html body .kd .kd-hours .kd-chart { flex: 1 1 auto; min-height: 220px; }
+html body .kd .kd-pay .kd-ring { margin: auto; }
+html body .kd .kd-week .kd-spark { flex: 1 1 auto; min-height: 110px; }
+html body .kd .kd-tables .kd-tgrid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); }
+html body .kd .kd-tables .kd-tkey { margin-top: auto; }
+html body .kd .kd-best .kd-blist { gap: 16px; }
+html body .kd .kd-table .kd-items { max-width: 360px; overflow: hidden; text-overflow: ellipsis; color: var(--kd-mute); }
+/* Header line: title left, date under it, one button right, aligned to the cards */
+html body .kd .kd-head { align-items: center; min-height: 56px; }
+@media (max-width: 1380px) {
+  html body .kd .kd-layout { grid-template-columns: 220px minmax(0, 1fr); gap: 20px; }
+  html body .kd .kd-main, html body .kd .kd-row, html body .kd .kd-kpis { gap: 20px; }
+  html body .kd .kd-r3 > .kd-tables { grid-column: span 7; }
+  html body .kd .kd-r3 > .kd-week { grid-column: span 5; }
+  html body .kd .kd-r3 > .kd-best { grid-column: 1 / -1; }
+}
+
+/* ===== Dashboard v3 (owner 16 Dec 2026, 9:06 am): soft grey frame, white rounded panels, an icon rail, one KIRO-red tile,
+   dark main buttons, a stacked striped bar chart and a searchable bill table. ===== */
+html body .kd3 { --kd-bg: #F2F2F0; --kd-soft: #F5F5F3; --kd-line: #ECECEA; --kd-red: #E0441A; --kd-redd: #B81104; --kd-dark: #191919; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3, html[data-kiro-theme="dark"] body .kd3 { --kd-bg: #0F0F10; --kd-card: #1A1A1C; --kd-soft: #222225; --kd-line: #2C2C30; --kd-red: #F0643C; --kd-dark: #F2F2F2; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 { --kd-bg: #0F0F10; --kd-card: #1A1A1C; --kd-soft: #222225; --kd-line: #2C2C30; --kd-red: #F0643C; --kd-dark: #F2F2F2; } }
+html:has(.kd3), html body:has(.kd3) { background: #E6E6E4 !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]):has(.kd3), html[data-kiro-theme="dark"]:has(.kd3), html[data-theme="dark"]:not([data-kiro-theme="light"]) body:has(.kd3), html[data-kiro-theme="dark"] body:has(.kd3) { background: #060607 !important; }
+html body .kd3 .kd-wrap { max-width: 1480px !important; margin: 16px auto 24px !important; padding: 24px 28px 28px 20px !important; border-radius: 32px; background: var(--kd-bg); }
+html body .kd3 .kd-layout { grid-template-columns: 56px minmax(0, 1fr); gap: 22px; }
+/* Icon rail */
+html body .kd3 .kd-rail { position: sticky; top: 92px; align-self: start; display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 150px); }
+html body .kd3 .kd-rg { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 0; border-radius: 999px; background: var(--kd-card); list-style: none; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+html body .kd3 .kd-rg:last-child { margin-top: auto; }
+html body .kd3 .kd-rail .kd-nav { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kd-ink); cursor: pointer; }
+html body .kd3 .kd-rail .kd-nav:hover { background: var(--kd-soft); }
+html body .kd3 .kd-rail .kd-nav.on { background: var(--kd-dark); color: var(--kd-card); }
+html body .kd3 .kd-rail .kd-nav:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body .kd3 .kd-rail .kd-nav::after { content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--kd-dark); color: var(--kd-card); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+html body .kd3 .kd-rail .kd-nav:hover::after, html body .kd3 .kd-rail .kd-nav:focus-visible::after { opacity: 1; }
+html body .kd3 .kd-rdot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--kd-red); box-shadow: 0 0 0 2px var(--kd-card); }
+html body .kd3 .sr, html body .kd .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Heading */
+html body .kd3 .kd-head { display: block; min-height: 0; }
+html body .kd3 .kd-h1 { font-size: 36px; font-weight: 600; letter-spacing: -.025em; }
+html body .kd3 .kd-date { margin-top: 6px; font-size: 15.5px; }
+/* Grid */
+html body .kd3 .kd-g { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+html body .kd3 .kd-c4 { grid-column: span 4; min-width: 0; display: flex; }
+html body .kd3 .kd-c8 { grid-column: span 8; min-width: 0; display: flex; }
+html body .kd3 .kd-c4 > *, html body .kd3 .kd-c8 > * { flex: 1 1 auto; }
+html body .kd3 .kd-stackc { flex-direction: column; gap: 20px; }
+html body .kd3 .kd-card { border: 0; border-radius: 24px; padding: 20px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); gap: 12px; }
+html body .kd3 .kd-label { margin: 0; font-size: 15px; font-weight: 500; color: var(--kd-mute); }
+html body .kd3 .kd-title { font-size: 17px; font-weight: 600; }
+html body .kd3 .kd-t2 { font-size: 20px; }
+html body .kd3 .kd-cap { margin: -8px 0 2px; color: var(--kd-mute); font-size: 14px; }
+html body .kd3 .kd-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--kd-line); font-size: 13px; font-weight: 600; color: var(--kd-mute); }
+html body .kd3 .kd-xl { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+html body .kd3 .kd-vs { display: flex; align-items: center; gap: 8px; color: var(--kd-mute); font-size: 13.5px; }
+html body .kd3 .kd-vs b { color: var(--kd-ink); }
+html body .kd3 .kd-chip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: var(--kd-soft); color: var(--kd-mute); font-size: 12px; font-weight: 700; }
+html body .kd3 .kd-chip.up { background: var(--kd-green-bg); color: var(--kd-green); }
+html body .kd3 .kd-chip.down { background: var(--kd-red-bg); color: var(--kd-red); }
+html body .kd3 .kd-chip.warn { background: var(--kd-amber-bg); color: var(--kd-amber); }
+/* Balance card */
+html body .kd3 .kd-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+html body .kd3 .kd-act { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; border: 1px solid var(--kd-line); background: var(--kd-soft); color: var(--kd-ink); font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
+html body .kd3 .kd-act.dark { background: var(--kd-dark); border-color: var(--kd-dark); color: var(--kd-card); }
+html body .kd3 .kd-act:hover { filter: brightness(1.08); }
+html body .kd3 .kd-act:focus-visible, html body .kd3 .kd-stat:focus-visible, html body .kd3 .kd-more:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body .kd3 .kd-wallets { margin-top: auto; padding: 12px; border-radius: 18px; background: var(--kd-soft); }
+html body .kd3 .kd-wh { margin: 0 0 10px 2px; font-size: 14px; font-weight: 600; }
+html body .kd3 .kd-wh span { color: var(--kd-mute); font-weight: 500; }
+html body .kd3 .kd-minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+html body .kd3 .kd-mini { display: grid; gap: 4px; padding: 10px; border-radius: 14px; background: var(--kd-card); }
+html body .kd3 .kd-mh { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+html body .kd3 .kd-mic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--kd-soft); }
+html body .kd3 .kd-mini b { font-size: 16px; }
+html body .kd3 .kd-ms { color: var(--kd-mute); font-size: 11.5px; }
+/* 2 × 2 figures */
+html body .kd3 .kd-stats { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; padding: 12px; border-radius: 24px; background: var(--kd-card); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+html body .kd3 .kd-stat { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border: 0; border-radius: 18px; background: var(--kd-soft); color: var(--kd-ink); font: inherit; text-align: left; }
+html body .kd3 button.kd-stat { cursor: pointer; }
+html body .kd3 button.kd-stat:hover { filter: brightness(.98); }
+html body .kd3 .kd-sh2 { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 500; }
+html body .kd3 .kd-sic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--kd-card); color: var(--kd-ink); }
+html body .kd3 .kd-sv { margin-top: auto; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+html body .kd3 .kd-sf { display: flex; align-items: center; gap: 6px; color: var(--kd-mute); font-size: 12.5px; }
+html body .kd3 .kd-stat.hot { background: linear-gradient(160deg, var(--kd-red), var(--kd-redd)); color: #FFFFFF; }
+html body .kd3 .kd-stat.hot .kd-sic { background: rgb(255 255 255 / .18); color: #FFFFFF; }
+html body .kd3 .kd-stat.hot .kd-sf { color: rgb(255 255 255 / .85); }
+html body .kd3 .kd-stat.hot .kd-chip { background: rgb(255 255 255 / .2); color: #FFFFFF; }
+/* Stacked chart */
+html body .kd3 .kd-inner { display: flex; flex-direction: column; flex: 1 1 auto; padding: 14px; border-radius: 18px; background: var(--kd-soft); }
+html body .kd3 .kd-it { font-size: 14px; font-weight: 600; }
+html body .kd3 .kd-legend i.p { background: var(--kd-dark); } html body .kd3 .kd-legend i.u { background: var(--kd-red); }
+html body .kd3 .kd-chart2 { position: relative; flex: 1 1 auto; min-height: 200px; margin-top: 12px; }
+html body .kd3 .kd-chart2 .kd-gl i { background: var(--kd-soft); }
+html body .kd3 .kd-sbars { position: absolute; inset: 0 0 0 46px; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+html body .kd3 .kd-sb { position: relative; flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 24px; }
+html body .kd3 .kd-stk { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; height: 100%; }
+html body .kd3 .kd-p { display: block; border-radius: 6px; background: var(--kd-dark); }
+html body .kd3 .kd-u { display: block; border-radius: 6px; background: repeating-linear-gradient(135deg, var(--kd-red) 0 3px, color-mix(in srgb, var(--kd-red) 55%, var(--kd-soft)) 3px 6px); }
+html body .kd3 .kd-sb.now .kd-x { color: var(--kd-ink); font-weight: 800; }
+/* Tables in use */
+html body .kd3 .kd-prog { height: 14px; border-radius: 999px; background: repeating-linear-gradient(135deg, var(--kd-line) 0 4px, transparent 4px 8px); overflow: hidden; }
+html body .kd3 .kd-prog span { display: block; height: 100%; border-radius: 999px; background: var(--kd-red); }
+html body .kd3 .kd-pl { display: flex; justify-content: space-between; color: var(--kd-mute); font-size: 13px; }
+html body .kd3 .kd-pl b { color: var(--kd-ink); }
+html body .kd3 .kd-tgrid { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+html body .kd3 .kd-tb { height: 36px; border-radius: 10px; font-size: 13px; border-color: transparent; background: var(--kd-soft); }
+html body .kd3 .kd-tb.eat { background: var(--kd-dark); border-color: var(--kd-dark); color: var(--kd-card); }
+html body .kd3 .kd-tb.bill { background: var(--kd-red); border-color: var(--kd-red); color: #FFFFFF; }
+html body .kd3 .kd-tkey i.eat { background: var(--kd-dark); border-color: var(--kd-dark); } html body .kd3 .kd-tkey i.bill { background: var(--kd-red); border-color: var(--kd-red); }
+html body .kd3 .kd-tkey { border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+html body .kd3 .kd-bf { background-image: none !important; }
+html body .kd3 .kd-bf.kd-violet, html body .kd3 .kd-bf.kd-green, html body .kd3 .kd-bf.kd-blue, html body .kd3 .kd-bf.kd-amber, html body .kd3 .kd-bf.kd-pink { background-color: var(--kd-dark); }
+html body .kd3 .kd-blist li:first-child .kd-bf { background-color: var(--kd-red); }
+/* Bills table */
+html body .kd3 .kd-tools { display: flex; gap: 10px; }
+html body .kd3 .kd-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--kd-line); background: var(--kd-card); color: var(--kd-mute); min-width: 260px; }
+html body .kd3 .kd-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--kd-ink); font: inherit; font-size: 15px; }
+html body .kd3 .kd-search:focus-within { border-color: var(--kd-ink); }
+html body .kd3 .kd-filter { position: relative; display: flex; align-items: center; height: 44px; border-radius: 12px; border: 1px solid var(--kd-line); background: var(--kd-card); color: var(--kd-ink); }
+html body .kd3 .kd-filter select { appearance: none; height: 100%; padding: 0 38px 0 14px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+html body .kd3 .kd-filter svg { position: absolute; right: 12px; pointer-events: none; }
+html body .kd3 .kd-filter:focus-within { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body .kd3 .kd-tw { border-radius: 16px; border-color: var(--kd-line); }
+html body .kd3 .kd-table th { background: var(--kd-soft); font-weight: 500; font-size: 14px; }
+html body .kd3 .kd-table td { padding: 13px 16px; }
+html body .kd3 .kd-table tbody tr { cursor: default; }
+html body .kd3 .kd-st { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
+html body .kd3 .kd-st i { width: 7px; height: 7px; border-radius: 50%; background: var(--kd-mute); }
+html body .kd3 .kd-st.ok i { background: var(--kd-green); } html body .kd3 .kd-st.wait i { background: var(--kd-red); }
+html body .kd3 .kd-more { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--kd-mute); cursor: pointer; transform: rotate(90deg); }
+html body .kd3 .kd-more:hover { background: var(--kd-soft); color: var(--kd-ink); }
+@media (max-width: 1380px) {
+  html body .kd3 .kd-c4:nth-child(1), html body .kd3 .kd-c4:nth-child(2) { grid-column: span 6; }
+  html body .kd3 .kd-c4:nth-child(3) { grid-column: 1 / -1; }
+  html body .kd3 .kd-c4:nth-child(4) { grid-column: span 5; } html body .kd3 .kd-c8 { grid-column: span 7; }
+  html body .kd3 .kd-search { min-width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) { html body .kd3 .kd-rail .kd-nav::after { transition: none; } }
+/* v3 fixes: cards stacked in one column take their own height; dark buttons and busy tables keep light text over the app's button rules */
+html body .kd3 .kd-stackc > .kd-card { height: auto !important; flex: 0 0 auto; }
+html body .kd3 .kd-stackc > .kd-card:last-child { flex: 1 1 auto; }
+html body .kd3 .kd-act.dark, html body .kd3 .kd-act.dark svg { color: #FFFFFF !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-act.dark, html[data-kiro-theme="dark"] body .kd3 .kd-act.dark, html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-act.dark svg, html[data-kiro-theme="dark"] body .kd3 .kd-act.dark svg { color: #111111 !important; }
+html body .kd3 .kd-tb.eat { color: #FFFFFF !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-tb.eat, html[data-kiro-theme="dark"] body .kd3 .kd-tb.eat { color: #111111 !important; }
+html body .kd3 .kd-tb.bill { color: #FFFFFF !important; }
+html body .kd3 .kd-rail .kd-nav.on { color: #FFFFFF !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-rail .kd-nav.on, html[data-kiro-theme="dark"] body .kd3 .kd-rail .kd-nav.on { color: #111111 !important; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-act.dark, html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-act.dark svg,
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-tb.eat,
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-rail .kd-nav.on { color: #111111 !important; }
+}
+/* Owner 16 Dec 2026, 9:12 am: "no bounded for edges" — no outer frame; the dashboard runs to the edges of the window. */
+html body .kd3 .kd-wrap { max-width: none !important; margin: 0 !important; border-radius: 0 !important; padding: 24px 32px 32px 20px !important; min-height: calc(100vh - 72px); }
+html:has(.kd3), html body:has(.kd3) { background: #F2F2F0 !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]):has(.kd3), html[data-kiro-theme="dark"]:has(.kd3), html[data-theme="dark"]:not([data-kiro-theme="light"]) body:has(.kd3), html[data-kiro-theme="dark"] body:has(.kd3) { background: #0F0F10 !important; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]):has(.kd3), html:not([data-theme="light"]):not([data-kiro-theme="light"]) body:has(.kd3) { background: #0F0F10 !important; } }
+/* Owner 16 Dec 2026, 9:26 am: "full screen, complete edges" — on the computer Home the app fills the whole window. */
+html body.desk #app:has(.kd3) { max-width: none !important; width: 100% !important; padding: 0 !important; }
+html body.desk #app:has(.kd3) .deskbar { margin: 0 !important; padding: 0 24px !important; }
+html body .kd3 .kd-wrap { padding: 20px 24px 24px 16px !important; }
+html body .kd3 .kd-layout { gap: 20px; }
+/* Owner 16 Dec 2026, 9:34 am: one text size scale, nothing oversized.
+   Scale: 13 small · 14 text · 16 titles · 26 big figures · 26 greeting. Buttons 42 px, icons 18 px. */
+html body .kd3 { font-size: 14px; }
+html body .kd3 .kd-h1 { font-size: 26px !important; font-weight: 600; }
+html body .kd3 .kd-date, html body .kd3 .kd-cap { font-size: 14px !important; }
+html body .kd3 .kd-title, html body .kd3 .kd-t2, html body .kd3 .kd-label, html body .kd3 .kd-sh2, html body .kd3 .kd-it, html body .kd3 .kd-wh { font-size: 16px !important; font-weight: 600 !important; color: var(--kd-ink); }
+html body .kd3 .kd-label { color: var(--kd-ink) !important; }
+html body .kd3 .kd-xl, html body .kd3 .kd-sv, html body .kd3 .kd-big { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -.01em !important; line-height: 1.15 !important; }
+html body .kd3 .kd-mini b, html body .kd3 .kd-table, html body .kd3 .kd-table td, html body .kd3 .kd-blist li, html body .kd3 .kd-search input, html body .kd3 .kd-filter select, html body .kd3 .kd-st { font-size: 14px !important; }
+html body .kd3 .kd-table th, html body .kd3 .kd-mh, html body .kd3 .kd-vs, html body .kd3 .kd-sf, html body .kd3 .kd-pl, html body .kd3 .kd-tkey, html body .kd3 .kd-legend, html body .kd3 .kd-ms, html body .kd3 .kd-x, html body .kd3 .kd-gl i, html body .kd3 .kd-tb, html body .kd3 .kd-pill, html body .kd3 .kd-chip, html body .kd3 .kd-link { font-size: 13px !important; }
+html body .kd3 .kd-act { height: 42px !important; font-size: 14px !important; }
+html body .kd3 .kd-search, html body .kd3 .kd-filter { height: 38px !important; }
+html body .kd3 .kd-sic, html body .kd3 .kd-mic { width: 26px; height: 26px; }
+html body .kd3 .kd-tb { height: 32px !important; }
+html body .kd3 .kd-card { padding: 18px !important; gap: 10px !important; }
+html body .kd3 .kd-stat { padding: 14px !important; gap: 6px !important; }
+html body .kd3 .kd-table td { padding: 11px 14px !important; } html body .kd3 .kd-table th { padding: 10px 14px !important; }
+html body .kd3 .kd-chart2 { min-height: 180px !important; }
+html body .kd3 .kd-rail .kd-nav { width: 36px !important; height: 36px !important; }
+html body .kd3 .kd-rail .kd-nav svg { width: 18px; height: 18px; }
+html body .kd3 .kd-act svg, html body .kd3 .kd-search svg, html body .kd3 .kd-filter svg { width: 16px; height: 16px; }
+
+/* ===== Every computer screen (owner 16 Dec 2026, 10:08 am): the icon rail on the left of every page, and every page fills the window. ===== */
+html body.desk.kdshell #app { max-width: none !important; width: 100% !important; padding: 0 !important; }
+html body.desk.kdshell #app > .deskbar { margin: 0 !important; padding: 0 24px !important; }
+html body.kdshell .kd-shell { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding: 16px 24px 0 16px; align-items: start;
+  --kd-card: #FFFFFF; --kd-ink: #14151A; --kd-soft: #F5F5F3; --kd-dark: #191919; --kd-red: #E0441A; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell, html[data-kiro-theme="dark"] body.kdshell .kd-shell { --kd-card: #1A1A1C; --kd-ink: #F1F1F3; --kd-soft: #222225; --kd-dark: #F2F2F2; --kd-red: #F0643C; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell { --kd-card: #1A1A1C; --kd-ink: #F1F1F3; --kd-soft: #222225; --kd-dark: #F2F2F2; --kd-red: #F0643C; } }
+html body.kdshell .kd-page { min-width: 0; }
+html body.kdshell .kd-page > .screen { max-width: none !important; width: 100% !important; }
+/* The rail itself, the same on every page */
+html body.kdshell .kd-shell > .kd-rail { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 110px); }
+html body.kdshell .kd-shell > .kd-rail .kd-rg { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 0; border-radius: 999px; background: var(--kd-card); list-style: none; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 0 0 1px rgb(0 0 0 / .04); }
+html body.kdshell .kd-shell > .kd-rail .kd-rg:last-child { margin-top: auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kd-ink); cursor: pointer; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav svg { width: 18px; height: 18px; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:hover { background: var(--kd-soft); }
+html body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: var(--kd-dark); color: var(--kd-card) !important; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav::after { content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--kd-dark); color: var(--kd-card); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 50; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:hover::after, html body.kdshell .kd-shell > .kd-rail .kd-nav:focus-visible::after { opacity: 1; }
+html body.kdshell .kd-shell > .kd-rail .kd-rdot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--kd-red); box-shadow: 0 0 0 2px var(--kd-card); }
+html body.kdshell .kd-shell .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Home inside the shell: no second rail and no extra side padding */
+html body.kdshell .kd3 .kd-wrap { padding: 4px 0 24px !important; min-height: 0; background: transparent; }
+html body.kdshell .kd3 .kd-layout.kd-norail { display: block; }
+html body.kdshell .kd3 .kd-main { display: grid; gap: 20px; }
+/* Rail fits the window (owner 16 Dec 2026, 10:15 am): shortcuts on top (they scroll if there are many), and the bottom
+   group (light, dark, edit, settings) always sits at the bottom of the window, never cut off. */
+html body.kdshell .kd-shell > .kd-rail { position: sticky; top: 88px; height: calc(100vh - 104px); min-height: 0 !important; gap: 12px; }
+html body.kdshell .kd-shell > .kd-rail .kd-navs { flex: 0 1 auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-rbot { flex: none; margin-top: auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-rsep { display: block; width: 20px; height: 1px; margin: 2px 0; background: rgb(128 128 128 / .3); }
+/* Short windows: buttons get a little smaller so the whole rail still fits */
+@media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } html body.kdshell .kd-shell > .kd-rail .kd-rg { gap: 2px; padding: 6px 0; } }
+@media (max-height: 620px) { html body.kdshell .kd-shell > .kd-rail { height: auto; } }
+/* Owner screenshot 16 Dec 2026, 10:18 am: on a zoomed computer page the rail ran past the window bottom, and the chosen
+   light/dark button showed a light icon on a light circle. The rail height now uses the page zoom, and the chosen button
+   always has a clear icon: white on black in light colours, black on white in dark colours. */
+html body.kdshell .kd-shell > .kd-rail { height: calc(100vh / var(--pagezoom, 1) - 104px) !important; height: calc(100dvh / var(--pagezoom, 1) - 104px) !important; }
+@media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } }
+html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #191919 !important; color: #FFFFFF !important; }
+html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #FFFFFF !important; color: #FFFFFF !important; }
+html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on, html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #F2F2F2 !important; color: #111111 !important; }
+html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on svg *,
+html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #111111 !important; color: #111111 !important; }
+@media (prefers-color-scheme: dark) {
+  html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #F2F2F2 !important; color: #111111 !important; }
+  html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #111111 !important; color: #111111 !important; }
+}
+
+/* Rail size measured by kdFitRail() (top bar height, page zoom, window height). */
+html body.kdshell .kd-shell > .kd-rail { top: var(--kd-rtop, 88px) !important; height: var(--kd-rh, calc(100vh - 104px)) !important; }
+html body.kdshell .kd-shell > .kd-rail.tight { gap: 8px; }
+html body.kdshell .kd-shell > .kd-rail.tight .kd-nav { width: 30px !important; height: 30px !important; }
+html body.kdshell .kd-shell > .kd-rail.tight .kd-rg { gap: 1px; padding: 5px 0; }
+html body.kdshell .kd-shell { min-height: calc(var(--kd-rh, 80vh) + 32px); }
+/* The rail is fixed to the window (not to the page), so it stays put on short and long pages and at any zoom. */
+html body.kdshell .kd-shell > .kd-rail { position: fixed !important; left: 16px; width: 56px; z-index: 30; }
+html body.kdshell .kd-shell { min-height: 0; }
+html body.kdshell .kd-shell > .kd-page { grid-column: 2; }

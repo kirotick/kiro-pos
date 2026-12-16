@@ -18,7 +18,7 @@
     ['home', 'home', 'Home and today’s sales'], ['sell', 'plus', 'Take orders'], ['kot', 'pot', 'Send orders to the kitchen (KOT)'],
     ['takeaway', 'bag', 'Takeaway and delivery orders'], ['collect', 'cash', 'Take payment'], ['discount', 'receipt', 'Give discounts'], ['void', 'alert', 'Void (cancel) bills'],
     ['bills', 'clock', 'Bills and History'], ['billsToday', 'clock', 'Today’s bills only (no History)'], ['tables', 'grid', 'Tables'], ['kitchen', 'pot', 'Kitchen screen'],
-    ['expenses', 'wallet', 'Expenses'], ['credit', 'book', 'Credit book'], ['online', 'bag', 'Online orders (Zomato, Swiggy)'],
+    ['expenses', 'wallet', 'Expenses'], ['credit', 'book', 'Credit book'], ['online', 'bag', 'Online orders (delivery apps)'],
     ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'],
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
@@ -315,7 +315,7 @@
     var home = Object.assign({}, S.settings.home || {});
     var id = 'c' + Date.now().toString(36);
     home.customChannels = (home.customChannels || []).concat([{ id: id, name: name }]);
-    home.channels = (home.channels || CHAN_CARDS.map(function (c) { return c[0]; })).concat([id]);
+    home.channels = (home.channels || chanCards().map(function (c) { return c[0]; })).concat([id]);
     S.settings.home = home;
     UI.chDraft = (UI.chDraft || []).concat([id]);
     persist([kvOp('settings'), auditOp('Sales channel added', name)]);

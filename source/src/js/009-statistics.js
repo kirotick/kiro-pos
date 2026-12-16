@@ -88,7 +88,7 @@
   // Where a bill came from, as a coloured badge (owner 8 Dec 2026: "identify the bill colour").
   // Zomato red, Swiggy orange, own website/QR teal, dine-in green, takeaway blue, delivery purple.
   // Only Zomato (red) and Swiggy (orange) are coloured (owner 8 Dec 2026); other bills stay plain.
-  function srcKind(o) { return o.platform === 'zomato' ? 'zom' : o.platform === 'swiggy' ? 'swg' : 'own'; }
+  function srcKind(o) { var a = deliveryAppIds(); return o.platform && o.platform === a[0] ? 'zom' : o.platform && o.platform === a[1] ? 'swg' : 'own'; }
   function srcBadge(o) { var k = srcKind(o); return k === 'own' ? esc(whereOf(o)) : '<span class="srcb srcb-' + k + '">' + esc(whereOf(o)) + '</span>'; }
   function billRow(o) {
     var b = o.snapshot || billOf(o);

@@ -552,14 +552,16 @@
     if (ks.length && ks.every(function (k) { return k.status === 'ready' || k.status === 'served'; })) return ['ready', 'Ready'];
     return ['saved', 'Saved'];
   }
+  // The two app tabs show the shop's own delivery apps (Zomato and Swiggy in India, Talabat and Careem in the UAE, ...).
   var ORD_TABS = [['all', 'All'], ['din', 'Dine-in'], ['tak', 'Takeaway'], ['del', 'Delivery'], ['zom', 'Zomato'], ['swg', 'Swiggy']];
-  function ordTabOf(o) { return o.platform === 'zomato' ? 'zom' : o.platform === 'swiggy' ? 'swg' : o.platform ? 'del' : o.type === 'dine_in' ? 'din' : o.type === 'takeaway' ? 'tak' : 'del'; }
+  function ordTabs() { var a = deliveryApps(); return ORD_TABS.slice(0, 4).concat(a[0] ? [['zom', a[0].name]] : [], a[1] ? [['swg', a[1].name]] : []); }
+  function ordTabOf(o) { var a = deliveryAppIds(); return o.platform && o.platform === a[0] ? 'zom' : o.platform && o.platform === a[1] ? 'swg' : o.platform ? 'del' : o.type === 'dine_in' ? 'din' : o.type === 'takeaway' ? 'tak' : 'del'; }
   SCREENS.orders = function () {
     setTop('surface');
     var all = liveOrders(), f = UI.ordTab || 'all';
     var cnt = {}; all.forEach(function (o) { var t = ordTabOf(o); cnt[t] = (cnt[t] || 0) + 1; });
     var list = f === 'all' ? all : all.filter(function (o) { return ordTabOf(o) === f; });
-    var tabs = '<div class="ord-tabs" role="group" aria-label="Show">' + ORD_TABS.map(function (t) {
+    var tabs = '<div class="ord-tabs" role="group" aria-label="Show">' + ordTabs().map(function (t) {
       var n = t[0] === 'all' ? all.length : (cnt[t[0]] || 0);
       return '<button type="button" class="chip ord-t ord-t-' + t[0] + '" data-act="ordTab" data-arg="' + t[0] + '" aria-pressed="' + (f === t[0]) + '">' + t[1] + ' <span class="ord-c">' + n + '</span></button>';
     }).join('') + '</div>';
@@ -1702,7 +1704,7 @@
       (out.rows.length ? '<div class="rl-tw" tabindex="0" role="region" aria-label="' + esc(r.name) + ' table"><table class="rl-t"><thead>' + head + '</thead><tbody>' + body + '</tbody>' + foot + '</table></div>'
         : '<p class="empty">Nothing to show for ' + esc(out.periodName.toLowerCase()) + '.</p>') +
       (out.form === 'commission' ? '<form class="rl-form" data-submit="rptCommission" novalidate><span class="flabel">App commission (% of food value)</span><div class="row2">' +
-        ['zomato', 'swiggy'].map(function (k) { var v = (S.settings.appCommission || {})[k]; return field('com-' + k, k === 'zomato' ? 'Zomato %' : 'Swiggy %', '<input class="input" id="com-' + k + '" inputmode="decimal" maxlength="5" value="' + (v != null ? v / 100 : '') + '" placeholder="For example: 25"' + (can('settings') ? '' : ' disabled') + '>'); }).join('') +
+        deliveryAppIds().map(function (k) { var v = (S.settings.appCommission || {})[k]; return field('com-' + k, appName(k) + ' %', '<input class="input" id="com-' + k + '" inputmode="decimal" maxlength="5" value="' + (v != null ? v / 100 : '') + '" placeholder="For example: 25"' + (can('settings') ? '' : ' disabled') + '>'); }).join('') +
         '</div>' + (can('settings') ? '<button class="btn btn-outline">Save commission</button><span class="err" id="com-err" role="alert"></span>' : '') + '</form>' : '') +
       (out.foot ? '<p class="hint">' + esc(out.foot) + '</p>' : '') +
       (out.rows.length ? '<button class="btn block" data-act="rptCsv">' + ic('download', 20, 2) + 'Download for Excel (CSV)</button>' : '') +
@@ -2149,6 +2151,9 @@
       (p.upiId
         ? '<div class="card" style="align-items:center;text-align:center"><span class="t1">Your UPI QR code</span><div class="qrbox">' + qrSvg(E.upiLink({ vpa: p.upiId, name: name }), 200) + '</div><span class="t2">Scan it with your own phone once to check the name is right.</span></div>'
         : '<div class="card"><span class="t1">No UPI ID yet</span><span class="t2">Add your UPI ID above to show a QR code. Until then, customers can’t pay you by UPI.</span></div>') +
+      (isIN() ? field('upi-qrprint', 'UPI QR on printed bills', '<select class="input" id="upi-qrprint">' +
+        [['owed', 'Only when money is still owed (recommended)'], ['every', 'On every bill (paid bills get a QR with no amount)'], ['never', 'Never']].map(function (x) { return '<option value="' + x[0] + '"' + (qrPrintMode() === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>',
+        'The QR shows the amount still owed, so customers pay the right amount. A paid bill never asks for money again.') : '') +
       sectionHead('Methods you accept') +
       '<div class="card">' +
       '<div class="switchrow"><span class="grow"><span class="t1">Cash</span><span class="t2">Always accepted</span></span><input type="checkbox" class="switch" checked disabled aria-label="Cash, always on"></div>' +
@@ -2161,6 +2166,9 @@
       '</div>' +
       sectionHead('Online payments') +
       '<div class="card"><span class="t1">Not connected</span><span class="t2">Customers can’t pay you online yet. A payment is recorded only when you collect it. A scanned QR code is not a payment until you record it.</span></div>' +
+      sectionHead('Scan and tap payments') +
+      '<p class="hint" style="margin:0">' + esc(((SCAN_PAY[ccode()] || SCAN_PAY.ZZ).map(function (x) { return x[1]; })).join(', ')) + '. Tick the ones you want; we help you set them up.' + (((S.settings.requests || {}).pay || {}).at ? ' Last asked ' + esc(fmtDate(S.settings.requests.pay.at)) + '.' : '') + '</p>' +
+      '<button class="btn btn-outline block" type="button" data-act="kiroAsk" data-arg="pay">' + ic('send', 20, 2) + '<span>Ask KIRO to set up scan and tap payments</span></button>' +
       '<button class="btn btn-primary block" type="submit">Save changes</button></form></div>';
   };
 
