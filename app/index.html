@@ -8222,6 +8222,15 @@ html body.kdshell .kd-shell .sr { position: absolute !important; width: 1px; hei
 html body.kdshell .kd3 .kd-wrap { padding: 4px 0 24px !important; min-height: 0; background: transparent; }
 html body.kdshell .kd3 .kd-layout.kd-norail { display: block; }
 html body.kdshell .kd3 .kd-main { display: grid; gap: 20px; }
+/* Rail fits the window (owner 16 Dec 2026, 10:15 am): shortcuts on top (they scroll if there are many), and the bottom
+   group (light, dark, edit, settings) always sits at the bottom of the window, never cut off. */
+html body.kdshell .kd-shell > .kd-rail { position: sticky; top: 88px; height: calc(100vh - 104px); min-height: 0 !important; gap: 12px; }
+html body.kdshell .kd-shell > .kd-rail .kd-navs { flex: 0 1 auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-rbot { flex: none; margin-top: auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-rsep { display: block; width: 20px; height: 1px; margin: 2px 0; background: rgb(128 128 128 / .3); }
+/* Short windows: buttons get a little smaller so the whole rail still fits */
+@media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } html body.kdshell .kd-shell > .kd-rail .kd-rg { gap: 2px; padding: 6px 0; } }
+@media (max-height: 620px) { html body.kdshell .kd-shell > .kd-rail { height: auto; } }
 
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
@@ -12142,11 +12151,14 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       return '<li><button class="kd-nav" data-act="' + d.act + '"' + (d.arg ? ' data-arg="' + d.arg + '"' : '') + ' data-tip="' + esc(d.label) + '" aria-label="' + esc(d.label + (n ? (id === 'menu' ? ', ' + n + ' sold out' : ', ' + n + ' waiting') : '')) + '">' +
         ic(d.icon, 20, 2) + '<span class="kd-nl sr">' + esc(d.label) + '</span>' + (n ? '<span class="kd-rdot" aria-hidden="true"></span>' : '') + '</button></li>';
     }).join('');
+    // Owner 16 Dec 2026, 10:15 am: light and dark move to the bottom, beside Edit and Settings; the bottom group always fits the window.
     return '<aside class="kd-rail" aria-label="Shortcuts">' +
-      '<div class="kd-rg"><button class="kd-nav' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" data-tip="Light" aria-label="Light colours" aria-pressed="' + !dark + '">' + ic('sun', 20, 2) + '</button>' +
-      '<button class="kd-nav' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" data-tip="Dark" aria-label="Dark colours" aria-pressed="' + dark + '">' + ic('moon', 20, 2) + '</button></div>' +
       '<ul class="kd-rg kd-navs">' + items + '</ul>' +
-      '<div class="kd-rg">' + (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
+      '<div class="kd-rg kd-rbot">' +
+      '<button class="kd-nav' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" data-tip="Light" aria-label="Light colours" aria-pressed="' + !dark + '">' + ic('sun', 20, 2) + '</button>' +
+      '<button class="kd-nav' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" data-tip="Dark" aria-label="Dark colours" aria-pressed="' + dark + '">' + ic('moon', 20, 2) + '</button>' +
+      '<span class="kd-rsep" aria-hidden="true"></span>' +
+      (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
       '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
   }
   function dashCounts() {

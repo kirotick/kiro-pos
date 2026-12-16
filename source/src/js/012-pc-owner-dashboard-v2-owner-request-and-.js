@@ -237,11 +237,14 @@
       return '<li><button class="kd-nav" data-act="' + d.act + '"' + (d.arg ? ' data-arg="' + d.arg + '"' : '') + ' data-tip="' + esc(d.label) + '" aria-label="' + esc(d.label + (n ? (id === 'menu' ? ', ' + n + ' sold out' : ', ' + n + ' waiting') : '')) + '">' +
         ic(d.icon, 20, 2) + '<span class="kd-nl sr">' + esc(d.label) + '</span>' + (n ? '<span class="kd-rdot" aria-hidden="true"></span>' : '') + '</button></li>';
     }).join('');
+    // Owner 16 Dec 2026, 10:15 am: light and dark move to the bottom, beside Edit and Settings; the bottom group always fits the window.
     return '<aside class="kd-rail" aria-label="Shortcuts">' +
-      '<div class="kd-rg"><button class="kd-nav' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" data-tip="Light" aria-label="Light colours" aria-pressed="' + !dark + '">' + ic('sun', 20, 2) + '</button>' +
-      '<button class="kd-nav' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" data-tip="Dark" aria-label="Dark colours" aria-pressed="' + dark + '">' + ic('moon', 20, 2) + '</button></div>' +
       '<ul class="kd-rg kd-navs">' + items + '</ul>' +
-      '<div class="kd-rg">' + (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
+      '<div class="kd-rg kd-rbot">' +
+      '<button class="kd-nav' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" data-tip="Light" aria-label="Light colours" aria-pressed="' + !dark + '">' + ic('sun', 20, 2) + '</button>' +
+      '<button class="kd-nav' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" data-tip="Dark" aria-label="Dark colours" aria-pressed="' + dark + '">' + ic('moon', 20, 2) + '</button>' +
+      '<span class="kd-rsep" aria-hidden="true"></span>' +
+      (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
       '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
   }
   function dashCounts() {

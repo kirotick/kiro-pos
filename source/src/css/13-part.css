@@ -399,3 +399,12 @@ html body.kdshell .kd-shell .sr { position: absolute !important; width: 1px; hei
 html body.kdshell .kd3 .kd-wrap { padding: 4px 0 24px !important; min-height: 0; background: transparent; }
 html body.kdshell .kd3 .kd-layout.kd-norail { display: block; }
 html body.kdshell .kd3 .kd-main { display: grid; gap: 20px; }
+/* Rail fits the window (owner 16 Dec 2026, 10:15 am): shortcuts on top (they scroll if there are many), and the bottom
+   group (light, dark, edit, settings) always sits at the bottom of the window, never cut off. */
+html body.kdshell .kd-shell > .kd-rail { position: sticky; top: 88px; height: calc(100vh - 104px); min-height: 0 !important; gap: 12px; }
+html body.kdshell .kd-shell > .kd-rail .kd-navs { flex: 0 1 auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-rbot { flex: none; margin-top: auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-rsep { display: block; width: 20px; height: 1px; margin: 2px 0; background: rgb(128 128 128 / .3); }
+/* Short windows: buttons get a little smaller so the whole rail still fits */
+@media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } html body.kdshell .kd-shell > .kd-rail .kd-rg { gap: 2px; padding: 6px 0; } }
+@media (max-height: 620px) { html body.kdshell .kd-shell > .kd-rail { height: auto; } }
