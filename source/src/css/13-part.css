@@ -346,3 +346,8 @@ html body .kd3 .kd-wrap { max-width: none !important; margin: 0 !important; bord
 html:has(.kd3), html body:has(.kd3) { background: #F2F2F0 !important; }
 html[data-theme="dark"]:not([data-kiro-theme="light"]):has(.kd3), html[data-kiro-theme="dark"]:has(.kd3), html[data-theme="dark"]:not([data-kiro-theme="light"]) body:has(.kd3), html[data-kiro-theme="dark"] body:has(.kd3) { background: #0F0F10 !important; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]):has(.kd3), html:not([data-theme="light"]):not([data-kiro-theme="light"]) body:has(.kd3) { background: #0F0F10 !important; } }
+/* Owner 16 Dec 2026, 9:26 am: "full screen, complete edges" — on the computer Home the app fills the whole window. */
+html body.desk #app:has(.kd3) { max-width: none !important; width: 100% !important; padding: 0 !important; }
+html body.desk #app:has(.kd3) .deskbar { margin: 0 !important; padding: 0 24px !important; }
+html body .kd3 .kd-wrap { padding: 20px 24px 24px 16px !important; }
+html body .kd3 .kd-layout { gap: 20px; }
