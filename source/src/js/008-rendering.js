@@ -81,6 +81,7 @@
       document.body.classList.toggle('kdshell', shell);
       appEl.innerHTML = dbar + (shell ? '<div class="kd-shell">' + dashRail(dashCounts()) + '<div class="kd-page">' + fn() + '</div></div>' : fn());
       cxNoteDraw();
+      if (shell) kdFitRail();
       document.body.classList.toggle('sidenav', !!appEl.querySelector('header.dside'));
       // Floating Menu button sits just above the bottom action bar on phones, near the bottom of the dishes elsewhere.
       var cdock = appEl.querySelector('.catdock');

@@ -229,7 +229,7 @@
   // Icon rail: light and dark, the owner's shortcuts in the owner's order (name on hover and for screen readers), Settings.
   function dashRail(counts) {
     var th = (S.settings && S.settings.theme) || '';
-    var dark = th === 'dark' || (!th && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     var items = currentShortcuts().map(function (id) {
       var d = SHORTCUTS[id]; if (!d) return '';
       if (id === 'kitchen' && !kitchenOn()) d = { label: d.label, icon: d.icon, act: 'kitchenToggle', arg: '' };
@@ -247,6 +247,20 @@
       (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
       '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
   }
+  // Fit the icon rail to the real window (owner screenshot 16 Dec 2026, 10:18 am: on a bigger text size the bottom buttons
+  // ran under the window edge). Measured, not guessed: the top bar's real height and the page zoom are read each time.
+  function kdFitRail() {
+    var rail = document.querySelector('.kd-shell > .kd-rail'); if (!rail) return;
+    var bar = document.querySelector('#app > .deskbar');
+    var zz = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    var top = (bar ? bar.offsetHeight : 72) + 16, h = Math.floor(window.innerHeight / zz) - top - 16;
+    rail.classList.remove('tight');
+    var need = function () { return [].reduce.call(rail.children, function (s, el) { return s + el.scrollHeight; }, 0) + 12 * (rail.children.length - 1); };
+    if (need() > h) rail.classList.add('tight');
+    document.body.style.setProperty('--kd-rtop', top + 'px');
+    document.body.style.setProperty('--kd-rh', Math.max(h, need()) + 'px');
+  }
+  window.addEventListener('resize', function () { if (document.body.classList.contains('kdshell')) kdFitRail(); });
   function dashCounts() {
     var tk = todayKey(), kotCount = 0;
     S.orders.forEach(function (o) { if (o.status !== 'void' && o.status !== 'cancelled') (o.kots || []).forEach(function (k) { if (k.day === tk && (k.status === 'new' || k.status === 'preparing')) kotCount++; }); });

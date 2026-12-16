@@ -408,3 +408,28 @@ html body.kdshell .kd-shell > .kd-rail .kd-rsep { display: block; width: 20px; h
 /* Short windows: buttons get a little smaller so the whole rail still fits */
 @media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } html body.kdshell .kd-shell > .kd-rail .kd-rg { gap: 2px; padding: 6px 0; } }
 @media (max-height: 620px) { html body.kdshell .kd-shell > .kd-rail { height: auto; } }
+/* Owner screenshot 16 Dec 2026, 10:18 am: on a zoomed computer page the rail ran past the window bottom, and the chosen
+   light/dark button showed a light icon on a light circle. The rail height now uses the page zoom, and the chosen button
+   always has a clear icon: white on black in light colours, black on white in dark colours. */
+html body.kdshell .kd-shell > .kd-rail { height: calc(100vh / var(--pagezoom, 1) - 104px) !important; height: calc(100dvh / var(--pagezoom, 1) - 104px) !important; }
+@media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } }
+html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #191919 !important; color: #FFFFFF !important; }
+html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #FFFFFF !important; color: #FFFFFF !important; }
+html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on, html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #F2F2F2 !important; color: #111111 !important; }
+html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on svg *,
+html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #111111 !important; color: #111111 !important; }
+@media (prefers-color-scheme: dark) {
+  html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #F2F2F2 !important; color: #111111 !important; }
+  html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #111111 !important; color: #111111 !important; }
+}
+
+/* Rail size measured by kdFitRail() (top bar height, page zoom, window height). */
+html body.kdshell .kd-shell > .kd-rail { top: var(--kd-rtop, 88px) !important; height: var(--kd-rh, calc(100vh - 104px)) !important; }
+html body.kdshell .kd-shell > .kd-rail.tight { gap: 8px; }
+html body.kdshell .kd-shell > .kd-rail.tight .kd-nav { width: 30px !important; height: 30px !important; }
+html body.kdshell .kd-shell > .kd-rail.tight .kd-rg { gap: 1px; padding: 5px 0; }
+html body.kdshell .kd-shell { min-height: calc(var(--kd-rh, 80vh) + 32px); }
+/* The rail is fixed to the window (not to the page), so it stays put on short and long pages and at any zoom. */
+html body.kdshell .kd-shell > .kd-rail { position: fixed !important; left: 16px; width: 56px; z-index: 30; }
+html body.kdshell .kd-shell { min-height: 0; }
+html body.kdshell .kd-shell > .kd-page { grid-column: 2; }

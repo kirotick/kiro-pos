@@ -8231,6 +8231,31 @@ html body.kdshell .kd-shell > .kd-rail .kd-rsep { display: block; width: 20px; h
 /* Short windows: buttons get a little smaller so the whole rail still fits */
 @media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } html body.kdshell .kd-shell > .kd-rail .kd-rg { gap: 2px; padding: 6px 0; } }
 @media (max-height: 620px) { html body.kdshell .kd-shell > .kd-rail { height: auto; } }
+/* Owner screenshot 16 Dec 2026, 10:18 am: on a zoomed computer page the rail ran past the window bottom, and the chosen
+   light/dark button showed a light icon on a light circle. The rail height now uses the page zoom, and the chosen button
+   always has a clear icon: white on black in light colours, black on white in dark colours. */
+html body.kdshell .kd-shell > .kd-rail { height: calc(100vh / var(--pagezoom, 1) - 104px) !important; height: calc(100dvh / var(--pagezoom, 1) - 104px) !important; }
+@media (max-height: 760px) { html body.kdshell .kd-shell > .kd-rail .kd-nav { width: 32px; height: 32px; } }
+html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #191919 !important; color: #FFFFFF !important; }
+html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #FFFFFF !important; color: #FFFFFF !important; }
+html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on, html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #F2F2F2 !important; color: #111111 !important; }
+html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root[data-kiro-theme="dark"] body.kdshell .kd-shell > .kd-rail .kd-nav.on svg *,
+html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #111111 !important; color: #111111 !important; }
+@media (prefers-color-scheme: dark) {
+  html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: #F2F2F2 !important; color: #111111 !important; }
+  html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg, html:root:root:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell > .kd-rail .kd-nav.on svg * { stroke: #111111 !important; color: #111111 !important; }
+}
+
+/* Rail size measured by kdFitRail() (top bar height, page zoom, window height). */
+html body.kdshell .kd-shell > .kd-rail { top: var(--kd-rtop, 88px) !important; height: var(--kd-rh, calc(100vh - 104px)) !important; }
+html body.kdshell .kd-shell > .kd-rail.tight { gap: 8px; }
+html body.kdshell .kd-shell > .kd-rail.tight .kd-nav { width: 30px !important; height: 30px !important; }
+html body.kdshell .kd-shell > .kd-rail.tight .kd-rg { gap: 1px; padding: 5px 0; }
+html body.kdshell .kd-shell { min-height: calc(var(--kd-rh, 80vh) + 32px); }
+/* The rail is fixed to the window (not to the page), so it stays put on short and long pages and at any zoom. */
+html body.kdshell .kd-shell > .kd-rail { position: fixed !important; left: 16px; width: 56px; z-index: 30; }
+html body.kdshell .kd-shell { min-height: 0; }
+html body.kdshell .kd-shell > .kd-page { grid-column: 2; }
 
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
@@ -10989,6 +11014,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       document.body.classList.toggle('kdshell', shell);
       appEl.innerHTML = dbar + (shell ? '<div class="kd-shell">' + dashRail(dashCounts()) + '<div class="kd-page">' + fn() + '</div></div>' : fn());
       cxNoteDraw();
+      if (shell) kdFitRail();
       document.body.classList.toggle('sidenav', !!appEl.querySelector('header.dside'));
       // Floating Menu button sits just above the bottom action bar on phones, near the bottom of the dishes elsewhere.
       var cdock = appEl.querySelector('.catdock');
@@ -12143,7 +12169,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   // Icon rail: light and dark, the owner's shortcuts in the owner's order (name on hover and for screen readers), Settings.
   function dashRail(counts) {
     var th = (S.settings && S.settings.theme) || '';
-    var dark = th === 'dark' || (!th && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     var items = currentShortcuts().map(function (id) {
       var d = SHORTCUTS[id]; if (!d) return '';
       if (id === 'kitchen' && !kitchenOn()) d = { label: d.label, icon: d.icon, act: 'kitchenToggle', arg: '' };
@@ -12161,6 +12187,20 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
       '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
   }
+  // Fit the icon rail to the real window (owner screenshot 16 Dec 2026, 10:18 am: on a bigger text size the bottom buttons
+  // ran under the window edge). Measured, not guessed: the top bar's real height and the page zoom are read each time.
+  function kdFitRail() {
+    var rail = document.querySelector('.kd-shell > .kd-rail'); if (!rail) return;
+    var bar = document.querySelector('#app > .deskbar');
+    var zz = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+    var top = (bar ? bar.offsetHeight : 72) + 16, h = Math.floor(window.innerHeight / zz) - top - 16;
+    rail.classList.remove('tight');
+    var need = function () { return [].reduce.call(rail.children, function (s, el) { return s + el.scrollHeight; }, 0) + 12 * (rail.children.length - 1); };
+    if (need() > h) rail.classList.add('tight');
+    document.body.style.setProperty('--kd-rtop', top + 'px');
+    document.body.style.setProperty('--kd-rh', Math.max(h, need()) + 'px');
+  }
+  window.addEventListener('resize', function () { if (document.body.classList.contains('kdshell')) kdFitRail(); });
   function dashCounts() {
     var tk = todayKey(), kotCount = 0;
     S.orders.forEach(function (o) { if (o.status !== 'void' && o.status !== 'cancelled') (o.kots || []).forEach(function (k) { if (k.day === tk && (k.status === 'new' || k.status === 'preparing')) kotCount++; }); });
