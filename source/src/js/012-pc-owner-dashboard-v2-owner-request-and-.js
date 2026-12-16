@@ -94,13 +94,13 @@
       '<ul class="kd-tkey"><li><i class="eat"></i>Eating <b>' + eat + '</b></li><li><i class="bill"></i>Bill printed <b>' + bill + '</b></li><li><i class="free"></i>Free <b>' + free + '</b></li></ul></section>';
   }
   function dashRecent() {
-    var list = S.orders.filter(function (o) { return o.invoiceNo && inBranch(o); }).sort(function (a, b) { return (a.billedAt || '') < (b.billedAt || '') ? 1 : -1; }).slice(0, 6);
+    var list = S.orders.filter(function (o) { return o.invoiceNo && inBranch(o); }).sort(function (a, b) { return (a.billedAt || '') < (b.billedAt || '') ? 1 : -1; }).slice(0, 8);
     var rows = list.map(function (o) {
       var b = o.snapshot || billOf(o), pays = (o.payments || []).map(function (p) { return PAY_LABEL[p.method] || p.method; }).join(' + ') || '—';
-      return '<tr data-act="billDetail" data-arg="' + o.id + '"><td><button class="kd-link" data-act="billDetail" data-arg="' + o.id + '">' + esc(o.invoiceNo) + '</button></td><td>' + esc(whereOf(o)) + '</td><td>' + fmtTime(o.billedAt || o.createdAt) + '</td><td class="tnum">' + moneyC(b.total) + '</td><td>' + esc(pays) + '</td><td>' + statusTag(o) + '</td></tr>';
+      return '<tr data-act="billDetail" data-arg="' + o.id + '"><td><button class="kd-link" data-act="billDetail" data-arg="' + o.id + '">' + esc(o.invoiceNo) + '</button></td><td>' + esc(whereOf(o)) + '</td><td>' + fmtTime(o.billedAt || o.createdAt) + '</td><td class="kd-items">' + esc(o.lines.filter(function (l) { return !l.cancelled; }).map(function (l) { return l.qty + ' × ' + lineTitle(l); }).join(', ')) + '</td><td class="tnum">' + moneyC(b.total) + '</td><td>' + esc(pays) + '</td><td>' + statusTag(o) + '</td></tr>';
     }).join('');
     return '<section class="kd-card kd-recent" aria-labelledby="kd-r-t"><div class="kd-ch"><h2 id="kd-r-t" class="kd-title">Recent bills</h2>' + (can('bills') ? '<button class="kd-link" data-act="nav" data-arg="bills">See all bills</button>' : '') + '</div>' +
-      (rows ? '<div class="kd-tw"><table class="kd-table"><thead><tr><th scope="col">Bill</th><th scope="col">Where</th><th scope="col">Time</th><th scope="col" class="tnum">Total</th><th scope="col">Paid by</th><th scope="col">Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+      (rows ? '<div class="kd-tw"><table class="kd-table"><thead><tr><th scope="col">Bill</th><th scope="col">Where</th><th scope="col">Time</th><th scope="col">Items</th><th scope="col" class="tnum">Total</th><th scope="col">Paid by</th><th scope="col">Status</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         : '<p class="kd-empty">No bills yet. Tap New bill to make the first one.</p>') + '</section>';
   }
   function dashBest() {
@@ -166,7 +166,7 @@
       dashKpi('pink', 'down', 'Spent today', dashMoney(st.expTotal), '<span class="kd-sub">' + plural(st.exps.length, 'expense', 'expenses') + (st.voidCount ? ' · ' + plural(st.voidCount, 'bill cancelled', 'bills cancelled') : '') + '</span>', can('expenses') ? 'nav' : '', 'expenses') +
       '</div>' +
       '<div class="kd-row kd-r2">' + dashHours(st) + dashPay(st) + '</div>' +
-      '<div class="kd-row kd-r3">' + dashTables() + dashWeek() + '</div>' +
-      '<div class="kd-row kd-r4">' + dashRecent() + dashBest() + '</div>' +
+      '<div class="kd-row kd-r3">' + dashTables() + dashWeek() + dashBest() + '</div>' +
+      '<div class="kd-row kd-r4">' + dashRecent() + '</div>' +
       '</div></div></div></div>' + navHtml('home');
   }
