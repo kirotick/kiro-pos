@@ -244,6 +244,11 @@
       '<div class="kd-rg">' + (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
       '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
   }
+  function dashCounts() {
+    var tk = todayKey(), kotCount = 0;
+    S.orders.forEach(function (o) { if (o.status !== 'void' && o.status !== 'cancelled') (o.kots || []).forEach(function (k) { if (k.day === tk && (k.status === 'new' || k.status === 'preparing')) kotCount++; }); });
+    return { kitchen: kotCount, online: (S.online || []).filter(function (x) { return x.status === 'new'; }).length, menu: S.items.filter(function (i) { return i.active && !i.inStock; }).length };
+  }
   function homeDash() {
     setTop('brand');
     var tk = todayKey(), st = dayStats(tk), prev = dayStats(shiftDay(tk, -1));
@@ -254,7 +259,7 @@
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damagedNote = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
     return '<div class="screen kd kd3">' + banner() + damagedNote +
-      '<div class="content kd-wrap"><div class="kd-layout">' + dashRail(counts) + '<div class="kd-main">' +
+      '<div class="content kd-wrap"><div class="kd-layout kd-norail"><div class="kd-main">' +
       '<header class="kd-head"><h1 class="kd-h1" tabindex="-1">' + esc(hello + (who ? ', ' + who.split(' ')[0] : '')) + '</h1>' +
       '<p class="kd-date">Here is how today is going at ' + esc(S.settings.shop.name) + ', ' + esc(fmtDate(new Date().toISOString())) + '.</p></header>' +
       '<div class="kd-g">' +

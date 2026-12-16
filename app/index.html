@@ -8196,6 +8196,33 @@ html body .kd3 .kd-rail .kd-nav { width: 36px !important; height: 36px !importan
 html body .kd3 .kd-rail .kd-nav svg { width: 18px; height: 18px; }
 html body .kd3 .kd-act svg, html body .kd3 .kd-search svg, html body .kd3 .kd-filter svg { width: 16px; height: 16px; }
 
+/* ===== Every computer screen (owner 16 Dec 2026, 10:08 am): the icon rail on the left of every page, and every page fills the window. ===== */
+html body.desk.kdshell #app { max-width: none !important; width: 100% !important; padding: 0 !important; }
+html body.desk.kdshell #app > .deskbar { margin: 0 !important; padding: 0 24px !important; }
+html body.kdshell .kd-shell { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding: 16px 24px 0 16px; align-items: start;
+  --kd-card: #FFFFFF; --kd-ink: #14151A; --kd-soft: #F5F5F3; --kd-dark: #191919; --kd-red: #E0441A; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell, html[data-kiro-theme="dark"] body.kdshell .kd-shell { --kd-card: #1A1A1C; --kd-ink: #F1F1F3; --kd-soft: #222225; --kd-dark: #F2F2F2; --kd-red: #F0643C; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell { --kd-card: #1A1A1C; --kd-ink: #F1F1F3; --kd-soft: #222225; --kd-dark: #F2F2F2; --kd-red: #F0643C; } }
+html body.kdshell .kd-page { min-width: 0; }
+html body.kdshell .kd-page > .screen { max-width: none !important; width: 100% !important; }
+/* The rail itself, the same on every page */
+html body.kdshell .kd-shell > .kd-rail { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 110px); }
+html body.kdshell .kd-shell > .kd-rail .kd-rg { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 0; border-radius: 999px; background: var(--kd-card); list-style: none; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 0 0 1px rgb(0 0 0 / .04); }
+html body.kdshell .kd-shell > .kd-rail .kd-rg:last-child { margin-top: auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kd-ink); cursor: pointer; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav svg { width: 18px; height: 18px; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:hover { background: var(--kd-soft); }
+html body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: var(--kd-dark); color: var(--kd-card) !important; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav::after { content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--kd-dark); color: var(--kd-card); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 50; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:hover::after, html body.kdshell .kd-shell > .kd-rail .kd-nav:focus-visible::after { opacity: 1; }
+html body.kdshell .kd-shell > .kd-rail .kd-rdot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--kd-red); box-shadow: 0 0 0 2px var(--kd-card); }
+html body.kdshell .kd-shell .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Home inside the shell: no second rail and no extra side padding */
+html body.kdshell .kd3 .kd-wrap { padding: 4px 0 24px !important; min-height: 0; background: transparent; }
+html body.kdshell .kd3 .kd-layout.kd-norail { display: block; }
+html body.kdshell .kd3 .kd-main { display: grid; gap: 20px; }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -10948,7 +10975,10 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       document.body.classList.toggle('desk', deskOn);
       // Top-menu pages on iPad / computer: the highlighted top link already names the page, so the page's own big title and back arrow are hidden (owner request 29 Nov 2026).
       document.body.classList.toggle('navpage', deskOn && ['home', 'tables', 'kitchen', 'bills', 'reports', 'accounts', 'msettings', 'more'].indexOf(UI.screen) >= 0);
-      appEl.innerHTML = (deskOn ? deskbarHtml() : '') + fn();
+      // Computers (owner 16 Dec 2026, 10:08 am): the icon rail is on every screen and every screen fills the window.
+      var dbar = deskOn ? deskbarHtml() : '', shell = deskOn && !!dbar && typeof dashOn === 'function' && dashOn();
+      document.body.classList.toggle('kdshell', shell);
+      appEl.innerHTML = dbar + (shell ? '<div class="kd-shell">' + dashRail(dashCounts()) + '<div class="kd-page">' + fn() + '</div></div>' : fn());
       cxNoteDraw();
       document.body.classList.toggle('sidenav', !!appEl.querySelector('header.dside'));
       // Floating Menu button sits just above the bottom action bar on phones, near the bottom of the dishes elsewhere.
@@ -12119,6 +12149,11 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       '<div class="kd-rg">' + (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
       '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
   }
+  function dashCounts() {
+    var tk = todayKey(), kotCount = 0;
+    S.orders.forEach(function (o) { if (o.status !== 'void' && o.status !== 'cancelled') (o.kots || []).forEach(function (k) { if (k.day === tk && (k.status === 'new' || k.status === 'preparing')) kotCount++; }); });
+    return { kitchen: kotCount, online: (S.online || []).filter(function (x) { return x.status === 'new'; }).length, menu: S.items.filter(function (i) { return i.active && !i.inStock; }).length };
+  }
   function homeDash() {
     setTop('brand');
     var tk = todayKey(), st = dayStats(tk), prev = dayStats(shiftDay(tk, -1));
@@ -12129,7 +12164,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damagedNote = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
     return '<div class="screen kd kd3">' + banner() + damagedNote +
-      '<div class="content kd-wrap"><div class="kd-layout">' + dashRail(counts) + '<div class="kd-main">' +
+      '<div class="content kd-wrap"><div class="kd-layout kd-norail"><div class="kd-main">' +
       '<header class="kd-head"><h1 class="kd-h1" tabindex="-1">' + esc(hello + (who ? ', ' + who.split(' ')[0] : '')) + '</h1>' +
       '<p class="kd-date">Here is how today is going at ' + esc(S.settings.shop.name) + ', ' + esc(fmtDate(new Date().toISOString())) + '.</p></header>' +
       '<div class="kd-g">' +

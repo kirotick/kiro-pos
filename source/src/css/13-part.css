@@ -372,3 +372,30 @@ html body .kd3 .kd-chart2 { min-height: 180px !important; }
 html body .kd3 .kd-rail .kd-nav { width: 36px !important; height: 36px !important; }
 html body .kd3 .kd-rail .kd-nav svg { width: 18px; height: 18px; }
 html body .kd3 .kd-act svg, html body .kd3 .kd-search svg, html body .kd3 .kd-filter svg { width: 16px; height: 16px; }
+
+/* ===== Every computer screen (owner 16 Dec 2026, 10:08 am): the icon rail on the left of every page, and every page fills the window. ===== */
+html body.desk.kdshell #app { max-width: none !important; width: 100% !important; padding: 0 !important; }
+html body.desk.kdshell #app > .deskbar { margin: 0 !important; padding: 0 24px !important; }
+html body.kdshell .kd-shell { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 20px; padding: 16px 24px 0 16px; align-items: start;
+  --kd-card: #FFFFFF; --kd-ink: #14151A; --kd-soft: #F5F5F3; --kd-dark: #191919; --kd-red: #E0441A; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell .kd-shell, html[data-kiro-theme="dark"] body.kdshell .kd-shell { --kd-card: #1A1A1C; --kd-ink: #F1F1F3; --kd-soft: #222225; --kd-dark: #F2F2F2; --kd-red: #F0643C; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell .kd-shell { --kd-card: #1A1A1C; --kd-ink: #F1F1F3; --kd-soft: #222225; --kd-dark: #F2F2F2; --kd-red: #F0643C; } }
+html body.kdshell .kd-page { min-width: 0; }
+html body.kdshell .kd-page > .screen { max-width: none !important; width: 100% !important; }
+/* The rail itself, the same on every page */
+html body.kdshell .kd-shell > .kd-rail { position: sticky; top: 88px; display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 110px); }
+html body.kdshell .kd-shell > .kd-rail .kd-rg { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 0; border-radius: 999px; background: var(--kd-card); list-style: none; box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 0 0 1px rgb(0 0 0 / .04); }
+html body.kdshell .kd-shell > .kd-rail .kd-rg:last-child { margin-top: auto; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav { position: relative; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kd-ink); cursor: pointer; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav svg { width: 18px; height: 18px; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:hover { background: var(--kd-soft); }
+html body.kdshell .kd-shell > .kd-rail .kd-nav.on { background: var(--kd-dark); color: var(--kd-card) !important; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav::after { content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--kd-dark); color: var(--kd-card); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; z-index: 50; }
+html body.kdshell .kd-shell > .kd-rail .kd-nav:hover::after, html body.kdshell .kd-shell > .kd-rail .kd-nav:focus-visible::after { opacity: 1; }
+html body.kdshell .kd-shell > .kd-rail .kd-rdot { position: absolute; top: 6px; right: 6px; width: 8px; height: 8px; border-radius: 50%; background: var(--kd-red); box-shadow: 0 0 0 2px var(--kd-card); }
+html body.kdshell .kd-shell .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Home inside the shell: no second rail and no extra side padding */
+html body.kdshell .kd3 .kd-wrap { padding: 4px 0 24px !important; min-height: 0; background: transparent; }
+html body.kdshell .kd3 .kd-layout.kd-norail { display: block; }
+html body.kdshell .kd3 .kd-main { display: grid; gap: 20px; }
