@@ -8025,6 +8025,151 @@ html body .kd .kd-head { align-items: center; min-height: 56px; }
   html body .kd .kd-r3 > .kd-best { grid-column: 1 / -1; }
 }
 
+/* ===== Dashboard v3 (owner 16 Dec 2026, 9:06 am): soft grey frame, white rounded panels, an icon rail, one KIRO-red tile,
+   dark main buttons, a stacked striped bar chart and a searchable bill table. ===== */
+html body .kd3 { --kd-bg: #F2F2F0; --kd-soft: #F5F5F3; --kd-line: #ECECEA; --kd-red: #E0441A; --kd-redd: #B81104; --kd-dark: #191919; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3, html[data-kiro-theme="dark"] body .kd3 { --kd-bg: #0F0F10; --kd-card: #1A1A1C; --kd-soft: #222225; --kd-line: #2C2C30; --kd-red: #F0643C; --kd-dark: #F2F2F2; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 { --kd-bg: #0F0F10; --kd-card: #1A1A1C; --kd-soft: #222225; --kd-line: #2C2C30; --kd-red: #F0643C; --kd-dark: #F2F2F2; } }
+html:has(.kd3), html body:has(.kd3) { background: #E6E6E4 !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]):has(.kd3), html[data-kiro-theme="dark"]:has(.kd3), html[data-theme="dark"]:not([data-kiro-theme="light"]) body:has(.kd3), html[data-kiro-theme="dark"] body:has(.kd3) { background: #060607 !important; }
+html body .kd3 .kd-wrap { max-width: 1480px !important; margin: 16px auto 24px !important; padding: 24px 28px 28px 20px !important; border-radius: 32px; background: var(--kd-bg); }
+html body .kd3 .kd-layout { grid-template-columns: 56px minmax(0, 1fr); gap: 22px; }
+/* Icon rail */
+html body .kd3 .kd-rail { position: sticky; top: 92px; align-self: start; display: flex; flex-direction: column; gap: 14px; min-height: calc(100vh - 150px); }
+html body .kd3 .kd-rg { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 0; padding: 8px 0; border-radius: 999px; background: var(--kd-card); list-style: none; box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+html body .kd3 .kd-rg:last-child { margin-top: auto; }
+html body .kd3 .kd-rail .kd-nav { position: relative; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--kd-ink); cursor: pointer; }
+html body .kd3 .kd-rail .kd-nav:hover { background: var(--kd-soft); }
+html body .kd3 .kd-rail .kd-nav.on { background: var(--kd-dark); color: var(--kd-card); }
+html body .kd3 .kd-rail .kd-nav:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body .kd3 .kd-rail .kd-nav::after { content: attr(data-tip); position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); padding: 6px 10px; border-radius: 8px; background: var(--kd-dark); color: var(--kd-card); font-size: 13px; font-weight: 600; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 5; }
+html body .kd3 .kd-rail .kd-nav:hover::after, html body .kd3 .kd-rail .kd-nav:focus-visible::after { opacity: 1; }
+html body .kd3 .kd-rdot { position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--kd-red); box-shadow: 0 0 0 2px var(--kd-card); }
+html body .kd3 .sr, html body .kd .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* Heading */
+html body .kd3 .kd-head { display: block; min-height: 0; }
+html body .kd3 .kd-h1 { font-size: 36px; font-weight: 600; letter-spacing: -.025em; }
+html body .kd3 .kd-date { margin-top: 6px; font-size: 15.5px; }
+/* Grid */
+html body .kd3 .kd-g { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+html body .kd3 .kd-c4 { grid-column: span 4; min-width: 0; display: flex; }
+html body .kd3 .kd-c8 { grid-column: span 8; min-width: 0; display: flex; }
+html body .kd3 .kd-c4 > *, html body .kd3 .kd-c8 > * { flex: 1 1 auto; }
+html body .kd3 .kd-stackc { flex-direction: column; gap: 20px; }
+html body .kd3 .kd-card { border: 0; border-radius: 24px; padding: 20px; box-shadow: 0 1px 2px rgb(0 0 0 / .04); gap: 12px; }
+html body .kd3 .kd-label { margin: 0; font-size: 15px; font-weight: 500; color: var(--kd-mute); }
+html body .kd3 .kd-title { font-size: 17px; font-weight: 600; }
+html body .kd3 .kd-t2 { font-size: 20px; }
+html body .kd3 .kd-cap { margin: -8px 0 2px; color: var(--kd-mute); font-size: 14px; }
+html body .kd3 .kd-pill { padding: 5px 12px; border-radius: 999px; border: 1px solid var(--kd-line); font-size: 13px; font-weight: 600; color: var(--kd-mute); }
+html body .kd3 .kd-xl { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
+html body .kd3 .kd-vs { display: flex; align-items: center; gap: 8px; color: var(--kd-mute); font-size: 13.5px; }
+html body .kd3 .kd-vs b { color: var(--kd-ink); }
+html body .kd3 .kd-chip { display: inline-flex; align-items: center; gap: 2px; padding: 3px 8px; border-radius: 999px; background: var(--kd-soft); color: var(--kd-mute); font-size: 12px; font-weight: 700; }
+html body .kd3 .kd-chip.up { background: var(--kd-green-bg); color: var(--kd-green); }
+html body .kd3 .kd-chip.down { background: var(--kd-red-bg); color: var(--kd-red); }
+html body .kd3 .kd-chip.warn { background: var(--kd-amber-bg); color: var(--kd-amber); }
+/* Balance card */
+html body .kd3 .kd-acts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+html body .kd3 .kd-act { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 50px; border-radius: 999px; border: 1px solid var(--kd-line); background: var(--kd-soft); color: var(--kd-ink); font: inherit; font-weight: 600; font-size: 16px; cursor: pointer; }
+html body .kd3 .kd-act.dark { background: var(--kd-dark); border-color: var(--kd-dark); color: var(--kd-card); }
+html body .kd3 .kd-act:hover { filter: brightness(1.08); }
+html body .kd3 .kd-act:focus-visible, html body .kd3 .kd-stat:focus-visible, html body .kd3 .kd-more:focus-visible { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body .kd3 .kd-wallets { margin-top: auto; padding: 12px; border-radius: 18px; background: var(--kd-soft); }
+html body .kd3 .kd-wh { margin: 0 0 10px 2px; font-size: 14px; font-weight: 600; }
+html body .kd3 .kd-wh span { color: var(--kd-mute); font-weight: 500; }
+html body .kd3 .kd-minis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+html body .kd3 .kd-mini { display: grid; gap: 4px; padding: 10px; border-radius: 14px; background: var(--kd-card); }
+html body .kd3 .kd-mh { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; }
+html body .kd3 .kd-mic { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--kd-soft); }
+html body .kd3 .kd-mini b { font-size: 16px; }
+html body .kd3 .kd-ms { color: var(--kd-mute); font-size: 11.5px; }
+/* 2 × 2 figures */
+html body .kd3 .kd-stats { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px; padding: 12px; border-radius: 24px; background: var(--kd-card); box-shadow: 0 1px 2px rgb(0 0 0 / .04); }
+html body .kd3 .kd-stat { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px; border: 0; border-radius: 18px; background: var(--kd-soft); color: var(--kd-ink); font: inherit; text-align: left; }
+html body .kd3 button.kd-stat { cursor: pointer; }
+html body .kd3 button.kd-stat:hover { filter: brightness(.98); }
+html body .kd3 .kd-sh2 { display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 500; }
+html body .kd3 .kd-sic { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--kd-card); color: var(--kd-ink); }
+html body .kd3 .kd-sv { margin-top: auto; font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+html body .kd3 .kd-sf { display: flex; align-items: center; gap: 6px; color: var(--kd-mute); font-size: 12.5px; }
+html body .kd3 .kd-stat.hot { background: linear-gradient(160deg, var(--kd-red), var(--kd-redd)); color: #FFFFFF; }
+html body .kd3 .kd-stat.hot .kd-sic { background: rgb(255 255 255 / .18); color: #FFFFFF; }
+html body .kd3 .kd-stat.hot .kd-sf { color: rgb(255 255 255 / .85); }
+html body .kd3 .kd-stat.hot .kd-chip { background: rgb(255 255 255 / .2); color: #FFFFFF; }
+/* Stacked chart */
+html body .kd3 .kd-inner { display: flex; flex-direction: column; flex: 1 1 auto; padding: 14px; border-radius: 18px; background: var(--kd-soft); }
+html body .kd3 .kd-it { font-size: 14px; font-weight: 600; }
+html body .kd3 .kd-legend i.p { background: var(--kd-dark); } html body .kd3 .kd-legend i.u { background: var(--kd-red); }
+html body .kd3 .kd-chart2 { position: relative; flex: 1 1 auto; min-height: 200px; margin-top: 12px; }
+html body .kd3 .kd-chart2 .kd-gl i { background: var(--kd-soft); }
+html body .kd3 .kd-sbars { position: absolute; inset: 0 0 0 46px; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+html body .kd3 .kd-sb { position: relative; flex: 1 1 0; display: flex; flex-direction: column; justify-content: flex-end; padding-bottom: 24px; }
+html body .kd3 .kd-stk { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; height: 100%; }
+html body .kd3 .kd-p { display: block; border-radius: 6px; background: var(--kd-dark); }
+html body .kd3 .kd-u { display: block; border-radius: 6px; background: repeating-linear-gradient(135deg, var(--kd-red) 0 3px, color-mix(in srgb, var(--kd-red) 55%, var(--kd-soft)) 3px 6px); }
+html body .kd3 .kd-sb.now .kd-x { color: var(--kd-ink); font-weight: 800; }
+/* Tables in use */
+html body .kd3 .kd-prog { height: 14px; border-radius: 999px; background: repeating-linear-gradient(135deg, var(--kd-line) 0 4px, transparent 4px 8px); overflow: hidden; }
+html body .kd3 .kd-prog span { display: block; height: 100%; border-radius: 999px; background: var(--kd-red); }
+html body .kd3 .kd-pl { display: flex; justify-content: space-between; color: var(--kd-mute); font-size: 13px; }
+html body .kd3 .kd-pl b { color: var(--kd-ink); }
+html body .kd3 .kd-tgrid { grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; }
+html body .kd3 .kd-tb { height: 36px; border-radius: 10px; font-size: 13px; border-color: transparent; background: var(--kd-soft); }
+html body .kd3 .kd-tb.eat { background: var(--kd-dark); border-color: var(--kd-dark); color: var(--kd-card); }
+html body .kd3 .kd-tb.bill { background: var(--kd-red); border-color: var(--kd-red); color: #FFFFFF; }
+html body .kd3 .kd-tkey i.eat { background: var(--kd-dark); border-color: var(--kd-dark); } html body .kd3 .kd-tkey i.bill { background: var(--kd-red); border-color: var(--kd-red); }
+html body .kd3 .kd-tkey { border-radius: 12px; padding: 8px 12px; font-size: 13px; }
+html body .kd3 .kd-bf { background-image: none !important; }
+html body .kd3 .kd-bf.kd-violet, html body .kd3 .kd-bf.kd-green, html body .kd3 .kd-bf.kd-blue, html body .kd3 .kd-bf.kd-amber, html body .kd3 .kd-bf.kd-pink { background-color: var(--kd-dark); }
+html body .kd3 .kd-blist li:first-child .kd-bf { background-color: var(--kd-red); }
+/* Bills table */
+html body .kd3 .kd-tools { display: flex; gap: 10px; }
+html body .kd3 .kd-search { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--kd-line); background: var(--kd-card); color: var(--kd-mute); min-width: 260px; }
+html body .kd3 .kd-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--kd-ink); font: inherit; font-size: 15px; }
+html body .kd3 .kd-search:focus-within { border-color: var(--kd-ink); }
+html body .kd3 .kd-filter { position: relative; display: flex; align-items: center; height: 44px; border-radius: 12px; border: 1px solid var(--kd-line); background: var(--kd-card); color: var(--kd-ink); }
+html body .kd3 .kd-filter select { appearance: none; height: 100%; padding: 0 38px 0 14px; border: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; }
+html body .kd3 .kd-filter svg { position: absolute; right: 12px; pointer-events: none; }
+html body .kd3 .kd-filter:focus-within { outline: 3px solid var(--kd-red); outline-offset: 2px; }
+html body .kd3 .kd-tw { border-radius: 16px; border-color: var(--kd-line); }
+html body .kd3 .kd-table th { background: var(--kd-soft); font-weight: 500; font-size: 14px; }
+html body .kd3 .kd-table td { padding: 13px 16px; }
+html body .kd3 .kd-table tbody tr { cursor: default; }
+html body .kd3 .kd-st { display: inline-flex; align-items: center; gap: 7px; font-size: 14px; }
+html body .kd3 .kd-st i { width: 7px; height: 7px; border-radius: 50%; background: var(--kd-mute); }
+html body .kd3 .kd-st.ok i { background: var(--kd-green); } html body .kd3 .kd-st.wait i { background: var(--kd-red); }
+html body .kd3 .kd-more { display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 10px; background: transparent; color: var(--kd-mute); cursor: pointer; transform: rotate(90deg); }
+html body .kd3 .kd-more:hover { background: var(--kd-soft); color: var(--kd-ink); }
+@media (max-width: 1380px) {
+  html body .kd3 .kd-c4:nth-child(1), html body .kd3 .kd-c4:nth-child(2) { grid-column: span 6; }
+  html body .kd3 .kd-c4:nth-child(3) { grid-column: 1 / -1; }
+  html body .kd3 .kd-c4:nth-child(4) { grid-column: span 5; } html body .kd3 .kd-c8 { grid-column: span 7; }
+  html body .kd3 .kd-search { min-width: 180px; }
+}
+@media (prefers-reduced-motion: reduce) { html body .kd3 .kd-rail .kd-nav::after { transition: none; } }
+/* v3 fixes: cards stacked in one column take their own height; dark buttons and busy tables keep light text over the app's button rules */
+html body .kd3 .kd-stackc > .kd-card { height: auto !important; flex: 0 0 auto; }
+html body .kd3 .kd-stackc > .kd-card:last-child { flex: 1 1 auto; }
+html body .kd3 .kd-act.dark, html body .kd3 .kd-act.dark svg { color: #FFFFFF !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-act.dark, html[data-kiro-theme="dark"] body .kd3 .kd-act.dark, html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-act.dark svg, html[data-kiro-theme="dark"] body .kd3 .kd-act.dark svg { color: #111111 !important; }
+html body .kd3 .kd-tb.eat { color: #FFFFFF !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-tb.eat, html[data-kiro-theme="dark"] body .kd3 .kd-tb.eat { color: #111111 !important; }
+html body .kd3 .kd-tb.bill { color: #FFFFFF !important; }
+html body .kd3 .kd-rail .kd-nav.on { color: #FFFFFF !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]) body .kd3 .kd-rail .kd-nav.on, html[data-kiro-theme="dark"] body .kd3 .kd-rail .kd-nav.on { color: #111111 !important; }
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-act.dark, html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-act.dark svg,
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-tb.eat,
+  html:not([data-theme="light"]):not([data-kiro-theme="light"]) body .kd3 .kd-rail .kd-nav.on { color: #111111 !important; }
+}
+/* Owner 16 Dec 2026, 9:12 am: "no bounded for edges" — no outer frame; the dashboard runs to the edges of the window. */
+html body .kd3 .kd-wrap { max-width: none !important; margin: 0 !important; border-radius: 0 !important; padding: 24px 32px 32px 20px !important; min-height: calc(100vh - 72px); }
+html:has(.kd3), html body:has(.kd3) { background: #F2F2F0 !important; }
+html[data-theme="dark"]:not([data-kiro-theme="light"]):has(.kd3), html[data-kiro-theme="dark"]:has(.kd3), html[data-theme="dark"]:not([data-kiro-theme="light"]) body:has(.kd3), html[data-kiro-theme="dark"] body:has(.kd3) { background: #0F0F10 !important; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]):has(.kd3), html:not([data-theme="light"]):not([data-kiro-theme="light"]) body:has(.kd3) { background: #0F0F10 !important; } }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -11835,44 +11980,139 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       '<svg class="kd-spark" viewBox="-8 -8 316 106" preserveAspectRatio="none" role="img" aria-label="Sales on each of the last 7 days: ' + esc(days.map(function (d) { return money(d[1]); }).join(', ')) + '"><path class="a" d="' + area + '"/><path class="l" d="' + line + '"/>' + dots + '</svg>' +
       '<div class="kd-days" aria-hidden="true">' + lab + '</div></section>';
   }
+  // ===== Dashboard v3 (owner 16 Dec 2026, 9:06 am, reference picture of a finance dashboard): an icon rail on the left,
+  // a balance card with two big buttons and money-in mini cards, a 2 × 2 grid of figures (one in KIRO red),
+  // a stacked bar chart (paid and not-yet-paid by hour), table use as a progress bar, and a searchable bill table.
+  // Our own layout, words and colours (KIRO red); every figure from dayStats() and the saved bills.
+  function dashChip(now, before) {
+    if (!before) return '';
+    var pct = Math.round((now - before) * 100 / before);
+    return '<span class="kd-chip ' + (pct >= 0 ? 'up' : 'down') + '">' + ic(pct >= 0 ? 'up' : 'down', 12, 2.6) + Math.abs(pct) + '%</span>';
+  }
+  function dashBalance(st, prev) {
+    var parts = [['cash', 'Cash', 'cash'], ['upi', isIN() ? 'UPI' : 'Online', 'qr'], ['card', 'Card', 'card']];
+    var total = parts.reduce(function (s, p) { return s + (st.by[p[0]] || 0); }, 0);
+    var minis = parts.map(function (p) {
+      var v = st.by[p[0]] || 0, share = total ? Math.round(v * 100 / total) : 0;
+      return '<li class="kd-mini"><span class="kd-mh"><span class="kd-mic" aria-hidden="true">' + ic(p[2], 15, 2) + '</span>' + esc(p[1]) + '</span><b class="tnum">' + moneyC(v) + '</b><span class="kd-ms">' + share + '% of today</span></li>';
+    }).join('');
+    var week = 0; for (var i = 0; i < 7; i++) week += dayStats(shiftDay(todayKey(), -i)).sales;
+    return '<section class="kd-card kd-bal" aria-labelledby="kd-bal-t"><div class="kd-ch"><h2 id="kd-bal-t" class="kd-label">Today’s sales</h2><span class="kd-pill">' + esc(E.currency().code || 'INR') + '</span></div>' +
+      '<span class="kd-big kd-xl tnum">' + esc(money(st.sales)) + '</span>' +
+      '<span class="kd-vs">' + (prev.sales ? dashChip(st.sales, prev.sales) + 'than yesterday · ' : '') + 'Last 7 days: <b>' + moneyC(week) + '</b></span>' +
+      '<div class="kd-acts">' + (can('sell') ? '<button class="kd-act dark" data-act="newBill">' + ic('plus', 18, 2.4) + 'New bill</button>' : '') +
+      (can('reports') ? '<button class="kd-act" data-act="goto" data-arg="closeday">' + ic('moon', 18, 2) + 'Close day</button>' : '') + '</div>' +
+      '<div class="kd-wallets"><p class="kd-wh">Money in <span>· ' + plural(st.count, 'paid bill', 'paid bills') + '</span></p><ul class="kd-minis">' + minis + '</ul></div></section>';
+  }
+  function dashStats(st, prev) {
+    var avg = st.count ? Math.round(st.sales / st.count) : 0, pavg = prev.count ? Math.round(prev.sales / prev.count) : 0;
+    var tile = function (cls, icon, label, value, chip, act, arg) {
+      var tag = act ? 'button' : 'div';
+      return '<' + tag + ' class="kd-stat' + cls + '"' + (act ? ' data-act="' + act + '" data-arg="' + arg + '"' : '') + '><span class="kd-sh2"><span>' + esc(label) + '</span><span class="kd-sic" aria-hidden="true">' + ic(icon, 17, 2) + '</span></span>' +
+        '<b class="kd-sv tnum">' + value + '</b><span class="kd-sf">' + chip + '</span></' + tag + '>';
+    };
+    return '<section class="kd-stats" aria-label="Today in numbers">' +
+      tile(' hot', 'receipt', 'Bills paid', String(st.count), dashChip(st.count, prev.count) + (prev.count ? 'than yesterday' : 'Today'), can('bills') ? 'nav' : '', 'bills') +
+      tile('', 'clock', 'To collect', esc(moneyC(st.unpaid)), '<span class="kd-chip warn">' + st.pendingCount + '</span>' + (st.pendingCount === 1 ? 'bill not paid' : 'bills not paid'), can('bills') ? 'nav' : '', 'bills') +
+      tile('', 'wallet', 'Average bill', esc(st.count ? moneyC(avg) : '—'), dashChip(avg, pavg) + (pavg ? 'than yesterday' : 'Per paid bill'), '', '') +
+      tile('', 'down', 'Spent today', esc(moneyC(st.expTotal)), '<span class="kd-chip">' + st.exps.length + '</span>' + (st.exps.length === 1 ? 'expense' : 'expenses'), can('expenses') ? 'nav' : '', 'expenses') +
+      '</section>';
+  }
+  // Paid (dark) and printed-but-not-paid (red stripes) per hour, stacked.
+  function dashStack(st) {
+    var paid = {}, open = {}, max = 0, nowH = shopHour(new Date()), first = 8, last = 23, tk = todayKey();
+    st.bills.forEach(function (o) { var h = shopHour(new Date(o.paidAt || o.billedAt)); paid[h] = (paid[h] || 0) + o.snapshot.total; if (h < first) first = h; });
+    S.orders.forEach(function (o) {
+      if (o.status !== 'billed' || !o.billedAt || dayKeyOf(o.billedAt) !== tk || !inBranch(o)) return;
+      var h = shopHour(new Date(o.billedAt)); open[h] = (open[h] || 0) + (o.snapshot || billOf(o)).total; if (h < first) first = h;
+    });
+    var hours = []; for (var h = first; h <= last; h++) { hours.push(h); max = Math.max(max, (paid[h] || 0) + (open[h] || 0)); }
+    var top = max ? Math.pow(10, Math.floor(Math.log10(max))) : 100000, scale = Math.ceil(max / top) * top || 100000;
+    var lab = function (x) { return (x % 12 || 12) + (x < 12 ? 'a' : 'p'); };
+    var grid = [1, .75, .5, .25, 0].map(function (f) { return '<span class="kd-gl"><i>' + (f ? moneyC(Math.round(scale * f)) : '0') + '</i></span>'; }).join('');
+    var bars = hours.map(function (x) {
+      var p = paid[x] || 0, u = open[x] || 0;
+      return '<li class="kd-sb' + (x === nowH ? ' now' : '') + '"><span class="kd-stk"><span class="kd-u" style="height:' + (u ? Math.max(3, u * 100 / scale) : 0) + '%"></span><span class="kd-p" style="height:' + (p ? Math.max(3, p * 100 / scale) : 0) + '%"></span></span>' +
+        '<span class="kd-x">' + (x % 2 === 0 ? lab(x) : '') + '</span><span class="sr">' + lab(x) + ': paid ' + money(p) + ', not paid ' + money(u) + '</span></li>';
+    }).join('');
+    return '<section class="kd-card kd-hours2" aria-labelledby="kd-h2-t"><h2 id="kd-h2-t" class="kd-title kd-t2">Sales by hour</h2><p class="kd-cap">Bills of today, paid and not paid yet</p>' +
+      '<div class="kd-inner"><div class="kd-ch"><span class="kd-it">Today</span><span class="kd-legend"><i class="p"></i>Paid<i class="u"></i>Not paid</span></div>' +
+      '<div class="kd-chart2"><div class="kd-grid" aria-hidden="true">' + grid + '</div><ol class="kd-sbars">' + bars + '</ol></div></div></section>';
+  }
+  function dashBusy() {
+    var n = S.tables.length, eat = 0, bill = 0;
+    var tiles = S.tables.slice(0, 40).map(function (t) {
+      var o = tableOrder(t.id), stt = !o ? 'free' : o.status === 'billed' ? 'bill' : 'eat';
+      if (stt === 'eat') eat++; if (stt === 'bill') bill++;
+      var what = stt === 'free' ? 'free' : stt === 'bill' ? 'bill printed, not paid' : 'eating';
+      return '<li><button class="kd-tb ' + stt + '" data-act="tableTap" data-arg="' + t.id + '" aria-label="Table ' + esc(t.name) + ', ' + what + '">' + esc(t.name) + '</button></li>';
+    }).join('');
+    var busy = eat + bill, pct = n ? Math.round(busy * 100 / n) : 0;
+    return '<section class="kd-card kd-busy" aria-labelledby="kd-busy-t"><div class="kd-ch"><h2 id="kd-busy-t" class="kd-title">Tables in use</h2><button class="kd-link" data-act="nav" data-arg="tables">Open Tables</button></div>' +
+      (n ? '<div class="kd-prog" role="img" aria-label="' + busy + ' of ' + n + ' tables in use"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="kd-pl"><span><b>' + busy + '</b> in use</span><span>out of <b>' + n + '</b></span></div>' +
+        '<ul class="kd-tgrid">' + tiles + '</ul><ul class="kd-tkey"><li><i class="eat"></i>Eating <b>' + eat + '</b></li><li><i class="bill"></i>Bill printed <b>' + bill + '</b></li><li><i class="free"></i>Free <b>' + (n - busy) + '</b></li></ul>'
+        : '<p class="kd-empty">No tables yet. Add them in Settings, Shop, Tables and areas.</p>') + '</section>';
+  }
+  var KD_FILTERS = [['all', 'All bills'], ['paid', 'Paid'], ['billed', 'Not paid'], ['void', 'Cancelled']];
+  function dashBills() {
+    var q = (UI.kdQ || '').trim().toLowerCase(), f = UI.kdF || 'all';
+    var list = S.orders.filter(function (o) { return o.invoiceNo && inBranch(o); }).sort(function (a, b) { return (a.billedAt || '') < (b.billedAt || '') ? 1 : -1; });
+    if (f !== 'all') list = list.filter(function (o) { return f === 'void' ? (o.status === 'void' || o.status === 'cancelled') : o.status === f; });
+    if (q) list = list.filter(function (o) { return (o.invoiceNo + ' ' + whereOf(o) + ' ' + o.lines.map(lineTitle).join(' ')).toLowerCase().indexOf(q) >= 0; });
+    list = list.slice(0, 8);
+    var rows = list.map(function (o) {
+      var b = o.snapshot || billOf(o), pays = (o.payments || []).map(function (p) { return PAY_LABEL[p.method] || p.method; }).join(' + ') || '—';
+      var stCls = o.status === 'paid' ? 'ok' : o.status === 'billed' ? 'wait' : 'void', stTxt = o.status === 'paid' ? 'Paid' : o.status === 'billed' ? 'Not paid' : 'Cancelled';
+      return '<tr><td><b>' + esc(o.invoiceNo) + '</b></td><td>' + esc(whereOf(o)) + '</td><td class="kd-items">' + esc(o.lines.filter(function (l) { return !l.cancelled; }).map(function (l) { return l.qty + ' × ' + lineTitle(l); }).join(', ')) + '</td>' +
+        '<td class="tnum">' + moneyC(b.total) + '</td><td>' + esc(pays) + '</td><td><span class="kd-st ' + stCls + '"><i></i>' + stTxt + '</span></td><td>' + fmtTime(o.billedAt || o.createdAt) + '</td>' +
+        '<td><button class="kd-more" data-act="billDetail" data-arg="' + o.id + '" aria-label="Open bill ' + esc(o.invoiceNo) + '">' + ic('dots', 18, 2) + '</button></td></tr>';
+    }).join('');
+    var opts = KD_FILTERS.map(function (x) { return '<option value="' + x[0] + '"' + (f === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    return '<section class="kd-card kd-bills" aria-labelledby="kd-bl-t"><div class="kd-ch"><h2 id="kd-bl-t" class="kd-title kd-t2">Recent bills</h2>' +
+      '<div class="kd-tools"><label class="kd-search">' + ic('search', 17, 2) + '<span class="sr">Search bills</span><input id="kd-q" type="search" data-in="kdQ" placeholder="Search bill, table or dish" value="' + esc(UI.kdQ || '') + '" autocomplete="off"></label>' +
+      '<label class="kd-filter"><span class="sr">Show</span><select id="kd-f" data-in="kdF">' + opts + '</select>' + ic('funnel', 16, 2) + '</label></div></div>' +
+      (rows ? '<div class="kd-tw"><table class="kd-table"><thead><tr><th scope="col">Bill</th><th scope="col">Where</th><th scope="col">Items</th><th scope="col" class="tnum">Total</th><th scope="col">Paid by</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col"><span class="sr">Open</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="kd-empty">' + (q || f !== 'all' ? 'No bills match. Clear the search or pick All bills.' : 'No bills yet. Click New bill to make the first one.') + '</p>') + '</section>';
+  }
+  // Icon rail: light and dark, the owner's shortcuts in the owner's order (name on hover and for screen readers), Settings.
+  function dashRail(counts) {
+    var th = (S.settings && S.settings.theme) || '';
+    var dark = th === 'dark' || (!th && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var items = currentShortcuts().map(function (id) {
+      var d = SHORTCUTS[id]; if (!d) return '';
+      if (id === 'kitchen' && !kitchenOn()) d = { label: d.label, icon: d.icon, act: 'kitchenToggle', arg: '' };
+      var n = counts[id] || 0;
+      return '<li><button class="kd-nav" data-act="' + d.act + '"' + (d.arg ? ' data-arg="' + d.arg + '"' : '') + ' data-tip="' + esc(d.label) + '" aria-label="' + esc(d.label + (n ? (id === 'menu' ? ', ' + n + ' sold out' : ', ' + n + ' waiting') : '')) + '">' +
+        ic(d.icon, 20, 2) + '<span class="kd-nl sr">' + esc(d.label) + '</span>' + (n ? '<span class="kd-rdot" aria-hidden="true"></span>' : '') + '</button></li>';
+    }).join('');
+    return '<aside class="kd-rail" aria-label="Shortcuts">' +
+      '<div class="kd-rg"><button class="kd-nav' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" data-tip="Light" aria-label="Light colours" aria-pressed="' + !dark + '">' + ic('sun', 20, 2) + '</button>' +
+      '<button class="kd-nav' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" data-tip="Dark" aria-label="Dark colours" aria-pressed="' + dark + '">' + ic('moon', 20, 2) + '</button></div>' +
+      '<ul class="kd-rg kd-navs">' + items + '</ul>' +
+      '<div class="kd-rg">' + (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
+      '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
+  }
   function homeDash() {
     setTop('brand');
     var tk = todayKey(), st = dayStats(tk), prev = dayStats(shiftDay(tk, -1));
-    var avg = st.count ? Math.round(st.sales / st.count) : 0, prevAvg = prev.count ? Math.round(prev.sales / prev.count) : 0;
     var kotCount = 0;
     S.orders.forEach(function (o) { if (o.status !== 'void' && o.status !== 'cancelled') o.kots.forEach(function (k) { if (k.day === tk && (k.status === 'new' || k.status === 'preparing')) kotCount++; }); });
     var counts = { kitchen: kotCount, online: (S.online || []).filter(function (x) { return x.status === 'new'; }).length, menu: S.items.filter(function (i) { return i.active && !i.inStock; }).length };
-    // Desktop feel (owner 15 Dec 2026, 11:45 pm: "keep them order… laptop and desktop feeling"): a left side panel with the
-    // owner's own shortcuts in the owner's own order, and the cards on the right. Shortcuts are compact rows, not big phone tiles.
-    var side = currentShortcuts().map(function (id) {
-      var d = SHORTCUTS[id]; if (!d) return '';
-      if (id === 'kitchen' && !kitchenOn()) d = { label: d.label, icon: d.icon, act: 'kitchenToggle', arg: '' };
-      var n = counts[id] || 0, badge = id === 'menu' ? (n ? '<span class="kd-sdot" aria-hidden="true"></span>' : '') : (n ? '<span class="kd-scount" aria-hidden="true">' + n + '</span>' : '');
-      var aria = d.label + (n ? (id === 'menu' ? ', ' + plural(n, 'dish', 'dishes') + ' sold out' : ', ' + n + ' waiting') : '');
-      return '<li><button class="kd-nav" data-act="' + d.act + '"' + (d.arg ? ' data-arg="' + d.arg + '"' : '') + ' aria-label="' + esc(aria) + '"><span class="kd-nic" style="--pk:' + (HSC_COLOURS[id] || '100 116 139') + '" aria-hidden="true">' + ic(d.icon, 19, 2) + '</span><span class="kd-nl">' + esc(d.label) + '</span>' + badge + '</button></li>';
-    }).join('');
     var hello = (function () { var h = shopHour(new Date()); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })();
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damagedNote = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
-    return '<div class="screen kd">' + banner() + damagedNote +
-      '<div class="content kd-wrap"><div class="kd-layout">' +
-      '<aside class="kd-side" aria-label="Shortcuts">' +
-      (can('sell') ? '<button class="kd-new" data-act="newBill">' + ic('plus', 20, 2.4) + 'New bill</button>' : '') +
-      '<p class="kd-sh">Shortcuts</p><ul class="kd-navs">' + side + '</ul>' +
-      (can('home') ? '<button class="kd-link kd-edit" data-act="shortcutsEdit">' + ic('pencil', 15, 2) + 'Edit shortcuts</button>' : '') +
-      '</aside><div class="kd-main">' +
-      '<header class="kd-head"><div><h1 class="kd-h1" tabindex="-1">' + esc(hello + (who ? ', ' + who.split(' ')[0] : '')) + '</h1><p class="kd-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p></div>' +
-      (can('reports') ? '<button class="kd-btn" data-act="nav" data-arg="reports">' + ic('chart', 18, 2) + 'Reports</button>' : '') + '</header>' +
-      '<div class="kd-kpis">' +
-      dashKpi('violet', 'wallet', 'Today’s sales', dashMoney(st.sales), dashCmp(st.sales, prev.sales, 'Yesterday'), can('reports') ? 'nav' : '', 'reports') +
-      dashKpi('green', 'receipt', 'Bills paid today', '<span class="kd-big">' + st.count + '</span>', '<span class="kd-sub">Average bill: <b>' + (st.count ? moneyC(avg) : '—') + '</b>' + (prevAvg ? ' · yesterday ' + moneyC(prevAvg) : '') + '</span>', can('bills') ? 'nav' : '', 'bills') +
-      dashKpi('amber', 'clock', 'To collect', dashMoney(st.unpaid), '<span class="kd-sub">' + plural(st.pendingCount, 'bill printed, not paid', 'bills printed, not paid') + '</span>', can('bills') ? 'nav' : '', 'bills') +
-      dashKpi('pink', 'down', 'Spent today', dashMoney(st.expTotal), '<span class="kd-sub">' + plural(st.exps.length, 'expense', 'expenses') + (st.voidCount ? ' · ' + plural(st.voidCount, 'bill cancelled', 'bills cancelled') : '') + '</span>', can('expenses') ? 'nav' : '', 'expenses') +
-      '</div>' +
-      '<div class="kd-row kd-r2">' + dashHours(st) + dashPay(st) + '</div>' +
-      '<div class="kd-row kd-r3">' + dashTables() + dashWeek() + dashBest() + '</div>' +
-      '<div class="kd-row kd-r4">' + dashRecent() + '</div>' +
-      '</div></div></div></div>' + navHtml('home');
+    return '<div class="screen kd kd3">' + banner() + damagedNote +
+      '<div class="content kd-wrap"><div class="kd-layout">' + dashRail(counts) + '<div class="kd-main">' +
+      '<header class="kd-head"><h1 class="kd-h1" tabindex="-1">' + esc(hello + (who ? ', ' + who.split(' ')[0] : '')) + '</h1>' +
+      '<p class="kd-date">Here is how today is going at ' + esc(S.settings.shop.name) + ', ' + esc(fmtDate(new Date().toISOString())) + '.</p></header>' +
+      '<div class="kd-g">' +
+      '<div class="kd-c4">' + dashBalance(st, prev) + '</div>' +
+      '<div class="kd-c4">' + dashStats(st, prev) + '</div>' +
+      '<div class="kd-c4">' + dashStack(st) + '</div>' +
+      '<div class="kd-c4 kd-stackc">' + dashBusy() + dashBest() + '</div>' +
+      '<div class="kd-c8">' + dashBills() + '</div>' +
+      '</div></div></div></div></div>' + navHtml('home');
   }
 
   // ---------- Live tables, live delivery and bill history ----------
@@ -16171,6 +16411,12 @@ document.addEventListener('click', function (ev) {
   var INP = {};
   // Amount box grows with the number, so ₹ always sits right beside it (owner, 7 Dec 2026).
   INP.expAmtFit = function (el) { if (!el.value) { el.style.width = ''; return; } el.style.width = '0px'; el.style.width = (el.scrollWidth + 6) + 'px'; };
+  // Computer dashboard: bill search and filter (owner 16 Dec 2026)
+  INP.kdQ = function (el) {
+    UI.kdQ = el.value; var pos = el.selectionStart; render();
+    var n = document.getElementById('kd-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+  };
+  INP.kdF = function (el) { UI.kdF = el.value; render(); };
   INP.setSearch = function (el) { UI.setQ = el.value; setSearchApply(); };
   INP.setupCountry = function (el) {
     var cc = el.value; UI.setupCountry = cc;

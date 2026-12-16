@@ -2,6 +2,12 @@
   var INP = {};
   // Amount box grows with the number, so ₹ always sits right beside it (owner, 7 Dec 2026).
   INP.expAmtFit = function (el) { if (!el.value) { el.style.width = ''; return; } el.style.width = '0px'; el.style.width = (el.scrollWidth + 6) + 'px'; };
+  // Computer dashboard: bill search and filter (owner 16 Dec 2026)
+  INP.kdQ = function (el) {
+    UI.kdQ = el.value; var pos = el.selectionStart; render();
+    var n = document.getElementById('kd-q'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} }
+  };
+  INP.kdF = function (el) { UI.kdF = el.value; render(); };
   INP.setSearch = function (el) { UI.setQ = el.value; setSearchApply(); };
   INP.setupCountry = function (el) {
     var cc = el.value; UI.setupCountry = cc;

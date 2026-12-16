@@ -131,42 +131,137 @@
       '<svg class="kd-spark" viewBox="-8 -8 316 106" preserveAspectRatio="none" role="img" aria-label="Sales on each of the last 7 days: ' + esc(days.map(function (d) { return money(d[1]); }).join(', ')) + '"><path class="a" d="' + area + '"/><path class="l" d="' + line + '"/>' + dots + '</svg>' +
       '<div class="kd-days" aria-hidden="true">' + lab + '</div></section>';
   }
+  // ===== Dashboard v3 (owner 16 Dec 2026, 9:06 am, reference picture of a finance dashboard): an icon rail on the left,
+  // a balance card with two big buttons and money-in mini cards, a 2 × 2 grid of figures (one in KIRO red),
+  // a stacked bar chart (paid and not-yet-paid by hour), table use as a progress bar, and a searchable bill table.
+  // Our own layout, words and colours (KIRO red); every figure from dayStats() and the saved bills.
+  function dashChip(now, before) {
+    if (!before) return '';
+    var pct = Math.round((now - before) * 100 / before);
+    return '<span class="kd-chip ' + (pct >= 0 ? 'up' : 'down') + '">' + ic(pct >= 0 ? 'up' : 'down', 12, 2.6) + Math.abs(pct) + '%</span>';
+  }
+  function dashBalance(st, prev) {
+    var parts = [['cash', 'Cash', 'cash'], ['upi', isIN() ? 'UPI' : 'Online', 'qr'], ['card', 'Card', 'card']];
+    var total = parts.reduce(function (s, p) { return s + (st.by[p[0]] || 0); }, 0);
+    var minis = parts.map(function (p) {
+      var v = st.by[p[0]] || 0, share = total ? Math.round(v * 100 / total) : 0;
+      return '<li class="kd-mini"><span class="kd-mh"><span class="kd-mic" aria-hidden="true">' + ic(p[2], 15, 2) + '</span>' + esc(p[1]) + '</span><b class="tnum">' + moneyC(v) + '</b><span class="kd-ms">' + share + '% of today</span></li>';
+    }).join('');
+    var week = 0; for (var i = 0; i < 7; i++) week += dayStats(shiftDay(todayKey(), -i)).sales;
+    return '<section class="kd-card kd-bal" aria-labelledby="kd-bal-t"><div class="kd-ch"><h2 id="kd-bal-t" class="kd-label">Today’s sales</h2><span class="kd-pill">' + esc(E.currency().code || 'INR') + '</span></div>' +
+      '<span class="kd-big kd-xl tnum">' + esc(money(st.sales)) + '</span>' +
+      '<span class="kd-vs">' + (prev.sales ? dashChip(st.sales, prev.sales) + 'than yesterday · ' : '') + 'Last 7 days: <b>' + moneyC(week) + '</b></span>' +
+      '<div class="kd-acts">' + (can('sell') ? '<button class="kd-act dark" data-act="newBill">' + ic('plus', 18, 2.4) + 'New bill</button>' : '') +
+      (can('reports') ? '<button class="kd-act" data-act="goto" data-arg="closeday">' + ic('moon', 18, 2) + 'Close day</button>' : '') + '</div>' +
+      '<div class="kd-wallets"><p class="kd-wh">Money in <span>· ' + plural(st.count, 'paid bill', 'paid bills') + '</span></p><ul class="kd-minis">' + minis + '</ul></div></section>';
+  }
+  function dashStats(st, prev) {
+    var avg = st.count ? Math.round(st.sales / st.count) : 0, pavg = prev.count ? Math.round(prev.sales / prev.count) : 0;
+    var tile = function (cls, icon, label, value, chip, act, arg) {
+      var tag = act ? 'button' : 'div';
+      return '<' + tag + ' class="kd-stat' + cls + '"' + (act ? ' data-act="' + act + '" data-arg="' + arg + '"' : '') + '><span class="kd-sh2"><span>' + esc(label) + '</span><span class="kd-sic" aria-hidden="true">' + ic(icon, 17, 2) + '</span></span>' +
+        '<b class="kd-sv tnum">' + value + '</b><span class="kd-sf">' + chip + '</span></' + tag + '>';
+    };
+    return '<section class="kd-stats" aria-label="Today in numbers">' +
+      tile(' hot', 'receipt', 'Bills paid', String(st.count), dashChip(st.count, prev.count) + (prev.count ? 'than yesterday' : 'Today'), can('bills') ? 'nav' : '', 'bills') +
+      tile('', 'clock', 'To collect', esc(moneyC(st.unpaid)), '<span class="kd-chip warn">' + st.pendingCount + '</span>' + (st.pendingCount === 1 ? 'bill not paid' : 'bills not paid'), can('bills') ? 'nav' : '', 'bills') +
+      tile('', 'wallet', 'Average bill', esc(st.count ? moneyC(avg) : '—'), dashChip(avg, pavg) + (pavg ? 'than yesterday' : 'Per paid bill'), '', '') +
+      tile('', 'down', 'Spent today', esc(moneyC(st.expTotal)), '<span class="kd-chip">' + st.exps.length + '</span>' + (st.exps.length === 1 ? 'expense' : 'expenses'), can('expenses') ? 'nav' : '', 'expenses') +
+      '</section>';
+  }
+  // Paid (dark) and printed-but-not-paid (red stripes) per hour, stacked.
+  function dashStack(st) {
+    var paid = {}, open = {}, max = 0, nowH = shopHour(new Date()), first = 8, last = 23, tk = todayKey();
+    st.bills.forEach(function (o) { var h = shopHour(new Date(o.paidAt || o.billedAt)); paid[h] = (paid[h] || 0) + o.snapshot.total; if (h < first) first = h; });
+    S.orders.forEach(function (o) {
+      if (o.status !== 'billed' || !o.billedAt || dayKeyOf(o.billedAt) !== tk || !inBranch(o)) return;
+      var h = shopHour(new Date(o.billedAt)); open[h] = (open[h] || 0) + (o.snapshot || billOf(o)).total; if (h < first) first = h;
+    });
+    var hours = []; for (var h = first; h <= last; h++) { hours.push(h); max = Math.max(max, (paid[h] || 0) + (open[h] || 0)); }
+    var top = max ? Math.pow(10, Math.floor(Math.log10(max))) : 100000, scale = Math.ceil(max / top) * top || 100000;
+    var lab = function (x) { return (x % 12 || 12) + (x < 12 ? 'a' : 'p'); };
+    var grid = [1, .75, .5, .25, 0].map(function (f) { return '<span class="kd-gl"><i>' + (f ? moneyC(Math.round(scale * f)) : '0') + '</i></span>'; }).join('');
+    var bars = hours.map(function (x) {
+      var p = paid[x] || 0, u = open[x] || 0;
+      return '<li class="kd-sb' + (x === nowH ? ' now' : '') + '"><span class="kd-stk"><span class="kd-u" style="height:' + (u ? Math.max(3, u * 100 / scale) : 0) + '%"></span><span class="kd-p" style="height:' + (p ? Math.max(3, p * 100 / scale) : 0) + '%"></span></span>' +
+        '<span class="kd-x">' + (x % 2 === 0 ? lab(x) : '') + '</span><span class="sr">' + lab(x) + ': paid ' + money(p) + ', not paid ' + money(u) + '</span></li>';
+    }).join('');
+    return '<section class="kd-card kd-hours2" aria-labelledby="kd-h2-t"><h2 id="kd-h2-t" class="kd-title kd-t2">Sales by hour</h2><p class="kd-cap">Bills of today, paid and not paid yet</p>' +
+      '<div class="kd-inner"><div class="kd-ch"><span class="kd-it">Today</span><span class="kd-legend"><i class="p"></i>Paid<i class="u"></i>Not paid</span></div>' +
+      '<div class="kd-chart2"><div class="kd-grid" aria-hidden="true">' + grid + '</div><ol class="kd-sbars">' + bars + '</ol></div></div></section>';
+  }
+  function dashBusy() {
+    var n = S.tables.length, eat = 0, bill = 0;
+    var tiles = S.tables.slice(0, 40).map(function (t) {
+      var o = tableOrder(t.id), stt = !o ? 'free' : o.status === 'billed' ? 'bill' : 'eat';
+      if (stt === 'eat') eat++; if (stt === 'bill') bill++;
+      var what = stt === 'free' ? 'free' : stt === 'bill' ? 'bill printed, not paid' : 'eating';
+      return '<li><button class="kd-tb ' + stt + '" data-act="tableTap" data-arg="' + t.id + '" aria-label="Table ' + esc(t.name) + ', ' + what + '">' + esc(t.name) + '</button></li>';
+    }).join('');
+    var busy = eat + bill, pct = n ? Math.round(busy * 100 / n) : 0;
+    return '<section class="kd-card kd-busy" aria-labelledby="kd-busy-t"><div class="kd-ch"><h2 id="kd-busy-t" class="kd-title">Tables in use</h2><button class="kd-link" data-act="nav" data-arg="tables">Open Tables</button></div>' +
+      (n ? '<div class="kd-prog" role="img" aria-label="' + busy + ' of ' + n + ' tables in use"><span style="width:' + pct + '%"></span></div>' +
+        '<div class="kd-pl"><span><b>' + busy + '</b> in use</span><span>out of <b>' + n + '</b></span></div>' +
+        '<ul class="kd-tgrid">' + tiles + '</ul><ul class="kd-tkey"><li><i class="eat"></i>Eating <b>' + eat + '</b></li><li><i class="bill"></i>Bill printed <b>' + bill + '</b></li><li><i class="free"></i>Free <b>' + (n - busy) + '</b></li></ul>'
+        : '<p class="kd-empty">No tables yet. Add them in Settings, Shop, Tables and areas.</p>') + '</section>';
+  }
+  var KD_FILTERS = [['all', 'All bills'], ['paid', 'Paid'], ['billed', 'Not paid'], ['void', 'Cancelled']];
+  function dashBills() {
+    var q = (UI.kdQ || '').trim().toLowerCase(), f = UI.kdF || 'all';
+    var list = S.orders.filter(function (o) { return o.invoiceNo && inBranch(o); }).sort(function (a, b) { return (a.billedAt || '') < (b.billedAt || '') ? 1 : -1; });
+    if (f !== 'all') list = list.filter(function (o) { return f === 'void' ? (o.status === 'void' || o.status === 'cancelled') : o.status === f; });
+    if (q) list = list.filter(function (o) { return (o.invoiceNo + ' ' + whereOf(o) + ' ' + o.lines.map(lineTitle).join(' ')).toLowerCase().indexOf(q) >= 0; });
+    list = list.slice(0, 8);
+    var rows = list.map(function (o) {
+      var b = o.snapshot || billOf(o), pays = (o.payments || []).map(function (p) { return PAY_LABEL[p.method] || p.method; }).join(' + ') || '—';
+      var stCls = o.status === 'paid' ? 'ok' : o.status === 'billed' ? 'wait' : 'void', stTxt = o.status === 'paid' ? 'Paid' : o.status === 'billed' ? 'Not paid' : 'Cancelled';
+      return '<tr><td><b>' + esc(o.invoiceNo) + '</b></td><td>' + esc(whereOf(o)) + '</td><td class="kd-items">' + esc(o.lines.filter(function (l) { return !l.cancelled; }).map(function (l) { return l.qty + ' × ' + lineTitle(l); }).join(', ')) + '</td>' +
+        '<td class="tnum">' + moneyC(b.total) + '</td><td>' + esc(pays) + '</td><td><span class="kd-st ' + stCls + '"><i></i>' + stTxt + '</span></td><td>' + fmtTime(o.billedAt || o.createdAt) + '</td>' +
+        '<td><button class="kd-more" data-act="billDetail" data-arg="' + o.id + '" aria-label="Open bill ' + esc(o.invoiceNo) + '">' + ic('dots', 18, 2) + '</button></td></tr>';
+    }).join('');
+    var opts = KD_FILTERS.map(function (x) { return '<option value="' + x[0] + '"' + (f === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('');
+    return '<section class="kd-card kd-bills" aria-labelledby="kd-bl-t"><div class="kd-ch"><h2 id="kd-bl-t" class="kd-title kd-t2">Recent bills</h2>' +
+      '<div class="kd-tools"><label class="kd-search">' + ic('search', 17, 2) + '<span class="sr">Search bills</span><input id="kd-q" type="search" data-in="kdQ" placeholder="Search bill, table or dish" value="' + esc(UI.kdQ || '') + '" autocomplete="off"></label>' +
+      '<label class="kd-filter"><span class="sr">Show</span><select id="kd-f" data-in="kdF">' + opts + '</select>' + ic('funnel', 16, 2) + '</label></div></div>' +
+      (rows ? '<div class="kd-tw"><table class="kd-table"><thead><tr><th scope="col">Bill</th><th scope="col">Where</th><th scope="col">Items</th><th scope="col" class="tnum">Total</th><th scope="col">Paid by</th><th scope="col">Status</th><th scope="col">Time</th><th scope="col"><span class="sr">Open</span></th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        : '<p class="kd-empty">' + (q || f !== 'all' ? 'No bills match. Clear the search or pick All bills.' : 'No bills yet. Click New bill to make the first one.') + '</p>') + '</section>';
+  }
+  // Icon rail: light and dark, the owner's shortcuts in the owner's order (name on hover and for screen readers), Settings.
+  function dashRail(counts) {
+    var th = (S.settings && S.settings.theme) || '';
+    var dark = th === 'dark' || (!th && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var items = currentShortcuts().map(function (id) {
+      var d = SHORTCUTS[id]; if (!d) return '';
+      if (id === 'kitchen' && !kitchenOn()) d = { label: d.label, icon: d.icon, act: 'kitchenToggle', arg: '' };
+      var n = counts[id] || 0;
+      return '<li><button class="kd-nav" data-act="' + d.act + '"' + (d.arg ? ' data-arg="' + d.arg + '"' : '') + ' data-tip="' + esc(d.label) + '" aria-label="' + esc(d.label + (n ? (id === 'menu' ? ', ' + n + ' sold out' : ', ' + n + ' waiting') : '')) + '">' +
+        ic(d.icon, 20, 2) + '<span class="kd-nl sr">' + esc(d.label) + '</span>' + (n ? '<span class="kd-rdot" aria-hidden="true"></span>' : '') + '</button></li>';
+    }).join('');
+    return '<aside class="kd-rail" aria-label="Shortcuts">' +
+      '<div class="kd-rg"><button class="kd-nav' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" data-tip="Light" aria-label="Light colours" aria-pressed="' + !dark + '">' + ic('sun', 20, 2) + '</button>' +
+      '<button class="kd-nav' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" data-tip="Dark" aria-label="Dark colours" aria-pressed="' + dark + '">' + ic('moon', 20, 2) + '</button></div>' +
+      '<ul class="kd-rg kd-navs">' + items + '</ul>' +
+      '<div class="kd-rg">' + (can('home') ? '<button class="kd-nav" data-act="shortcutsEdit" data-tip="Edit shortcuts" aria-label="Edit shortcuts">' + ic('pencil', 19, 2) + '</button>' : '') +
+      '<button class="kd-nav" data-act="nav" data-arg="msettings" data-tip="Settings" aria-label="Settings">' + ic('gear', 20, 2) + '</button></div></aside>';
+  }
   function homeDash() {
     setTop('brand');
     var tk = todayKey(), st = dayStats(tk), prev = dayStats(shiftDay(tk, -1));
-    var avg = st.count ? Math.round(st.sales / st.count) : 0, prevAvg = prev.count ? Math.round(prev.sales / prev.count) : 0;
     var kotCount = 0;
     S.orders.forEach(function (o) { if (o.status !== 'void' && o.status !== 'cancelled') o.kots.forEach(function (k) { if (k.day === tk && (k.status === 'new' || k.status === 'preparing')) kotCount++; }); });
     var counts = { kitchen: kotCount, online: (S.online || []).filter(function (x) { return x.status === 'new'; }).length, menu: S.items.filter(function (i) { return i.active && !i.inStock; }).length };
-    // Desktop feel (owner 15 Dec 2026, 11:45 pm: "keep them order… laptop and desktop feeling"): a left side panel with the
-    // owner's own shortcuts in the owner's own order, and the cards on the right. Shortcuts are compact rows, not big phone tiles.
-    var side = currentShortcuts().map(function (id) {
-      var d = SHORTCUTS[id]; if (!d) return '';
-      if (id === 'kitchen' && !kitchenOn()) d = { label: d.label, icon: d.icon, act: 'kitchenToggle', arg: '' };
-      var n = counts[id] || 0, badge = id === 'menu' ? (n ? '<span class="kd-sdot" aria-hidden="true"></span>' : '') : (n ? '<span class="kd-scount" aria-hidden="true">' + n + '</span>' : '');
-      var aria = d.label + (n ? (id === 'menu' ? ', ' + plural(n, 'dish', 'dishes') + ' sold out' : ', ' + n + ' waiting') : '');
-      return '<li><button class="kd-nav" data-act="' + d.act + '"' + (d.arg ? ' data-arg="' + d.arg + '"' : '') + ' aria-label="' + esc(aria) + '"><span class="kd-nic" style="--pk:' + (HSC_COLOURS[id] || '100 116 139') + '" aria-hidden="true">' + ic(d.icon, 19, 2) + '</span><span class="kd-nl">' + esc(d.label) + '</span>' + badge + '</button></li>';
-    }).join('');
     var hello = (function () { var h = shopHour(new Date()); return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening'; })();
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damagedNote = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
-    return '<div class="screen kd">' + banner() + damagedNote +
-      '<div class="content kd-wrap"><div class="kd-layout">' +
-      '<aside class="kd-side" aria-label="Shortcuts">' +
-      (can('sell') ? '<button class="kd-new" data-act="newBill">' + ic('plus', 20, 2.4) + 'New bill</button>' : '') +
-      '<p class="kd-sh">Shortcuts</p><ul class="kd-navs">' + side + '</ul>' +
-      (can('home') ? '<button class="kd-link kd-edit" data-act="shortcutsEdit">' + ic('pencil', 15, 2) + 'Edit shortcuts</button>' : '') +
-      '</aside><div class="kd-main">' +
-      '<header class="kd-head"><div><h1 class="kd-h1" tabindex="-1">' + esc(hello + (who ? ', ' + who.split(' ')[0] : '')) + '</h1><p class="kd-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p></div>' +
-      (can('reports') ? '<button class="kd-btn" data-act="nav" data-arg="reports">' + ic('chart', 18, 2) + 'Reports</button>' : '') + '</header>' +
-      '<div class="kd-kpis">' +
-      dashKpi('violet', 'wallet', 'Today’s sales', dashMoney(st.sales), dashCmp(st.sales, prev.sales, 'Yesterday'), can('reports') ? 'nav' : '', 'reports') +
-      dashKpi('green', 'receipt', 'Bills paid today', '<span class="kd-big">' + st.count + '</span>', '<span class="kd-sub">Average bill: <b>' + (st.count ? moneyC(avg) : '—') + '</b>' + (prevAvg ? ' · yesterday ' + moneyC(prevAvg) : '') + '</span>', can('bills') ? 'nav' : '', 'bills') +
-      dashKpi('amber', 'clock', 'To collect', dashMoney(st.unpaid), '<span class="kd-sub">' + plural(st.pendingCount, 'bill printed, not paid', 'bills printed, not paid') + '</span>', can('bills') ? 'nav' : '', 'bills') +
-      dashKpi('pink', 'down', 'Spent today', dashMoney(st.expTotal), '<span class="kd-sub">' + plural(st.exps.length, 'expense', 'expenses') + (st.voidCount ? ' · ' + plural(st.voidCount, 'bill cancelled', 'bills cancelled') : '') + '</span>', can('expenses') ? 'nav' : '', 'expenses') +
-      '</div>' +
-      '<div class="kd-row kd-r2">' + dashHours(st) + dashPay(st) + '</div>' +
-      '<div class="kd-row kd-r3">' + dashTables() + dashWeek() + dashBest() + '</div>' +
-      '<div class="kd-row kd-r4">' + dashRecent() + '</div>' +
-      '</div></div></div></div>' + navHtml('home');
+    return '<div class="screen kd kd3">' + banner() + damagedNote +
+      '<div class="content kd-wrap"><div class="kd-layout">' + dashRail(counts) + '<div class="kd-main">' +
+      '<header class="kd-head"><h1 class="kd-h1" tabindex="-1">' + esc(hello + (who ? ', ' + who.split(' ')[0] : '')) + '</h1>' +
+      '<p class="kd-date">Here is how today is going at ' + esc(S.settings.shop.name) + ', ' + esc(fmtDate(new Date().toISOString())) + '.</p></header>' +
+      '<div class="kd-g">' +
+      '<div class="kd-c4">' + dashBalance(st, prev) + '</div>' +
+      '<div class="kd-c4">' + dashStats(st, prev) + '</div>' +
+      '<div class="kd-c4">' + dashStack(st) + '</div>' +
+      '<div class="kd-c4 kd-stackc">' + dashBusy() + dashBest() + '</div>' +
+      '<div class="kd-c8">' + dashBills() + '</div>' +
+      '</div></div></div></div></div>' + navHtml('home');
   }
