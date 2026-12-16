@@ -2,6 +2,21 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.0.0 (2026-12-16)
+Owner chose version 3.0.0 for this release (16 Dec 2026). Brings in pull requests #10 and #11.
+- Security: PINs hashed with PBKDF2-SHA-256 (100,000 rounds), old PINs upgraded safely on next sign-in; 3-day free trial; sign-up through `create_company_v2`.
+- Computers (wide screen with a mouse): new Home dashboard (today's sales with New bill and Close day, money in by cash/UPI/card,
+  four figures, paid and not-paid sales by hour, tables in use, best sellers, searchable and filterable recent bills).
+- Computers: icon rail on every screen (shortcuts in the owner's order; light, dark, edit and settings at the bottom), measured
+  to the real window and zoom; every screen fills the window. Phones and iPads unchanged.
+- Delivery apps follow the shop's country (India: Zomato, Swiggy; UAE: Talabat, Careem, Deliveroo, Noon Food; UK: Deliveroo,
+  Just Eat, Uber Eats; US and Canada: DoorDash, Uber Eats; Australia: to confirm), connected through UrbanPiper on request.
+  Nothing is live until UrbanPiper and each app approve the shop.
+- Scan-and-tap payment options by country; the shop ticks what it wants and the request goes to KIRO on WhatsApp.
+- UPI QR on printed bills is the shop's choice: only when owed (default), on every bill (paid bills get a QR with no amount), or never.
+- Service worker cache renamed `kiro-pos-v3` so phones load the new app.
+- Tests: core 22, UPI 16, online pay 54, PIN 9, computer dashboard 34, country apps 24, QR on bills 9.
+
 ## v2.0.0 (2026-12-15)
 Brings the repository up to the app the owner has been testing (claude.ai artifact, app versions up to 566).
 Major version: the screens and many workflows changed, so browser tests written for v1.1.0 need updating.
