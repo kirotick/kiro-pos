@@ -153,7 +153,7 @@
     return '<div class="screen">' + banner() +
       '<div class="topbar"><h1>Set up your shop</h1></div>' +
       '<form class="content form" data-submit="cloudShop" novalidate>' +
-      '<p class="t2" style="margin:0">You get a 14-day free trial. You can add GST details now or later.</p>' +
+      '<p class="t2" style="margin:0">You get a 3-day free trial. You can add GST details now or later.</p>' +
       field('shop-name', 'Shop name', '<input class="input" id="shop-name" maxlength="80" autocomplete="organization">') +
       field('shop-gstin', 'GSTIN (optional)', '<input class="input" id="shop-gstin" maxlength="15" autocapitalize="characters" spellcheck="false">') +
       field('shop-fssai', 'FSSAI number (optional)', '<input class="input" id="shop-fssai" inputmode="numeric" maxlength="14">') +
@@ -169,8 +169,12 @@
     if (gstin && !E.valid.gstin(gstin)) return showErr('shop-gstin', 'A GSTIN has 15 characters, like 29ABCDE1234F1Z5.');
     if (fssai && !E.valid.fssai(fssai)) return showErr('shop-fssai', 'The FSSAI number has 14 digits.');
     cloudClient().then(function (client) {
-      return client.rpc('create_company', { p_name: name, p_gstin: gstin || null, p_fssai: fssai || null }).then(function (r) {
+      // create_company_v2 (Dec 2026): one free trial per person, checked on the server. The old create_company is closed.
+      return client.rpc('create_company_v2', { p: { name: name.slice(0, 80), country_code: 'IN', outlet_type: 'restaurant' } }).then(function (r) {
         if (r.error) throw r.error;
+        if (gstin) S.settings.shop.gstin = gstin;
+        if (fssai) S.settings.shop.fssai = fssai;
+        if (gstin || fssai) persist([kvOp('settings')]);
         return cloudSignedIn(client);
       });
     }).catch(function (e) { toast(e.message || 'The shop could not be created.'); });
@@ -190,9 +194,9 @@
   };
 
   // ----- Plans (owner decision, 22 Nov 2026): yearly price per shop, 18% GST included in the price.
-  // Starter 1 user, Growth owner + 5 staff, Pro unlimited. New shops get a 14-day free trial of Pro.
+  // Starter 1 user, Growth owner + 5 staff, Pro unlimited. New shops get a 3-day free trial (owner decision 15 Dec 2026).
   // NOTE: these locks run on this device only. Real enforcement and payment come from the server at go-live.
-  var TRIAL_DAYS = 14;
+  var TRIAL_DAYS = 3;
   // Owner decision 27 Nov 2026: two priced plans plus Custom (no price; the team quotes each business).
   var PLANS = [
     // Owner decision 27 Nov 2026: Standard 3 logins and 1 location; Pro 8 logins and 2 locations (branches); Custom no limit.

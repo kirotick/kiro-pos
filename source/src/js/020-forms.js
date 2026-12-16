@@ -171,7 +171,7 @@
         toast('PIN saved.');
       });
     };
-    (has ? hashPin(oldV).then(function (h) { if (h !== S.settings.pin.hash) { showErr('pin-old', 'That isn’t the current PIN.'); return; } return save(); }) : save())
+    (has ? hashPin(oldV, S.settings.pin.hash).then(function (h) { if (h !== S.settings.pin.hash) { showErr('pin-old', 'That isn’t the current PIN.'); return; } return save(); }) : save())
       .catch(function (e) { toast(e.message); });
   };
   SUB.pinCreate = function (form) {
@@ -190,9 +190,11 @@
   SUB.pinCheck = function (form) {
     var v = form.querySelector('#pin-in').value;
     var sheet = UI.sheet;
-    hashPin(v).then(function (h) {
+    var stored = S.settings.pin.hash;
+    hashPin(v, stored).then(function (h) {
       if (UI.sheet !== sheet) return;
-      if (h === S.settings.pin.hash) {
+      if (h === stored) {
+        if (pinIsOld(stored)) hashPin(v).then(function (nh) { S.settings.pin.hash = nh; persist([kvOp('settings')]); });
         var res = sheet.args.resolve;
         sheet.done = true;
         closeSheet(true);

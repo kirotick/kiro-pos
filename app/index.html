@@ -10444,13 +10444,21 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   }
 
   // ---------- manager PIN ----------
-  function hashPin(pin) {
+  // PINs are stored only as a slow, salted fingerprint (PBKDF2-SHA-256, 100,000 rounds, Dec 2026), so a copied
+  // phone database cannot be turned back into PINs quickly. Fingerprints made before Dec 2026 were one SHA-256;
+  // they still work (pass the stored value as `stored`) and are upgraded the first time the right PIN is typed.
+  var PIN_ROUNDS = 100000;
+  function hexOf(buf) { return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join(''); }
+  function pinIsOld(stored) { return !!stored && String(stored).indexOf('p2$') !== 0; }
+  function pinDigest(label, salt, pin, stored) {
     if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('This browser can’t check PINs here. Open the app over https.'));
-    var data = new TextEncoder().encode('kiro-pin:' + S.settings.pin.salt + ':' + pin);
-    return crypto.subtle.digest('SHA-256', data).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-    });
+    var enc = new TextEncoder(), data = enc.encode(label + ':' + salt + ':' + pin);
+    if (pinIsOld(stored)) return crypto.subtle.digest('SHA-256', data).then(hexOf);
+    return crypto.subtle.importKey('raw', data, 'PBKDF2', false, ['deriveBits']).then(function (k) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('kiro-pin-v2:' + salt), iterations: PIN_ROUNDS }, k, 256);
+    }).then(function (b) { return 'p2$' + hexOf(b); });
   }
+  function hashPin(pin, stored) { return pinDigest('kiro-pin', S.settings.pin.salt, pin, stored); }
   // Resolves true when a manager confirmed. If no PIN exists yet, asks to create one.
   function askPin(why) {
     return new Promise(function (resolve) {
@@ -16039,7 +16047,7 @@ document.addEventListener('click', function (ev) {
         toast('PIN saved.');
       });
     };
-    (has ? hashPin(oldV).then(function (h) { if (h !== S.settings.pin.hash) { showErr('pin-old', 'That isn’t the current PIN.'); return; } return save(); }) : save())
+    (has ? hashPin(oldV, S.settings.pin.hash).then(function (h) { if (h !== S.settings.pin.hash) { showErr('pin-old', 'That isn’t the current PIN.'); return; } return save(); }) : save())
       .catch(function (e) { toast(e.message); });
   };
   SUB.pinCreate = function (form) {
@@ -16058,9 +16066,11 @@ document.addEventListener('click', function (ev) {
   SUB.pinCheck = function (form) {
     var v = form.querySelector('#pin-in').value;
     var sheet = UI.sheet;
-    hashPin(v).then(function (h) {
+    var stored = S.settings.pin.hash;
+    hashPin(v, stored).then(function (h) {
       if (UI.sheet !== sheet) return;
-      if (h === S.settings.pin.hash) {
+      if (h === stored) {
+        if (pinIsOld(stored)) hashPin(v).then(function (nh) { S.settings.pin.hash = nh; persist([kvOp('settings')]); });
         var res = sheet.args.resolve;
         sheet.done = true;
         closeSheet(true);
@@ -16920,12 +16930,7 @@ document.addEventListener('click', function (ev) {
     if (UI.user && UI.user.role === 'owner') return ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'member'];
     return ['manager', 'cashier', 'waiter', 'kitchen', 'member'];
   }
-  function hashStaff(salt, pin) {
-    var data = new TextEncoder().encode('kiro-staff:' + salt + ':' + pin);
-    return crypto.subtle.digest('SHA-256', data).then(function (buf) {
-      return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
-    });
-  }
+  function hashStaff(salt, pin, stored) { return pinDigest('kiro-staff', salt, pin, stored); }
   function staffById(id) { for (var i = 0; i < S.staff.length; i++) if (S.staff[i].id === id) return S.staff[i]; return null; }
   // Who a credit sale belongs to: mobile number first, otherwise the name.
   function custKey(c) {
@@ -20279,7 +20284,7 @@ document.addEventListener('click', function (ev) {
   // --- NFC tags (Chrome on Android only) ---
   // A tag's serial number is stored only as a hash. Tags can be copied, so treat a tap as a quick check-in, not proof.
   function nfcSupported() { return 'NDEFReader' in window; }
-  function nfcHash(serial) { return hashStaff(S.settings.device.series || 'kiro', 'nfc:' + String(serial).toLowerCase()); }
+  function nfcHash(serial) { return hashStaff(S.settings.device.series || 'kiro', 'nfc:' + String(serial).toLowerCase(), 'card-id'); }
   var NFC = { reader: null, abort: null };
   function nfcStop() { if (NFC.abort) { try { NFC.abort.abort(); } catch (e) {} } NFC.abort = null; NFC.reader = null; UI.nfcMode = null; }
   function nfcStart(onSerial) {
@@ -20407,9 +20412,10 @@ document.addEventListener('click', function (ev) {
     if (!who) return;
     var pin = form.querySelector('#sp-pin').value;
     var sheet = UI.sheet;
-    hashStaff(who.salt, pin).then(function (h) {
+    hashStaff(who.salt, pin, who.hash).then(function (h) {
       if (UI.sheet !== sheet) return;
       if (h === who.hash) {
+        if (pinIsOld(who.hash)) hashStaff(who.salt, pin).then(function (nh) { who.hash = nh; persist([kvOp('staff')]); });
         UI.tries[who.id] = 0;
         UI.user = { id: who.id, name: who.name, role: who.role };
         // No second splash after signing in (owner request 29 Nov 2026): the dashboard opens straight away and only the total flips in.
@@ -20793,7 +20799,7 @@ document.addEventListener('click', function (ev) {
     return '<div class="screen">' + banner() +
       '<div class="topbar"><h1>Set up your shop</h1></div>' +
       '<form class="content form" data-submit="cloudShop" novalidate>' +
-      '<p class="t2" style="margin:0">You get a 14-day free trial. You can add GST details now or later.</p>' +
+      '<p class="t2" style="margin:0">You get a 3-day free trial. You can add GST details now or later.</p>' +
       field('shop-name', 'Shop name', '<input class="input" id="shop-name" maxlength="80" autocomplete="organization">') +
       field('shop-gstin', 'GSTIN (optional)', '<input class="input" id="shop-gstin" maxlength="15" autocapitalize="characters" spellcheck="false">') +
       field('shop-fssai', 'FSSAI number (optional)', '<input class="input" id="shop-fssai" inputmode="numeric" maxlength="14">') +
@@ -20809,8 +20815,12 @@ document.addEventListener('click', function (ev) {
     if (gstin && !E.valid.gstin(gstin)) return showErr('shop-gstin', 'A GSTIN has 15 characters, like 29ABCDE1234F1Z5.');
     if (fssai && !E.valid.fssai(fssai)) return showErr('shop-fssai', 'The FSSAI number has 14 digits.');
     cloudClient().then(function (client) {
-      return client.rpc('create_company', { p_name: name, p_gstin: gstin || null, p_fssai: fssai || null }).then(function (r) {
+      // create_company_v2 (Dec 2026): one free trial per person, checked on the server. The old create_company is closed.
+      return client.rpc('create_company_v2', { p: { name: name.slice(0, 80), country_code: 'IN', outlet_type: 'restaurant' } }).then(function (r) {
         if (r.error) throw r.error;
+        if (gstin) S.settings.shop.gstin = gstin;
+        if (fssai) S.settings.shop.fssai = fssai;
+        if (gstin || fssai) persist([kvOp('settings')]);
         return cloudSignedIn(client);
       });
     }).catch(function (e) { toast(e.message || 'The shop could not be created.'); });
@@ -20830,9 +20840,9 @@ document.addEventListener('click', function (ev) {
   };
 
   // ----- Plans (owner decision, 22 Nov 2026): yearly price per shop, 18% GST included in the price.
-  // Starter 1 user, Growth owner + 5 staff, Pro unlimited. New shops get a 14-day free trial of Pro.
+  // Starter 1 user, Growth owner + 5 staff, Pro unlimited. New shops get a 3-day free trial (owner decision 15 Dec 2026).
   // NOTE: these locks run on this device only. Real enforcement and payment come from the server at go-live.
-  var TRIAL_DAYS = 14;
+  var TRIAL_DAYS = 3;
   // Owner decision 27 Nov 2026: two priced plans plus Custom (no price; the team quotes each business).
   var PLANS = [
     // Owner decision 27 Nov 2026: Standard 3 logins and 1 location; Pro 8 logins and 2 locations (branches); Custom no limit.
@@ -21939,7 +21949,7 @@ document.addEventListener('click', function (ev) {
     var pin = LK.pin; LK.pin = '';
     if (Date.now() < LK.waitUntil) { lockPaint(); return; }
     var who = UI.user && staffMode() ? staffById(UI.user.id) : null;
-    Promise.all([hashPin(pin), who && who.hash ? hashStaff(who.salt, pin) : Promise.resolve(null)]).then(function (h) {
+    Promise.all([hashPin(pin, S.settings.pin.hash), who && who.hash ? hashStaff(who.salt, pin, who.hash) : Promise.resolve(null)]).then(function (h) {
       if (h[0] === S.settings.pin.hash || (h[1] && h[1] === who.hash)) return lockOpen();
       LK.tries++;
       if (LK.tries >= 5) { LK.waitUntil = Date.now() + 30000; LK.tries = 0; LK.msg = 'Too many wrong PINs. Wait 30 seconds.'; persist([auditOp('Screen lock: 5 wrong PINs', '')]); setTimeout(lockPaint, 30500); }
