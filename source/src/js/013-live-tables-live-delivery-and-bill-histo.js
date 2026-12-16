@@ -2151,6 +2151,9 @@
       (p.upiId
         ? '<div class="card" style="align-items:center;text-align:center"><span class="t1">Your UPI QR code</span><div class="qrbox">' + qrSvg(E.upiLink({ vpa: p.upiId, name: name }), 200) + '</div><span class="t2">Scan it with your own phone once to check the name is right.</span></div>'
         : '<div class="card"><span class="t1">No UPI ID yet</span><span class="t2">Add your UPI ID above to show a QR code. Until then, customers can’t pay you by UPI.</span></div>') +
+      (isIN() ? field('upi-qrprint', 'UPI QR on printed bills', '<select class="input" id="upi-qrprint">' +
+        [['owed', 'Only when money is still owed (recommended)'], ['every', 'On every bill (paid bills get a QR with no amount)'], ['never', 'Never']].map(function (x) { return '<option value="' + x[0] + '"' + (qrPrintMode() === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>',
+        'The QR shows the amount still owed, so customers pay the right amount. A paid bill never asks for money again.') : '') +
       sectionHead('Methods you accept') +
       '<div class="card">' +
       '<div class="switchrow"><span class="grow"><span class="t1">Cash</span><span class="t2">Always accepted</span></span><input type="checkbox" class="switch" checked disabled aria-label="Cash, always on"></div>' +

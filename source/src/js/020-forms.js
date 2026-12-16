@@ -76,7 +76,8 @@
     p.methods = pm;
     p.bankNote = form.querySelector('#pm-bank-note').value.trim().slice(0, 200);
     p.otherName = otherName;
-    persist([kvOp('settings'), auditOp('Payment methods changed', 'UPI ' + (v ? 'on' : 'off') + ', card ' + (pm.card ? 'on' : 'off') + ', bank transfer ' + (pm.bank ? 'on' : 'off') + ', other ' + (pm.other ? 'on' : 'off'))]);
+    var qp = form.querySelector('#upi-qrprint'); if (qp) p.qrPrint = ['owed', 'every', 'never'].indexOf(qp.value) >= 0 ? qp.value : 'owed';
+    persist([kvOp('settings'), auditOp('Payment methods changed', 'UPI ' + (v ? 'on' : 'off') + ', QR on bills: ' + (p.qrPrint || 'owed') + ', card ' + (pm.card ? 'on' : 'off') + ', bank transfer ' + (pm.bank ? 'on' : 'off') + ', other ' + (pm.other ? 'on' : 'off'))]);
     render();
     toast('Payment methods saved.');
   };

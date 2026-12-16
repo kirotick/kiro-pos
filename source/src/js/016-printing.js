@@ -52,14 +52,25 @@
   // UPI QR on the printed bill (owner request 3 Dec 2026). Printed whenever money is still owed on the bill
   // (not paid yet, part paid, or put on credit), for exactly that amount, so the customer scans the paper and pays.
   // A bill already fully paid gets no QR, so nobody pays twice. Needs the shop's UPI ID (More, UPI).
+  // Owner 16 Dec 2026: the shop chooses (Payments → "UPI QR on printed bills"):
+  //   owed  (default) – only when money is still owed, for that amount;
+  //   every – every printed bill: owed bills get a QR for the amount owed; paid bills get the shop's plain UPI QR
+  //           with no amount and the words "Already paid. Scan for your next visit", so nobody pays twice by mistake;
+  //   never – no QR on paper.
+  function qrPrintMode() { var m = (S.settings.pay || {}).qrPrint; return m === 'every' || m === 'never' ? m : 'owed'; }
   function receiptUpiQr(o, b) {
-    var pay = S.settings.pay || {};
-    if (!pay.upiId || !isIN() || o.status === 'void' || o.status === 'cancelled') return '';
+    var pay = S.settings.pay || {}, mode = qrPrintMode();
+    if (mode === 'never' || !pay.upiId || !isIN() || o.status === 'void' || o.status === 'cancelled') return '';
     var st = E.paymentState(b.total, o.payments);
     var credit = (o.payments || []).reduce(function (s, p) { return s + (p.method === 'credit' ? p.amountPaise : 0); }, 0);
     var owed = st.due + credit;
-    if (owed <= 0) return '';
     var name = pay.payeeName || S.settings.shop.name;
+    if (owed <= 0) {
+      if (mode !== 'every') return '';
+      return '<div class="r-hr"></div><div class="r-qr"><div class="r-center r-bold">Already paid. Thank you</div>' +
+        '<div class="r-qrimg">' + qrSvg(E.upiLink({ vpa: pay.upiId, name: name }), 120) + '</div>' +
+        '<div class="r-center r-small">Scan to pay us by UPI on your next visit · ' + esc(name) + '</div><div class="r-center r-small">' + esc(pay.upiId) + '</div></div>';
+    }
     var link = E.upiLink({ vpa: pay.upiId, name: name, amountPaise: owed, note: (o.invoiceNo ? 'Bill ' + o.invoiceNo : S.settings.shop.name.slice(0, 20) + ' ' + whereOf(o)) });
     return '<div class="r-hr"></div><div class="r-qr"><div class="r-center r-bold">Scan to pay ' + money(owed) + '</div>' +
       '<div class="r-qrimg">' + qrSvg(link, 150) + '</div>' +
