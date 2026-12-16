@@ -156,7 +156,7 @@
   ACT.gbpOpen = function () { go('google'); };
   ACT.channelEdit = function (el) { openSheet('channel', { id: el.dataset.arg }); };
   SHEETS.channel = function (a) {
-    var c = CHANNELS.filter(function (x) { return x.id === a.id; })[0] || CHANNELS[0];
+    var chs = onlineChannels(), c = chs.filter(function (x) { return x.id === a.id; })[0] || chs[0];
     var ch = (S.channels && S.channels[c.id]) || {};
     return { autofocus: true, title: esc(c.name), body: '<form class="form" data-submit="channel" novalidate>' +
       '<p class="t2" style="margin:0">' + esc(c.hint) + '. Paste the link the platform gave you.</p>' +

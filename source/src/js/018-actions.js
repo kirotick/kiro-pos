@@ -942,13 +942,13 @@ document.addEventListener('click', function (ev) {
   }
   function chanPic(k) { var r = chanPicRec(k); return r ? r.src : ''; }
   function chanAv(k, big) {
-    var c = CH_LOOK[k] || [partnerName(k), (partnerName(k) || '?').charAt(0).toUpperCase(), '#7C3AED'], r = chanPicRec(k);
+    var c = CH_LOOK[k] || appLook(k) || [partnerName(k), (partnerName(k) || '?').charAt(0).toUpperCase(), '#7C3AED'], r = chanPicRec(k);
     var bg = r ? (/^#[0-9A-Fa-f]{6}$/.test(r.bg || '') ? r.bg : '#FFFFFF') : c[2];
     return '<span class="wl-av' + (big ? ' wl-av-big' : '') + '" style="background:' + bg + '" aria-hidden="true">' +
       (r ? '<img class="wl-pic' + (r.fit ? ' fit' : '') + '" src="' + esc(r.src) + '" alt="">' : k === 'counter' ? kiroMark('wl-km') : '<span class="wl-nm" style="--nc:' + c[2] + '">' + esc(c[0]) + '</span>') + '</span>';
   }
   function chanPicList() {
-    var ids = ['counter', 'zomato', 'swiggy', 'website'];
+    var ids = ['counter'].concat(deliveryAppIds(), ['website']);
     ((S.settings && S.settings.home && S.settings.home.customChannels) || []).forEach(function (c) { if (ids.indexOf(c.id) < 0) ids.push(c.id); });
     S.orders.forEach(function (o) { if (o.platform && ids.indexOf(o.platform) < 0) ids.push(o.platform); });
     return ids;

@@ -121,10 +121,14 @@
 
 
   // ----- sales by channel: today's bills split by where the order came from -----
-  var CHAN_CARDS = [['counter', 'Counter', 'Sold at your counter'], ['zomato', 'Zomato', 'Zomato orders'], ['swiggy', 'Swiggy', 'Swiggy orders'], ['website', 'Website', 'Your own ordering page'], ['partner', 'Other partners', 'Other platforms']];
+  // Delivery apps follow the shop's country (owner 16 Dec 2026): Zomato and Swiggy in India, Talabat and others in the UAE, and so on.
+  function chanCards() {
+    return [['counter', 'Counter', 'Sold at your counter']].concat(deliveryApps().map(function (a) { return [a.id, a.name, a.name + ' orders']; }))
+      .concat([['website', 'Website', 'Your own ordering page'], ['partner', 'Other partners', 'Other platforms']]);
+  }
   function allChannels() {
     var custom = (S.settings && S.settings.home && S.settings.home.customChannels) || [];
-    return CHAN_CARDS.concat(custom.map(function (c) { return [c.id, c.name, 'Your own channel']; }));
+    return chanCards().concat(custom.map(function (c) { return [c.id, c.name, 'Your own channel']; }));
   }
 
   function currentChannels() {
@@ -266,8 +270,10 @@
           if ((o.status !== 'billed' && o.status !== 'paid') || !o.billedAt || dayKeyOf(o.billedAt) !== tk) return;
           var k = o.platform || 'counter', b2 = o.snapshot || billOf(o); ctot[k] = (ctot[k] || 0) + b2.total; ccnt[k] = (ccnt[k] || 0) + 1;
         });
-        var CH = { counter: ['Counter', 'K', '#2E2E35'], zomato: ['Zomato', 'z', '#CB202D'], swiggy: ['Swiggy', 'S', '#C2410C'], website: ['Website', 'W', '#2563EB'] };
-        var chIds = ['counter', 'zomato', 'swiggy', 'website'].concat(Object.keys(ctot).filter(function (k) { return !CH[k]; }));
+        var CH = { counter: ['Counter', 'K', '#2E2E35'], website: ['Website', 'W', '#2563EB'] };
+        deliveryApps().forEach(function (a) { CH[a.id] = [a.name, a.letter, a.color]; });
+        Object.keys(ctot).forEach(function (k) { if (!CH[k] && appLook(k)) CH[k] = appLook(k); });
+        var chIds = ['counter'].concat(deliveryAppIds(), ['website']).concat(Object.keys(ctot).filter(function (k) { return !CH[k]; }));
         // Zomato, Swiggy and other partner channels are part of Growth; Starter shows only its own counter.
         if (!featOK('partner')) chIds = chIds.filter(function (k) { return k === 'counter' || ctot[k]; });
         chIds.sort(function (a2, b2) { return (a2 === 'counter' ? -1 : 0) - (b2 === 'counter' ? -1 : 0) || (ctot[b2] || 0) - (ctot[a2] || 0); });
