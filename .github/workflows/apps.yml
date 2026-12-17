@@ -164,7 +164,7 @@ jobs:
         run: |
           sudo apt-get install -y xvfb
           chmod +x out/KIRO-Linux.AppImage
-          APPIMAGE_EXTRACT_AND_RUN=1 timeout 20 xvfb-run -a out/KIRO-Linux.AppImage; code=$?
+          code=0; APPIMAGE_EXTRACT_AND_RUN=1 timeout 20 xvfb-run -a out/KIRO-Linux.AppImage || code=$?
           echo "exit code $code (124 = still running after 20 s, which is what we want)"
           [ "$code" -eq 124 ]
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
