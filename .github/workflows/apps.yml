@@ -1,0 +1,186 @@
+name: Apps
+# Builds the KIRO download files from apps/:
+#   Android: KIRO-Android.apk (to install from our website) and KIRO-Android.aab (for the Play Store)
+#   Windows: KIRO-Windows-Setup.exe and KIRO-Windows.msi
+#   Mac:     KIRO-Mac.dmg (Apple silicon and Intel)
+#   Linux:   KIRO-Linux.AppImage and KIRO-Linux.deb
+# On a pull request: builds and checks every file, and keeps them as run downloads for 14 days.
+# When the owner publishes a GitHub release: builds them again with the release number and attaches them to
+# that release, so the website's Download buttons (…/releases/latest/download/<file>) give the newest files.
+on:
+  pull_request:
+    paths: ['apps/**', '.github/workflows/apps.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: apps-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # Release v3.1.0 gives version 3.1.0 and Android version code 30100. Test builds are 0.0.1.
+  TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with: { gradle-version: '8.11.1' }
+      - name: Version
+        run: |
+          v="${TAG#v}"
+          [[ "$v" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || { echo "Release name must look like v3.1.0, got $TAG"; exit 1; }
+          echo "KIRO_VERSION_NAME=$v" >> "$GITHUB_ENV"
+          echo "KIRO_VERSION_CODE=$(( BASH_REMATCH[1]*10000 + BASH_REMATCH[2]*100 + BASH_REMATCH[3] ))" >> "$GITHUB_ENV"
+      - name: Signing key
+        # The real key lives only in GitHub secrets (Settings → Secrets and variables → Actions).
+        # Without it, a pull request build uses a throw-away key so the build can still be checked.
+        # A release is never signed with a throw-away key: phones could not update it later.
+        env:
+          KS_B64: ${{ secrets.KIRO_ANDROID_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KIRO_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          ks="$RUNNER_TEMP/kiro.keystore"
+          if [ -n "$KS_B64" ] && [ -n "$KS_PASS" ]; then
+            echo "$KS_B64" | base64 -d > "$ks"
+            echo "::add-mask::$KS_PASS"
+            echo "KIRO_KEYSTORE_PASSWORD=$KS_PASS" >> "$GITHUB_ENV"
+            echo "KIRO_SIGNED=release" >> "$GITHUB_ENV"
+          else
+            if [ "${{ github.event_name }}" = "release" ]; then
+              echo "::error::The Android signing key is not set up (secrets KIRO_ANDROID_KEYSTORE_B64 and KIRO_ANDROID_KEYSTORE_PASSWORD). Release not built."
+              exit 1
+            fi
+            pass="$(openssl rand -hex 24)"; echo "::add-mask::$pass"
+            keytool -genkeypair -keystore "$ks" -storepass "$pass" -keypass "$pass" -alias kiro -keyalg RSA -keysize 3072 -validity 30 \
+              -dname "CN=KIRO test build, O=KIRO, C=IN" -noprompt
+            echo "KIRO_KEYSTORE_PASSWORD=$pass" >> "$GITHUB_ENV"
+            echo "KIRO_SIGNED=test" >> "$GITHUB_ENV"
+          fi
+          echo "KIRO_KEYSTORE_FILE=$ks" >> "$GITHUB_ENV"
+          echo "KIRO_KEY_ALIAS=kiro" >> "$GITHUB_ENV"
+      - name: Build APK and AAB
+        working-directory: apps/android
+        run: gradle --no-daemon assembleRelease bundleRelease
+      - name: Check the APK
+        run: |
+          set -euo pipefail
+          bt="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          apk=apps/android/app/build/outputs/apk/release/app-release.apk
+          aab=apps/android/app/build/outputs/bundle/release/app-release.aab
+          mkdir -p out
+          "$bt/apksigner" verify --verbose --print-certs "$apk" | tee out/apk-signature.txt
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" out/apk-signature.txt
+          "$bt/aapt2" dump badging "$apk" | tee out/apk-badging.txt | head -5
+          grep -q "package: name='com.kirotick.pos' versionCode='${KIRO_VERSION_CODE}' versionName='${KIRO_VERSION_NAME}'" out/apk-badging.txt
+          grep -q "launchable-activity: name='com.google.androidbrowserhelper.trusted.LauncherActivity'" out/apk-badging.txt
+          grep -q "uses-permission: name='android.permission.INTERNET'" out/apk-badging.txt
+          size=$(stat -c %s "$apk"); echo "APK size: $size bytes"; [ "$size" -lt 5000000 ]
+          # The website needs this file so Android hides the address bar in the app (Digital Asset Links).
+          fp=$(keytool -printcert -jarfile "$apk" | awk '/SHA256:/{print $2; exit}')
+          printf '[{"relation":["delegate_permission/common.handle_all_urls"],"target":{"namespace":"android_app","package_name":"com.kirotick.pos","sha256_cert_fingerprints":["%s"]}}]\n' "$fp" > out/assetlinks.json
+          cat out/assetlinks.json
+          cp "$apk" out/KIRO-Android.apk; cp "$aab" out/KIRO-Android.aab
+          if [ "$KIRO_SIGNED" = test ]; then mv out/KIRO-Android.apk out/KIRO-Android-TEST.apk; mv out/KIRO-Android.aab out/KIRO-Android-TEST.aab; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with: { name: kiro-android, path: out/, retention-days: 14 }
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: windows }
+          - { os: macos-latest, name: mac }
+          - { os: ubuntu-22.04, name: linux }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
+        with:
+          toolchain: stable
+          targets: ${{ matrix.name == 'mac' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with: { workspaces: apps/desktop/src-tauri }
+      - name: Linux build tools
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev patchelf file
+      - name: Install Tauri tools
+        working-directory: apps/desktop
+        run: npm install --no-audit --no-fund
+      - name: Icons
+        working-directory: apps/desktop
+        run: npm run icons
+      - name: Build
+        working-directory: apps/desktop
+        run: |
+          v="${TAG#v}"
+          extra=""
+          if [ "${{ matrix.name }}" = mac ]; then extra="--target universal-apple-darwin"; fi
+          npx tauri build $extra --config "{\"version\":\"$v\"}"
+      - name: Collect and check
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          b=apps/desktop/src-tauri/target
+          case "${{ matrix.name }}" in
+            windows)
+              cp "$(ls $b/release/bundle/nsis/*.exe | head -1)" out/KIRO-Windows-Setup.exe
+              cp "$(ls $b/release/bundle/msi/*.msi | head -1)" out/KIRO-Windows.msi ;;
+            mac)
+              cp "$(ls $b/universal-apple-darwin/release/bundle/dmg/*.dmg | head -1)" out/KIRO-Mac.dmg
+              lipo -archs "$b/universal-apple-darwin/release/kiro-desktop" | tee /dev/stderr | grep -q "x86_64 arm64" ;;
+            linux)
+              cp "$(ls $b/release/bundle/appimage/*.AppImage | head -1)" out/KIRO-Linux.AppImage
+              cp "$(ls $b/release/bundle/deb/*.deb | head -1)" out/KIRO-Linux.deb
+              dpkg-deb --info out/KIRO-Linux.deb | tee /dev/stderr | grep -q "Package: kiro" ;;
+          esac
+          ls -la out
+          # Every file must be a real installer, not an empty or broken file.
+          for f in out/*; do s=$(wc -c < "$f"); echo "$f $s bytes"; [ "$s" -gt 1000000 ]; done
+      - name: Start test (Linux)
+        # Opens the app on a virtual screen for 20 seconds: it must start and keep running, not crash.
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get install -y xvfb
+          chmod +x out/KIRO-Linux.AppImage
+          APPIMAGE_EXTRACT_AND_RUN=1 timeout 20 xvfb-run -a out/KIRO-Linux.AppImage; code=$?
+          echo "exit code $code (124 = still running after 20 s, which is what we want)"
+          [ "$code" -eq 124 ]
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: kiro-${{ matrix.name }}
+          path: out/
+          retention-days: 14
+
+  attach-to-release:
+    if: github.event_name == 'release'
+    needs: [android, desktop]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with: { path: dl, merge-multiple: true }
+      - name: Attach files and checksums to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd dl
+          files="KIRO-Android.apk KIRO-Android.aab KIRO-Windows-Setup.exe KIRO-Windows.msi KIRO-Mac.dmg KIRO-Linux.AppImage KIRO-Linux.deb"
+          for f in $files; do [ -f "$f" ] || { echo "::error::$f is missing"; exit 1; }; done
+          sha256sum $files > SHA256SUMS.txt
+          gh release upload "$TAG" $files SHA256SUMS.txt assetlinks.json --clobber --repo "$GITHUB_REPOSITORY"

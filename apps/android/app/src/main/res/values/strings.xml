@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KIRO</string>
+    <string name="launch_url">https://kiro-pos.netlify.app/app/?source=android</string>
+    <string name="provider_authority">com.kirotick.pos.fileprovider</string>
+    <!-- Must match https://kiro-pos.netlify.app/.well-known/assetlinks.json, which holds this app's
+         signing fingerprint. When they match, Android hides the address bar: KIRO looks like a normal app. -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://kiro-pos.netlify.app\"}}]</string>
+</resources>

@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Version comes from the workflow (the release tag), so every APK says which KIRO release it is.
+def kiroVersionName = System.getenv('KIRO_VERSION_NAME') ?: '0.0.0-test'
+def kiroVersionCode = (System.getenv('KIRO_VERSION_CODE') ?: '1') as int
+
+android {
+    namespace 'com.kirotick.pos'
+    compileSdk 36
+
+    defaultConfig {
+        // The app id is permanent once published: Play Store and phones use it to recognise updates.
+        applicationId 'com.kirotick.pos'
+        minSdk 24          // Android 7.0 and newer: almost every phone in use in India
+        targetSdk 36
+        versionCode kiroVersionCode
+        versionName kiroVersionName
+    }
+
+    signingConfigs {
+        release {
+            // Filled from GitHub secrets by the workflow. Never stored in the repository.
+            storeFile file(System.getenv('KIRO_KEYSTORE_FILE') ?: 'missing.keystore')
+            storePassword System.getenv('KIRO_KEYSTORE_PASSWORD') ?: ''
+            keyAlias System.getenv('KIRO_KEY_ALIAS') ?: 'kiro'
+            keyPassword System.getenv('KIRO_KEY_PASSWORD') ?: (System.getenv('KIRO_KEYSTORE_PASSWORD') ?: '')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    // Google's official helper for Trusted Web Activities (github.com/GoogleChrome/android-browser-helper).
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
