@@ -19,6 +19,7 @@ concurrency:
   group: apps-${{ github.ref }}
   cancel-in-progress: true
 env:
+  # Only GitHub's own actions are used, pinned to commit SHAs; other tools come straight from their makers.
   # Release v3.1.0 gives version 3.1.0 and Android version code 30100. Test builds are 0.0.1.
   TAG: ${{ github.event.release.tag_name || 'v0.0.1' }}
 
@@ -30,8 +31,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with: { gradle-version: '8.11.1' }
+      - name: Gradle 8.11.1
+        # Downloaded from gradle.org and checked against gradle.org's published checksum (no third-party action).
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLo gradle.zip https://services.gradle.org/distributions/gradle-8.11.1-bin.zip
+          echo "$(curl -fsSL https://services.gradle.org/distributions/gradle-8.11.1-bin.zip.sha256)  gradle.zip" | sha256sum -c -
+          unzip -q gradle.zip
+          echo "$RUNNER_TEMP/gradle-8.11.1/bin" >> "$GITHUB_PATH"
       - name: Version
         run: |
           v="${TAG#v}"
@@ -106,12 +113,13 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with: { node-version: 22 }
-      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # v1
-        with:
-          toolchain: stable
-          targets: ${{ matrix.name == 'mac' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with: { workspaces: apps/desktop/src-tauri }
+      - name: Rust
+        # rustup is already on GitHub's runners (no third-party action).
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          if [ "${{ matrix.name }}" = mac ]; then rustup target add aarch64-apple-darwin x86_64-apple-darwin; fi
+          rustc --version
       - name: Linux build tools
         if: matrix.name == 'linux'
         run: |
