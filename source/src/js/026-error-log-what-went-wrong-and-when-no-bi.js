@@ -17,6 +17,6 @@
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Error log</h1></div>' +
       '<div class="content">' + (list ? '<div class="panel">' + list + '</div><button class="btn btn-soft block" data-act="errorsClear">Clear the log</button>'
         : '<p class="empty">No errors recorded on this device.</p>') +
-      '<p class="hint">Only the message and the time are kept, so you can share them with support. Bill and customer details are never written here.</p></div></div>';
+      '<p class="hint">Only the message and time. No bill or customer data.</p></div></div>';
   };
   ACT.errorsClear = function () { UI.errors = []; persist([{ store: 'kv', key: 'errors', value: [] }]); render(); toast('Error log cleared.'); };

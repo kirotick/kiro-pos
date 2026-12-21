@@ -355,6 +355,20 @@ body[data-chrome="bar"] #toast { bottom: calc(170px + env(safe-area-inset-bottom
 .r-bold { font-weight: 700; }
 .r-big { font-size: 15px; font-weight: 700; }
 .r-hr { border-top: 1px dashed #000000; margin: 5px 0; }
+.r-hr-s { margin: 3px 0; }
+.r-shop { font-size: 20px; font-weight: 900; letter-spacing: .5px; line-height: 1.15; margin-bottom: 2px; }
+.r-title { font-size: 14px; font-weight: 900; letter-spacing: 2px; }
+.r-token { font-size: 22px; font-weight: 900; margin: 4px 0; }
+.r-it { display: grid; grid-template-columns: minmax(0, 1fr) 7.5mm 15mm 17mm; gap: 1.5mm; align-items: start; margin: 1.5px 0; }
+.r-it.r-n { grid-template-columns: minmax(0, 1fr) 9mm 17mm; }
+.r-it > span:nth-child(n+2) { text-align: right; white-space: nowrap; }
+.r-it > span:first-child { overflow-wrap: anywhere; }
+.r-ith { font-weight: 800; }
+.r-add { display: block; font-size: 10px; }
+.r-total { border-top: 1px solid #000000; border-bottom: 1px solid #000000; margin: 5px 0 3px; padding: 4px 0; font-size: 17px; font-weight: 900; }
+.r-words { font-size: 10.5px; font-style: italic; margin-bottom: 3px; }
+.r-qrh { font-size: 15px; font-weight: 900; letter-spacing: 2px; }
+.r-thanks { font-size: 13px; font-weight: 800; margin: 2px 0; }
 .r-small { font-size: 10.5px; }
 .r-qr { break-inside: avoid; page-break-inside: avoid; }
 .r-qrimg { display: flex; justify-content: center; margin: 4px 0; }
@@ -600,3 +614,4 @@ body { font-size: calc(var(--fs-body) * var(--ui)); }
 
 /* Taps on buttons never double-tap-zoom; pinch zoom stays possible (15 Dec 2026) */
 html { touch-action: manipulation; }
+.r-qrsm svg { width: 30mm; height: 30mm; }

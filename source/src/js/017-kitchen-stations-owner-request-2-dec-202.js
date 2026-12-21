@@ -70,6 +70,17 @@
     if (UI.user && UI.user.name) h += '<div>By: ' + esc(UI.user.name) + '</div>';
     return h;
   }
+  // Kitchen slips: one print job per kitchen printer when kitchens have their own printers, otherwise one job
+  // with a page break between kitchens (as before).
+  function printSlips(slips, html) {
+    var byPrn = {}, order = [];
+    slips.forEach(function (g) { var p = typeof printerFor === 'function' ? printerFor('kot', g[0]) : null, key = p ? p.id : '';
+      if (!byPrn[key]) { byPrn[key] = []; order.push(key); } byPrn[key].push(g); });
+    order.forEach(function (key) {
+      var gs = byPrn[key];
+      printHtml(gs.map(function (g, i) { return '<div class="r-slip"' + (i < gs.length - 1 ? ' style="break-after:page;page-break-after:always"' : '') + '>' + html(g) + '</div>'; }).join(''), 'kot', gs[0][0]);
+    });
+  }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
   function printCancel(o, entries, reason, whole, reprint) {
     if (!entries.length) return;
@@ -77,9 +88,7 @@
     try { persist([orderOp(o)]); } catch (e) {}
     var groups = multiStation() ? uniq(entries.map(function (e) { return stationOfItem(e); })) : [''];
     var slips = groups.map(function (x) { return [x, x ? entries.filter(function (e) { return stationOfItem(e) === x; }) : entries]; }).filter(function (g) { return g[1].length; });
-    printHtml(slips.map(function (g, i) {
-      return '<div class="r-slip"' + (i < slips.length - 1 ? ' style="break-after:page;page-break-after:always"' : '') + '>' + cancelSlipHtml(o, g[1], reason, whole, multiStation() ? g[0] : '') + (reprint ? REPRINT_MARK : '') + '</div>';
-    }).join(''));
+    printSlips(slips, function (g) { return cancelSlipHtml(o, g[1], reason, whole, multiStation() ? g[0] : '') + (reprint ? REPRINT_MARK : ''); });
   }
   function kotAutoOn() { return !(S.settings && S.settings.kotAutoPrint === false); }
   function cancelPrintOn() { return !(S.settings && S.settings.kotCancelPrint === false); }
@@ -166,7 +175,5 @@
     try { persist([orderOp(o)]); } catch (e) {}
     var groups = sid ? [sid] : multiStation() ? kotStations(k) : [''];
     var slips = groups.map(function (x) { return [x, x ? k.items.filter(function (it) { return stationOfItem(it) === x; }) : k.items]; }).filter(function (g) { return g[1].length; });
-    printHtml(slips.map(function (g, i) {
-      return '<div class="r-slip"' + (i < slips.length - 1 ? ' style="break-after:page;page-break-after:always"' : '') + '>' + kotSlipHtml(o, k, multiStation() ? g[0] : '', g[1], reprint) + '</div>';
-    }).join(''));
+    printSlips(slips, function (g) { return kotSlipHtml(o, k, multiStation() ? g[0] : '', g[1], reprint); });
   }

@@ -2,6 +2,22 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## Unreleased (next: v3.1.0)
+Brings the repository up to the app the owner has tested in the preview (17–21 Dec 2026).
+- KIRO team sign-in inside the app (button on the welcome and sign-in screens): email + password + authenticator code.
+  Roles Founder, CEO, CMO, Other team member; the founder adds, changes and removes team logins (Team tab).
+  New team members create their own login; they get in only after the founder adds them. The database decides every
+  right (kiro-database 0011 + 0012); before those run on live, it works as one full admin with no Team tab.
+- Shop setup questions open right after sign-up and every step must be answered (no Skip / Finish later);
+  "What do you run?" removed from step 1.
+- Daily cash drawer count at closing time (asked again the next morning if missed); a mismatch alerts the owner.
+- Bills: share the bill as a picture/PDF on WhatsApp; Options button (table, customer, voice); phones always "View bill".
+- Menu ⋮ button (add dish, upload menu photo, sections, ready-made notes); plain settings layout for Kitchen/KOT,
+  Tables, Menu and Stations; no keyboard pops up by itself except PIN and password boxes.
+- Staff: Add a person at the bottom, Name → Mobile → Role (no role chosen for you); dark mode fixes.
+- Home shortcuts redrawn, Channels removed, "To pay suppliers" under the shortcuts.
+- Install files (manifest, icons, service worker): the same files as pull request #14, so both merge cleanly.
+
 ## v3.0.0 (2026-12-16)
 Owner chose version 3.0.0 for this release (16 Dec 2026). Brings in pull requests #10 and #11.
 - Security: PINs hashed with PBKDF2-SHA-256 (100,000 rounds), old PINs upgraded safely on next sign-in; 3-day free trial; sign-up through `create_company_v2`.

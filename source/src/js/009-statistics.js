@@ -96,11 +96,12 @@
     // Reprint lives inside the bill only, not on the list (owner request 7 Dec 2026).
     var rp = '';
     var isVoid = o.status === 'void' || o.status === 'cancelled';
+    var unpaid = o.status === 'open' || o.status === 'billed'; // shown on Bills under All and Not paid (owner 18 Dec 2026)
     // Some dishes cancelled but the bill stands (owner request 7 Dec 2026): amber note, bill itself stays normal.
     var cxQty = isVoid ? 0 : (o.cxLog || []).filter(function (c) { return !c.whole; }).reduce(function (t, c) { return t + (c.entries || []).reduce(function (u, e) { return u + (+e.qty || 0); }, 0); }, 0);
-    return (rp ? '<div class="rp-row">' : '') + '<button class="li src-' + srcKind(o) + (isVoid ? ' li-void' : cxQty ? ' li-pcx' : '') + '" data-act="billDetail" data-arg="' + o.id + '"><span class="grow"><span class="t1 ellipsis">' + (o.token ? tokenOf(o) : o.invoiceNo ? 'Bill ' + esc(o.invoiceNo) : 'Order, not billed yet') + '</span>' +
+    return (rp ? '<div class="rp-row">' : '') + '<button class="li src-' + srcKind(o) + (isVoid ? ' li-void' : cxQty ? ' li-pcx' : '') + (unpaid ? ' li-unpaid' : '') + '" data-act="' + (o.status === 'open' ? 'openOrder' : o.status === 'billed' ? 'openCollect' : 'billDetail') + '" data-arg="' + o.id + '"><span class="grow"><span class="t1 ellipsis">' + (o.token ? tokenOf(o) : o.invoiceNo ? 'Bill ' + esc(o.invoiceNo) : 'Order, not billed yet') + '</span>' +
       '<span class="t2">' + srcBadge(o) + (srcKind(o) === 'own' ? ', ' : ' ') + fmtTime(time) + (o.token && o.invoiceNo ? ' · ' + esc(o.invoiceNo) : '') + (dayKeyOf(time) !== todayKey() ? ', ' + fmtDate(time) : '') + '</span>' +
-      printChips(o) + '</span>' +
+      (unpaid ? '<span class="np-tag">' + (o.status === 'billed' ? 'Bill printed, not paid' : 'Running, not paid') + '</span>' : '') + printChips(o) + '</span>' +
       '<span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="amt' + (isVoid ? ' amt-void' : '') + '"' + (isVoid ? ' aria-label="' + moneyC(b.total) + ', cancelled, not counted"' : '') + '>' + moneyC(b.total) + '</span>' + statusTag(o) + (cxQty ? '<span class="tag pcxtag">' + plural(cxQty, 'item', 'items') + ' cancelled</span>' : '') + '</span></button>' + (rp ? rp + '</div>' : '');
   }
 
@@ -117,7 +118,8 @@
       var time = o.billedAt || o.createdAt;
       var pays = (o.payments || []).map(function (p) { return PAY_LABEL[p.method] || p.method; }).join(' + ') || '—';
       var who = o.customer && (o.customer.name || o.customer.phone) ? esc(o.customer.name || o.customer.phone) : '—';
-      return '<tr data-act="billDetail" data-arg="' + o.id + '" class="drow src-' + srcKind(o) + '"><td><button class="link" data-act="billDetail" data-arg="' + o.id + '">' + (o.token ? '<b>' + tokenOf(o) + '</b>' : o.invoiceNo ? esc(o.invoiceNo) : 'Not billed yet') + '</button>' + (o.token && o.invoiceNo ? '<br><span class="t2">' + esc(o.invoiceNo) + '</span>' : '') + '</td>' +
+      var dAct = o.status === 'open' ? 'openOrder' : o.status === 'billed' ? 'openCollect' : 'billDetail';
+      return '<tr data-act="' + dAct + '" data-arg="' + o.id + '" class="drow src-' + srcKind(o) + (dAct !== 'billDetail' ? ' li-unpaid' : '') + '"><td><button class="link" data-act="' + dAct + '" data-arg="' + o.id + '">' + (o.token ? '<b>' + tokenOf(o) + '</b>' : o.invoiceNo ? esc(o.invoiceNo) : 'Not billed yet') + '</button>' + (o.token && o.invoiceNo ? '<br><span class="t2">' + esc(o.invoiceNo) + '</span>' : '') + '</td>' +
         '<td>' + fmtDate(time) + ', ' + fmtTime(time) + '</td><td>' + srcBadge(o) + '</td><td>' + who + '</td>' +
         '<td class="tnum">' + moneyC(b.total) + '</td><td>' + esc(pays) + '</td><td>' + statusTag(o) + (function () { var q = (o.status === 'void' || o.status === 'cancelled') ? 0 : (o.cxLog || []).filter(function (c) { return !c.whole; }).reduce(function (t, c) { return t + (c.entries || []).reduce(function (u, e) { return u + (+e.qty || 0); }, 0); }, 0); return q ? ' <span class="tag pcxtag">' + plural(q, 'item', 'items') + ' cancelled</span>' : ''; })() + '</td>' +
         '<td class="pc-cell">' + (printChips(o) || '—') + '</td></tr>';
@@ -152,7 +154,7 @@
       '<div class="chips" role="group" aria-label="Sections">' + chip('all', 'All') + cats.map(function (c) { return chip(c.id, c.name); }).join('') + '</div>' +
       (cat !== 'all' && catName(cat) ? '<span class="li-acts desk-sec-acts"><button class="link" data-act="catEdit" data-arg="' + esc(cat) + '">Rename ' + esc(catName(cat)) + '</button>' + delLink('category', cat) + '</span>' : '') + '</div>' +
       '<div class="content desk-content">' + (rows.length ? dtable([['Dish'], ['Section'], ['Type'], ['Price', 'tnum'], ['In stock']], rows) : '<p class="empty">' + (S.items.length ? 'No dishes match.' : 'Add a dish to start your menu.') + '</p>') +
-      (cat === 'all' && !q ? '<div class="desk-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:20px;align-items:start">' + openItemsCard() + quickNotesCard() + liquorCard() + '</div>' : '') +
+      (cat === 'all' && !q ? '<div class="desk-cards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:20px;align-items:start">' + quickNotesCard() + '</div>' : '') +
       '</div></div>' + navHtml('');
   }
   function deskCredit() {
@@ -160,7 +162,7 @@
     var total = rows.reduce(function (s, r) { return s + r.owed; }, 0);
     var trs = rows.map(function (r) {
       return '<tr><td><button class="link" data-act="creditOpen" data-arg="' + esc(r.key) + '">' + esc(r.name || 'No name') + '</button></td>' +
-        '<td>' + (r.phone ? '+91 ' + esc(r.phone) : '<span class="t2">No mobile number</span>') + '</td>' +
+        '<td>' + (r.phone ? esc(fmtPhone(r.phone)) : '<span class="t2">No mobile number</span>') + '</td>' +
         '<td class="tnum">' + moneyC(r.owed) + '</td><td class="tnum">' + r.sales.length + '</td></tr>';
     });
     return '<div class="screen">' + banner() +

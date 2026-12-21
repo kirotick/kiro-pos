@@ -1,0 +1,52 @@
+/* ---------- Fit to the device (owner request 17 Dec 2026) ----------
+   Read with 033k-device-fit.js. Width rules elsewhere choose phone / iPad / computer layouts; these rules
+   change how things feel on each kind of device: finger sizes on touch, tighter rows and hover on a mouse,
+   and an app-like window when KIRO is installed. */
+
+/* Touch phones and tablets: no grey flash on tap, a small press-down so every tap is felt, no double-tap zoom
+   on buttons, and finger-safe sizes on the small controls (at least 44 px, Apple and Google guidance). */
+html[data-in="touch"] { -webkit-tap-highlight-color: transparent; }
+html[data-in="touch"] button, html[data-in="touch"] a, html[data-in="touch"] [role="button"] { touch-action: manipulation; }
+html[data-in="touch"] .btn:active:not(:disabled), html[data-in="touch"] .li:active, html[data-in="touch"] .mg-item:active,
+html[data-in="touch"] .wc-go:active, html[data-in="touch"] .wc-have:active, html[data-in="touch"] .wc-inst:active { transform: scale(.98); transition: transform 80ms ease-out; }
+html[data-in="touch"] .icon-btn, html[data-in="touch"] .wc-round { min-width: 44px; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { html[data-in="touch"] .btn:active, html[data-in="touch"] .li:active, html[data-in="touch"] .mg-item:active { transform: none; } }
+
+/* Phones: the bottom bar and pop-ups clear the home bar on phones without a button. */
+html[data-dv="phone"] .sheet { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+
+/* Mouse and trackpad (laptops and PCs): hand cursor, a soft hover on everything that can be clicked,
+   slimmer buttons and rows (a mouse is precise; 56 px is a finger size), and thin scroll bars. */
+html[data-in="mouse"] button:not(:disabled), html[data-in="mouse"] [data-act], html[data-in="mouse"] label[for], html[data-in="mouse"] summary { cursor: pointer; }
+html[data-in="mouse"] .btn { height: 48px; }
+html[data-in="mouse"] .li { min-height: 54px; }
+html[data-in="mouse"] button.li:hover, html[data-in="mouse"] a.li:hover, html[data-in="mouse"] .mg-item:hover, html[data-in="mouse"] .wc-li:hover { background: var(--surface-2); }
+html[data-in="mouse"] .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+html[data-in="mouse"] .btn-soft:hover:not(:disabled), html[data-in="mouse"] .btn-outline:hover:not(:disabled) { filter: brightness(.97); }
+html[data-in="mouse"] { scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
+html[data-in="mouse"] ::-webkit-scrollbar { width: 10px; height: 10px; }
+html[data-in="mouse"] ::-webkit-scrollbar-thumb { background: var(--line-2); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+/* Touch-screen laptops: keep the mouse layout, but never smaller than a finger can hit. */
+html[data-mix="1"] .btn { height: 52px; }
+html[data-mix="1"] .li { min-height: 56px; }
+/* Short laptop screens (820 px high or less): less empty space, so more bills fit without scrolling. */
+html[data-low="1"] .li { padding-top: 9px; padding-bottom: 9px; }
+html[data-low="1"] .sheet { max-height: 92vh; }
+
+/* Installed app (any device): feels like an app, not a web page. No pull-to-refresh bounce, and
+   buttons do not get selected like text when tapped or clicked fast. Typed text stays selectable. */
+html[data-app="installed"], html[data-app="installed"] body { overscroll-behavior-y: none; }
+html[data-app="installed"] button, html[data-app="installed"] .deskbar, html[data-app="installed"] nav { -webkit-user-select: none; user-select: none; }
+
+/* Install KIRO button on the welcome screen: quiet, under the two main actions. */
+.wc-inst { display: inline-flex; align-items: center; justify-content: center; gap: 8px; align-self: center; min-height: 44px; margin-top: 2px; padding: 8px 16px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.wc-inst svg { color: var(--brand-text); }
+html[data-in="mouse"] .wc-inst:hover { background: var(--surface-2); color: var(--ink); }
+.in-why { margin: 4px 0 0; }
+
+/* Keyboard shortcuts list */
+.kb-list { display: grid; gap: 2px; margin: 0; }
+.kb-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.kb-row dt { font-weight: 600; color: var(--ink); }
+.kb-row dd { margin: 0; color: var(--ink-2); white-space: nowrap; }
+.kb-row kbd { display: inline-block; min-width: 28px; padding: 3px 8px; border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 8px; background: var(--surface-2); color: var(--ink); font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; }

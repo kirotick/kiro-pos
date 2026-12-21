@@ -2,7 +2,7 @@
   var SHEETS = {};
   // Number keypad opens straight away for money boxes (owner, 7 Dec 2026). iPhone shows a keyboard only when focus
   // happens inside the tap itself, so we focus a hidden number box at once, then hand the keyboard to the real field.
-  var KB_NOW = { expense: '#exp-amt' };
+  var KB_NOW = {};   // emptied 20 Dec 2026: no keyboard by itself except PIN / password
   function kbPrime(sel) {
     var pr = document.getElementById('kb-primer');
     if (!pr) { pr = document.createElement('input'); pr.id = 'kb-primer'; pr.type = 'text'; pr.setAttribute('inputmode', 'decimal'); pr.setAttribute('aria-hidden', 'true'); pr.tabIndex = -1;
@@ -37,7 +37,8 @@
     if (sh) sh.scrollTop = st;
     if (first) {
       // Only jump into a text box when typing is the whole point, so phones don't pop the keyboard up for nothing.
-      var f = def.autofocus ? sheetRoot.querySelector('.sheet input, .sheet select, .sheet textarea') : sheetRoot.querySelector('#sheet-title');
+      var f = def.autofocus ? sheetRoot.querySelector('.sheet input, .sheet select, .sheet textarea') : null;
+      if (!f || !kbAuto(f)) f = sheetRoot.querySelector('#sheet-title');
       if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
     } else if (key) {
       var t = sheetRoot.querySelector(key);
@@ -103,7 +104,7 @@
         (UI.billExtra ? '<button type="button" class="bx-btn bx-done" data-act="billExtra" data-arg="">Done</button>' : '') +
       '</div>' +
       sumsHtml(bill) +
-      '<p class="t2" style="margin:0">All correct? Choose what to do next.</p>' +
+      /* "All correct?" line removed (owner 20 Dec 2026) */
       billActions(o, bill, lines.length, true) +
       '<button class="link danger" style="align-self:center" data-act="cancelOrderAsk">Cancel this order</button>' };
   };
@@ -198,7 +199,7 @@
     var o = curOrder();
     return { autofocus: true, title: 'Customer', body: '<form class="form" data-submit="customer" novalidate>' +
       field('cu-name', 'Name', '<input class="input" id="cu-name" maxlength="50" autocomplete="off" value="' + esc(o.customer.name) + '">') +
-      '<div class="field"><label for="cu-phone">Mobile number</label><div class="prefix"><span class="pre">+91</span><input class="input" id="cu-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" value="' + esc(o.customer.phone) + '"></div><span class="hint">Used only to send this bill. Ask the customer first.</span><span class="err" id="cu-phone-err" role="alert"></span></div>' +
+      '<div class="field"><label for="cu-phone">Mobile number</label><div class="prefix">' + dialPre() + '<input class="input" id="cu-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" value="' + esc(o.customer.phone) + '"></div><span class="hint">Used only to send this bill. Ask the customer first.</span><span class="err" id="cu-phone-err" role="alert"></span></div>' +
       '<button class="btn btn-primary block" type="submit">Save</button></form>' };
   };
 
@@ -220,9 +221,11 @@
   };
 
   SHEETS.reason = function (a, st) {
-    return { title: esc(a.title), body: '<form class="form" data-submit="reason" novalidate><p class="t2" style="margin:0">' + esc(a.text) + '</p>' +
-      field('reason-in', 'Reason', '<input class="input" id="reason-in" maxlength="80" autocomplete="off" value="' + esc(st.value || '') + '">') +
-      '<div class="qchips">' + (a.quick || []).map(function (q) { return '<button type="button" class="chip" data-act="reasonQuick" data-arg="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+    // Owner 20 Dec 2026: quick reasons first, then a roomy text box under them (like a chat box); no extra line on top.
+    var v = st.value || '';
+    return { title: esc(a.title), body: '<form class="form rs-form" data-submit="reason" novalidate>' + (a.text ? '<p class="t2" style="margin:0">' + esc(a.text) + '</p>' : '') +
+      ((a.quick || []).length ? '<div class="qchips rs-chips" role="group" aria-label="Quick reasons">' + a.quick.map(function (q) { var on = q === v; return '<button type="button" class="chip rs-chip' + (on ? ' on' : '') + '" aria-pressed="' + on + '" data-act="reasonQuick" data-arg="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' : '') +
+      '<label class="rs-box"><span class="sr-only">Reason</span><textarea class="rs-in" id="reason-in" maxlength="80" rows="3" autocomplete="off" placeholder="' + ((a.quick || []).length ? 'Or type a reason…' : 'Type a reason…') + '">' + esc(v) + '</textarea></label>' +
       '<span class="err" id="sheet-err" role="alert"></span><button class="btn ' + (a.danger ? 'btn-danger' : 'btn-primary') + ' block" type="submit">' + esc(a.button) + '</button></form>' };
   };
 

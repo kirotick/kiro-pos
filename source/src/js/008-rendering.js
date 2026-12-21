@@ -79,7 +79,10 @@
       // Computers (owner 16 Dec 2026, 10:08 am): the icon rail is on every screen and every screen fills the window.
       var dbar = deskOn ? deskbarHtml() : '', shell = deskOn && !!dbar && typeof dashOn === 'function' && dashOn();
       document.body.classList.toggle('kdshell', shell);
-      appEl.innerHTML = dbar + (shell ? '<div class="kd-shell">' + dashRail(dashCounts()) + '<div class="kd-page">' + fn() + '</div></div>' : fn());
+      // Computers (owner 18 Dec 2026): the ERPNext-style workspace list replaces the icon rail on every screen.
+      var wsHome = shell && UI.screen === 'home';
+      document.body.classList.toggle('wshome', wsHome);
+      appEl.innerHTML = dbar + (shell ? '<div class="kd-shell erp-frame' + (erpMini() ? ' erp-mini' : '') + (wsHome ? ' erp-home' : '') + '">' + erpSideHtml() + '<div class="kd-page">' + fn() + '</div></div>' : fn());
       cxNoteDraw();
       if (shell) kdFitRail();
       document.body.classList.toggle('sidenav', !!appEl.querySelector('header.dside'));
@@ -87,7 +90,11 @@
       var cdock = appEl.querySelector('.catdock');
       if (cdock) {
         var abar = appEl.querySelector('.actionbar'), off = 16;
-        if (abar) { var ar = abar.getBoundingClientRect(); if (ar.width > window.innerWidth * 0.6 && ar.top > window.innerHeight * 0.45) off = Math.max(16, window.innerHeight - ar.top + 16); }
+        var vbill = abar && abar.classList.contains('ob-only') ? abar.querySelector('.ob-review') : null;
+        if (vbill) {
+          // Phones (owner 20 Dec 2026): ITEMS sits on the same line as View bill, bottom right, and never jumps.
+          var vr = vbill.getBoundingClientRect(); if (vr.height) off = Math.max(8, Math.round(window.innerHeight - vr.bottom));   // bottoms line up
+        } else if (abar) { var ar = abar.getBoundingClientRect(); if (ar.width > window.innerWidth * 0.6 && ar.top > window.innerHeight * 0.45) off = Math.max(16, window.innerHeight - ar.top + 16); }
         var zz = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
         cdock.style.setProperty('--catdock-b', Math.round(off / zz) + 'px');
         var itb = appEl.querySelector('#items'); if (itb) { var ir = itb.getBoundingClientRect(); cdock.style.setProperty('--catdock-r', Math.max(8, Math.round((window.innerWidth - ir.right) / zz)) + 'px'); }

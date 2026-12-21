@@ -2,8 +2,8 @@
   var DESK = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: false };
   function isDesk() { return !!DESK.matches; }
   if (DESK.addEventListener) DESK.addEventListener('change', function () { UI.profileOpen = false; if (S.settings) render(); });
-  var NO_CHROME = ['loading', 'welcome', 'haveAccount', 'setup', 'signin', 'cloudSignin', 'cloudShop', 'locked'];
-  var GROUP_OF = { branches: 'shop', menu: 'shop', tablesSetup: 'shop', shop: 'shop', upi: 'shop', counter: 'shop', staff: 'team', pinSetup: 'team', language: 'look', colours: 'look', activity: 'data', errors: 'data', restore: 'data', plan: 'plan' };
+  var NO_CHROME = ['loading', 'welcome', 'haveAccount', 'setup', 'onboard', 'signin', 'cloudSignin', 'cloudShop', 'locked'];
+  var GROUP_OF = { printers: 'shop', branches: 'shop', menu: 'shop', tablesSetup: 'shop', shop: 'shop', upi: 'shop', counter: 'shop', staff: 'team', pinSetup: 'team', language: 'look', colours: 'look', activity: 'data', errors: 'data', restore: 'data', plan: 'plan' };
   var GROUP_NAME = { shop: 'Shop', team: 'Team', look: 'Look', data: 'Data', plan: 'Plan' };
   var SCREEN_NAME = { orders: 'Orders', rpt: 'Report', msettings: 'Settings', home: 'Home', reminders: 'Payment reminders', order: 'New bill', collect: 'Collect payment', paid: 'Payment received', tables: 'Tables', kitchen: 'Kitchen', bills: 'Bills', reports: 'Reports', closeday: 'Close day', money: 'Money summary', more: 'More', expenses: 'Expenses', credit: 'Credit book', online: 'Online orders', menu: 'Menu and stock', tablesSetup: 'Tables and areas', shop: 'Business profile', upi: 'Payment methods', counter: 'Counters and bill numbers', staff: 'Staff and PINs', attendance: 'Attendance and shifts', ledger: 'Company ledger', stock: 'Stock', stockCount: 'Count all stock', accounts: 'Accounts', person: 'Staff details', payroll: 'Salaries', nfc: 'NFC check-in', pinSetup: 'Manager PIN', language: 'Language', colours: 'Colours and size', activity: 'Activity log', errors: 'Error log', restore: 'Restore from a backup', plan: 'Plan' };
   function crumbTrail() {

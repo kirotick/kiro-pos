@@ -135,7 +135,7 @@
   ACT.gbpReplyOpen = function (el) {
     var g = gbpState(), r = (g.reviews.list || []).filter(function (x) { return x.name === el.dataset.arg; })[0];
     g.replyOpen = el.dataset.arg; g.replyText = r ? r.reply : ''; render();
-    var t = document.getElementById('gbp-reply-text'); if (t) t.focus();
+    var t = document.getElementById('gbp-reply-text'); if (t && kbAuto(t)) t.focus();
   };
   ACT.gbpReplyCancel = function () { var g = gbpState(); g.replyOpen = null; g.replyText = ''; render(); };
   ACT.gbpReplySend = function (el) {

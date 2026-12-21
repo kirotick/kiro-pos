@@ -163,7 +163,7 @@
         '<b class="kd-sv tnum">' + value + '</b><span class="kd-sf">' + chip + '</span></' + tag + '>';
     };
     return '<section class="kd-stats" aria-label="Today in numbers">' +
-      tile(' hot', 'receipt', 'Bills paid', String(st.count), dashChip(st.count, prev.count) + (prev.count ? 'than yesterday' : 'Today'), can('bills') ? 'nav' : '', 'bills') +
+      tile(' hot', 'receipt', 'Bills paid', String(st.count), billsGoal() ? '<span class="kd-chip">' + Math.min(999, Math.round(st.count * 100 / billsGoal())) + '%</span>of ' + billsGoal() + ' a day target' : dashChip(st.count, prev.count) + (prev.count ? 'than yesterday' : 'Today'), can('bills') ? 'nav' : '', 'bills') +
       tile('', 'clock', 'To collect', esc(moneyC(st.unpaid)), '<span class="kd-chip warn">' + st.pendingCount + '</span>' + (st.pendingCount === 1 ? 'bill not paid' : 'bills not paid'), can('bills') ? 'nav' : '', 'bills') +
       tile('', 'wallet', 'Average bill', esc(st.count ? moneyC(avg) : '—'), dashChip(avg, pavg) + (pavg ? 'than yesterday' : 'Per paid bill'), '', '') +
       tile('', 'down', 'Spent today', esc(moneyC(st.expTotal)), '<span class="kd-chip">' + st.exps.length + '</span>' + (st.exps.length === 1 ? 'expense' : 'expenses'), can('expenses') ? 'nav' : '', 'expenses') +

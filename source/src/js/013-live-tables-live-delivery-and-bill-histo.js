@@ -51,7 +51,7 @@
     // Waiters (owner request 1 Dec 2026): no Delivery; with tables off no switch at all (always Takeaway);
     // their own name and the customer-details button sit at the end of the menu sections row.
     var isWaiter = staffMode() && UI.user && UI.user.role === 'waiter';
-    var otChoices = [['dine_in', 'dinein'], ['takeaway', 'takeaway'], ['delivery', 'scooter']].filter(function (t) { return (tablesOn() || t[0] !== 'dine_in') && !(isWaiter && t[0] === 'delivery') && (t[0] === 'dine_in' || canTakeaway()); });
+    var otChoices = [['dine_in', 'dinein'], ['takeaway', 'takeaway'], ['delivery', 'scooter']].filter(function (t) { return (tablesOn() || t[0] !== 'dine_in') && !(t[0] === 'delivery' && o.type !== 'delivery') /* Delivery button removed from the bill screen (owner 20 Dec 2026); only shown on an order that is already a delivery */ && (t[0] === 'dine_in' || canTakeaway()); });
     if (isWaiter && o.type === 'delivery') o.type = 'takeaway';
     return '<div class="screen with-bar">' + banner() +
       '<div class="topbar"><button class="back" data-act="leaveOrder" aria-label="Back to home">' + ic('back', 24, 2) + '</button>' +
@@ -109,7 +109,6 @@
     };
     // Phone (owner 7 Dec 2026): voice and Open item sit at the right end of this row, not stacked under the header.
     var tools = '<span class="vsw-tools"><button type="button" class="vt-btn vt-mic" data-act="voiceStart" aria-label="Voice billing: say the dishes" title="Voice billing">' + ic('mic', 20, 2) + '<span>Voice</span></button>' +
-      '<button type="button" class="vt-btn vt-open" data-act="openItemSheet" aria-label="Open item: add something not on the menu" title="Open item">' + ic('plus', 16, 2.4) + '<span>Open item</span></button>' +
       '<button type="button" class="vt-btn vt-sec" data-act="catMenu" aria-expanded="' + (!!UI.catOpen) + '" aria-controls="catpanel" aria-label="Menu sections">' + ic('list', 18, 2.2) + '<span>Menu sections</span></button></span>';
     // Veg / non-veg switches removed (owner 7 Dec 2026); any old filter is cleared.
     var filt = '<div class="vsw-row" role="group" aria-label="Tools">' + tools + '</div>';
@@ -138,7 +137,7 @@
     return 'GST ' + money(bill.tax) + (bill.discount ? ', discount ' + money(bill.discount) : '');
   }
   // Check the order before KOT / save / payment (owner request 7 Dec 2026). The owner can switch this off in Settings.
-  function reviewOn() { return !(S.settings && S.settings.reviewFirst === false); }
+  function reviewOn() { return true; }   // always (owner 20 Dec 2026): phones show only View bill; the old bar is gone
   // Bill buttons by order type (owner 8 Dec 2026): KOT & Save on top; then Dine-in → Save & Print (the table pays
   // later), Takeaway / Delivery → Collect (they pay now). Without a kitchen, only the second button shows.
   function billActions(o, bill, lines, sheet) {
@@ -196,7 +195,7 @@
       '<div class="rv-list">' + rows + '</div>' +
       '<div class="ci-sums">' + sum('Items', money(bill.subtotal)) + (bill.discount ? sum('Discount', '− ' + money(bill.discount)) : '') + (bill.tax ? sum('GST', money(bill.tax)) : '') + (bill.roundOff ? sum('Round off', (bill.roundOff < 0 ? '− ' : '') + money(Math.abs(bill.roundOff))) : '') +
       '<div class="ci-sum ci-total"><span>Total</span><span class="tnum">' + money(bill.total) + '</span></div></div>' +
-      '<p class="t2" style="margin:0">All correct? Choose what to do next.</p>' +
+      /* "All correct?" line removed (owner 20 Dec 2026) */
       '<div class="rv-btns">' + (kot ? '<button class="btn btn-outline" data-act="reviewGo" data-arg="kotSave"' + (pending ? '' : ' disabled') + '>' + ic('pot', 20) + 'KOT &amp; Save</button>' : '') +
       '<button class="btn btn-outline" data-act="reviewGo" data-arg="savePrint">' + ic('printer', 20) + 'Save &amp; Print</button>' +
       (can('collect') ? '<button class="btn btn-primary rv-collect" data-act="reviewGo" data-arg="toCollect">Collect ' + moneyC(bill.total) + '</button>' : '') + '</div>' +
@@ -303,19 +302,18 @@
   function quickNotesCard() {
     if (!can('menu')) return '';
     var list = quickNotes();
-    return '<section class="card qn-card"><div class="att-hd"><h2 class="h2" style="margin:0">Ready-made notes</h2></div>' +
-      '<p class="t2" style="margin:0">Notes staff can tap for a dish or the whole bill, like Less spicy. Tap × to remove one.</p>' +
-      (list.length ? '<div class="qchips">' + list.map(function (n) { return '<span class="chip qn-chip">' + esc(n) + '<button type="button" class="qn-x" data-act="quickNoteRemove" data-arg="' + esc(n) + '" aria-label="Remove ' + esc(n) + '">×</button></span>'; }).join('') + '</div>' : '<p class="empty" style="margin:0">None. Add one below.</p>') +
+    return '<section class="qn-sec">' + sgHead('Ready-made notes') + '<div class="zs zs-pad">' +
+      (list.length ? '<div class="qchips">' + list.map(function (n) { return '<span class="chip qn-chip">' + esc(n) + '<button type="button" class="qn-x" data-act="quickNoteRemove" data-arg="' + esc(n) + '" aria-label="Remove ' + esc(n) + '">×</button></span>'; }).join('') + '</div>' : '<p class="zs-empty" style="padding:0">None yet. Add one below.</p>') +
       '<form class="qn-add" data-submit="quickNoteAdd" novalidate><label class="sr" for="qn-new">New note</label><input class="input" id="qn-new" maxlength="24" autocomplete="off" placeholder="For example: No coriander"><button class="btn btn-outline">Add</button></form>' +
-      '<span class="err" id="qn-err" role="alert"></span></section>';
+      '<span class="err" id="qn-err" role="alert"></span></div><p class="zs-f">One-tap notes for dishes and bills.</p></section>';
   }
   function openItemsCard() {
     if (!can('menu')) return '';
     var list = openItems();
     return '<section class="card oi-card"><div class="att-hd"><h2 class="h2" style="margin:0">Open items</h2><button type="button" class="link" data-act="openItemEdit" data-arg="">+ Add</button></div>' +
-      '<p class="t2" style="margin:0">Things not on the menu that staff may add to a bill, with the price typed at the time. Staff see only this list.</p>' +
+      '<p class="t2" style="margin:0">Extras not on the menu. Price typed when billing.</p>' +
       (list.length ? '<div class="panel">' + list.map(function (x) { return '<div class="li"><span class="grow"><span class="t1">' + esc(x.name) + '</span><span class="t2">' + (x.pricePaise ? 'Usually ' + money(x.pricePaise) : 'Price typed each time') + '</span></span><span class="li-acts"><button class="link" data-act="openItemEdit" data-arg="' + x.id + '">Edit</button><button class="link danger" data-act="openItemRemove" data-arg="' + x.id + '">Remove</button></span></div>'; }).join('') + '</div>' :
-        '<p class="empty" style="margin:0">None yet. For example: Egg, Extra raita, Water bottle.</p>') + '</section>';
+        '<p class="empty" style="margin:0">None yet.</p>') + '</section>';
   }
   function sheetOpenItemEdit(a) {
     var x = a.id ? openItems().filter(function (y) { return y.id === a.id; })[0] : null;
@@ -462,7 +460,7 @@
       '</div><div class="dash" aria-hidden="true"></div>' + sumsHtml(b) + '</div>' +
       '<form style="padding:16px 16px 0;display:flex;flex-direction:column;gap:8px" data-submit="whatsapp" novalidate>' +
       '<label for="wa-phone" class="flabel" style="margin-left:4px">Send the bill to the customer</label>' +
-      '<div class="prefix"><span class="pre">+91</span><input class="input" id="wa-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Mobile number" value="' + esc(o.customer.phone) + '"></div><span class="err" id="wa-phone-err" role="alert"></span>' +
+      '<div class="prefix">' + dialPre() + '<input class="input" id="wa-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="Mobile number" value="' + esc(o.customer.phone) + '"></div><span class="err" id="wa-phone-err" role="alert"></span>' +
       '<div class="btnrow" style="padding-top:4px"><button class="btn btn-outline flex1" type="submit">' + ic('send', 20) + 'WhatsApp</button><button class="btn btn-primary flex1" type="button" data-act="printBill" data-arg="' + o.id + '">' + ic('printer', 20, 1.9) + 'Print bill</button></div></form>' +
       '<div style="padding:8px 12px 24px;display:flex;justify-content:space-between"><button class="link" data-act="nav" data-arg="home">Back to home</button><button class="link" data-act="newBill">' + ic('plus', 18, 2.2) + 'New bill</button></div></div>';
   };
@@ -878,10 +876,19 @@
     if ((kind === 'all' || kind === 'exp') && can('expenses')) {
       (S.expenses || []).forEach(function (e) {
         if (!inBranch(e)) return;
-        var ow = expOwed(e);
+        var ow = expOwed(e), later = expIsUnpaid(e);
+        // Bought on credit (owner 18 Dec 2026): no money left the shop when the bill came, so it is not counted in "Out".
+        // The money goes out only when it is paid ("Old bill paid" rows). Tap a not-paid bill to record the payment.
+        if (later) {
+          var paidSoFar = e.amountPaise - ow;
+          out.push({ at: e.at, money: 0, dir: 'owe', act: ow && can('expenses') ? 'expPayOpen' : 'goto', arg: ow && can('expenses') ? e.id : 'expenses', icon: 'up',
+            top: ow ? 'Bill to pay · ' + (e.category || 'Expense') : 'Bill from', title: e.supplier || e.category || 'Expense', amt: moneyC(e.amountPaise),
+            state: ow ? [(paidSoFar ? 'Part paid · ' : 'Not paid · ') + moneyC(ow) + ' left · Tap to pay', 'warn'] : ['Paid in full later', 'good'], find: [e.supplier, e.category, e.note, ow ? 'not paid to pay' : ''].join(' ') });
+          return;
+        }
         out.push({ at: e.at, money: e.amountPaise, dir: 'out', act: 'goto', arg: 'expenses', icon: 'up',
           top: 'Paid to', title: e.supplier || e.category || 'Expense', amt: '−' + moneyC(e.amountPaise),
-          state: ow ? ['To pay ' + moneyC(ow), 'warn'] : [(e.supplier ? e.category + ' · ' : '') + (M[e.method] || 'Paid'), ''], find: [e.supplier, e.category, e.note].join(' ') });
+          state: [(e.supplier ? e.category + ' · ' : '') + (M[e.method] || 'Paid'), ''], find: [e.supplier, e.category, e.note].join(' ') });
       });
       (S.expensePays || []).forEach(function (q) {
         if (!inBranch(q)) return;
@@ -903,6 +910,19 @@
     });
     if (billsTodayOnly()) { var tk0 = todayKey(); out = out.filter(function (x) { return dayKeyOf(x.at) === tk0; }); }
     return out.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  }
+  // Bills still to pay to suppliers, on top of History (owner request 18 Dec 2026): total, and a Pay button per bill.
+  function histOweCard(hk) {
+    if (!(hk === 'all' || hk === 'exp') || !can('expenses')) return '';
+    var due = (S.expenses || []).filter(function (e) { return inBranch(e) && expOwed(e) > 0; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+    if (!due.length) return '';
+    var tot = due.reduce(function (t, e) { return t + expOwed(e); }, 0), open = !!UI.histOweOpen;
+    var rows = (open ? due : due.slice(0, 3)).map(function (e) {
+      return '<li><span><b>' + esc(e.supplier || e.category || 'Expense') + '</b><em>' + esc(e.category || '') + ' · ' + esc(agoText(e.at)) + '</em></span><b class="ow-amt">' + moneyC(expOwed(e)) + '</b>' +
+        '<button type="button" class="btn btn-sm ow-pay" data-act="expPayOpen" data-arg="' + esc(e.id) + '">Pay</button></li>';
+    }).join('');
+    return '<section class="ow-card" aria-label="Bills to pay"><header><span><b>To pay suppliers</b><em>' + plural(due.length, 'bill', 'bills') + ' not paid yet</em></span><b class="ow-tot">' + moneyC(tot) + '</b></header>' +
+      '<ul>' + rows + '</ul>' + (due.length > 3 ? '<button type="button" class="link ow-more" data-act="histOweMore">' + (open ? 'Show less' : 'Show all ' + due.length) + '</button>' : '') + '</section>';
   }
   SCREENS.history = function () {
     setTop('surface');
@@ -938,7 +958,7 @@
       // One tidy row under the search bar: the filter chips (when open) scroll on the left, Statements stays on the right.
       '<div class="hx-tools">' +
         (UI.histShowKinds || hk !== 'all' ? '<div class="hist-kinds" role="group" aria-label="Show">' + kinds.map(function (k) { return '<button class="chip" data-act="histKind" data-arg="' + k[0] + '" aria-pressed="' + (hk === k[0]) + '">' + k[1] + '</button>'; }).join('') + '</div>' : '<span class="hx-tools-sp"></span>') +
-      '</div>' +
+      '</div>' +   // To pay card lives on the Home dashboard only (owner 18 Dec 2026, 11:30 pm)
       (body || '<p class="empty" style="padding:24px 16px">' + (q ? 'Nothing matches “' + esc(UI.histFind) + '”.' : 'Nothing yet. Bills and expenses show here as they happen.') + '</p>') +
       '</div>' + navHtml('history');
   };
@@ -1134,10 +1154,15 @@
     var cmp = !prv.sales && !cur.sales ? '' : diff === 0 ? '<span class="r2-cmp">Same as ' + prevName + '</span>'
       : '<span class="r2-cmp ' + (diff > 0 ? 'up' : 'down') + '">' + (diff > 0 ? '↑ ' : '↓ ') + moneyC(Math.abs(diff)) + (diff > 0 ? ' more' : ' less') + ' than ' + prevName + '</span>';
     // Same rich pill as Bills (owner request 28 Nov 2026): colour icon tiles, plus a Date button for any day or range.
-    var periodBtns = '<div class="bf-when" role="group" aria-label="Period">' + [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days', '7 days'], ['month', 'This month', 'Month']].map(function (x) {
+    var pillBtns = '<div class="bf-when" role="group" aria-label="Period">' + [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days', '7 days'], ['month', 'This month', 'Month']].map(function (x) {
       return '<button type="button" class="ap' + (P === x[0] ? ' on' : '') + '" data-act="rpP" data-arg="' + x[0] + '" aria-pressed="' + (P === x[0]) + '">' + tileIc(x[0] === 'month' ? 'month' : x[0]) + '<span class="lg">' + x[1] + '</span>' + (x[2] ? '<span class="sh" aria-hidden="true">' + x[2] + '</span>' : '') + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="ap bf-date' + (P === 'range' ? ' on' : '') + '" data-act="rpDate" aria-pressed="' + (P === 'range') + '" aria-label="' + (P === 'range' ? 'Dates ' + rl + ', change' : 'Pick dates') + '">' + tileIc('date') + '<span>' + (P === 'range' ? rl : 'Date') + '</span></button>';
-    var hero = '<section class="r2-hero"><span class="r2-krow"><span class="r2-k">You sold ' + name + '</span><span class="r2-kbtns"><button class="chipbtn sm" data-act="goto" data-arg="closeday">' + ic('moon', 16) + '<span>Close day</span></button><button type="button" class="bf-mini rp-mini' + (P === 'range' ? ' on' : '') + '" data-act="rpDate" aria-label="' + (P === 'range' ? 'Dates ' + rl + ', change' : 'Pick dates') + '">' + tileIc('date', 20) + '</button></span></span><span class="r2-big tnum">' + moneyC(cur.sales) + '</span>' +
+    // One filter on computers and laptops (owner request 18 Dec 2026; phones keep the pill): a single button shows the period in use; tapping it opens every choice.
+    var perName = P === 'range' ? rl : { today: 'Today', yesterday: 'Yesterday', week: 'Last 7 days', month: 'This month' }[P] || 'Today';
+    var oneFilter = !!DASH_MQ.matches;
+    var periodBtns = !oneFilter ? pillBtns : '<button type="button" class="r2-filter" data-act="rpDate" aria-haspopup="dialog" aria-label="Showing ' + esc(perName) + '. Change period">' +
+      ic('calendar', 20, 2) + '<span class="r2-fl">' + esc(perName) + '</span>' + ic('chevron', 18, 2.4) + '</button>';
+    var hero = '<section class="r2-hero"><span class="r2-krow"><span class="r2-k">You sold ' + name + '</span><span class="r2-kbtns"><button class="chipbtn sm" data-act="goto" data-arg="closeday">' + ic('moon', 16) + '<span>Close day</span></button>' + (oneFilter ? '' : '<button type="button" class="bf-mini rp-mini' + ((P || 'today') !== 'today' ? ' on' : '') + '" data-act="rpDate" aria-label="' + (P === 'range' ? 'Dates ' + rl + ', change' : 'Pick dates') + '">' + tileIc('date', 20) + '</button>') + '</span></span><span class="r2-big tnum">' + moneyC(cur.sales) + '</span>' +
       '<span class="r2-sub">' + (cur.count ? 'from ' + plural(cur.count, 'bill', 'bills') + ' · average bill ' + moneyC(E.divRound(cur.sales, cur.count)) : 'No bills yet') + '</span>' + cmp + '</section>';
     // 2. Where the money is: four boxes, each with one line that says what it means.
     var received = cur.by.cash + cur.by.upi + cur.by.card + cur.by.platform, toCollect = cur.by.credit + Math.max(0, cur.unpaid), left = cur.sales - cur.expTotal;
@@ -1220,7 +1245,8 @@
       '<div class="sumrow"><span>Discounts given</span><span>' + money(cur.discounts) + '</span></div></details>';
     return '<div class="screen">' + banner() +
       '<h1 class="vh">Reports</h1>' +
-      '<div class="content r2"><div class="bf-top bfp r2-period r2-rich">' + periodBtns + '</div>' + hero + boxes +
+      '<div class="content r2">' + (oneFilter ? '<div class="r2-period1">' + periodBtns + '</div>' : '') +   // phones: no period pills; the red calendar picks the period (owner 18 Dec 2026)
+       hero + boxes +
       '<div class="r2-grid">' + chartCard + soldCard + payCard + noteCard + '</div>' + gstCard + rptLibraryCard() + '</div></div>' + navHtml('reports');
   };
 
@@ -1783,12 +1809,15 @@
     if (featOK('scale')) item('shop', 'scaleSetup', '', 'scale', 'Weighing scale', scaleOn() ? 'Connected: ' + esc(SCALE.name) : (S.settings.scale && S.settings.scale.kind) ? 'Set up, tap Connect when weighing' : 'Weigh items straight into bills and stock');
     item('shop', 'goto', 'tablesSetup', 'grid', 'Tables and areas', S.tables.length + ' tables');
     item('shop', 'goto', 'shop', 'store', 'Business profile', S.settings.shop.gstin ? 'GSTIN ' + esc(S.settings.shop.gstin) : 'Add GSTIN and FSSAI number');
+    if (can('settings') || can('menu')) item('shop', 'goto', 'taxes', 'receipt', 'Taxes', (S.settings.tax && S.settings.tax.pricesIncludeTax ? 'Prices include ' : 'Added on top: ') + esc(ctry().tax) + (anyAlcohol() ? ' · liquor tax by state' : ''));
     item('shop', 'goto', 'upi', 'qr', 'Payment methods', S.settings.pay.upiId ? esc(S.settings.pay.upiId) : 'Not set up');
+    if (can('settings')) item('shop', 'obOpen', '', 'list', 'Shop setup questions', obState().finished ? 'All answered · change any answer' : 'Step ' + (obState().step + 1) + ' of ' + OB_STEPS.length + ' · finish setting up');
+    if (can('settings')) item('shop', 'goto', 'printers', 'printer', 'Printers', printers().length ? plural(printers().length, 'printer', 'printers') + ' · ' + printers().map(function (p) { return p.area || p.name; }).join(', ') : 'Kitchen, counter and cashier printers');
     item('shop', 'goto', 'counter', 'device', 'Counters and bill numbers', 'This device: ' + esc(S.settings.device.name) + ', series ' + esc(S.settings.device.series) + ' · ' + shopCounters().length + ' of ' + curPlan().users + ' counters');
     if (can('credit')) item('shop', 'goto', 'reminders', 'bell', 'Payment reminders', 'Polite WhatsApp messages for customers who owe you');
     if (can('staff')) item('team', 'goto', 'staff', 'userplus', 'Staff', staffMode() ? plural(S.staff.length, 'person', 'people') : 'Add cashiers, captains, cooks and helpers');
     item('team', 'goto', 'pinSetup', 'lock', 'Manager PIN', S.settings.pin.hash ? 'Set' : 'Not set yet');
-    if (isOwner()) item('shop', 'goto', 'branches', 'store', 'Branches', plural(branches().length, 'branch', 'branches') + ' · using ' + esc(curBranch().name));
+    if (isOwner()) item('shop', 'goto', 'branches', 'store', oWord(true), plural(branches().length, oword(), oword(true)) + ' · using ' + esc(curBranch().name));
     if (isOwner()) item('safety', 'goto', 'lockSetup', 'finger', 'Screen lock', lockCfg().on ? 'On · ' + (lockCfg().after ? 'after ' + lockCfg().after + ' min' : 'when you leave') + (lockCfg().bio ? ' · ' + bioWord() : '') : 'Off');
     if (can('staff') && staffMode()) item('team', 'goto', 'attendance', 'clock', 'Attendance and shifts', 'Mark morning and afternoon attendance, shifts and cash counts');
     if (attMarkerOrOwner()) item('team', 'goto', 'roster', 'calendar', 'Shifts, holidays and pay rules', 'Shift timings, weekly offs, holidays, leave, late and overtime rules');
@@ -1810,8 +1839,9 @@
     item('app', 'shortcutsEdit', '', 'list', 'Edit home shortcuts', 'Choose the buttons on Home');
     item('app', 'setupReopen', '', 'check', 'Show the setup guide', 'The first-steps card on Home');
     item('app', 'aboutKiro', '', 'note', 'About KIRO', 'Version ' + APP_VERSION);
+    if (devInput() === 'mouse') item('app', 'keysHelp', '', 'note', 'Keyboard shortcuts', 'Alt + N for a new bill, and more');
+    if (!appInstalled()) item('app', 'installApp', '', 'download', 'Install KIRO app', 'Own icon, full screen, works offline');
     if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay: customers pay by UPI or card, KIRO checks it');
-    if (isOwner()) item('app', 'reviewToggle', '', 'receipt', 'View bill before KOT', reviewOn() ? 'On' : 'Off');
     if (UI.cloud) item('plan', 'goto', 'plan', 'lock', 'Plan and account', planName(UI.cloud.plan) + ', ' + (UI.cloud.status === 'trial' ? 'trial' : UI.cloud.status));
     else if (can('settings')) { var pl = curPlan(), trl = trialInfo(); item('plan', 'goto', 'plan', 'userplus', 'Plan', trl.on ? 'Free trial · ' + plural(trl.left, 'day', 'days') + ' left' : pl.name + ' · ' + moneyC(pl.pricePaise) + ' a year' + (planExpiry() ? ' · ' + planExpiryText(true) : '')); }
     return items;
@@ -1821,7 +1851,7 @@
   var MORE_COLOURS = { branches: 'rgb(13 184 166)', chanPicsOpen: 'rgb(244 40 94)', menu: 'rgb(255 122 20)', tablesSetup: 'rgb(139 92 246)', shop: 'rgb(14 165 233)', upi: 'rgb(16 196 129)', counter: 'rgb(217 70 239)', scaleSetup: 'rgb(234 88 12)', reminders: 'rgb(250 168 12)',
     staff: 'rgb(37 99 235)', attendance: 'rgb(20 194 172)', payroll: 'rgb(22 178 74)', nfc: 'rgb(124 58 237)', pinSetup: 'rgb(239 38 38)', lockSetup: 'rgb(56 102 255)', language: 'rgb(6 170 212)', colours: 'rgb(236 40 140)',
     activity: 'rgb(99 102 241)', errors: 'rgb(249 115 22)', backup: 'rgb(5 170 110)', reportPdf: 'rgb(220 30 20)', restore: 'rgb(2 140 220)', resetAsk: 'rgb(239 38 38)', plan: 'rgb(168 85 247)',
-    shortcutsEdit: 'rgb(250 168 12)', setupReopen: 'rgb(34 197 94)', aboutKiro: 'rgb(99 102 241)', ledger: 'rgb(13 148 136)', stock: 'rgb(217 119 6)', kitchenToggle: 'rgb(255 106 20)', accounts: 'rgb(13 148 136)', expenses: 'rgb(255 106 20)', credit: 'rgb(22 178 74)', money: 'rgb(124 58 237)', closeday: 'rgb(79 70 229)' };
+    shortcutsEdit: 'rgb(250 168 12)', setupReopen: 'rgb(34 197 94)', installApp: 'rgb(200 16 46)', keysHelp: 'rgb(71 85 105)', aboutKiro: 'rgb(99 102 241)', ledger: 'rgb(13 148 136)', stock: 'rgb(217 119 6)', kitchenToggle: 'rgb(255 106 20)', accounts: 'rgb(13 148 136)', expenses: 'rgb(255 106 20)', credit: 'rgb(22 178 74)', money: 'rgb(124 58 237)', closeday: 'rgb(79 70 229)' };
   // Distinct colours inside "Menu and kitchen" so no two neighbours look alike (3 Dec 2026).
   MORE_COLOURS.onlinePay = 'rgb(2 132 199)';
   MORE_COLOURS.kitchenToggle = 'rgb(244 63 94)'; MORE_COLOURS.stations = 'rgb(99 102 241)'; MORE_COLOURS.scaleSetup = 'rgb(6 182 212)'; MORE_COLOURS.reportPdf = 'rgb(139 92 246)';
@@ -1836,7 +1866,7 @@
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
     var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
-      ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'aboutKiro']]];
+      ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
@@ -1846,7 +1876,7 @@
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'colours', 'shortcutsEdit'], 'Language, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
-      ['help', 'Help', 'note', ['setupReopen', 'aboutKiro'], 'Setup guide and about KIRO']
+      ['help', 'Help', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro'], 'Setup guide, app and about KIRO']
     ];
     var RENAME = { upi: 'UPI and payments', staff: 'Staff', shop: 'Business details', counter: 'Counters and bill numbers', pinSetup: 'Manager PIN', resetAsk: 'Reset this device' };
     var byKey = {}; items.forEach(function (i) { byKey[key(i)] = i; });
@@ -2025,7 +2055,7 @@
       var its = S.items.filter(function (i) { return i.active && i.categoryId === c.id; });
       // Section picker like billing (owner request 7 Dec 2026): the round Menu button at the bottom lists sections; picking one shows only it.
       if (UI.menuCat && UI.menuCat !== 'all' && UI.menuCat !== c.id) return '';
-      return '<section class="mn-sec" id="mn-' + c.id + '" style="display:flex;flex-direction:column;gap:8px"><div class="h2row mn-head"><h2 class="h2">' + esc(c.name) + ' <span class="mn-cnt">' + its.length + '</span></h2><span class="li-acts"><button class="link" data-act="catEdit" data-arg="' + c.id + '">Rename</button>' + delLink('category', c.id) + '</span></div><div class="panel">' +
+      return '<section class="mn-sec" id="mn-' + c.id + '">' + sgHead(esc(c.name) + ' <span class="zs-n">' + its.length + (its.length === 1 ? ' dish' : ' dishes') + '</span>', '<button class="zs-tl" data-act="catEdit" data-arg="' + c.id + '">Rename</button>' + delLink('category', c.id).replace('class="link link-del"', 'class="zs-tl danger link-del"')) + '<div class="panel zs">' +
         (its.length ? its.map(function (it) {
           return '<div class="li"><button class="grow" data-act="itemEdit" data-arg="' + it.id + '" style="border:0;background:none;padding:0;text-align:left;color:inherit;min-height:44px;justify-content:center"><span class="t1" style="display:flex;align-items:center;gap:6px">' + mark(it.foodType) + esc(it.name) + '</span><span class="t2">' + esc(itemPriceLabel(it)) + ', ' + esc(taxRate(it.taxRateId).name) + (it.code ? ', code ' + esc(it.code) : '') + '</span></button>' +
             '<label style="display:flex;align-items:center;gap:8px;flex:none"><span class="t2">' + (it.inStock ? 'In stock' : 'Sold out') + '</span><input type="checkbox" class="switch" data-ch="stock" data-arg="' + it.id + '"' + (it.inStock ? ' checked' : '') + ' aria-label="' + esc(it.name) + ' in stock"></label></div>';
@@ -2034,30 +2064,32 @@
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Menu and stock</h1>' +
       '<button class="chipbtn" data-act="catEdit" data-arg="">' + ic('plus', 18, 2) + '<span>Section</span></button></div>' +
-      '<div class="content"><button class="btn btn-primary block" data-act="itemEdit" data-arg="">' + ic('plus', 20, 2.2) + 'Add a dish</button>' + openItemsCard() + quickNotesCard() + liquorCard() +
+      '<div class="content"><button class="btn btn-primary block" data-act="itemEdit" data-arg="">' + ic('plus', 20, 2.2) + 'Add a dish</button>' + quickNotesCard() +
       (UI.menuCat && UI.menuCat !== 'all' ? '<div class="mn-only"><span>Showing one section</span><button type="button" class="link" data-act="menuCat" data-arg="all">Show all sections</button></div>' : '') +
       (cats.length ? groups : '<p class="empty">Add a section first, like “Tiffins” or “Drinks”.</p>') + '<div style="height:84px" aria-hidden="true"></div></div>' + catMenuHtml('menuCat', UI.menuCat || 'all') + '</div>';
   };
 
   SCREENS.tablesSetup = function () {
     setTop('surface');
+    // One settings layout (owner 20 Dec 2026): heading, then a group of equal rows.
     var html = S.areas.map(function (a) {
       var ts = S.tables.filter(function (t) { return t.areaId === a.id; });
-      return '<section style="display:flex;flex-direction:column;gap:8px"><div class="h2row"><h2 class="h2">' + esc(a.name) + '</h2><span style="display:flex;gap:4px"><button class="link" data-act="areaEdit" data-arg="' + a.id + '">Rename</button><button class="link danger" data-act="areaDelete" data-arg="' + a.id + '" aria-label="Delete area ' + esc(a.name) + '">Delete</button></span></div><div class="panel">' +
-        (ts.length ? ts.map(function (t) {
+      return sgHead(esc(a.name) + ' <span class="zs-n">' + ts.length + (ts.length === 1 ? ' table' : ' tables') + '</span>',
+          '<button class="zs-tl" data-act="areaEdit" data-arg="' + a.id + '">Rename</button><button class="zs-tl danger" data-act="areaDelete" data-arg="' + a.id + '" aria-label="Delete area ' + esc(a.name) + '">Delete</button>') +
+        (ts.length ? sgGroup(ts.map(function (t) {
           var busy = !!tableOrder(t.id);
-          return '<div class="li" style="min-height:56px"><span class="grow"><span class="t1">' + esc(t.name) + '</span><span class="t2">' + t.seats + ' seats' + (busy ? ', in use now' : '') + '</span></span>' +
-            '<button class="link" data-act="tableBarcode" data-arg="' + t.id + '" aria-label="Barcode for table ' + esc(t.name) + '">Barcode</button>' +
-            (busy ? '' : '<button class="link danger" data-act="tableRemove" data-arg="' + t.id + '" aria-label="Remove table ' + esc(t.name) + '">Remove</button>') + '</div>';
-        }).join('') : '<p class="empty">No tables here.</p>') + '</div></section>';
+          return sgRow({ icon: 'grid', tone: busy ? 'amber' : 'grey', title: esc(t.name), sub: t.seats + ' seats' + (busy ? ' · in use now' : ''),
+            right: '<button class="zs-ib" data-act="tableBarcode" data-arg="' + t.id + '" aria-label="Barcode for table ' + esc(t.name) + '" title="Barcode">' + ic('qr', 18, 2) + '</button>' +
+              (busy ? '' : '<button class="zs-ib danger" data-act="tableRemove" data-arg="' + t.id + '" aria-label="Remove table ' + esc(t.name) + '" title="Remove">' + ic('trash', 18, 2) + '</button>') });
+        }).join('')) : sgGroup('<p class="zs-empty">No tables here yet.</p>'));
     }).join('');
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Tables and areas</h1>' +
       (tablesOn() ? '<button class="chipbtn" data-act="areaEdit" data-arg="">' + ic('plus', 18, 2) + '<span>Area</span></button>' : '') + '</div>' +
-      '<div class="content">' +
-        '<div class="panel tb-onoff"><div class="li"><span class="grow"><span class="t1">Use tables</span><span class="t2">' + (tablesOn() ? 'On: Tables tab and dine-in bills are shown.' : 'Off: takeaway and counter bills only. Your tables are kept.') + '</span></span>' +
-        '<button class="tgl" data-act="tablesSet" data-arg="' + (tablesOn() ? 'off' : 'on') + '" role="switch" aria-checked="' + tablesOn() + '" aria-label="Use tables"><span class="tgl-k"></span></button></div></div>' +
-        (!tablesOn() ? '' : (S.tables.length ? '<button class="btn btn-soft block" data-act="tableCards">' + ic('qr', 20) + 'Table QR cards</button>' : '') + (S.areas.length ? '<form class="card form" data-submit="tableAdd" novalidate><span class="t1">Add a table</span>' +
+      '<div class="content zs-wrap">' +
+        sgGroup(sgRow({ icon: 'dinein', tone: tablesOn() ? 'green' : 'grey', title: 'Use tables', sub: tablesOn() ? 'On. Tables tab and dine-in bills are shown.' : 'Off. Takeaway and counter bills only. Your tables are kept.', right: sgSwitch('tablesSet', tablesOn(), 'Use tables', tablesOn() ? 'off' : 'on') }) +
+          (tablesOn() && S.tables.length ? sgRow({ icon: 'qr', tone: 'blue', title: 'Table QR cards', sub: 'Print a QR card for every table.', act: 'tableCards' }) : '')) +
+        (!tablesOn() ? '' : (S.areas.length ? sgHead('Add a table') + '<form class="zs zs-form form" data-submit="tableAdd" novalidate>' +
         '<div class="field"><label for="tb-area">Area</label><select class="input" id="tb-area">' + S.areas.map(function (a) { return '<option value="' + a.id + '"' + (UI.area === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div>' +
         '<div class="row2">' + field('tb-name', 'Table name', '<input class="input" id="tb-name" maxlength="8" autocomplete="off" placeholder="T9">') + field('tb-seats', 'Seats', '<input class="input" id="tb-seats" inputmode="numeric" maxlength="2" value="4">') + '</div>' +
         '<button class="btn btn-primary block" type="submit">Add table</button></form>' : '<p class="empty">Add an area first, like “Hall”.</p>') + html) + '</div></div>';
@@ -2090,12 +2122,12 @@
       // headings from their fields. "Show the setup guide" lives in Settings, so it is not repeated here.
       '<form class="content form shop-form" data-submit="shop" novalidate>' +
       '<div class="card logo-card"><span class="logo logo-big' + (S.settings.shop.logo ? '' : ' logo-empty-box') + '" aria-hidden="true">' + (S.settings.shop.logo ? shopLogoHtml() : ic('store', 28)) + '</span>' +
-      '<span class="grow"><span class="t1">Business logo</span><span class="t2">Shown at sign-in. Any photo from your phone or computer, up to 15 MB. It is made small automatically.</span>' +
+      '<span class="grow"><span class="t1">Business logo</span><span class="t2">Shown at sign-in. Up to 15 MB.</span>' +
       '<span class="logo-actions"><label class="btn btn-soft btn-sm" for="shop-logo-file">Choose image</label>' +
       '<button type="button" class="link danger" data-act="logoRemove"' + (sh.logo ? '' : ' disabled') + '>Remove</button></span>' +
       '<input type="file" id="shop-logo-file" accept="image/*" class="sr" aria-label="Choose business logo"></span></div>' +
       '<div class="card gbp-card"><span class="aic info" aria-hidden="true">' + ic('globe', 22) + '</span><span class="grow"><span class="t1">Google Business Profile</span>' +
-      '<span class="t2">' + (S.settings.google && S.settings.google.title ? 'Connected to ' + esc(S.settings.google.title) : 'Show your hours and an Order online button on Google, and answer reviews.') + '</span></span>' +
+      '<span class="t2">' + (S.settings.google && S.settings.google.title ? 'Connected to ' + esc(S.settings.google.title) : 'Hours, order button and reviews.') + '</span></span>' +
       '<button type="button" class="btn btn-soft btn-sm" data-act="gbpOpen">Open</button></div>' +
       sectionHead('Business details') +
       field('sh-name', 'Business name (on the bill)', '<input class="input" id="sh-name" maxlength="60" value="' + esc(sh.name) + '">') +
@@ -2104,6 +2136,7 @@
       field('sh-owner', 'Owner’s name (optional)', '<input class="input" id="sh-owner" maxlength="60" value="' + esc(sh.ownerName) + '">') +
       field('sh-phone', isIN() ? 'Business mobile number (optional)' : 'Business phone, with country code (optional)', '<input class="input" id="sh-phone" type="tel" ' + phoneAttrs() + ' value="' + esc(sh.phone) + '">') +
       field('sh-email', 'Email address (optional)', '<input class="input" id="sh-email" type="email" maxlength="80" autocapitalize="off" value="' + esc(sh.email) + '">') +
+      field('sh-google', 'Google Maps or Business link (optional)' + tip('Open your shop on Google Maps, tap Share, copy the link and paste it here. Paid bills print a QR that opens it.'), '<input class="input" id="sh-google" type="url" inputmode="url" maxlength="300" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(sh.googleUrl || '') + '" placeholder="https://maps.app.goo.gl/…">', 'Customers who scan a paid bill can find you on Google.') +
       sectionHead('Address') +
       field('sh-address', 'Full address', '<textarea class="input" id="sh-address" maxlength="200" rows="2">' + esc(sh.address) + '</textarea>') +
       '<div class="row2">' + field('sh-city', 'City', '<input class="input" id="sh-city" maxlength="40" value="' + esc(sh.city) + '">') +
@@ -2122,13 +2155,13 @@
       sectionHead('Bill and tax settings') +
       (isIN() ? '<div class="field"><span class="flabel" id="regime-label">GST type</span><div class="seg" role="group" aria-labelledby="regime-label">' +
       '<button type="button" data-act="formRegime" data-arg="regular" aria-pressed="' + (regime === 'regular') + '">Regular GST</button><button type="button" data-act="formRegime" data-arg="composition" aria-pressed="' + (regime === 'composition') + '">Composition</button></div>' +
-      '<span class="hint">' + (regime === 'regular' ? 'Most restaurants: 5% GST, shown as CGST and SGST on a tax invoice.' : 'No GST is added. Bills say “Bill of supply”, as the law requires.') + '</span></div>' : taxRatesEditor()) +
+      '<span class="hint">' + (regime === 'regular' ? 'Most restaurants: 5% (CGST + SGST).' : 'No GST is added. Bills say “Bill of supply”, as the law requires.') + '</span></div>' : taxRatesEditor()) +
       '<label class="switchrow"><span class="grow"><span class="t1">Menu prices already include ' + taxWord() + '</span><span class="t2">Off: ' + taxWord() + ' is added on top of the menu price.</span></span><input type="checkbox" class="switch" id="sh-incl"' + (t.pricesIncludeTax ? ' checked' : '') + '></label>' +
-      '<label class="switchrow"><span class="grow"><span class="t1">Round the total to the nearest ' + CURSYM() + '1</span><span class="t2">The bill shows a round off line.</span></span><input type="checkbox" class="switch" id="sh-round"' + (t.roundToRupee ? ' checked' : '') + '></label>' +
-      '<div class="row2">' + field('sh-sc', 'Service charge %', '<input class="input" id="sh-sc" inputmode="decimal" maxlength="5" value="' + (t.serviceChargeBp ? t.serviceChargeBp / 100 : '') + '" placeholder="Off">', 'By law it must be optional for the customer.') +
+      '<label class="switchrow"><span class="grow"><span class="t1">Round the total to the nearest ' + CURSYM() + '1</span><span class="t2">Adds a round-off line.</span></span><input type="checkbox" class="switch" id="sh-round"' + (t.roundToRupee ? ' checked' : '') + '></label>' +
+      '<div class="row2">' + field('sh-sc', 'Service charge %', '<input class="input" id="sh-sc" inputmode="decimal" maxlength="5" value="' + (t.serviceChargeBp ? t.serviceChargeBp / 100 : '') + '" placeholder="Off">', 'Must be optional by law.') +
       field('sh-limit', 'Cashier discount limit %', '<input class="input" id="sh-limit" inputmode="decimal" maxlength="5" value="' + t.cashierDiscountLimitBp / 100 + '">', 'More than this needs the manager PIN.') + '</div>' +
-      '<div class="row2">' + field('sh-lg', 'Convenience fee %', '<input class="input" id="sh-lg" inputmode="decimal" maxlength="4" value="' + (t.largeBillBp ? t.largeBillBp / 100 : '') + '" placeholder="Off">', 'Percent of the whole bill (with GST). Shown as “Convenience fee” on the bill. Empty = off.') +
-      field('sh-lgabove', 'When the bill total (with ' + taxWord() + ') is more than ' + CURSYM(), '<input class="input" id="sh-lgabove" inputmode="decimal" maxlength="9" value="' + E.paiseToDecimal(t.largeBillAbovePaise || 200000).replace(/\.00$/, '') + '">', 'Tell customers on your menu, for example: “0.4% convenience fee on bills above ₹2,000”.') + '</div>' +
+      '<div class="row2">' + field('sh-lg', 'Convenience fee %', '<input class="input" id="sh-lg" inputmode="decimal" maxlength="4" value="' + (t.largeBillBp ? t.largeBillBp / 100 : '') + '" placeholder="Off">', 'Of the total with GST. Empty = off.') +
+      field('sh-lgabove', 'When the bill total (with ' + taxWord() + ') is more than ' + CURSYM(), '<input class="input" id="sh-lgabove" inputmode="decimal" maxlength="9" value="' + E.paiseToDecimal(t.largeBillAbovePaise || 200000).replace(/\.00$/, '') + '">', 'Mention it on your menu.') + '</div>' +
       field('sh-footer', 'Last line on the bill', '<input class="input" id="sh-footer" maxlength="80" value="' + esc(s.print.footer) + '">') +
       '<div class="field"><span class="flabel" id="paper-label">Receipt paper</span><div class="seg" role="group" aria-labelledby="paper-label">' +
       [58, 80].map(function (w) { return '<button type="button" data-act="formPaper" data-arg="' + w + '" aria-pressed="' + ((UI.formPaper || s.print.width) === w) + '">' + w + ' mm</button>'; }).join('') + '</div></div>' +
@@ -2151,9 +2184,15 @@
       (p.upiId
         ? '<div class="card" style="align-items:center;text-align:center"><span class="t1">Your UPI QR code</span><div class="qrbox">' + qrSvg(E.upiLink({ vpa: p.upiId, name: name }), 200) + '</div><span class="t2">Scan it with your own phone once to check the name is right.</span></div>'
         : '<div class="card"><span class="t1">No UPI ID yet</span><span class="t2">Add your UPI ID above to show a QR code. Until then, customers can’t pay you by UPI.</span></div>') +
-      (isIN() ? field('upi-qrprint', 'UPI QR on printed bills', '<select class="input" id="upi-qrprint">' +
-        [['owed', 'Only when money is still owed (recommended)'], ['every', 'On every bill (paid bills get a QR with no amount)'], ['never', 'Never']].map(function (x) { return '<option value="' + x[0] + '"' + (qrPrintMode() === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>',
-        'The QR shows the amount still owed, so customers pay the right amount. A paid bill never asks for money again.') : '') +
+      // On the printed bill (owner 18 Dec 2026): each QR has its own on/off switch.
+      sectionHead('QR codes on the printed bill') +
+      '<div class="card">' +
+      (isIN() ? sw('upi-payqr', 'UPI pay QR on unpaid bills', 'For the exact amount still owed. Needs your UPI ID above.', payQrOn()) : '') +
+      sw('upi-shopqr', 'Shop QR on paid bills', 'Opens your shop name, call, WhatsApp and Google link. Set these in Business profile.', shopQrOn()) +
+      (isIN() ? sw('upi-tips', 'Tip QR for staff', 'A UPI QR with no amount. Customers tip only if they want, straight to the staff.', tipsOn()) : '') +
+      '</div>' +
+      (isIN() ? field('upi-tipid', 'Team tip UPI ID (optional)', '<input class="input" id="upi-tipid" maxlength="80" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" value="' + esc(p.tipUpi || '') + '" placeholder="teamtips@okaxis">',
+        'Used when no person is chosen on the bill. Each person’s own tip UPI ID is set in Staff, on their page.') : '') +
       sectionHead('Methods you accept') +
       '<div class="card">' +
       '<div class="switchrow"><span class="grow"><span class="t1">Cash</span><span class="t2">Always accepted</span></span><input type="checkbox" class="switch" checked disabled aria-label="Cash, always on"></div>' +
@@ -2209,7 +2248,7 @@
         (full
           ? '<p class="hint" style="margin:0">Your ' + pl.name + ' plan has ' + max + ' counter' + (max === 1 ? '' : 's') + ', one per user.' + (max < 5 && can('settings') ? ' <button class="link" data-act="goto" data-arg="plan">See plans</button>' : '') + '</p>'
           : '<button class="btn btn-primary block" data-act="counterAdd">' + ic('plus', 20, 2.2) + 'Add a counter</button>') + '</div>' +
-      '<p class="hint ctr-wide" style="margin:0">Set up each phone or iPad: open this page on it and tap “Use here” on its own counter. Never use the same counter on two devices.</p>' +
+      '<p class="hint ctr-wide" style="margin:0">One counter per device. Tap “Use here” on each.</p>' +
       '</div></div>';
   };
   SCREENS.pinSetup = function () {
@@ -2244,7 +2283,7 @@
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Restore from a backup</h1></div>' +
       '<div class="content form">' +
-      '<p class="t2" style="margin:0">Choose a KIRO backup file (kiro-backup-….json). Your current bills will be replaced, so download a backup first if you need them.</p>' +
+      '<p class="t2" style="margin:0">Pick a kiro-backup file. It replaces everything here, so back up first.</p>' +
       '<label class="btn btn-outline block" for="restore-file" style="cursor:pointer">' + ic('download', 20) + 'Choose backup file</label>' +
       '<input type="file" id="restore-file" accept="application/json,.json" style="position:absolute;width:1px;height:1px;opacity:0" aria-label="Backup file">' +
       preview + '</div></div>';

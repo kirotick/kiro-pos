@@ -98,7 +98,7 @@
     }
     po.q = ''; po.errs.lines = '';
     render();
-    var s = document.getElementById('po-q'); if (s) s.focus();
+    var s = document.getElementById('po-q'); if (s && kbAuto(s)) s.focus();
   };
   ACT.poQty = function (el) {
     var po = UI.po, p = el.dataset.arg.split(':'), l = po.lines[Number(p[0])];
