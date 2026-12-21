@@ -1236,3 +1236,7 @@ html body .bd-pv-paper .r-qrimg svg rect { fill: #fff !important; }
 .bd-tpl table { border-collapse: collapse; } .bd-tpl .bd-logo { max-width: 60%; max-height: 22mm; }
 html body .bd-pv-wrap { align-items: flex-start; }
 @media (max-width: 899px) { html body .bd-pv { order: -1; } html body .bd-pv-wrap { max-height: 46vh; } }
+
+/* Screen layout choice (21 Dec 2026) */
+html body .lay-opt.on { background: rgba(200,16,46,.06) !important; }
+html body .lay-opt .zs-r { font-size: 20px; font-weight: 900; color: #C8102E !important; }

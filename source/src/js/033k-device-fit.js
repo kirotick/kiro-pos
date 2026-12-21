@@ -16,9 +16,8 @@
     var sw = (window.screen && screen.width) || window.innerWidth, sh = (window.screen && screen.height) || window.innerHeight;
     var shortSide = Math.min(sw, sh);
     var k = devKind();
-    var dv = input === 'mouse' ? 'desk' : (shortSide < 600 ? 'phone' : 'tablet');
-    if (k === 'iphone' || (k === 'android' && shortSide < 600)) dv = 'phone';
-    if (k === 'ipad') dv = 'tablet';
+    // One answer for the whole app: the layout family from the head script (device type, or the person's choice).
+    var dv = window.__kiroLayout ? window.__kiroLayout.family() : (input === 'mouse' ? 'desk' : (shortSide < 600 ? 'phone' : 'tablet'));
     var os = ({ iphone: 'ios', ipad: 'ios', android: 'android', chromebook: 'chromeos', windows: 'windows', mac: 'mac', linux: 'linux' })[k] || 'other';
     return { dv: dv, input: input, mix: input === 'mouse' && dvQ('(any-pointer: coarse)'), app: appInstalled() ? 'installed' : 'browser', os: os,
       low: input === 'mouse' && window.innerHeight <= 820 };

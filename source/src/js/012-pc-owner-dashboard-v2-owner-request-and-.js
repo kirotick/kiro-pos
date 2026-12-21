@@ -3,8 +3,8 @@
   // on laptops and desktops (references: card dashboards with big money figures, a bar chart, a donut and a status grid).
   // Only on a wide screen with a mouse or trackpad; phones and iPads keep the classic Home.
   // Every figure comes from dayStats() and the saved bills, so it matches Reports and Day close to the paisa.
-  var DASH_MQ = window.matchMedia ? window.matchMedia('(min-width: 1100px) and (hover: hover) and (pointer: fine)') : { matches: false };
-  if (DASH_MQ.addEventListener) DASH_MQ.addEventListener('change', function () { if (S.settings && UI.screen === 'home') render(); });
+  // The computer dashboard is for computers (the device decides, owner 21 Dec 2026), not for wide windows.
+  var DASH_MQ = { get matches() { return isDesk(); } };
   function dashOn() { return !!DASH_MQ.matches && can('home'); }
   SCREENS.home = function () { return dashOn() ? homeDash() : homeClassic(); };
   // Live Tables, Delivery and History cards were taken off More at the owner's request.

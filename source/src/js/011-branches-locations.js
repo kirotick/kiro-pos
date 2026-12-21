@@ -423,7 +423,6 @@
   // today's sales; under it a sales overview chart (week, month or year), four small cards (cash, UPI, card,
   // to collect), recent bills and expenses, and today's top items. Phones and iPads keep their Home as it is.
   var homeClassic = SCREENS.home;
-  var PCD_MQ = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)');
-  try { PCD_MQ.addEventListener('change', function () { if (UI.screen === 'home') render(); }); } catch (e) {}
+  var PCD_MQ = { get matches() { return isDesk(); } };   // computers only, by device (owner 21 Dec 2026)
   var PCD_UP = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>';
   var PCD_DN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10"/><path d="M17 9v8H9"/></svg>';

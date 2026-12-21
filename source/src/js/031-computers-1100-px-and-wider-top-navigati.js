@@ -1,7 +1,13 @@
   // ---------- computers (1100 px and wider): top navigation, search, notifications, profile, breadcrumbs ----------
-  var DESK = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: false };
-  function isDesk() { return !!DESK.matches; }
-  if (DESK.addEventListener) DESK.addEventListener('change', function () { UI.profileOpen = false; if (S.settings) render(); });
+  // Computer layout = a computer (owner 21 Dec 2026): decided by the device, not the window width (see the head script).
+  function layoutFamily() { return window.__kiroLayout ? window.__kiroLayout.family() : 'phone'; }
+  function layoutW() { return window.__kiroLayout ? window.__kiroLayout.width() : (window.innerWidth || 390); }
+  function isDesk() { return layoutFamily() === 'desk'; }
+  var DESK = { get matches() { return isDesk(); } };
+  (function () {
+    var t = null, again = function () { clearTimeout(t); t = setTimeout(function () { if (window.__kiroLayout && window.__kiroLayout.apply() && S.settings) { UI.profileOpen = false; render(); } }, 120); };
+    window.addEventListener('resize', again); window.addEventListener('orientationchange', again);
+  })();
   var NO_CHROME = ['loading', 'welcome', 'haveAccount', 'setup', 'onboard', 'signin', 'cloudSignin', 'cloudShop', 'locked'];
   var GROUP_OF = { printers: 'shop', branches: 'shop', menu: 'shop', tablesSetup: 'shop', shop: 'shop', upi: 'shop', counter: 'shop', staff: 'team', pinSetup: 'team', language: 'look', colours: 'look', activity: 'data', errors: 'data', restore: 'data', plan: 'plan' };
   var GROUP_NAME = { shop: 'Shop', team: 'Team', look: 'Look', data: 'Data', plan: 'Plan' };

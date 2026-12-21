@@ -20,6 +20,10 @@ Brings the repository up to the app the owner has tested in the preview (17–21
   switch each part of the bill on or off (what a GST tax invoice must show stays on), live preview, test print,
   or the shop's own bill design with {{placeholders}} (cleaned of scripts and outside links; its styles reach only the bill).
 - HSN / SAC codes removed from the app: dish form, bills and the GST report (now "GST by tax rate").
+- Layout by device, not window size: phones always get the phone layout (also sideways), tablets the tablet layout
+  (upright, sideways, split screen), computers the computer layout (also in a small window, drawn smaller to fit).
+  The build (source/mq_device.py) turns every screen-width rule into a class rule; a head script sets the classes from
+  the device type. Settings → Look and language → Screen layout lets a device fix its layout (kept on that device).
 - Install files (manifest, icons, service worker): the same files as pull request #14, so both merge cleanly.
 
 ## v3.0.0 (2026-12-16)

@@ -377,7 +377,7 @@
     }).join('');
     var sub = function (k, v) { return '<div class="ci-sum"><span>' + k + '</span><span class="tnum">' + v + '</span></div>'; };
     var head = (o.token ? tokenOf(o) : o.invoiceNo ? 'Bill ' + esc(o.invoiceNo) : 'This bill') + ' · ' + esc(whereOf(o)) + ' · ' + plural(bill.itemCount, 'item', 'items');
-    var wide = window.matchMedia && window.matchMedia('(min-width: 700px)').matches;
+    var wide = layoutW() >= 700;
     return '<details class="card ci-card"' + (wide || UI.ciOpen ? ' open' : '') + '><summary class="ci-head"><span class="grow"><span class="t1">' + head + '</span><span class="t2">Tap to ' + (wide ? 'hide or show' : 'see') + ' the items</span></span><b class="tnum">' + money(bill.total) + '</b></summary>' +
       '<div class="ci-list">' + rows + '</div>' +
       '<div class="ci-sums">' + sub('Items', money(bill.subtotal)) + (bill.discount ? sub('Discount', '− ' + money(bill.discount)) : '') +
@@ -1825,6 +1825,7 @@
     if (attMarkerOrOwner()) item('team', 'goto', 'roster', 'calendar', 'Shifts, holidays and pay rules', 'Shift timings, weekly offs, holidays, leave, late and overtime rules');
     if (isOwner() && staffMode()) item('team', 'goto', 'payroll', 'receipt', 'Salaries', 'Pay salaries, bonuses and advances');
     item('look', 'goto', 'language', 'globe', 'Language', lang);
+    item('look', 'layoutAsk', '', 'device', 'Screen layout', layoutWord(window.__kiroLayout ? window.__kiroLayout.family() : '') + (window.__kiroLayout && window.__kiroLayout.chosen() ? ' (chosen on this device)' : ' (automatic)'));
     item('look', 'goto', 'colours', 'pencil', 'Colours and size', (S.settings.look && (S.settings.look.cash || S.settings.look.upi || S.settings.look.card || S.settings.look.size)) ? 'Changed' : 'Colours, and button and text size');
     item('data', 'goto', 'activity', 'note', 'Activity log', 'Voids, discounts, price changes and reprints');
     item('data', 'goto', 'errors', 'alert', 'Error log', (UI.errors && UI.errors.length) ? UI.errors.length + ' recorded' : 'Nothing recorded');
@@ -1876,7 +1877,7 @@
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
-      ['look', 'Look and language', 'globe', ['language', 'colours', 'shortcutsEdit'], 'Language, dark mode, colours'],
+      ['look', 'Look and language', 'globe', ['language', 'layoutAsk', 'colours', 'shortcutsEdit'], 'Language, screen layout, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
       ['help', 'Help', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro'], 'Setup guide, app and about KIRO']
     ];
