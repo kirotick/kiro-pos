@@ -1188,3 +1188,9 @@ html body .kt-add { margin-top: 14px; }
 html body .kt-join-link { all: unset; cursor: pointer; display: block; text-align: center; padding: 12px 0 2px; font-weight: 700; font-size: 15px; color: #C8102E !important; }
 html body .btn-danger-outline { background: transparent !important; border: 1.5px solid #DC2626 !important; color: #DC2626 !important; }
 html body .btn-danger-outline * { color: #DC2626 !important; }
+
+/* Home sales card (owner 21 Dec 2026): its shadow spread past the page edge and was cut off in a hard line at the
+   corners. Shadow now stays inside the card's width (blur = minus spread), still soft below. */
+html@@ROOT14@@ body .home-hero.wl.tn .tn-card { box-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 22px 26px -26px rgb(60 0 0 / .55), inset 0 0 0 1px rgb(0 0 0 / .04) !important; }
+html[data-kiro-theme="dark"]@@ROOT20@@ body .home-hero.wl.tn .tn-card, html[data-theme="dark"]:not([data-kiro-theme="light"])@@ROOT20@@ body .home-hero.wl.tn .tn-card { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06) !important; }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"])@@ROOT20@@ body .home-hero.wl.tn .tn-card { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06) !important; } }
