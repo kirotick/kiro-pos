@@ -293,11 +293,9 @@
     if (mlTxt && !(ml > 0 && ml <= 5000 && Math.round(ml) === ml)) return sheetErr('Type the serving size in whole ml, like 30 or 60, or leave it empty.');
     var bottle = form.querySelector('#it-bottle') ? val('it-bottle') : null;
     if (costTxt && cost == null) return sheetErr('Type the cost to make' + inCur() + ', like 90 or 90.50, or leave it empty.');
-    var hsn = val('it-hsn');
-    if (hsn && !E.valid.hsn(hsn)) return sheetErr('The HSN or SAC code has 4 to 8 digits.');
     if (!S.categories.length) return sheetErr('Add a menu section first.');
     var ops = [];
-    var data = { name: name.slice(0, 60), categoryId: val('it-cat'), pricePaise: price, taxRateId: val('it-tax'), foodType: st.foodType, soldBy: st.soldBy, code: val('it-code'), hsn: hsn || '996331', variants: variants, addons: addons, pack: pack, costPaise: cost };
+    var data = { name: name.slice(0, 60), categoryId: val('it-cat'), pricePaise: price, taxRateId: val('it-tax'), foodType: st.foodType, soldBy: st.soldBy, code: val('it-code'), variants: variants, addons: addons, pack: pack, costPaise: cost };
     if (bottle !== null) { data.stockId = bottle || null; data.ml = ml || null; }
     if (it) {
       var before = itemPriceLabel(it) + (it.variants.length ? ' (' + it.variants.map(function (v) { return v.name + ' ' + moneyC(v.pricePaise); }).join(', ') + ')' : '');

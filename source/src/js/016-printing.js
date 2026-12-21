@@ -41,36 +41,38 @@
     // A branch can have its own address and GSTIN; they replace the main ones on that branch's bills.
     if (multiBranch()) sh = Object.assign({}, sh, { address: br.address || sh.address, gstin: br.gstin || sh.gstin });
     var when = o.billedAt || nowIso();
-    var h = '<div class="r-center r-shop">' + esc(sh.name) + '</div>' + (multiBranch() ? '<div class="r-center r-bold">' + esc(br.name) + '</div>' : '');
-    if (sh.legalName) h += '<div class="r-center">' + esc(sh.legalName) + '</div>';
-    if (sh.address) h += '<div class="r-center">' + esc(sh.address) + '</div>';
-    if (sh.phone) h += '<div class="r-center">Phone: ' + esc(sh.phone) + '</div>';
-    if (sh.gstin) h += '<div class="r-center">' + (isIN() ? 'GSTIN' : esc(ctry().taxId)) + ': ' + esc(sh.gstin) + '</div>';
-    if (sh.fssai) h += '<div class="r-center">FSSAI Lic. No.: ' + esc(sh.fssai) + '</div>';
+    // Bill design (owner 21 Dec 2026): each part below can be switched off in Settings → Bill design, except what a
+    // GST tax invoice must show (bdOn keeps those on for a shop with a GSTIN).
+    var h = bdTop() + '<div class="r-center r-shop">' + esc(sh.name) + '</div>' + (multiBranch() ? '<div class="r-center r-bold">' + esc(br.name) + '</div>' : '');
+    if (sh.legalName && bdOn('legal')) h += '<div class="r-center">' + esc(sh.legalName) + '</div>';
+    if (sh.address && bdOn('address')) h += '<div class="r-center">' + esc(sh.address) + '</div>';
+    if (sh.phone && bdOn('phone')) h += '<div class="r-center">Phone: ' + esc(sh.phone) + '</div>';
+    if (sh.gstin && bdOn('gstin')) h += '<div class="r-center">' + (isIN() ? 'GSTIN' : esc(ctry().taxId)) + ': ' + esc(sh.gstin) + '</div>';
+    if (sh.fssai && bdOn('fssai')) h += '<div class="r-center">FSSAI Lic. No.: ' + esc(sh.fssai) + '</div>';
     h += '<div class="r-hr"></div><div class="r-center r-title">' + (b.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : !isIN() ? ctry().receipt : sh.gstin ? 'TAX INVOICE' : 'BILL') + (copy ? ' (DUPLICATE)' : '') + '</div>';
     if (b.docType === 'bill_of_supply') h += '<div class="r-center r-small">Composition taxable person, not eligible to collect tax on supplies</div>';
     if (o.token) h += '<div class="r-center r-token">TOKEN ' + o.token + '</div>';
-    h += '<div class="r-hr"></div>';
+    h += bdLines('header') + '<div class="r-hr"></div>';
     h += rRow('Bill No: <b>' + esc(o.invoiceNo || '(not final)') + '</b>', 'Date: ' + fmtDate(when));
-    h += rRow(esc(whereOf(o)), 'Time: ' + fmtTime(when));
-    if (o.customer && (o.customer.name || o.customer.phone)) h += rRow('Customer: ' + esc(o.customer.name || ''), o.customer.phone ? esc(o.customer.phone) : '');
+    h += rRow(bdOn('where') ? esc(whereOf(o)) : '', 'Time: ' + fmtTime(when));
+    if (o.customer && (o.customer.name || o.customer.phone) && bdOn('customer')) h += rRow('Customer: ' + esc(o.customer.name || ''), o.customer.phone ? esc(o.customer.phone) : '');
     // Items as a table: Item | Qty | Rate | Amount
     // 58 mm paper has no room for a Rate column: Item | Qty | Amount there.
-    var pw = ((typeof printerFor === 'function' ? printerFor('bill') : null) || {}).width || S.settings.print.width || 80, narrow = pw <= 58;
+    var pw = billPaperMm(), narrow = pw <= 58 || !bdOn('rate');
     h += '<div class="r-hr"></div><div class="r-it r-ith' + (narrow ? ' r-n' : '') + '"><span>Item</span><span>Qty</span>' + (narrow ? '' : '<span>Rate</span>') + '<span>Amount</span></div><div class="r-hr r-hr-s"></div>';
     var qtyTotal = 0, lines = liveLines(o);
     lines.forEach(function (l, i) {
       var rate = l.unitPricePaise + l.addons.reduce(function (s, x) { return s + x.pricePaise; }, 0);
       var kg = l.unit === 'kg';
       if (!kg) qtyTotal += l.qty;
-      h += '<div class="r-it' + (narrow ? ' r-n' : '') + '"><span>' + esc(lineTitle(l)) + (l.addons.length ? '<span class="r-add">+ ' + esc(l.addons.map(function (x) { return x.name; }).join(', ')) + '</span>' : '') + (l.hsn ? '<span class="r-add">HSN ' + esc(l.hsn) + '</span>' : '') + '</span>' +
+      h += '<div class="r-it' + (narrow ? ' r-n' : '') + '"><span>' + esc(lineTitle(l)) + (l.addons.length && bdOn('addons') ? '<span class="r-add">+ ' + esc(l.addons.map(function (x) { return x.name; }).join(', ')) + '</span>' : '') + '</span>' +
         '<span>' + (kg ? esc(E.qtyLabel(l)) : l.qty) + '</span>' + (narrow ? '' : '<span>' + money(rate) + (kg ? '/kg' : '') + '</span>') + '<span>' + money(b.lines[i].gross) + '</span></div>';
     });
-    h += '<div class="r-hr"></div>' + rRow('Sub Total <span class="r-small">(' + plural(lines.length, 'item', 'items') + (qtyTotal ? ', qty ' + qtyTotal : '') + ')</span>', money(b.subtotal));
+    h += '<div class="r-hr"></div>' + rRow('Sub Total <span class="r-small">(' + plural(lines.length, 'item', 'items') + (qtyTotal && bdOn('qtyTotal') ? ', qty ' + qtyTotal : '') + ')</span>', money(b.subtotal));
     if (b.discount) h += rRow('Discount', '-' + money(b.discount));
     if (b.largeBill && b.largeBill.paise) h += rRow('Convenience fee ' + E.percentLabel(b.largeBill.bp) + ' (bill above ' + moneyC(b.largeBill.above) + ')', money(b.largeBill.taxable != null ? b.largeBill.taxable : b.largeBill.paise));
     if (b.serviceCharge.taxable) h += rRow('Service charge ' + E.percentLabel(b.serviceCharge.bp) + ' (optional)', money(b.serviceCharge.taxable));
-    if (b.taxRows.length) {
+    if (b.taxRows.length && bdOn('taxBreak')) {
       h += rRow('Taxable value', money(b.taxable));
       var hasLiqR = isIN() && b.taxRows.some(function (t) { return t.code === 'VAT'; });
       b.taxRows.forEach(function (t) { h += rRow(esc(t.code) + ' @ ' + E.percentLabel(t.bp) + (hasLiqR ? (t.code === 'VAT' ? ' on liquor' : ' on food') : ''), money(t.paise)); });
@@ -78,11 +80,11 @@
     }
     if (b.roundOff) h += rRow('Round off', (b.roundOff > 0 ? '+' : '-') + money(Math.abs(b.roundOff)));
     h += '<div class="r-total">' + rRow('GRAND TOTAL', money(b.total)) + '</div>';
-    if (isIN() && b.total > 0) h += '<div class="r-words">' + esc(amountInWords(b.total)) + '</div>';
-    if (b.discount) h += '<div class="r-center r-bold">You saved ' + money(b.discount) + ' on this bill</div>';
-    if (o.payments.length) {
+    if (isIN() && b.total > 0 && bdOn('words')) h += '<div class="r-words">' + esc(amountInWords(b.total)) + '</div>';
+    if (b.discount && bdOn('saved')) h += '<div class="r-center r-bold">You saved ' + money(b.discount) + ' on this bill</div>';
+    if (o.payments.length && bdOn('payments')) {
       h += '<div class="r-hr"></div>';
-      o.payments.forEach(function (p) { h += rRow('Paid by ' + payLabel(p), money(p.amountPaise)); if (p.method === 'upi') h += rRow('UPI Ref. No.', p.ref ? esc(p.ref) : 'none'); if (p.changePaise) h += rRow('Change returned', money(p.changePaise)); });
+      o.payments.forEach(function (p) { h += rRow('Paid by ' + payLabel(p), money(p.amountPaise)); if (p.method === 'upi' && bdOn('upiRef')) h += rRow('UPI Ref. No.', p.ref ? esc(p.ref) : 'none'); if (p.changePaise) h += rRow('Change returned', money(p.changePaise)); });
       var stR = E.paymentState(b.total, o.payments);
       if (stR.due > 0) h += rRow('<b>Balance due</b>', '<b>' + money(stR.due) + '</b>');
     }
@@ -90,7 +92,8 @@
     h += receiptTipQr(o);
     h += '<div class="r-hr"></div>';
     if (S.settings.print.footer) h += '<div class="r-center r-thanks">' + esc(S.settings.print.footer) + '</div>';
-    h += '<div class="r-center r-small">This is a computer-generated bill.</div>';
+    h += bdLines('footer');
+    if (bdOn('computerLine')) h += '<div class="r-center r-small">This is a computer-generated bill.</div>';
     if (copy) h += REPRINT_MARK;
     return h;
   }

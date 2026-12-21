@@ -360,7 +360,7 @@
         var c = S.categories.filter(function (q) { return q.name.toLowerCase() === x.section.toLowerCase(); })[0];
         if (!c) { c = { id: uid(), name: x.section.slice(0, 30), sort: S.categories.reduce(function (m, q) { return Math.max(m, q.sort); }, 0) + 1 }; S.categories.push(c); }
         if (S.items.some(function (i) { return i.active && i.categoryId === c.id && i.name.toLowerCase() === x.name.toLowerCase(); })) return;
-        S.items.push({ id: uid(), categoryId: c.id, name: x.name, code: '', foodType: x.veg ? 'veg' : 'nonveg', pricePaise: x.pricePaise, taxRateId: rate, hsn: '996331', soldBy: 'unit',
+        S.items.push({ id: uid(), categoryId: c.id, name: x.name, code: '', foodType: x.veg ? 'veg' : 'nonveg', pricePaise: x.pricePaise, taxRateId: rate, soldBy: 'unit',
           variants: x.sizes.map(function (z) { return { id: uid(), name: z.name, pricePaise: z.pricePaise }; }), addons: [], inStock: true, active: true });
         added++;
       });

@@ -34,6 +34,11 @@
         ctx.fillStyle = '#000000';
         for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++) if (q.modules[y][x]) ctx.fillRect(X(r) + (r.width - n * m) / 2 + (x + 4) * m, Y(r) + (r.width - n * m) / 2 + (y + 4) * m, m, m);
       });
+      // the shop's logo (Bill design), drawn from the copy decoded in advance
+      Array.prototype.forEach.call(host.querySelectorAll('.r-logo img, .bd-logo'), function (im) {
+        var src = typeof bdLogoImg === 'function' ? bdLogoImg() : null, r = im.getBoundingClientRect();
+        if (src && src.complete && src.naturalWidth && r.width) { try { ctx.drawImage(src, X(r), Y(r), r.width, r.height); } catch (e) {} }
+      });
       // words
       var tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null), node, rg = document.createRange();
       ctx.textBaseline = 'middle'; ctx.fillStyle = '#000000';

@@ -10111,6 +10111,48 @@ html._._._._._._._._._._._._._._ body .home-hero.wl.tn .tn-card { box-shadow: 0 
 html[data-kiro-theme="dark"]._._._._._._._._._._._._._._._._._._._._ body .home-hero.wl.tn .tn-card, html[data-theme="dark"]:not([data-kiro-theme="light"])._._._._._._._._._._._._._._._._._._._._ body .home-hero.wl.tn .tn-card { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06) !important; }
 @media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"])._._._._._._._._._._._._._._._._._._._._ body .home-hero.wl.tn .tn-card { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .06) !important; } }
 
+/* Bill design (owner 21 Dec 2026): settings on the left, a live paper preview on the right (below on phones). */
+html body .bd-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 40px; }
+@media (min-width: 900px) { html body .bd-wrap { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); align-items: start; } html body .bd-pv { position: sticky; top: 84px; } }
+html body .bd-chips { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; margin: 4px 0 6px; }
+html body .bd-chips-3 { grid-template-columns: repeat(3, 1fr); }
+html body .bd-chip { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 56px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid rgba(0,0,0,.12); background: var(--surface, #fff) !important; }
+html body .bd-chip b { font-size: 16px; font-weight: 800; }
+html body .bd-chip span { font-size: 12.5px; color: var(--ink-2, #555) !important; }
+html body .bd-chip.on { border-color: #C8102E; box-shadow: inset 0 0 0 1.5px #C8102E; background: rgba(200,16,46,.06) !important; }
+html body .bd-chip:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+html body .bd-lock { font-size: 13px; font-weight: 700; color: var(--ink-2, #555) !important; white-space: nowrap; }
+html body .bd-note { margin: 2px 0 8px; }
+html body .bd-logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 10px 0; }
+html body .bd-logo-row img { max-height: 56px; max-width: 140px; border-radius: 8px; border: 1px solid rgba(0,0,0,.1); background: #fff; }
+html body .bd-file { position: relative; cursor: pointer; }
+html body .bd-del { color: #DC2626 !important; border-color: #DC2626 !important; }
+html body .bd-tf textarea { min-height: 60px; resize: vertical; }
+html body .bd-tpl-ed { display: flex; flex-direction: column; gap: 10px; margin-bottom: 8px; }
+html body .bd-tplbtns { display: flex; flex-wrap: wrap; gap: 8px; }
+html body .bd-tpl-ta { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important; font-size: 13px !important; line-height: 1.45; min-height: 240px; white-space: pre; }
+html body .bd-keys summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+html body .bd-keys ul { margin: 6px 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+html body .bd-keys code { font-size: 13px; background: rgba(0,0,0,.06); padding: 1px 5px; border-radius: 5px; }
+html body .bd-pv { display: flex; flex-direction: column; gap: 10px; }
+html body .bd-pv-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+html body .bd-pv-h h2 { margin: 0; font-size: 18px; }
+html body .bd-pv-h span { font-size: 13px; color: var(--ink-2, #555) !important; }
+html body .bd-pv-wrap { background: #E7E5E0 !important; border-radius: 16px; padding: 16px; overflow: auto; max-height: 72vh; display: flex; justify-content: center; }
+html body .bd-pv-paper, html body .bd-pv-paper * { color: #000 !important; }
+html body .bd-pv-paper { background: #fff !important; width: var(--bdw); max-width: 100%; min-width: 0; padding: 3mm; box-shadow: 0 2px 10px rgba(0,0,0,.18); font-family: Arial, Helvetica, sans-serif; font-size: 12px; line-height: 1.3; box-sizing: border-box; }
+html body .bd-pv-paper.bd-pv-page { padding: 10mm; }
+@media (max-width: 899px) { html body .bd-pv-paper { width: min(var(--bdw), 100%); } }
+html body .bd-pv-paper .r-qrimg svg rect { fill: #fff !important; }
+/* On the bill itself (paper, preview and the WhatsApp picture) */
+.r-logo img { max-width: 70%; max-height: 22mm; filter: grayscale(1); }
+.bd-fs-s { font-size: 10.5px; } .bd-fs-s .r-shop { font-size: 17px; } .bd-fs-s .r-total { font-size: 15px; }
+.bd-fs-l { font-size: 14px; } .bd-fs-l .r-shop { font-size: 24px; } .bd-fs-l .r-total { font-size: 20px; } .bd-fs-l .r-small, .bd-fs-l .r-words { font-size: 12.5px; }
+.bd-page { font-size: 13px; } .bd-page .r-shop { font-size: 26px; } .bd-page .r-it { grid-template-columns: minmax(0, 1fr) 18mm 28mm 32mm; }
+.bd-tpl table { border-collapse: collapse; } .bd-tpl .bd-logo { max-width: 60%; max-height: 22mm; }
+html body .bd-pv-wrap { align-items: flex-start; }
+@media (max-width: 899px) { html body .bd-pv { order: -1; } html body .bd-pv-wrap { max-height: 46vh; } }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -12516,7 +12558,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   }
   // Sample menu outside India: a small café menu in the shop's own currency (prices are examples).
   function sampleDataGlobal(rateId) {
-    var it = function (id, cat, name, minor, type) { return { id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: minor, taxRateId: rateId, hsn: '996331', soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }; };
+    var it = function (id, cat, name, minor, type) { return { id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: minor, taxRateId: rateId, soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }; };
     var d = sampleData();
     d.categories = [{ id: 'c-drinks', name: 'Drinks', sort: 1 }, { id: 'c-food', name: 'Food', sort: 2 }, { id: 'c-sweets', name: 'Desserts', sort: 3 }];
     d.items = [it('g-espresso', 'c-drinks', 'Espresso', 300, 'veg'), it('g-latte', 'c-drinks', 'Latte', 420, 'veg'), it('g-tea', 'c-drinks', 'Tea', 280, 'veg'),
@@ -12527,7 +12569,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   function sampleData() {
     var cat = function (id, name, sort) { return { id: id, name: name, sort: sort }; };
     var item = function (id, cat, name, rupees, type, extra) {
-      return Object.assign({ id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: rupees * 100, taxRateId: 'gst5', hsn: '996331', soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }, extra || {});
+      return Object.assign({ id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: rupees * 100, taxRateId: 'gst5', soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }, extra || {});
     };
     var tables = [];
     [['T1', 2], ['T2', 4], ['T3', 4], ['T4', 6], ['T5', 6], ['T6', 4], ['T7', 2], ['T8', 4]].forEach(function (t, i) { tables.push({ id: 'tb-h' + (i + 1), areaId: 'ar-hall', name: t[0], seats: t[1] }); });
@@ -12808,7 +12850,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       same.qty = same.qty + (opt.qty || 1);
     } else {
       o.lines.push({
-        id: uid(), itemId: it.id, name: it.name, variant: variant ? variant.name : '', foodType: it.foodType, hsn: it.hsn,
+        id: uid(), itemId: it.id, name: it.name, variant: variant ? variant.name : '', foodType: it.foodType,
         unitPricePaise: pb ? pb.unit : variant ? variant.pricePaise : it.pricePaise, unit: unit, addons: addons, qty: opt.qty || 1,
         taxRateId: rate.id, taxRateName: rate.name, taxComponents: rate.components.map(function (c) { return { code: c.code, bp: c.bp }; }),
         note: note, kotNo: null, addedAt: nowIso()
@@ -15850,12 +15892,13 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       var t = ['Total', 0, 0, 0, 0, 0]; rows.forEach(function (r) { for (var i = 1; i < 6; i++) t[i] += r[i]; });
       return { cols: [['Day', ''], ['Sales', 'm'], ['GST collected', 'm'], ['Sales without GST', 'm'], ['Expenses', 'm'], ['Left', 'm']], rows: rows, total: t, foot: 'A simple view. Your accountant’s books may differ (for example, stock bought for later).' };
     } },
-    { id: 'gstHsn', cat: 'Accounting', name: 'GST by HSN / SAC code', desc: 'Taxable value and tax for each HSN or SAC code, for GSTR-1.', build: function (c) {
+    { id: 'gstHsn', cat: 'Accounting', name: 'GST by tax rate', desc: 'Taxable value and tax for each GST rate, for GSTR-1.', build: function (c) {
       var m = {};
-      rptLines({ bills: c.invoiced }).forEach(function (x) { if (x.l.liquor || x.taxes.some(function (t) { return t.code === 'VAT'; })) return; var k = (x.l.hsn || 'No code') + '|' + (x.l.taxRateName || ''); var r = m[k] || (m[k] = [x.l.hsn || 'No code', x.l.taxRateName || '', 0, 0, 0, 0, 0]); r[2] += x.qty; r[3] += x.taxable;
-        x.taxes.forEach(function (t) { if (t.code === 'CGST') r[4] += t.paise; else if (t.code === 'SGST' || t.code === 'UTGST') r[5] += t.paise; else r[6] += t.paise; }); });
-      var rows = Object.keys(m).map(function (k) { return m[k]; }), t = ['Total', '', 0, 0, 0, 0, 0]; rows.forEach(function (r) { for (var i = 2; i < 7; i++) t[i] += r[i]; });
-      return { cols: [['HSN / SAC', ''], ['Rate', ''], ['Quantity', 'n'], ['Taxable value', 'm'], ['CGST', 'm'], ['SGST', 'm'], ['IGST / cess', 'm']], rows: rows, total: t, foot: 'Service charge and convenience fee are not in this table; see Sales summary. Liquor is not here (it is outside GST); see Liquor sales and VAT. Counts every bill issued (paid or not), as GST needs. Check with your accountant before filing.' };
+      rptLines({ bills: c.invoiced }).forEach(function (x) { if (x.l.liquor || x.taxes.some(function (t) { return t.code === 'VAT'; })) return; var k = x.l.taxRateName || ''; var r = m[k] || (m[k] = [x.l.taxRateName || 'No rate', 0, 0, 0, 0, 0]); r[1] += x.qty; r[2] += x.taxable;
+        x.taxes.forEach(function (t) { if (t.code === 'CGST') r[3] += t.paise; else if (t.code === 'SGST' || t.code === 'UTGST') r[4] += t.paise; else r[5] += t.paise; }); });
+      // HSN / SAC codes removed from KIRO (owner 21 Dec 2026): totals by GST rate only.
+      var rows = Object.keys(m).map(function (k) { return m[k]; }), t = ['Total', 0, 0, 0, 0, 0]; rows.forEach(function (r) { for (var i = 1; i < 6; i++) t[i] += r[i]; });
+      return { cols: [['Rate', ''], ['Quantity', 'n'], ['Taxable value', 'm'], ['CGST', 'm'], ['SGST', 'm'], ['IGST / cess', 'm']], rows: rows, total: t, foot: 'Service charge and convenience fee are not in this table; see Sales summary. Liquor is not here (it is outside GST); see Liquor sales and VAT. Counts every bill issued (paid or not), as GST needs. Check with your accountant before filing.' };
     } },
     { id: 'liquorVat', cat: 'Accounting', name: 'Liquor sales and VAT', desc: 'Drinks from Alcohol sections: quantity, ml poured, value and the state VAT on them.', when: function () { return anyAlcohol(); }, build: function (c) {
       var m = {};
@@ -16111,6 +16154,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     if (can('settings') || can('menu')) item('shop', 'goto', 'taxes', 'receipt', 'Taxes', (S.settings.tax && S.settings.tax.pricesIncludeTax ? 'Prices include ' : 'Added on top: ') + esc(ctry().tax) + (anyAlcohol() ? ' · liquor tax by state' : ''));
     item('shop', 'goto', 'upi', 'qr', 'Payment methods', S.settings.pay.upiId ? esc(S.settings.pay.upiId) : 'Not set up');
     if (can('settings')) item('shop', 'obOpen', '', 'list', 'Shop setup questions', obState().finished ? 'All answered · change any answer' : 'Step ' + (obState().step + 1) + ' of ' + OB_STEPS.length + ' · finish setting up');
+    if (can('settings')) item('shop', 'goto', 'billDesign', 'receipt', 'Bill design', 'Paper size, what prints, your own layout');
     if (can('settings')) item('shop', 'goto', 'printers', 'printer', 'Printers', printers().length ? plural(printers().length, 'printer', 'printers') + ' · ' + printers().map(function (p) { return p.area || p.name; }).join(', ') : 'Kitchen, counter and cashier printers');
     item('shop', 'goto', 'counter', 'device', 'Counters and bill numbers', 'This device: ' + esc(S.settings.device.name) + ', series ' + esc(S.settings.device.series) + ' · ' + shopCounters().length + ' of ' + curPlan().users + ' counters');
     if (can('credit')) item('shop', 'goto', 'reminders', 'bell', 'Payment reminders', 'Polite WhatsApp messages for customers who owe you');
@@ -16171,7 +16215,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     var SGROUPS = [
       ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
-      ['business', 'Business', 'store', ['shop', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, UPI and plan'],
+      ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'colours', 'shortcutsEdit'], 'Language, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
@@ -16462,8 +16506,8 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       '<div class="row2">' + field('sh-lg', 'Convenience fee %', '<input class="input" id="sh-lg" inputmode="decimal" maxlength="4" value="' + (t.largeBillBp ? t.largeBillBp / 100 : '') + '" placeholder="Off">', 'Of the total with GST. Empty = off.') +
       field('sh-lgabove', 'When the bill total (with ' + taxWord() + ') is more than ' + CURSYM(), '<input class="input" id="sh-lgabove" inputmode="decimal" maxlength="9" value="' + E.paiseToDecimal(t.largeBillAbovePaise || 200000).replace(/\.00$/, '') + '">', 'Mention it on your menu.') + '</div>' +
       field('sh-footer', 'Last line on the bill', '<input class="input" id="sh-footer" maxlength="80" value="' + esc(s.print.footer) + '">') +
-      '<div class="field"><span class="flabel" id="paper-label">Receipt paper</span><div class="seg" role="group" aria-labelledby="paper-label">' +
-      [58, 80].map(function (w) { return '<button type="button" data-act="formPaper" data-arg="' + w + '" aria-pressed="' + ((UI.formPaper || s.print.width) === w) + '">' + w + ' mm</button>'; }).join('') + '</div></div>' +
+      // Paper size moved to Settings → Bill design (owner 21 Dec 2026), with everything else about how the bill looks.
+      '<button type="button" class="btn btn-outline block" data-act="billDesign">Bill design: paper size, what prints, your own layout</button>' +
       '<p class="hint" style="margin:0">' + (isIN() ? 'Currency: Indian rupee (₹). This is fixed for now.' : 'Country: ' + esc(ctry().name) + '. Currency: ' + esc(E.currency().code) + ' (' + esc(CURSYM()) + '). Time zone: ' + esc(TZ.replace(/_/g, ' ')) + '. These are set when the business is created.') + '</p>' +
       '<button class="btn btn-primary block" type="submit">Save changes</button></form></div>';
   };
@@ -16991,8 +17035,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
         field('it-ml', 'One serving in ml', '<input class="input" id="it-ml" inputmode="numeric" maxlength="5" value="' + esc(st.draft && st.draft['it-ml'] != null ? st.draft['it-ml'] : it && it.ml ? String(it.ml) : '') + '" placeholder="For example: 60">', 'Not needed if size names say the ml, like “30 ml”, “60 ml”, “Bottle 750 ml”.') + '</div>' : '') +
       field('it-cost', 'Cost to make one (' + CURSYM() + ', optional)', '<input class="input" id="it-cost" inputmode="decimal" maxlength="9" autocomplete="off" value="' + (st.draft && st.draft['it-cost'] != null ? esc(st.draft['it-cost']) : it && it.costPaise != null ? E.paiseToDecimal(it.costPaise) : '') + '" placeholder="Ingredients and packing">', 'Only owners and managers see this. Used for profit reports.') +
       '<div class="field"><span class="flabel">Food type</span>' + seg('foodType', [['veg', 'Veg'], ['nonveg', 'Non-veg'], ['egg', 'Egg'], ['none', 'Other']]) + '</div>' +
-      '<div class="row2">' + field('it-code', 'Short code (optional)', '<input class="input" id="it-code" maxlength="6" autocomplete="off" value="' + esc(it ? it.code : '') + '">') +
-      field('it-hsn', 'HSN or SAC code', '<input class="input" id="it-hsn" inputmode="numeric" maxlength="8" value="' + esc(it ? it.hsn : '996331') + '">') + '</div>' +
+      field('it-code', 'Short code (optional)', '<input class="input" id="it-code" maxlength="6" autocomplete="off" value="' + esc(it ? it.code : '') + '">') +
       (st.soldBy === 'unit' ? '<div class="field"><span class="flabel">Sizes, like half and full (optional)</span>' + rowsOf('variants', st.variants) + '<button type="button" class="link" data-act="editRowAdd" data-arg="variants">' + ic('plus', 18, 2) + 'Add a size</button></div>' +
         '<div class="field"><span class="flabel">Add-ons (optional)</span>' + rowsOf('addons', st.addons) + '<button type="button" class="link" data-act="editRowAdd" data-arg="addons">' + ic('plus', 18, 2) + 'Add an add-on</button></div>' +
         '<div class="field"><span class="flabel">Comes with this dish (optional)</span><span class="hint">Like Juicy or Fry in a Mandi. At the table the captain taps − or + and the bill goes down or up by its price.</span>' + rowsOf('pack', st.pack) + '<button type="button" class="link" data-act="editRowAdd" data-arg="pack">' + ic('plus', 18, 2) + 'Add an item</button></div>' : '') +
@@ -17096,36 +17139,38 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     // A branch can have its own address and GSTIN; they replace the main ones on that branch's bills.
     if (multiBranch()) sh = Object.assign({}, sh, { address: br.address || sh.address, gstin: br.gstin || sh.gstin });
     var when = o.billedAt || nowIso();
-    var h = '<div class="r-center r-shop">' + esc(sh.name) + '</div>' + (multiBranch() ? '<div class="r-center r-bold">' + esc(br.name) + '</div>' : '');
-    if (sh.legalName) h += '<div class="r-center">' + esc(sh.legalName) + '</div>';
-    if (sh.address) h += '<div class="r-center">' + esc(sh.address) + '</div>';
-    if (sh.phone) h += '<div class="r-center">Phone: ' + esc(sh.phone) + '</div>';
-    if (sh.gstin) h += '<div class="r-center">' + (isIN() ? 'GSTIN' : esc(ctry().taxId)) + ': ' + esc(sh.gstin) + '</div>';
-    if (sh.fssai) h += '<div class="r-center">FSSAI Lic. No.: ' + esc(sh.fssai) + '</div>';
+    // Bill design (owner 21 Dec 2026): each part below can be switched off in Settings → Bill design, except what a
+    // GST tax invoice must show (bdOn keeps those on for a shop with a GSTIN).
+    var h = bdTop() + '<div class="r-center r-shop">' + esc(sh.name) + '</div>' + (multiBranch() ? '<div class="r-center r-bold">' + esc(br.name) + '</div>' : '');
+    if (sh.legalName && bdOn('legal')) h += '<div class="r-center">' + esc(sh.legalName) + '</div>';
+    if (sh.address && bdOn('address')) h += '<div class="r-center">' + esc(sh.address) + '</div>';
+    if (sh.phone && bdOn('phone')) h += '<div class="r-center">Phone: ' + esc(sh.phone) + '</div>';
+    if (sh.gstin && bdOn('gstin')) h += '<div class="r-center">' + (isIN() ? 'GSTIN' : esc(ctry().taxId)) + ': ' + esc(sh.gstin) + '</div>';
+    if (sh.fssai && bdOn('fssai')) h += '<div class="r-center">FSSAI Lic. No.: ' + esc(sh.fssai) + '</div>';
     h += '<div class="r-hr"></div><div class="r-center r-title">' + (b.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : !isIN() ? ctry().receipt : sh.gstin ? 'TAX INVOICE' : 'BILL') + (copy ? ' (DUPLICATE)' : '') + '</div>';
     if (b.docType === 'bill_of_supply') h += '<div class="r-center r-small">Composition taxable person, not eligible to collect tax on supplies</div>';
     if (o.token) h += '<div class="r-center r-token">TOKEN ' + o.token + '</div>';
-    h += '<div class="r-hr"></div>';
+    h += bdLines('header') + '<div class="r-hr"></div>';
     h += rRow('Bill No: <b>' + esc(o.invoiceNo || '(not final)') + '</b>', 'Date: ' + fmtDate(when));
-    h += rRow(esc(whereOf(o)), 'Time: ' + fmtTime(when));
-    if (o.customer && (o.customer.name || o.customer.phone)) h += rRow('Customer: ' + esc(o.customer.name || ''), o.customer.phone ? esc(o.customer.phone) : '');
+    h += rRow(bdOn('where') ? esc(whereOf(o)) : '', 'Time: ' + fmtTime(when));
+    if (o.customer && (o.customer.name || o.customer.phone) && bdOn('customer')) h += rRow('Customer: ' + esc(o.customer.name || ''), o.customer.phone ? esc(o.customer.phone) : '');
     // Items as a table: Item | Qty | Rate | Amount
     // 58 mm paper has no room for a Rate column: Item | Qty | Amount there.
-    var pw = ((typeof printerFor === 'function' ? printerFor('bill') : null) || {}).width || S.settings.print.width || 80, narrow = pw <= 58;
+    var pw = billPaperMm(), narrow = pw <= 58 || !bdOn('rate');
     h += '<div class="r-hr"></div><div class="r-it r-ith' + (narrow ? ' r-n' : '') + '"><span>Item</span><span>Qty</span>' + (narrow ? '' : '<span>Rate</span>') + '<span>Amount</span></div><div class="r-hr r-hr-s"></div>';
     var qtyTotal = 0, lines = liveLines(o);
     lines.forEach(function (l, i) {
       var rate = l.unitPricePaise + l.addons.reduce(function (s, x) { return s + x.pricePaise; }, 0);
       var kg = l.unit === 'kg';
       if (!kg) qtyTotal += l.qty;
-      h += '<div class="r-it' + (narrow ? ' r-n' : '') + '"><span>' + esc(lineTitle(l)) + (l.addons.length ? '<span class="r-add">+ ' + esc(l.addons.map(function (x) { return x.name; }).join(', ')) + '</span>' : '') + (l.hsn ? '<span class="r-add">HSN ' + esc(l.hsn) + '</span>' : '') + '</span>' +
+      h += '<div class="r-it' + (narrow ? ' r-n' : '') + '"><span>' + esc(lineTitle(l)) + (l.addons.length && bdOn('addons') ? '<span class="r-add">+ ' + esc(l.addons.map(function (x) { return x.name; }).join(', ')) + '</span>' : '') + '</span>' +
         '<span>' + (kg ? esc(E.qtyLabel(l)) : l.qty) + '</span>' + (narrow ? '' : '<span>' + money(rate) + (kg ? '/kg' : '') + '</span>') + '<span>' + money(b.lines[i].gross) + '</span></div>';
     });
-    h += '<div class="r-hr"></div>' + rRow('Sub Total <span class="r-small">(' + plural(lines.length, 'item', 'items') + (qtyTotal ? ', qty ' + qtyTotal : '') + ')</span>', money(b.subtotal));
+    h += '<div class="r-hr"></div>' + rRow('Sub Total <span class="r-small">(' + plural(lines.length, 'item', 'items') + (qtyTotal && bdOn('qtyTotal') ? ', qty ' + qtyTotal : '') + ')</span>', money(b.subtotal));
     if (b.discount) h += rRow('Discount', '-' + money(b.discount));
     if (b.largeBill && b.largeBill.paise) h += rRow('Convenience fee ' + E.percentLabel(b.largeBill.bp) + ' (bill above ' + moneyC(b.largeBill.above) + ')', money(b.largeBill.taxable != null ? b.largeBill.taxable : b.largeBill.paise));
     if (b.serviceCharge.taxable) h += rRow('Service charge ' + E.percentLabel(b.serviceCharge.bp) + ' (optional)', money(b.serviceCharge.taxable));
-    if (b.taxRows.length) {
+    if (b.taxRows.length && bdOn('taxBreak')) {
       h += rRow('Taxable value', money(b.taxable));
       var hasLiqR = isIN() && b.taxRows.some(function (t) { return t.code === 'VAT'; });
       b.taxRows.forEach(function (t) { h += rRow(esc(t.code) + ' @ ' + E.percentLabel(t.bp) + (hasLiqR ? (t.code === 'VAT' ? ' on liquor' : ' on food') : ''), money(t.paise)); });
@@ -17133,11 +17178,11 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     }
     if (b.roundOff) h += rRow('Round off', (b.roundOff > 0 ? '+' : '-') + money(Math.abs(b.roundOff)));
     h += '<div class="r-total">' + rRow('GRAND TOTAL', money(b.total)) + '</div>';
-    if (isIN() && b.total > 0) h += '<div class="r-words">' + esc(amountInWords(b.total)) + '</div>';
-    if (b.discount) h += '<div class="r-center r-bold">You saved ' + money(b.discount) + ' on this bill</div>';
-    if (o.payments.length) {
+    if (isIN() && b.total > 0 && bdOn('words')) h += '<div class="r-words">' + esc(amountInWords(b.total)) + '</div>';
+    if (b.discount && bdOn('saved')) h += '<div class="r-center r-bold">You saved ' + money(b.discount) + ' on this bill</div>';
+    if (o.payments.length && bdOn('payments')) {
       h += '<div class="r-hr"></div>';
-      o.payments.forEach(function (p) { h += rRow('Paid by ' + payLabel(p), money(p.amountPaise)); if (p.method === 'upi') h += rRow('UPI Ref. No.', p.ref ? esc(p.ref) : 'none'); if (p.changePaise) h += rRow('Change returned', money(p.changePaise)); });
+      o.payments.forEach(function (p) { h += rRow('Paid by ' + payLabel(p), money(p.amountPaise)); if (p.method === 'upi' && bdOn('upiRef')) h += rRow('UPI Ref. No.', p.ref ? esc(p.ref) : 'none'); if (p.changePaise) h += rRow('Change returned', money(p.changePaise)); });
       var stR = E.paymentState(b.total, o.payments);
       if (stR.due > 0) h += rRow('<b>Balance due</b>', '<b>' + money(stR.due) + '</b>');
     }
@@ -17145,7 +17190,8 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     h += receiptTipQr(o);
     h += '<div class="r-hr"></div>';
     if (S.settings.print.footer) h += '<div class="r-center r-thanks">' + esc(S.settings.print.footer) + '</div>';
-    h += '<div class="r-center r-small">This is a computer-generated bill.</div>';
+    h += bdLines('footer');
+    if (bdOn('computerLine')) h += '<div class="r-center r-small">This is a computer-generated bill.</div>';
     if (copy) h += REPRINT_MARK;
     return h;
   }
@@ -18862,7 +18908,7 @@ document.addEventListener('click', function (ev) {
   function keepItemForm() {
     var st = UI.sheet.state;
     st.draft = {};
-    ['it-name', 'it-cat', 'it-price', 'it-cost', 'it-tax', 'it-code', 'it-hsn', 'it-bottle', 'it-ml'].forEach(function (id) { var i = document.getElementById(id); if (i) st.draft[id] = i.value; });
+    ['it-name', 'it-cat', 'it-price', 'it-cost', 'it-tax', 'it-code', 'it-bottle', 'it-ml'].forEach(function (id) { var i = document.getElementById(id); if (i) st.draft[id] = i.value; });
   }
   function restoreItemForm() {
     var d = UI.sheet && UI.sheet.state.draft;
@@ -19165,11 +19211,9 @@ document.addEventListener('click', function (ev) {
     if (mlTxt && !(ml > 0 && ml <= 5000 && Math.round(ml) === ml)) return sheetErr('Type the serving size in whole ml, like 30 or 60, or leave it empty.');
     var bottle = form.querySelector('#it-bottle') ? val('it-bottle') : null;
     if (costTxt && cost == null) return sheetErr('Type the cost to make' + inCur() + ', like 90 or 90.50, or leave it empty.');
-    var hsn = val('it-hsn');
-    if (hsn && !E.valid.hsn(hsn)) return sheetErr('The HSN or SAC code has 4 to 8 digits.');
     if (!S.categories.length) return sheetErr('Add a menu section first.');
     var ops = [];
-    var data = { name: name.slice(0, 60), categoryId: val('it-cat'), pricePaise: price, taxRateId: val('it-tax'), foodType: st.foodType, soldBy: st.soldBy, code: val('it-code'), hsn: hsn || '996331', variants: variants, addons: addons, pack: pack, costPaise: cost };
+    var data = { name: name.slice(0, 60), categoryId: val('it-cat'), pricePaise: price, taxRateId: val('it-tax'), foodType: st.foodType, soldBy: st.soldBy, code: val('it-code'), variants: variants, addons: addons, pack: pack, costPaise: cost };
     if (bottle !== null) { data.stockId = bottle || null; data.ml = ml || null; }
     if (it) {
       var before = itemPriceLabel(it) + (it.variants.length ? ' (' + it.variants.map(function (v) { return v.name + ' ' + moneyC(v.pricePaise); }).join(', ') + ')' : '');
@@ -19871,7 +19915,7 @@ document.addEventListener('click', function (ev) {
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
   var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', member: 'Team member' };
-  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
+  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
   var EXPENSE_CATS = ['Raw materials (milk, flour, vegetables)', 'Gas and fuel', 'Electricity and water', 'Staff wages', 'Rent', 'Packaging', 'Cleaning', 'Repairs', 'Other'];
   var EXP_METHODS = { cash: 'Cash', upi: 'UPI', card: 'Card', bank: 'Bank', other: 'Other' };
 
@@ -22512,7 +22556,7 @@ document.addEventListener('click', function (ev) {
     if (price == null || price <= 0) return sheetErr('Type the price, like 15 or 20.50.');
     if (price > 1000000) return sheetErr('That price looks too high.');
     if (!/^\d{1,2}$/.test(qn) || +qn < 1) return sheetErr('Type how many, from 1 to 99.');
-    var pseudo = { id: 'open:' + x.id, name: x.name, pricePaise: price, taxRateId: x.taxRateId || (S.taxRates[0] && S.taxRates[0].id), foodType: '', hsn: '', soldBy: 'unit', variants: [], addons: [] };
+    var pseudo = { id: 'open:' + x.id, name: x.name, pricePaise: price, taxRateId: x.taxRateId || (S.taxRates[0] && S.taxRates[0].id), foodType: '', soldBy: 'unit', variants: [], addons: [] };
     addLine(o, pseudo, { qty: +qn, note: form.querySelector('#oi-note').value.slice(0, 60) });
     var l = o.lines[o.lines.length - 1]; l.open = true;
     saveOrder(o, [auditOp('Open item added', qn + ' x ' + x.name + ' at ' + money(price) + ', ' + whereOf(o), o)]);
@@ -24553,7 +24597,7 @@ document.addEventListener('click', function (ev) {
     o.platform = x.source; o.platformOrderId = x.sourceOrderId;
     o.customer = { name: channelName(x.source) + ' customer', phone: '' };
     x.items.forEach(function (it) {
-      o.lines.push({ id: uid(), itemId: null, name: it.name, variant: '', foodType: 'veg', hsn: '996331', unitPricePaise: it.unitPricePaise,
+      o.lines.push({ id: uid(), itemId: null, name: it.name, variant: '', foodType: 'veg', unitPricePaise: it.unitPricePaise,
         unit: 'pc', addons: [], qty: it.qty, taxRateId: 'gst5', taxRateName: 'GST 5%', taxComponents: [{ code: 'CGST', bp: 250 }, { code: 'SGST', bp: 250 }], note: '', kotNo: null, addedAt: nowIso() });
     });
     var kot = sendKot(o);
@@ -25544,7 +25588,7 @@ document.addEventListener('click', function (ev) {
         var c = S.categories.filter(function (q) { return q.name.toLowerCase() === x.section.toLowerCase(); })[0];
         if (!c) { c = { id: uid(), name: x.section.slice(0, 30), sort: S.categories.reduce(function (m, q) { return Math.max(m, q.sort); }, 0) + 1 }; S.categories.push(c); }
         if (S.items.some(function (i) { return i.active && i.categoryId === c.id && i.name.toLowerCase() === x.name.toLowerCase(); })) return;
-        S.items.push({ id: uid(), categoryId: c.id, name: x.name, code: '', foodType: x.veg ? 'veg' : 'nonveg', pricePaise: x.pricePaise, taxRateId: rate, hsn: '996331', soldBy: 'unit',
+        S.items.push({ id: uid(), categoryId: c.id, name: x.name, code: '', foodType: x.veg ? 'veg' : 'nonveg', pricePaise: x.pricePaise, taxRateId: rate, soldBy: 'unit',
           variants: x.sizes.map(function (z) { return { id: uid(), name: z.name, pricePaise: z.pricePaise }; }), addons: [], inStock: true, active: true });
         added++;
       });
@@ -26935,7 +26979,7 @@ document.addEventListener('click', function (ev) {
     } else {
       tiles = can('settings') ? wsTile('Shop', 'gear', 'goto', 'shop', 0) + wsTile('Printers', 'printer', 'goto', 'printers', 0) + wsTile('Tables', 'table', 'goto', 'tablesSetup', 0) + wsTile('Outlets', 'pin', 'goto', 'branches', 0) : '';
       links = wsLinks('Shop', [['Shop details', 'Name, address, tax number', 'shop', 'settings'], ['Tables and areas', '', 'tablesSetup', 'settings'], ['Outlets', '', 'branches', 'settings'], ['Channels', '', 'channels', 'settings']]) +
-        wsLinks('Devices and payments', [['Printers', '', 'printers', 'settings'], ['UPI', 'Your payment QR', 'upi', 'settings'], ['Kitchen stations', '', 'stations', 'settings']]) +
+        wsLinks('Devices and payments', [['Bill design', 'Paper size, what prints', 'billDesign', 'settings'], ['Printers', '', 'printers', 'settings'], ['UPI', 'Your payment QR', 'upi', 'settings'], ['Kitchen stations', '', 'stations', 'settings']]) +
         wsLinks('App', [['Plan', '', 'plan', 'settings'], ['Language', '', 'language', ''], ['Colours', '', 'colours', ''], ['All settings', '', 'msettings', '']]);
     }
     return (cards ? '<section class="erp-nums" aria-label="Numbers">' + cards + '</section>' : '') +
@@ -28117,6 +28161,11 @@ document.addEventListener('click', function (ev) {
         ctx.fillStyle = '#000000';
         for (var y = 0; y < q.size; y++) for (var x = 0; x < q.size; x++) if (q.modules[y][x]) ctx.fillRect(X(r) + (r.width - n * m) / 2 + (x + 4) * m, Y(r) + (r.width - n * m) / 2 + (y + 4) * m, m, m);
       });
+      // the shop's logo (Bill design), drawn from the copy decoded in advance
+      Array.prototype.forEach.call(host.querySelectorAll('.r-logo img, .bd-logo'), function (im) {
+        var src = typeof bdLogoImg === 'function' ? bdLogoImg() : null, r = im.getBoundingClientRect();
+        if (src && src.complete && src.naturalWidth && r.width) { try { ctx.drawImage(src, X(r), Y(r), r.width, r.height); } catch (e) {} }
+      });
       // words
       var tw = document.createTreeWalker(host, NodeFilter.SHOW_TEXT, null), node, rg = document.createRange();
       ctx.textBaseline = 'middle'; ctx.fillStyle = '#000000';
@@ -28822,6 +28871,308 @@ document.addEventListener('click', function (ev) {
     if (obRequired()) { var g = (document.getElementById('ob-goal') || {}).value, d = obDraft(); if (!String(g || '').trim() && !d.goal) return obErr('Pick or type how many bills you make on a normal day.', 'ob-goal'); }
     return obGoalSave.apply(this, arguments);
   };
+
+  // ---------- Bill design (owner 21 Dec 2026) ----------
+  // "A proper billing option: fix the bill size, choose what is on my bill, or use my own bill design exactly as it is."
+  // Settings → Bill design. Everything is stored in S.settings.print.design:
+  //   paper: '58' | '80' | 'a5' | 'a4' | 'custom', customMm, font: 's' | 'm' | 'l', show: { part: true/false },
+  //   logo (small black-and-white PNG as a data: link), header / footer (extra lines), tpl: { on, html } (own design).
+  // What a GST tax invoice must carry stays on for a shop with a GSTIN, and an own design must include those details.
+  var BD_PARTS = [
+    ['top', 'Top of the bill', [['logo', 'Logo'], ['legal', 'Registered business name'], ['address', 'Address'], ['phone', 'Phone number'], ['gstin', 'GSTIN'], ['fssai', 'FSSAI licence number']]],
+    ['details', 'Bill details', [['where', 'Table or order type'], ['customer', 'Customer name and phone']]],
+    ['items', 'Items', [['rate', 'Rate column (price of one)'], ['addons', 'Add-ons under each dish'], ['qtyTotal', 'Total quantity']]],
+    ['totals', 'Totals', [['taxBreak', 'Tax lines (taxable value, CGST, SGST)'], ['words', 'Amount in words'], ['saved', '“You saved” line']]],
+    ['paid', 'Payment', [['payments', 'How it was paid'], ['upiRef', 'UPI reference number']]],
+    ['end', 'Bottom of the bill', [['computerLine', '“This is a computer-generated bill.”']]]
+  ];
+  var BD_PAPERS = [['58', '58 mm', 'Small thermal roll'], ['80', '80 mm', 'Standard thermal roll'], ['a5', 'A5', 'Half page'], ['a4', 'A4', 'Full page'], ['custom', 'Other width', 'Type the width in mm']];
+  var BD_FONTS = [['s', 'Small'], ['m', 'Normal'], ['l', 'Large']];
+  function bdCfg() {
+    var p = S.settings.print || (S.settings.print = { width: 80, footer: '' });
+    if (!p.design || typeof p.design !== 'object') p.design = {};
+    if (!p.design.show || typeof p.design.show !== 'object') p.design.show = {};
+    return p.design;
+  }
+  function bdGst() { var sh = S.settings.shop || {}; return isIN() && !!String(sh.gstin || '').trim(); }
+  function bdRegular() { return ((S.settings.tax || {}).regime || 'regular') !== 'composition'; }
+  // A GST tax invoice must show the seller's name, address and GSTIN, the bill number and date, and the tax charged.
+  function bdLocked(k) { return bdGst() && (k === 'address' || k === 'gstin' || (k === 'taxBreak' && bdRegular())); }
+  function bdOn(k) {
+    if (bdLocked(k)) return true;
+    var v = bdCfg().show[k];
+    return v == null ? true : !!v;
+  }
+  function billPaperMm() {
+    var d = bdCfg(), p = d.paper;
+    if (p === '58') return 58;
+    if (p === '80') return 80;
+    if (p === 'a5') return 148;
+    if (p === 'a4') return 210;
+    if (p === 'custom') { var n = Math.round(Number(d.customMm)); return n >= 40 && n <= 216 ? n : 80; }
+    var prn = typeof printerFor === 'function' ? printerFor('bill') : null;
+    return (prn && prn.width) || (S.settings.print && S.settings.print.width) || 80;
+  }
+  function bdPage() { var d = bdCfg(); return d.paper === 'a4' || d.paper === 'a5' ? d.paper : ''; }
+  function bdLogoOk(u) { return typeof u === 'string' && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(u) && u.length <= 90000; }
+  // The logo has a fixed size on the bill (so the WhatsApp picture can lay it out at once) and one decoded copy kept ready.
+  var BD_LOGO = { src: '', img: null };
+  function bdLogoImg() {
+    var d = bdCfg();
+    if (!d.logo || !bdLogoOk(d.logo)) return null;
+    if (BD_LOGO.src !== d.logo) { BD_LOGO.src = d.logo; BD_LOGO.img = new Image(); BD_LOGO.img.src = d.logo; }
+    return BD_LOGO.img;
+  }
+  function bdLogoSize() { var d = bdCfg(), w = d.logoW || 360, h = d.logoH || 120, H = Math.min(64, h), W = Math.round(w * H / h); if (W > 220) { H = Math.round(H * 220 / W); W = 220; } return [W, H]; }
+  function bdTop() {
+    var d = bdCfg();
+    if (!(d.logo && bdLogoOk(d.logo) && bdOn('logo'))) return '';
+    bdLogoImg(); var z = bdLogoSize();
+    return '<div class="r-center r-logo"><img src="' + d.logo + '" alt="" width="' + z[0] + '" height="' + z[1] + '" style="width:' + z[0] + 'px;height:' + z[1] + 'px"></div>';
+  }
+  function bdLines(where) {
+    var t = String(bdCfg()[where] || '').trim();
+    if (!t) return '';
+    return t.split(/\r?\n/).slice(0, 6).map(function (x) { return '<div class="r-center' + (where === 'footer' ? ' r-small' : '') + '">' + esc(x.slice(0, 80)) + '</div>'; }).join('');
+  }
+
+  // The printer page: thermal rolls are as wide as the paper; A4 and A5 print as a page with margins.
+  var bdBasePrint = printHtml;
+  printHtml = function (html, kind, sid, prn) {
+    var st = document.getElementById('bd-page-style');
+    if (!st) { st = document.createElement('style'); st.id = 'bd-page-style'; document.head.appendChild(st); }
+    var pg = kind === 'bill' ? bdPage() : '';
+    st.textContent = pg ? '@media print { @page { size: ' + pg.toUpperCase() + '; margin: 10mm; } #print-area { width: auto !important; max-width: 100% !important; } }' : '';
+    if (kind === 'bill' && !pg) {
+      // Same as before, but the bill's own paper width (Bill design) wins over the printer's.
+      var mm = billPaperMm();
+      st.textContent = '@media print { #print-area { width: ' + mm + 'mm !important; } }';
+    }
+    return bdBasePrint(html, kind, sid, prn);
+  };
+
+  // Every bill (printed, PDF, picture for WhatsApp) goes through here: KIRO's layout with the chosen parts and size,
+  // or the shop's own design.
+  var bdBaseReceipt = receiptHtml;
+  receiptHtml = function (o, copy) {
+    var d = bdCfg(), cls = 'bd bd-fs-' + (d.font === 's' || d.font === 'l' ? d.font : 'm') + (bdPage() ? ' bd-page' : '');
+    if (d.tpl && d.tpl.on && d.tpl.html) {
+      try { return '<div class="' + cls + ' bd-tpl">' + bdFill(d.tpl.html, o, copy) + (copy ? REPRINT_MARK : '') + '</div>'; } catch (e) { /* a broken design falls back to KIRO's bill, never no bill */ }
+    }
+    return '<div class="' + cls + '">' + bdBaseReceipt(o, copy) + '</div>';
+  };
+
+  // ----- Own design: the shop's HTML with {{placeholders}} filled from the same bill numbers -----
+  var BD_KEYS = [
+    ['shop_name', 'Shop name'], ['legal_name', 'Registered business name'], ['address', 'Address'], ['phone', 'Phone'], ['gstin', 'GSTIN'], ['fssai', 'FSSAI number'], ['logo', 'Logo picture'],
+    ['bill_title', 'TAX INVOICE / BILL OF SUPPLY / BILL'], ['bill_no', 'Bill number'], ['date', 'Date'], ['time', 'Time'], ['table', 'Table or order type'], ['token', 'Token number'],
+    ['customer_name', 'Customer name'], ['customer_phone', 'Customer phone'], ['items', 'Item rows (a table)'], ['item_count', 'Number of items'],
+    ['subtotal', 'Sub total'], ['discount', 'Discount'], ['taxable', 'Taxable value'], ['taxes', 'Tax lines (a table)'], ['round_off', 'Round off'],
+    ['total', 'Grand total'], ['total_words', 'Total in words'], ['payments', 'Payment lines (a table)'], ['balance_due', 'Balance still to pay'],
+    ['upi_qr', 'UPI QR to pay'], ['footer', 'Last line (thank-you)']
+  ];
+  var BD_NEED_GST = ['shop_name', 'address', 'gstin', 'bill_no', 'date', 'items', 'total'];
+  function bdNeeded() { return !bdGst() ? ['shop_name', 'bill_no', 'date', 'items', 'total'] : BD_NEED_GST.concat(bdRegular() ? ['taxes'] : ['bill_title']); }
+  function bdMissing(html) { return bdNeeded().filter(function (k) { return html.indexOf('{{' + k + '}}') < 0; }); }
+  function bdFill(html, o, copy) {
+    var b = o.snapshot || billOf(o), sh = S.settings.shop || {}, br = branchOf(o), when = o.billedAt || nowIso();
+    if (multiBranch()) sh = Object.assign({}, sh, { address: br.address || sh.address, gstin: br.gstin || sh.gstin });
+    var lines = liveLines(o), d = bdCfg();
+    var items = '<table class="bd-items"><thead><tr><th>Item</th><th>Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>' + lines.map(function (l, i) {
+      var rate = l.unitPricePaise + l.addons.reduce(function (s, x) { return s + x.pricePaise; }, 0), kg = l.unit === 'kg';
+      return '<tr><td>' + esc(lineTitle(l)) + (l.addons.length ? '<br><small>+ ' + esc(l.addons.map(function (x) { return x.name; }).join(', ')) + '</small>' : '') + '</td><td>' + (kg ? esc(E.qtyLabel(l)) : l.qty) + '</td><td>' + money(rate) + (kg ? '/kg' : '') + '</td><td>' + money(b.lines[i].gross) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+    var taxes = b.taxRows.length ? '<table class="bd-taxes"><tbody>' + b.taxRows.map(function (t) { return '<tr><td>' + esc(t.code) + ' @ ' + E.percentLabel(t.bp) + '</td><td>' + money(t.paise) + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+    var st = E.paymentState(b.total, o.payments);
+    var pays = o.payments.length ? '<table class="bd-pays"><tbody>' + o.payments.map(function (p) { return '<tr><td>Paid by ' + payLabel(p) + (p.method === 'upi' && p.ref ? ' (Ref. ' + esc(p.ref) + ')' : '') + '</td><td>' + money(p.amountPaise) + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+    var v = {
+      shop_name: esc(sh.name || ''), legal_name: esc(sh.legalName || ''), address: esc(sh.address || ''), phone: esc(sh.phone || ''), gstin: esc(sh.gstin || ''), fssai: esc(sh.fssai || ''),
+      logo: d.logo && bdLogoOk(d.logo) ? '<img class="bd-logo" src="' + d.logo + '" alt="">' : '',
+      bill_title: (b.docType === 'bill_of_supply' ? 'BILL OF SUPPLY' : !isIN() ? esc(ctry().receipt) : sh.gstin ? 'TAX INVOICE' : 'BILL') + (copy ? ' (DUPLICATE)' : ''),
+      bill_no: esc(o.invoiceNo || '(not final)'), date: fmtDate(when), time: fmtTime(when), table: esc(whereOf(o)), token: o.token ? String(o.token) : '',
+      customer_name: esc((o.customer && o.customer.name) || ''), customer_phone: esc((o.customer && o.customer.phone) || ''),
+      items: items, item_count: String(lines.length), subtotal: money(b.subtotal), discount: b.discount ? '-' + money(b.discount) : '', taxable: money(b.taxable), taxes: taxes,
+      round_off: b.roundOff ? (b.roundOff > 0 ? '+' : '-') + money(Math.abs(b.roundOff)) : '', total: money(b.total), total_words: isIN() && b.total > 0 ? esc(amountInWords(b.total)) : '',
+      payments: pays, balance_due: st.due > 0 ? money(st.due) : '', upi_qr: receiptUpiQr(o, b), footer: esc((S.settings.print || {}).footer || '')
+    };
+    return bdClean(html).replace(/\{\{\s*([a-z_]+)\s*\}\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(v, k) ? v[k] : ''; });
+  }
+  // The shop's design is treated as untrusted text: no scripts, no event handlers, no outside files or links
+  // (a bill must print the same with no internet), and its styles only reach the bill, never the app around it.
+  function bdClean(html) {
+    var doc = new DOMParser().parseFromString('<div id="bd-root">' + String(html || '') + '</div>', 'text/html'), root = doc.getElementById('bd-root');
+    if (!root) return '';
+    root.querySelectorAll('script,iframe,frame,frameset,object,embed,applet,link,meta,base,form,input,button,textarea,select,option,audio,video,source,track,canvas,template,portal,noscript').forEach(function (e) { e.remove(); });
+    root.querySelectorAll('style').forEach(function (e) { var css = bdScopeCss(e.textContent || ''); if (css) e.textContent = css; else e.remove(); });
+    root.querySelectorAll('*').forEach(function (e) {
+      Array.prototype.slice.call(e.attributes).forEach(function (a) {
+        var n = a.name.toLowerCase(), val = a.value || '';
+        if (n.indexOf('on') === 0 || n === 'srcdoc' || n === 'formaction' || n === 'action' || n === 'srcset' || n === 'ping') return e.removeAttribute(a.name);
+        if (n === 'src' || n === 'href' || n === 'xlink:href' || n === 'background' || n === 'poster') { if (!/^data:image\/(png|jpeg|gif|webp);base64,/i.test(val.trim())) e.removeAttribute(a.name); return; }
+        if (n === 'style' && /url\s*\(|expression\s*\(|@import|behavior\s*:|-moz-binding/i.test(val)) e.removeAttribute(a.name);
+      });
+    });
+    return root.innerHTML;
+  }
+  function bdScopeCss(css) {
+    if (/@import|url\s*\(|expression\s*\(|behavior\s*:|-moz-binding/i.test(css)) css = css.replace(/@import[^;]*;?/gi, '').replace(/url\s*\([^)]*\)/gi, 'none').replace(/expression\s*\(/gi, '(').replace(/behavior\s*:|-moz-binding/gi, 'x-');
+    var out = [];
+    var walk = function (rules, wrapMedia) {
+      Array.prototype.forEach.call(rules, function (r) {
+        if (r.type === 1) {
+          var sel = r.selectorText.split(',').map(function (x) { x = x.trim(); return x === 'body' || x === 'html' || x === ':root' ? '#print-area .bd-tpl' : '#print-area .bd-tpl ' + x.replace(/^(html|body)\s+/, ''); }).join(', ');
+          out.push((wrapMedia ? wrapMedia + '{' : '') + sel + '{' + r.style.cssText + '}' + (wrapMedia ? '}' : ''));
+        } else if (r.type === 4 && !wrapMedia) walk(r.cssRules, '@media ' + r.media.mediaText);
+      });
+    };
+    try { var sh = new CSSStyleSheet(); sh.replaceSync(css); walk(sh.cssRules, ''); } catch (e) { return ''; }
+    return out.join('\n');
+  }
+  var BD_SAMPLE = '<style>\n  .head { text-align: center; }\n  .name { font-size: 20px; font-weight: 800; }\n  .bd-items { width: 100%; border-collapse: collapse; }\n  .bd-items th, .bd-items td { text-align: right; padding: 2px 0; }\n  .bd-items th:first-child, .bd-items td:first-child { text-align: left; }\n  .bd-items thead { border-bottom: 1px dashed #000; }\n  .total { font-size: 18px; font-weight: 900; display: flex; justify-content: space-between; border-top: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 0; }\n  .bd-taxes, .bd-pays { width: 100%; } .bd-taxes td:last-child, .bd-pays td:last-child { text-align: right; }\n</style>\n<div class="head">\n  {{logo}}\n  <div class="name">{{shop_name}}</div>\n  <div>{{address}}</div>\n  <div>Phone: {{phone}}</div>\n  <div>GSTIN: {{gstin}}</div>\n  <b>{{bill_title}}</b>\n</div>\n<p>Bill No: <b>{{bill_no}}</b> &nbsp; {{date}} {{time}}<br>{{table}} {{customer_name}}</p>\n{{items}}\n<p>Sub total: {{subtotal}}</p>\n{{taxes}}\n<div class="total"><span>TOTAL</span><span>{{total}}</span></div>\n<p><i>{{total_words}}</i></p>\n{{payments}}\n{{upi_qr}}\n<p class="head">{{footer}}</p>\n';
+
+  // ----- A sample bill for the preview: the shop's own dishes, never saved -----
+  function bdSampleOrder() {
+    var its = (S.items || []).filter(function (i) { return i.active !== false && !i.liquor; }).slice(0, 3);
+    if (!its.length) its = [{ id: 'x1', name: 'Masala Dosa', pricePaise: 12000, taxRateId: (S.taxRates[0] || {}).id, foodType: 'veg', soldBy: 'unit', variants: [], addons: [] }, { id: 'x2', name: 'Filter Coffee', pricePaise: 4000, taxRateId: (S.taxRates[0] || {}).id, foodType: 'veg', soldBy: 'unit', variants: [], addons: [] }];
+    var o = { id: 'bd-sample', type: 'dine_in', tableId: (S.tables[0] || {}).id || null, status: 'paid', lines: [], payments: [], invoiceNo: 'A-0042', billedAt: nowIso(), customer: { name: 'Ravi', phone: '98xxxxxx10' }, branchId: (typeof curBranch === 'function' ? curBranch().id : undefined) };
+    its.forEach(function (it, i) {
+      var rate = (S.taxRates || []).filter(function (r) { return r.id === it.taxRateId; })[0] || (S.taxRates || [])[0] || { id: '', name: '', components: [] };
+      o.lines.push({ id: 'bdl' + i, itemId: it.id, name: it.name, variant: '', foodType: it.foodType, unitPricePaise: it.pricePaise, unit: it.soldBy === 'weight' ? 'kg' : 'pc', addons: [], qty: i === 0 ? 2 : 1,
+        taxRateId: rate.id, taxRateName: rate.name, taxComponents: (rate.components || []).map(function (c) { return { code: c.code, bp: c.bp }; }), note: '', kotNo: 1, addedAt: nowIso() });
+    });
+    try { var b = billOf(o); o.payments = [{ id: 'bdp', method: 'upi', amountPaise: b.total, ref: '512345678901', at: nowIso() }]; } catch (e) {}
+    return o;
+  }
+  function bdPreview() {
+    var html;
+    try { html = receiptHtml(bdSampleOrder(), false); } catch (e) { html = '<p>Preview not available: ' + esc(String(e.message || e)) + '</p>'; }
+    var mm = billPaperMm(), pg = bdPage();
+    return '<div class="bd-pv-wrap"><div class="bd-pv-paper' + (pg ? ' bd-pv-page' : '') + '" style="--bdw:' + (pg ? (pg === 'a4' ? 210 : 148) : mm) + 'mm">' + html + '</div></div>';
+  }
+
+  // ----- The screen -----
+  SCREENS.billDesign = function () {
+    setTop('surface');
+    var d = bdCfg(), tplOn = !!(d.tpl && d.tpl.on), mine = can('settings');
+    var paper = d.paper || String(billPaperMm() === 58 ? 58 : 80);
+    var chip = function (act, arg, on, label, sub) { return '<button type="button" class="bd-chip' + (on ? ' on' : '') + '" data-act="' + act + '" data-arg="' + arg + '" aria-pressed="' + on + '"><b>' + label + '</b>' + (sub ? '<span>' + sub + '</span>' : '') + '</button>'; };
+    var left = sgHead('Paper size') + '<div class="bd-chips">' + BD_PAPERS.map(function (p) { return chip('bdPaper', p[0], paper === p[0], p[1], p[2]); }).join('') + '</div>' +
+      (paper === 'custom' ? '<div class="field bd-mm"><label for="bd-mm">Paper width in mm (40 to 216)</label><input class="input" id="bd-mm" inputmode="numeric" maxlength="3" value="' + esc(String(d.customMm || '')) + '" placeholder="For example 76"></div>' : '') +
+      sgHead('Text size') + '<div class="bd-chips bd-chips-3">' + BD_FONTS.map(function (f) { return chip('bdFont', f[0], (d.font || 'm') === f[0], f[1]); }).join('') + '</div>' +
+      sgHead('Your own bill design', sgSwitch('bdTplToggle', tplOn, 'Use my own bill design')) +
+      (tplOn ? bdTplEditor(d) : '<p class="zs-f bd-note">Have a bill layout you like? Switch this on and paste it, or send a photo of your bill to the KIRO team and we will set it up for you exactly as it is.</p>') +
+      (tplOn ? '' : BD_PARTS.map(function (g) {
+        return sgHead(g[1]) + sgGroup(g[2].map(function (x) {
+          var locked = bdLocked(x[0]);
+          var right = locked ? '<span class="bd-lock">Always on</span>' : sgSwitch('bdShow', bdOn(x[0]), x[1], x[0]);
+          var sub = locked ? 'GST tax invoices must show this' : x[0] === 'logo' ? (d.logo ? 'Added' : 'No logo yet') : x[0] === 'rate' && billPaperMm() <= 58 ? 'No room on 58 mm paper' : '';
+          return sgRow({ title: x[1], sub: sub, right: right });
+        }).join('')) + (g[0] === 'top' ? bdLogoRow(d) + bdTextField('header', 'Extra lines at the top', 'For example: Pure veg · Home delivery 98xxxxxx') : '') +
+          (g[0] === 'end' ? bdTextField('footer', 'Extra lines at the bottom', 'For example: Open 7am to 11pm · Follow us on Instagram') : '');
+      }).join('')) +
+      '<p class="zs-f">The thank-you line is in Business details. QR codes on the bill are in Payment methods.</p>';
+    if (!mine) left = '<p class="zs-f">Only the owner or a manager can change the bill design.</p>';
+    var pv = '<section class="bd-pv" aria-label="Preview"><div class="bd-pv-h"><h2>Preview</h2><span>A sample bill with your dishes · ' + esc(BD_PAPERS.filter(function (p) { return p[0] === paper; }).map(function (p) { return p[0] === 'custom' ? billPaperMm() + ' mm' : p[1]; })[0] || '') + '</span></div>' + bdPreview() +
+      '<button type="button" class="btn btn-outline block" data-act="bdTestPrint">Print a test bill</button></section>';
+    return '<div class="screen">' + banner() + '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Bill design</h1></div>' +
+      '<div class="content bd-wrap"><div class="bd-set">' + left + '</div>' + pv + '</div></div>';
+  };
+  function bdTextField(k, label, ph) {
+    return '<div class="field bd-tf"><label for="bd-' + k + '">' + label + '</label><textarea class="input" id="bd-' + k + '" rows="2" maxlength="300" placeholder="' + esc(ph) + '" data-bdtext="' + k + '">' + esc(bdCfg()[k] || '') + '</textarea><span class="hint">Up to 6 lines.</span></div>';
+  }
+  function bdLogoRow(d) {
+    return '<div class="bd-logo-row">' + (d.logo && bdLogoOk(d.logo) ? '<img src="' + d.logo + '" alt="Your logo">' : '') +
+      '<label class="btn btn-outline bd-file">' + (d.logo ? 'Change logo' : 'Add a logo') + '<input type="file" accept="image/png,image/jpeg,image/webp" id="bd-logo-file" hidden></label>' +
+      (d.logo ? '<button type="button" class="btn btn-outline bd-del" data-act="bdLogoDel">Remove logo</button>' : '') + '</div>';
+  }
+  function bdTplEditor(d) {
+    var html = (d.tpl && d.tpl.html) || '', miss = html ? bdMissing(html) : [];
+    return '<div class="bd-tpl-ed">' +
+      '<p class="zs-f bd-note">Paste your bill design (HTML) below, or open a .html file. Put these words in it where each detail should go; KIRO fills them in on every bill.</p>' +
+      '<div class="bd-tplbtns"><label class="btn btn-outline bd-file">Open a .html file<input type="file" accept=".html,.htm,text/html" id="bd-tpl-file" hidden></label><button type="button" class="btn btn-outline" data-act="bdTplSample">Start from KIRO’s bill</button></div>' +
+      '<textarea class="input bd-tpl-ta" id="bd-tpl" rows="12" spellcheck="false" autocapitalize="off" autocorrect="off" maxlength="30000" placeholder="&lt;div&gt;{{shop_name}}&lt;/div&gt; …">' + esc(html) + '</textarea>' +
+      (miss.length ? '<p class="err bd-miss" role="alert">Your design is missing: ' + miss.map(function (k) { return '{{' + k + '}}'; }).join(', ') + '. ' + (bdGst() ? 'A GST bill must show these.' : 'Every bill needs these.') + ' Bills use KIRO’s layout until you add them.</p>' : '') +
+      '<span class="err" id="bd-tpl-err" role="alert"></span><button type="button" class="btn btn-primary block" data-act="bdTplSave">Save my design</button>' +
+      '<details class="bd-keys"><summary>Words you can use</summary><ul>' + BD_KEYS.map(function (k) { return '<li><code>{{' + k[0] + '}}</code> ' + esc(k[1]) + (bdNeeded().indexOf(k[0]) >= 0 ? ' <b>(needed)</b>' : '') + '</li>'; }).join('') + '</ul>' +
+      '<p>For safety, scripts, buttons, outside pictures and links are removed. Pictures must be inside the file (data: links). Your styles only change the bill.</p></details></div>';
+  }
+  function bdSave(what) { persist([kvOp('settings'), auditOp('Bill design changed', what)]); }
+  function bdSyncWidth() { var d = bdCfg(); if (d.paper === '58' || d.paper === '80') S.settings.print.width = Number(d.paper); }
+  ACT.bdPaper = function (el) { if (!can('settings')) return; var d = bdCfg(); d.paper = el.dataset.arg; bdSyncWidth(); bdSave('Paper: ' + el.textContent.trim()); render(); };
+  ACT.bdFont = function (el) { if (!can('settings')) return; bdCfg().font = el.dataset.arg; bdSave('Text size: ' + el.textContent.trim()); render(); };
+  ACT.bdShow = function (el) {
+    if (!can('settings')) return;
+    var k = el.dataset.arg; if (bdLocked(k)) return;
+    var d = bdCfg(); d.show[k] = !bdOn(k);
+    var lab = ''; BD_PARTS.forEach(function (g) { g[2].forEach(function (x) { if (x[0] === k) lab = x[1]; }); });
+    bdSave(lab + (d.show[k] ? ' on' : ' off')); render();
+  };
+  ACT.bdTplToggle = function () {
+    if (!can('settings')) return;
+    var d = bdCfg(); d.tpl = d.tpl || { on: false, html: '' };
+    if (!d.tpl.on && !d.tpl.html) d.tpl.html = '';
+    d.tpl.on = !d.tpl.on; bdSave('Own bill design ' + (d.tpl.on ? 'on' : 'off')); render();
+  };
+  ACT.bdTplSample = function () { var ta = document.getElementById('bd-tpl'); if (ta) { ta.value = BD_SAMPLE; } };
+  ACT.bdTplSave = function () {
+    if (!can('settings')) return;
+    var ta = document.getElementById('bd-tpl'), err = document.getElementById('bd-tpl-err'), html = ta ? ta.value : '';
+    var bad = function (t) { if (err) err.textContent = t; };
+    if (!html.trim()) return bad('Paste your design first, or tap “Start from KIRO’s bill”.');
+    if (html.length > 30000) return bad('This design is too long. Keep it under 30,000 characters (pictures make it big).');
+    var miss = bdMissing(html);
+    if (miss.length) return bad('Add ' + miss.map(function (k) { return '{{' + k + '}}'; }).join(', ') + ' to your design. ' + (bdGst() ? 'A GST bill must show these.' : 'Every bill needs these.'));
+    var d = bdCfg(); d.tpl = { on: true, html: html };
+    bdSave('Own bill design saved'); toast('Your bill design is saved. Every bill now uses it.'); render();
+  };
+  ACT.bdLogoDel = function () { if (!can('settings')) return; delete bdCfg().logo; delete bdCfg().logoW; delete bdCfg().logoH; bdSave('Logo removed'); render(); };
+  ACT.bdTestPrint = function () { printHtml(receiptHtml(bdSampleOrder(), false), 'bill'); };
+  // An own design is used only when it carries everything a bill must show.
+  var bdReceipt2 = receiptHtml;
+  receiptHtml = function (o, copy) {
+    var d = bdCfg();
+    if (d.tpl && d.tpl.on && d.tpl.html && bdMissing(d.tpl.html).length) { var keep = d.tpl.on; d.tpl.on = false; try { return bdReceipt2(o, copy); } finally { d.tpl.on = keep; } }
+    return bdReceipt2(o, copy);
+  };
+
+  // Typing in the extra-line boxes saves when the box is left; picture and file inputs.
+  // Saving re-draws the screen; that waits a moment, because "change" can fire while the box is being removed
+  // (leaving a box by tapping elsewhere), and re-drawing in the middle of that breaks the page.
+  var bdLater = function () { setTimeout(function () { if (UI.screen === 'billDesign') render(); }, 0); };
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t || UI.screen !== 'billDesign' || !can('settings')) return;
+    if (t.dataset && t.dataset.bdtext) { bdCfg()[t.dataset.bdtext] = t.value.slice(0, 300); bdSave('Extra lines (' + (t.dataset.bdtext === 'header' ? 'top' : 'bottom') + ')'); bdLater(); return; }
+    if (t.id === 'bd-mm') { var n = Math.round(Number(t.value)); if (!(n >= 40 && n <= 216)) { toast('Type a width from 40 to 216 mm.'); return; } bdCfg().customMm = n; bdSave('Paper width ' + n + ' mm'); bdLater(); return; }
+    if (t.id === 'bd-logo-file' && t.files && t.files[0]) { bdLogoRead(t.files[0]); return; }
+    if (t.id === 'bd-tpl-file' && t.files && t.files[0]) {
+      var f = t.files[0];
+      if (f.size > 30000) { toast('This file is too big for a bill design (over 30 KB).'); return; }
+      var r = new FileReader(); r.onload = function () { var ta = document.getElementById('bd-tpl'); if (ta) ta.value = String(r.result || ''); }; r.readAsText(f);
+    }
+  });
+  // The logo is made small and black-and-white, the way thermal printers print it, before it is kept.
+  function bdLogoRead(file) {
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 5 * 1024 * 1024) { toast('Choose a PNG or JPG picture under 5 MB.'); return; }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function () {
+      var w = Math.min(360, img.naturalWidth || 360), h = Math.max(1, Math.round((img.naturalHeight || 1) * w / (img.naturalWidth || 1)));
+      if (h > 200) { w = Math.round(w * 200 / h); h = 200; }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+      var px = x.getImageData(0, 0, w, h), a = px.data;
+      for (var i = 0; i < a.length; i += 4) { var g = 0.299 * a[i] + 0.587 * a[i + 1] + 0.114 * a[i + 2]; a[i] = a[i + 1] = a[i + 2] = g; }
+      x.putImageData(px, 0, 0);
+      URL.revokeObjectURL(url);
+      var data = c.toDataURL('image/png');
+      if (!bdLogoOk(data)) data = c.toDataURL('image/jpeg', 0.8);
+      if (!bdLogoOk(data)) { toast('This picture is too detailed for a bill. Try a simpler logo.'); return; }
+      bdCfg().logo = data; bdCfg().logoW = w; bdCfg().logoH = h; bdCfg().show.logo = true; bdSave('Logo added'); render();
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); toast('This picture could not be opened.'); };
+    img.src = url;
+  }
+  ACT.billDesign = function () { go('billDesign'); };
 
   // ---------- online bill payments with Razorpay (owner request 15 Dec 2026: "no demo, implement them") ----------
   // The money goes from the customer straight to the shop's OWN Razorpay account. KIRO never holds it.

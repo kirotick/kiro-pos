@@ -127,7 +127,7 @@
     } else {
       tiles = can('settings') ? wsTile('Shop', 'gear', 'goto', 'shop', 0) + wsTile('Printers', 'printer', 'goto', 'printers', 0) + wsTile('Tables', 'table', 'goto', 'tablesSetup', 0) + wsTile('Outlets', 'pin', 'goto', 'branches', 0) : '';
       links = wsLinks('Shop', [['Shop details', 'Name, address, tax number', 'shop', 'settings'], ['Tables and areas', '', 'tablesSetup', 'settings'], ['Outlets', '', 'branches', 'settings'], ['Channels', '', 'channels', 'settings']]) +
-        wsLinks('Devices and payments', [['Printers', '', 'printers', 'settings'], ['UPI', 'Your payment QR', 'upi', 'settings'], ['Kitchen stations', '', 'stations', 'settings']]) +
+        wsLinks('Devices and payments', [['Bill design', 'Paper size, what prints', 'billDesign', 'settings'], ['Printers', '', 'printers', 'settings'], ['UPI', 'Your payment QR', 'upi', 'settings'], ['Kitchen stations', '', 'stations', 'settings']]) +
         wsLinks('App', [['Plan', '', 'plan', 'settings'], ['Language', '', 'language', ''], ['Colours', '', 'colours', ''], ['All settings', '', 'msettings', '']]);
     }
     return (cards ? '<section class="erp-nums" aria-label="Numbers">' + cards + '</section>' : '') +

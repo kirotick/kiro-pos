@@ -55,7 +55,7 @@
       same.qty = same.qty + (opt.qty || 1);
     } else {
       o.lines.push({
-        id: uid(), itemId: it.id, name: it.name, variant: variant ? variant.name : '', foodType: it.foodType, hsn: it.hsn,
+        id: uid(), itemId: it.id, name: it.name, variant: variant ? variant.name : '', foodType: it.foodType,
         unitPricePaise: pb ? pb.unit : variant ? variant.pricePaise : it.pricePaise, unit: unit, addons: addons, qty: opt.qty || 1,
         taxRateId: rate.id, taxRateName: rate.name, taxComponents: rate.components.map(function (c) { return { code: c.code, bp: c.bp }; }),
         note: note, kotNo: null, addedAt: nowIso()

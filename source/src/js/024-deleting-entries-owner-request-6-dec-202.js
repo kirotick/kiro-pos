@@ -2121,7 +2121,7 @@
     if (price == null || price <= 0) return sheetErr('Type the price, like 15 or 20.50.');
     if (price > 1000000) return sheetErr('That price looks too high.');
     if (!/^\d{1,2}$/.test(qn) || +qn < 1) return sheetErr('Type how many, from 1 to 99.');
-    var pseudo = { id: 'open:' + x.id, name: x.name, pricePaise: price, taxRateId: x.taxRateId || (S.taxRates[0] && S.taxRates[0].id), foodType: '', hsn: '', soldBy: 'unit', variants: [], addons: [] };
+    var pseudo = { id: 'open:' + x.id, name: x.name, pricePaise: price, taxRateId: x.taxRateId || (S.taxRates[0] && S.taxRates[0].id), foodType: '', soldBy: 'unit', variants: [], addons: [] };
     addLine(o, pseudo, { qty: +qn, note: form.querySelector('#oi-note').value.slice(0, 60) });
     var l = o.lines[o.lines.length - 1]; l.open = true;
     saveOrder(o, [auditOp('Open item added', qn + ' x ' + x.name + ' at ' + money(price) + ', ' + whereOf(o), o)]);

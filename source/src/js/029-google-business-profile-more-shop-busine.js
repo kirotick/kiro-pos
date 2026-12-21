@@ -198,7 +198,7 @@
     o.platform = x.source; o.platformOrderId = x.sourceOrderId;
     o.customer = { name: channelName(x.source) + ' customer', phone: '' };
     x.items.forEach(function (it) {
-      o.lines.push({ id: uid(), itemId: null, name: it.name, variant: '', foodType: 'veg', hsn: '996331', unitPricePaise: it.unitPricePaise,
+      o.lines.push({ id: uid(), itemId: null, name: it.name, variant: '', foodType: 'veg', unitPricePaise: it.unitPricePaise,
         unit: 'pc', addons: [], qty: it.qty, taxRateId: 'gst5', taxRateName: 'GST 5%', taxComponents: [{ code: 'CGST', bp: 250 }, { code: 'SGST', bp: 250 }], note: '', kotNo: null, addedAt: nowIso() });
     });
     var kot = sendKot(o);

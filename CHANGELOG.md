@@ -16,6 +16,10 @@ Brings the repository up to the app the owner has tested in the preview (17–21
   Tables, Menu and Stations; no keyboard pops up by itself except PIN and password boxes.
 - Staff: Add a person at the bottom, Name → Mobile → Role (no role chosen for you); dark mode fixes.
 - Home shortcuts redrawn, Channels removed, "To pay suppliers" under the shortcuts.
+- Bill design (Settings → Bill design): paper size (58 mm, 80 mm, A5, A4 or any width), text size, logo, extra lines,
+  switch each part of the bill on or off (what a GST tax invoice must show stays on), live preview, test print,
+  or the shop's own bill design with {{placeholders}} (cleaned of scripts and outside links; its styles reach only the bill).
+- HSN / SAC codes removed from the app: dish form, bills and the GST report (now "GST by tax rate").
 - Install files (manifest, icons, service worker): the same files as pull request #14, so both merge cleanly.
 
 ## v3.0.0 (2026-12-16)

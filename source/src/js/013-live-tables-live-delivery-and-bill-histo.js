@@ -1551,12 +1551,13 @@
       var t = ['Total', 0, 0, 0, 0, 0]; rows.forEach(function (r) { for (var i = 1; i < 6; i++) t[i] += r[i]; });
       return { cols: [['Day', ''], ['Sales', 'm'], ['GST collected', 'm'], ['Sales without GST', 'm'], ['Expenses', 'm'], ['Left', 'm']], rows: rows, total: t, foot: 'A simple view. Your accountant’s books may differ (for example, stock bought for later).' };
     } },
-    { id: 'gstHsn', cat: 'Accounting', name: 'GST by HSN / SAC code', desc: 'Taxable value and tax for each HSN or SAC code, for GSTR-1.', build: function (c) {
+    { id: 'gstHsn', cat: 'Accounting', name: 'GST by tax rate', desc: 'Taxable value and tax for each GST rate, for GSTR-1.', build: function (c) {
       var m = {};
-      rptLines({ bills: c.invoiced }).forEach(function (x) { if (x.l.liquor || x.taxes.some(function (t) { return t.code === 'VAT'; })) return; var k = (x.l.hsn || 'No code') + '|' + (x.l.taxRateName || ''); var r = m[k] || (m[k] = [x.l.hsn || 'No code', x.l.taxRateName || '', 0, 0, 0, 0, 0]); r[2] += x.qty; r[3] += x.taxable;
-        x.taxes.forEach(function (t) { if (t.code === 'CGST') r[4] += t.paise; else if (t.code === 'SGST' || t.code === 'UTGST') r[5] += t.paise; else r[6] += t.paise; }); });
-      var rows = Object.keys(m).map(function (k) { return m[k]; }), t = ['Total', '', 0, 0, 0, 0, 0]; rows.forEach(function (r) { for (var i = 2; i < 7; i++) t[i] += r[i]; });
-      return { cols: [['HSN / SAC', ''], ['Rate', ''], ['Quantity', 'n'], ['Taxable value', 'm'], ['CGST', 'm'], ['SGST', 'm'], ['IGST / cess', 'm']], rows: rows, total: t, foot: 'Service charge and convenience fee are not in this table; see Sales summary. Liquor is not here (it is outside GST); see Liquor sales and VAT. Counts every bill issued (paid or not), as GST needs. Check with your accountant before filing.' };
+      rptLines({ bills: c.invoiced }).forEach(function (x) { if (x.l.liquor || x.taxes.some(function (t) { return t.code === 'VAT'; })) return; var k = x.l.taxRateName || ''; var r = m[k] || (m[k] = [x.l.taxRateName || 'No rate', 0, 0, 0, 0, 0]); r[1] += x.qty; r[2] += x.taxable;
+        x.taxes.forEach(function (t) { if (t.code === 'CGST') r[3] += t.paise; else if (t.code === 'SGST' || t.code === 'UTGST') r[4] += t.paise; else r[5] += t.paise; }); });
+      // HSN / SAC codes removed from KIRO (owner 21 Dec 2026): totals by GST rate only.
+      var rows = Object.keys(m).map(function (k) { return m[k]; }), t = ['Total', 0, 0, 0, 0, 0]; rows.forEach(function (r) { for (var i = 1; i < 6; i++) t[i] += r[i]; });
+      return { cols: [['Rate', ''], ['Quantity', 'n'], ['Taxable value', 'm'], ['CGST', 'm'], ['SGST', 'm'], ['IGST / cess', 'm']], rows: rows, total: t, foot: 'Service charge and convenience fee are not in this table; see Sales summary. Liquor is not here (it is outside GST); see Liquor sales and VAT. Counts every bill issued (paid or not), as GST needs. Check with your accountant before filing.' };
     } },
     { id: 'liquorVat', cat: 'Accounting', name: 'Liquor sales and VAT', desc: 'Drinks from Alcohol sections: quantity, ml poured, value and the state VAT on them.', when: function () { return anyAlcohol(); }, build: function (c) {
       var m = {};
@@ -1812,6 +1813,7 @@
     if (can('settings') || can('menu')) item('shop', 'goto', 'taxes', 'receipt', 'Taxes', (S.settings.tax && S.settings.tax.pricesIncludeTax ? 'Prices include ' : 'Added on top: ') + esc(ctry().tax) + (anyAlcohol() ? ' · liquor tax by state' : ''));
     item('shop', 'goto', 'upi', 'qr', 'Payment methods', S.settings.pay.upiId ? esc(S.settings.pay.upiId) : 'Not set up');
     if (can('settings')) item('shop', 'obOpen', '', 'list', 'Shop setup questions', obState().finished ? 'All answered · change any answer' : 'Step ' + (obState().step + 1) + ' of ' + OB_STEPS.length + ' · finish setting up');
+    if (can('settings')) item('shop', 'goto', 'billDesign', 'receipt', 'Bill design', 'Paper size, what prints, your own layout');
     if (can('settings')) item('shop', 'goto', 'printers', 'printer', 'Printers', printers().length ? plural(printers().length, 'printer', 'printers') + ' · ' + printers().map(function (p) { return p.area || p.name; }).join(', ') : 'Kitchen, counter and cashier printers');
     item('shop', 'goto', 'counter', 'device', 'Counters and bill numbers', 'This device: ' + esc(S.settings.device.name) + ', series ' + esc(S.settings.device.series) + ' · ' + shopCounters().length + ' of ' + curPlan().users + ' counters');
     if (can('credit')) item('shop', 'goto', 'reminders', 'bell', 'Payment reminders', 'Polite WhatsApp messages for customers who owe you');
@@ -1872,7 +1874,7 @@
     var SGROUPS = [
       ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
-      ['business', 'Business', 'store', ['shop', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, UPI and plan'],
+      ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'colours', 'shortcutsEdit'], 'Language, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
@@ -2163,8 +2165,8 @@
       '<div class="row2">' + field('sh-lg', 'Convenience fee %', '<input class="input" id="sh-lg" inputmode="decimal" maxlength="4" value="' + (t.largeBillBp ? t.largeBillBp / 100 : '') + '" placeholder="Off">', 'Of the total with GST. Empty = off.') +
       field('sh-lgabove', 'When the bill total (with ' + taxWord() + ') is more than ' + CURSYM(), '<input class="input" id="sh-lgabove" inputmode="decimal" maxlength="9" value="' + E.paiseToDecimal(t.largeBillAbovePaise || 200000).replace(/\.00$/, '') + '">', 'Mention it on your menu.') + '</div>' +
       field('sh-footer', 'Last line on the bill', '<input class="input" id="sh-footer" maxlength="80" value="' + esc(s.print.footer) + '">') +
-      '<div class="field"><span class="flabel" id="paper-label">Receipt paper</span><div class="seg" role="group" aria-labelledby="paper-label">' +
-      [58, 80].map(function (w) { return '<button type="button" data-act="formPaper" data-arg="' + w + '" aria-pressed="' + ((UI.formPaper || s.print.width) === w) + '">' + w + ' mm</button>'; }).join('') + '</div></div>' +
+      // Paper size moved to Settings → Bill design (owner 21 Dec 2026), with everything else about how the bill looks.
+      '<button type="button" class="btn btn-outline block" data-act="billDesign">Bill design: paper size, what prints, your own layout</button>' +
       '<p class="hint" style="margin:0">' + (isIN() ? 'Currency: Indian rupee (₹). This is fixed for now.' : 'Country: ' + esc(ctry().name) + '. Currency: ' + esc(E.currency().code) + ' (' + esc(CURSYM()) + '). Time zone: ' + esc(TZ.replace(/_/g, ' ')) + '. These are set when the business is created.') + '</p>' +
       '<button class="btn btn-primary block" type="submit">Save changes</button></form></div>';
   };
