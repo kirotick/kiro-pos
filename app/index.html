@@ -27576,7 +27576,7 @@ document.addEventListener('click', function (ev) {
     if (r[k] == null) return;
     var old = r[k]; delete r[k];
     if (k === lqKey(ccode(), l.region || (S.settings.shop && S.settings.shop.state) || '')) { var rest = Object.keys(r).filter(function (x) { return x.split('|')[0] === ccode(); })[0]; l.bp = rest ? r[rest] : null; l.region = rest ? rest.split('|')[1] : ''; }
-    persist([kvOp('settings'), auditOp('Liquor tax removed', k.replace('|', ', ') + ': ' + old / 100 + '%')]);
+    persist([kvOp('settings'), auditOp('Liquor tax removed', k.split('|').join(', ') + ': ' + old / 100 + '%')]);
     render(); toast('Rate removed.');
   };
   MORE_COLOURS.taxes = 'rgb(220 38 38)';
