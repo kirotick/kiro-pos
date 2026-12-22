@@ -8,13 +8,16 @@
     var curEl = form.querySelector('#setup-cur'), cur = cc === 'ZZ' && curEl ? curEl.value : null;
     var typeEl = form.querySelector('#setup-type');
     var owner = form.querySelector('#setup-owner').value.trim().slice(0, 40);
-    var pin = form.querySelector('#setup-pin').value, pin2 = form.querySelector('#setup-pin2').value;
-    ['setup-name', 'setup-upi', 'setup-owner', 'setup-pin', 'setup-pin2'].forEach(function (id) { showErr(id, ''); });
+    var pin = form.querySelector('#setup-pin').value, pw = form.querySelector('#setup-pw').value, mobRaw = form.querySelector('#setup-mobile').value;
+    ['setup-name', 'setup-upi', 'setup-owner', 'setup-mobile', 'setup-pw', 'setup-pin'].forEach(function (id) { showErr(id, ''); });
     if (!name) return showErr('setup-name', 'Type your shop name.');
     if (!owner) return showErr('setup-owner', 'Type your name.');
+    // Mobile is checked against the chosen country (the form's country may differ from the default).
+    var cc0 = S.settings; S.settings = S.settings || { country: cc }; var mob = normMobile(mobRaw); S.settings = cc0;
+    if (!mob) return showErr('setup-mobile', cc === 'IN' ? 'Type your 10 digit mobile number.' : 'Type your mobile number.');
+    var pwBad = pwProblem(pw, mob); if (pwBad) return showErr('setup-pw', pwBad);
     if (!/^\d{4,6}$/.test(pin)) return showErr('setup-pin', 'Use 4 to 6 digits.');
     if (/^(\d)\1+$/.test(pin) || '0123456789'.indexOf(pin) >= 0 || '9876543210'.indexOf(pin) >= 0) return showErr('setup-pin', 'Too easy to guess. Avoid 1111 or 1234.');
-    if (pin !== pin2) return showErr('setup-pin2', 'The two PINs don’t match.');
     if (upi && !E.valid.vpa(upi)) return showErr('setup-upi', 'This doesn’t look like a UPI ID. It looks like name@bank.');
     if (!(window.crypto && crypto.subtle)) return showErr('setup-pin', 'This browser can’t keep a PIN safely. Open KIRO over https.');
     var btn = form.querySelector('[type=submit]'); if (btn) btn.disabled = true;
@@ -26,11 +29,14 @@
       if (btz && fits && fits.test(btz)) settings.tz = btz; }
     // Hash the PIN twice: once for signing in as the owner, once as the manager PIN. The PIN itself is never stored.
     S.settings = settings;
-    Promise.all([hashStaff(ownerSalt, pin), hashPin(pin)]).then(function (h) {
+    // The password too: a separate salted fingerprint. Neither the PIN nor the password is stored as typed.
+    Promise.all([hashStaff(ownerSalt, pin), hashPin(pin), makePassword(pw)]).then(function (h) {
       settings.pin.hash = h[1];
-      var rec = { id: uid(), name: owner, role: 'owner', salt: ownerSalt, hash: h[0], createdAt: nowIso() };
+      var rec = { id: uid(), name: owner, role: 'owner', salt: ownerSalt, hash: h[0], mobile: mob, pwSalt: h[2].pwSalt, pwHash: h[2].pwHash, pwAt: h[2].pwAt, createdAt: nowIso() };
       S.staff = [rec];
       UI.user = { id: rec.id, name: rec.name, role: 'owner' };
+      // The owner just typed the password on this device: the 30-day sign-in window starts now (owner 18 Dec 2026).
+      settings.device = settings.device || {}; (settings.device.ownerPw = settings.device.ownerPw || {})[rec.id] = nowIso();
       setupFinish(form, name, owner);
     }).catch(function (e) { S.settings = null; if (btn) btn.disabled = false; showErr('setup-pin', e.message); });
   };
@@ -49,7 +55,12 @@
     }
     persist(KV_KEYS.map(kvOp).concat([auditOp('Shop set up', name), auditOp('Owner account made', owner)]));
     applyTheme();
-    go('home');
+    // Owner, 17 Dec 2026: no 7-step setup screen after sign-up (the sign-up cards already asked what the shop is).
+    // The shop opens straight on Home; the same questions stay available any time from Settings → Help → Setup guide.
+    // Owner, 21 Dec 2026: the setup questions come back, right after sign-up, and every step must be answered.
+    S.settings.onboard = { step: 0, done: {}, finished: false, required: true };
+    persist([kvOp('settings')]);
+    go('onboard');
     if (window.kiroSplash) window.kiroSplash('Welcome to KIRO, ' + name);
   }
   SUB.upiInline = function (form) {
@@ -76,15 +87,19 @@
     p.methods = pm;
     p.bankNote = form.querySelector('#pm-bank-note').value.trim().slice(0, 200);
     p.otherName = otherName;
-    var qp = form.querySelector('#upi-qrprint'); if (qp) p.qrPrint = ['owed', 'every', 'never'].indexOf(qp.value) >= 0 ? qp.value : 'owed';
-    persist([kvOp('settings'), auditOp('Payment methods changed', 'UPI ' + (v ? 'on' : 'off') + ', QR on bills: ' + (p.qrPrint || 'owed') + ', card ' + (pm.card ? 'on' : 'off') + ', bank transfer ' + (pm.bank ? 'on' : 'off') + ', other ' + (pm.other ? 'on' : 'off'))]);
+    var cb = function (id, dflt) { var el = form.querySelector('#' + id); return el ? !!el.checked : dflt; };
+    var tipId = ((form.querySelector('#upi-tipid') || {}).value || '').trim().toLowerCase();
+    if (tipId && !E.valid.vpa(tipId)) return showErr('upi-tipid', 'This doesn’t look like a UPI ID. It looks like name@bank.');
+    p.payQr = cb('upi-payqr', payQrOn()); p.shopQr = cb('upi-shopqr', shopQrOn()); p.tips = cb('upi-tips', tipsOn()); p.tipUpi = tipId;
+    delete p.qrPrint;
+    persist([kvOp('settings'), auditOp('Payment methods changed', 'UPI ' + (v ? 'on' : 'off') + ', pay QR ' + (p.payQr ? 'on' : 'off') + ', shop QR ' + (p.shopQr ? 'on' : 'off') + ', tip QR ' + (p.tips ? 'on' : 'off') + ', card ' + (pm.card ? 'on' : 'off') + ', bank transfer ' + (pm.bank ? 'on' : 'off') + ', other ' + (pm.other ? 'on' : 'off'))]);
     render();
     toast('Payment methods saved.');
   };
   SUB.shop = function (form) {
     var val = function (id) { var el = form.querySelector('#' + id); return el ? el.value.trim() : ''; };
     var chk = function (id) { var el = form.querySelector('#' + id); return !!(el && el.checked); };
-    ['sh-name', 'sh-phone', 'sh-email', 'sh-pin', 'sh-pan', 'sh-gstin', 'sh-fssai', 'sh-sc', 'sh-limit'].forEach(function (id) { showErr(id, ''); });
+    ['sh-name', 'sh-phone', 'sh-email', 'sh-google', 'sh-pin', 'sh-pan', 'sh-gstin', 'sh-fssai', 'sh-sc', 'sh-limit'].forEach(function (id) { showErr(id, ''); });
     showErr('hrs', '');
     var name = val('sh-name');
     var gstin = val('sh-gstin').toUpperCase(), pan = val('sh-pan').toUpperCase(), fssai = val('sh-fssai');
@@ -92,6 +107,9 @@
     if (!name) return showErr('sh-name', 'Type the business name. It appears on every bill.');
     if (phone && !validPhone(phone)) return showErr('sh-phone', phoneErr('Type a 10 digit mobile number that starts with 6 to 9.'));
     if (email && !EMAIL_RE.test(email)) return showErr('sh-email', 'This email address doesn’t look right. It should look like name@example.com.');
+    var gUrl = val('sh-google');
+    if (gUrl && !/^https?:\/\//i.test(gUrl)) gUrl = 'https://' + gUrl;
+    if (gUrl && !googleLinkOk(gUrl)) return showErr('sh-google', 'Paste a Google Maps or Google Business link, like https://maps.app.goo.gl/… (from Share on Google Maps).');
     if (pin && isIN() && !/^[1-9][0-9]{5}$/.test(pin)) return showErr('sh-pin', 'A PIN code has 6 digits.');
     if (pan && !/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan)) return showErr('sh-pan', 'A PAN has 10 characters, like ABCDE1234F.');
     if (!isIN()) gstin = gstin.replace(/\s/g, '');
@@ -128,7 +146,7 @@
     if (lim == null) return showErr('sh-limit', 'Type a percent from 0 to 100.');
     var s = S.settings, sh = s.shop;
     sh.name = name; sh.legalName = val('sh-legal'); sh.category = val('sh-category'); sh.ownerName = val('sh-owner');
-    sh.phone = phone; sh.email = email; sh.address = val('sh-address'); sh.city = val('sh-city'); sh.state = val('sh-state'); sh.pin = pin;
+    sh.phone = phone; sh.email = email; sh.googleUrl = gUrl; sh.address = val('sh-address'); sh.city = val('sh-city'); sh.state = val('sh-state'); sh.pin = pin;
     sh.gstin = gstin; sh.pan = pan; sh.fssai = fssai; sh.regNumber = val('sh-regnum'); sh.hours = hours;
     if (newRates) S.taxRates = newRates;
     s.tax.regime = UI.formRegime || s.tax.regime;
@@ -275,11 +293,9 @@
     if (mlTxt && !(ml > 0 && ml <= 5000 && Math.round(ml) === ml)) return sheetErr('Type the serving size in whole ml, like 30 or 60, or leave it empty.');
     var bottle = form.querySelector('#it-bottle') ? val('it-bottle') : null;
     if (costTxt && cost == null) return sheetErr('Type the cost to make' + inCur() + ', like 90 or 90.50, or leave it empty.');
-    var hsn = val('it-hsn');
-    if (hsn && !E.valid.hsn(hsn)) return sheetErr('The HSN or SAC code has 4 to 8 digits.');
     if (!S.categories.length) return sheetErr('Add a menu section first.');
     var ops = [];
-    var data = { name: name.slice(0, 60), categoryId: val('it-cat'), pricePaise: price, taxRateId: val('it-tax'), foodType: st.foodType, soldBy: st.soldBy, code: val('it-code'), hsn: hsn || '996331', variants: variants, addons: addons, pack: pack, costPaise: cost };
+    var data = { name: name.slice(0, 60), categoryId: val('it-cat'), pricePaise: price, taxRateId: val('it-tax'), foodType: st.foodType, soldBy: st.soldBy, code: val('it-code'), variants: variants, addons: addons, pack: pack, costPaise: cost };
     if (bottle !== null) { data.stockId = bottle || null; data.ml = ml || null; }
     if (it) {
       var before = itemPriceLabel(it) + (it.variants.length ? ' (' + it.variants.map(function (v) { return v.name + ' ' + moneyC(v.pricePaise); }).join(', ') + ')' : '');
@@ -307,7 +323,7 @@
       var aops = [];
       if (alcEl && !!cobj.alcohol !== alc) { if (alc) cobj.alcohol = true; else delete cobj.alcohol; aops.push(auditOp(alc ? 'Section set as alcohol' : 'Section no longer alcohol', v)); }
       persist([kvOp('categories')].concat(aops));
-      if (alc && !liquorTax()) setTimeout(function () { toast('Now set the liquor tax %: Menu → Alcohol and liquor tax.'); }, 50);
+      if (alc && !liquorTax()) setTimeout(function () { toast('Now set the liquor tax %: Settings → Taxes.'); }, 50);
     } else {
       if (a.id) S.areas.filter(function (x) { return x.id === a.id; })[0].name = v;
       else { var na = { id: uid(), name: v }; S.areas.push(na); UI.area = na.id; }

@@ -106,9 +106,10 @@
       // The owner account is made here, on the first page, and nowhere else (owner request 27 Nov 2026).
       '<fieldset class="setup-owner so-hi"><legend class="t1"><span class="so-ic so-clean" aria-hidden="true">' + ic('user', 22, 2.2) + '<span class="so-crown">' + ic('crown', 11, 2.6) + '</span></span><span class="so-tt"><span class="so-t">Owner account</span><span class="so-sub">Full control of your business</span></span></legend>' +
       field('setup-owner', 'Your name', '<input class="input" id="setup-owner" maxlength="40" autocomplete="name" required>', 'You are the owner. You can add staff later.') +
-      '<div class="row2">' + field('setup-pin', 'Owner PIN', '<input class="input" id="setup-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required>', '4 to 6 digits') +
-      field('setup-pin2', 'Type the PIN again', '<input class="input" id="setup-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password" required>') + '</div>' +
-      '<p class="hint" style="margin:0">You sign in with this PIN. It also approves discounts and voids, and unlocks the screen.</p></fieldset>' +
+      field('setup-mobile', isIN() ? 'Mobile number' : 'Mobile number (with area code)', mobileInput('setup-mobile', ''), 'You sign in with this number and your password.') +
+      field('setup-pw', 'Password', pwInput('setup-pw', 'new-password'), 'At least 8 characters. Mix letters and numbers.') +
+      field('setup-pin', 'Quick PIN', '<input class="input" id="setup-pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required>', '4 to 6 digits. Unlocks the screen during your shift, and approves voids as the manager PIN.') +
+      '<p class="hint" style="margin:0">Staff get their own mobile number and password later, in More → Staff.</p></fieldset>' +
       '<div id="setup-upi-wrap"' + ((UI.setupCountry || 'IN') === 'IN' ? '' : ' hidden') + '>' + field('setup-upi', 'UPI ID (optional)', '<input class="input" id="setup-upi" name="upi" maxlength="80" inputmode="email" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="yourshop@okaxis">', 'Lets customers pay by QR code. You can add it later.') + '</div>' +
       '<label class="switchrow"><span class="grow"><span class="t1">Add a sample menu and tables</span><span class="t2">Try billing straight away. You can change everything later.</span></span><input type="checkbox" class="switch" name="sample" id="setup-sample" checked></label>' +
       '<label class="switchrow"><span class="grow"><span class="t1">We send orders to a kitchen (KOT)</span><span class="t2">Turn off if you only need billing and accounts. You can change it later in More.</span></span><input type="checkbox" class="switch" name="kitchen" id="setup-kitchen" checked></label>' +
@@ -273,7 +274,12 @@
         var CH = { counter: ['Counter', 'K', '#2E2E35'], website: ['Website', 'W', '#2563EB'] };
         deliveryApps().forEach(function (a) { CH[a.id] = [a.name, a.letter, a.color]; });
         Object.keys(ctot).forEach(function (k) { if (!CH[k] && appLook(k)) CH[k] = appLook(k); });
-        var chIds = ['counter'].concat(deliveryAppIds(), ['website']).concat(Object.keys(ctot).filter(function (k) { return !CH[k]; }));
+        // Only channels the shop actually uses (owner, 17 Dec 2026: "if I add, only then it comes there"): the counter,
+        // any channel that has ever had an order (Add → Partner order), and any channel turned on in Settings → Channels.
+        var usedCh = {}; S.orders.forEach(function (o) { if (o.platform) usedCh[o.platform] = 1; });
+        var onCh = (S.settings.home && S.settings.home.channels) || [];
+        var chIds = ['counter'].concat(deliveryAppIds(), ['website']).concat(Object.keys(ctot).filter(function (k) { return !CH[k]; }))
+          .filter(function (k) { return k === 'counter' || usedCh[k] || ctot[k] || onCh.indexOf(k) >= 0; });
         // Zomato, Swiggy and other partner channels are part of Growth; Starter shows only its own counter.
         if (!featOK('partner')) chIds = chIds.filter(function (k) { return k === 'counter' || ctot[k]; });
         chIds.sort(function (a2, b2) { return (a2 === 'counter' ? -1 : 0) - (b2 === 'counter' ? -1 : 0) || (ctot[b2] || 0) - (ctot[a2] || 0); });
@@ -332,7 +338,7 @@
         // Menu, Tables and Bills, so the bar only repeated them.
         var noBar = !featOK('expenses');
         barT = barT.join('');
-        var cellT = function (cls, label, val, id) { var icn = { in: 'down', out: 'up', due: 'clock' }[cls]; return '<div class="tn-cell ' + cls + '"><span class="tn-tx"><span class="tn-cl"><span class="tn-ico" aria-hidden="true">' + ic(icn, 12, 3) + '</span>' + label + '</span><b class="tnum">' + val + '</b></span></div>'; };
+        var cellT = function (cls, label, val, id) { var icn = { in: 'down', out: 'up', due: 'down', topay: 'clock' }[cls]; return '<div class="tn-cell ' + cls + '"><span class="tn-tx"><span class="tn-cl"><span class="tn-ico" aria-hidden="true">' + ic(icn, 12, 3) + '</span>' + label + '</span><b class="tnum">' + val + '</b></span></div>'; };
         var heroHtml = '<section class="home-hero wl tn' + (noBar ? ' tn-nobar' : '') + '" aria-label="Today’s sales">' +
           '<div class="wl-panel tpl-simple tn-wrap' + (window.__kiroIntro ? ' wl-intro' : '') + '">' +
             // Round profile picture (owner request 1 Dec 2026): the shop's logo, or the KIRO mark until one is added. Opens the shop profile.
@@ -353,12 +359,13 @@
                 (can('bills') ? '<button type="button" class="tn-pill" data-act="goto" data-arg="bills" aria-label="Open bills">' + pillT + '</button>' : '<span class="tn-pill">' + pillT + '</span>') +
               '</div>' +
               (noBar ? '' : '<nav class="tn-bar" aria-label="Main actions">' + barT + '</nav>') +
-              '<div class="tn-stats">' + cellT('in', 'Money in', moneyC(collected)) + (featOK('expenses') ? cellT('out', 'Spent', moneyC(st.expTotal)) : '') + cellT('due', 'To collect', moneyC(dueT)) + '</div>' +
+              // Three tiles (owner 18 Dec 2026): To pay (you owe suppliers), To collect (customers owe you), Spent (paid out today).
+              '<div class="tn-stats">' + (featOK('expenses') ? cellT('topay', 'To pay', moneyC((S.expenses || []).reduce(function (t, e) { return inBranch(e) ? t + expOwed(e) : t; }, 0))) : '') + cellT('due', 'To collect', moneyC(dueT)) + (featOK('expenses') ? cellT('out', 'Spent', moneyC((function () { var tk = todayKey(), t = 0; (S.expenses || []).forEach(function (e) { if (inBranch(e) && !expIsUnpaid(e) && dayKeyOf(e.at) === tk) t += e.amountPaise; }); (S.expensePays || []).forEach(function (q) { if (inBranch(q) && dayKeyOf(q.at) === tk) t += q.amountPaise; }); return t; })())) : '') + '</div>' +
             '</div>' +
           '</div>' +
           '<!--kiro-sc-->' +
           // Channels and the sales chart are part of Growth and above; Starter keeps Home to the sales panel and buttons.
-          (!featOK('reports') ? '' : '<div class="wl-sheet"><span class="wl-grab" aria-hidden="true"></span>' +
+          (true /* Channels removed from Home (owner 20 Dec 2026, 10:30 pm) */ ? '<!--kiro-owe-->' : '<div class="wl-sheet"><span class="wl-grab" aria-hidden="true"></span>' +
             // "Your sales" weekly card removed from Home at the owner's request (1 Dec 2026); sales are in Reports.
             '<div class="wl-two wl-solo"><div><h2 class="wl-h">Channels</h2><div class="wl-grid">' + chTiles + '</div></div></div>' +
             /* Recent activity removed from Home at the owner's request; bills are under History. */
@@ -416,7 +423,6 @@
   // today's sales; under it a sales overview chart (week, month or year), four small cards (cash, UPI, card,
   // to collect), recent bills and expenses, and today's top items. Phones and iPads keep their Home as it is.
   var homeClassic = SCREENS.home;
-  var PCD_MQ = window.matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)');
-  try { PCD_MQ.addEventListener('change', function () { if (UI.screen === 'home') render(); }); } catch (e) {}
+  var PCD_MQ = { get matches() { return isDesk(); } };   // computers only, by device (owner 21 Dec 2026)
   var PCD_UP = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>';
   var PCD_DN = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7l10 10"/><path d="M17 9v8H9"/></svg>';

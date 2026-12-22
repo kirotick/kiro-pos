@@ -1,6 +1,60 @@
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
+// Layout by DEVICE, not by window size (owner 21 Dec 2026: "it must be recognised by the device and changed by the
+// device, not through the sizes of the software or the screen"). A phone always gets the phone layout (also turned
+// sideways), a tablet always the tablet layout (upright, sideways or split screen), a computer always the computer
+// layout (also in a small window). The build turned every screen-width rule in the styles into a class
+// (mn900 = "at least 900 wide", mx640 = "at most 640 wide"); this script sets those classes from a layout width
+// kept inside the device's own range. If the window is narrower than that range, the page is drawn a little
+// smaller to fit, instead of switching to another layout. A person can fix the layout for this device in
+// Settings → Look and language → Screen layout (kept on this device only).
+(function () {
+  var TH = "@@MQ_TH@@";
+  var RANGE = { phone: [0, 640], tablet: [700, 1099], desk: [1100, 100000] };
+  var root = document.documentElement, last = '';
+  function q(m) { try { return !!(window.matchMedia && window.matchMedia(m).matches); } catch (e) { return false; } }
+  function kind() {
+    var ua = navigator.userAgent || '', p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    if (/iPhone|iPod/.test(ua)) return 'iphone';
+    if (/iPad/.test(ua) || (/Mac/.test(p) && navigator.maxTouchPoints > 1)) return 'ipad';
+    if (/Android/.test(ua)) return 'android';
+    return 'other';
+  }
+  function chosen() { try { var v = localStorage.getItem('kiro-layout'); return v === 'phone' || v === 'tablet' || v === 'desk' ? v : ''; } catch (e) { return ''; } }
+  function auto() {
+    var k = kind(), sw = (window.screen && screen.width) || window.innerWidth, sh = (window.screen && screen.height) || window.innerHeight, s = Math.min(sw, sh);
+    if (k === 'iphone') return 'phone';
+    if (k === 'ipad') return 'tablet';
+    if (k === 'android') return s < 600 ? 'phone' : 'tablet';
+    var touchFirst = q('(pointer: coarse)') || (!q('(hover: hover)') && !q('(pointer: fine)'));
+    if (touchFirst) return s < 600 ? 'phone' : 'tablet';
+    return 'desk';
+  }
+  function family() { return chosen() || auto(); }
+  var L = 0, F = '';
+  function apply() {
+    var f = family(), r = RANGE[f], w = window.innerWidth || r[0] || 390;
+    var lw = Math.max(r[0], Math.min(r[1], w)), z = w < r[0] ? Math.max(0.5, w / r[0]) : 1;
+    var on = [], off = [];
+    for (var i = 0; i < TH.length; i++) {
+      var t = TH[i], n = +t.slice(2), yes = t.charAt(1) === 'n' ? lw >= n : lw <= n;
+      (yes ? on : off).push(t);
+    }
+    var key = f + '|' + on.join(' ') + '|' + z.toFixed(3);
+    if (key === last) return false;
+    last = key; L = lw; F = f;
+    if (root.classList) { root.classList.remove.apply(root.classList, off); root.classList.add.apply(root.classList, on); }
+    root.setAttribute('data-lay', f);
+    root.style.zoom = z < 1 ? String(Math.round(z * 1000) / 1000) : '';
+    return true;
+  }
+  apply();
+  window.__kiroLayout = { apply: apply, family: function () { return F || family(); }, auto: auto, chosen: chosen, width: function () { return L; },
+    set: function (v) { try { if (v) localStorage.setItem('kiro-layout', v); else localStorage.removeItem('kiro-layout'); } catch (e) {} return apply(); } };
+})();
+</script>
+<script>
 // App colour palettes (owner request 29 Nov 2026, from a sage / olive / terracotta sample).
 // 'sage' swaps every KIRO-red, wine and crimson colour in the stylesheets for its sage-family match, in one pass;
 // 'kiro' puts the original red colours back. Semantic colours (green = money in, amber = waiting) are left alone.

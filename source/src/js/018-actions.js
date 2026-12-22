@@ -439,7 +439,7 @@ document.addEventListener('click', function (ev) {
     if (!l.kotNo) return apply(null);
     askPin('Cancelling food already sent to the kitchen').then(function (ok) {
       if (!ok) return;
-      openSheet('reason', { title: 'Why cancel ' + lineTitle(l) + '?', text: 'The kitchen already has this on KOT ' + l.kotNo + '.', button: 'Cancel item', danger: true, quick: ['Customer changed mind', 'Wrong item entered', 'Took too long'], onDone: apply });
+      openSheet('reason', { title: 'Why cancel ' + lineTitle(l) + '?', button: 'Cancel item', danger: true, quick: ['Customer changed mind', 'Wrong item entered', 'Took too long'], onDone: apply });
     });
   };
   ACT.lineNote = function (el) { openSheet('lineNote', { lineId: el.dataset.arg }); };
@@ -867,7 +867,8 @@ document.addEventListener('click', function (ev) {
     });
   };
   ACT.confirmYes = function () { var f = UI.sheet.args.onYes; closeSheet(true); f(); };
-  ACT.reasonQuick = function (el) { var i = document.getElementById('reason-in'); i.value = el.dataset.arg; UI.sheet.state.value = i.value; };
+  ACT.reasonQuick = function (el) { var i = document.getElementById('reason-in'); i.value = el.dataset.arg; UI.sheet.state.value = i.value;
+    document.querySelectorAll('.rs-chip').forEach(function (c) { var on = c === el; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on); }); };
   // Home card styles (owner request 29 Nov 2026, from two sample dashboards): Board (flip tiles), Balance (sales card
   // + money in/out) and Revenue (earned, change, how customers paid, money still to collect). Same numbers, three looks.
   var HERO_TPLS = [['simple', 'Simple'], ['board', 'Board'], ['balance', 'Balance'], ['revenue', 'Revenue']];

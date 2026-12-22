@@ -90,6 +90,8 @@
     sliders: '<path d="M4 7h10"/><path d="M18 7h2"/><circle cx="16" cy="7" r="2"/><path d="M4 17h4"/><path d="M12 17h8"/><circle cx="10" cy="17" r="2"/>',
     finger: '<path d="M12 11v3a6 6 0 0 1-1 3.5"/><path d="M8 12a4 4 0 0 1 8 0v2a10 10 0 0 1-.8 4"/><path d="M5.3 9.5A7 7 0 0 1 19 12v1"/><path d="M4 14v-1.5"/><path d="M7.5 4.6A9 9 0 0 1 20.5 9"/>',
     lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    pin: '<path d="M9 3h6l-1 6 4 4H6l4-4z"/><path d="M12 13v8"/>',
+    eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
     download: '<path d="M12 4v11"/><path d="M7 10l5 5 5-5"/><path d="M5 20h14"/>',
     list: '<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="M4.5 6h.01"/><path d="M4.5 12h.01"/><path d="M4.5 18h.01"/>',
     store: '<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
@@ -126,4 +128,27 @@
     if (!ref) return 'Type the UPI reference (UTR) shown in your UPI app for this payment.';
     if (!/^[A-Za-z0-9]{6,30}$/.test(ref)) return 'The UPI reference is 6 to 30 letters or numbers, no spaces.';
     return '';
+  }
+  // ---------- one settings layout for every settings screen (owner 20 Dec 2026) ----------
+  // A grey heading, then a white group of equal rows: coloured icon, name, one line of help, and one control on the right.
+  function sgHead(title, right) { return '<div class="zs-h"><h2>' + title + '</h2>' + (right ? '<span class="zs-hr">' + right + '</span>' : '') + '</div>'; }
+  function sgGroup(rows, foot) { return '<div class="zs">' + rows + '</div>' + (foot ? '<p class="zs-f">' + foot + '</p>' : ''); }
+  function sgRow(o) {
+    // o: { icon, tone, title, sub, right, act, arg, aria }
+    var inner = '<span class="zs-ic zs-' + (o.tone || 'grey') + '" aria-hidden="true">' + ic(o.icon || 'gear', 20, 2.1) + '</span>' +
+      '<span class="zs-tx"><span class="zs-t">' + o.title + '</span>' + (o.sub ? '<span class="zs-s">' + o.sub + '</span>' : '') + '</span>' +
+      (o.right != null ? '<span class="zs-r">' + o.right + '</span>' : (o.act ? '<span class="zs-go" aria-hidden="true">' + ic('chevron', 18, 2) + '</span>' : ''));
+    return o.act ? '<button type="button" class="zs-row zs-btn" data-act="' + o.act + '"' + (o.arg != null ? ' data-arg="' + o.arg + '"' : '') + (o.aria ? ' aria-label="' + o.aria + '"' : '') + '>' + inner + '</button>'
+      : '<div class="zs-row">' + inner + '</div>';
+  }
+  function sgSwitch(act, on, label, arg) { return '<button class="tgl" data-act="' + act + '"' + (arg != null ? ' data-arg="' + arg + '"' : '') + ' role="switch" aria-checked="' + on + '" aria-label="' + label + '"><span class="tgl-k"></span></button>'; }
+  // Keyboard rule (owner 20 Dec 2026): on phones and tablets the keyboard never pops up by itself,
+  // except for PIN and password boxes. On computers (mouse and keyboard) focusing a box is fine.
+  function kbAuto(el) {
+    if (!el) return false;
+    var touch = document.documentElement.dataset.in === 'touch' || ('ontouchstart' in window && !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches));
+    if (!touch) return true;
+    var tag = (el.tagName || '').toLowerCase(), id = (el.id || '') + ' ' + (el.name || '') + ' ' + (el.getAttribute('autocomplete') || '');
+    if (tag !== 'input' && tag !== 'textarea' && tag !== 'select') return true;   // buttons and headings: no keyboard
+    return el.type === 'password' || /pin|pass|otp|one-time-code/i.test(id);
   }

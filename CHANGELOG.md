@@ -2,6 +2,30 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## Unreleased (next: v3.1.0)
+Brings the repository up to the app the owner has tested in the preview (17–21 Dec 2026).
+- KIRO team sign-in inside the app (button on the welcome and sign-in screens): email + password + authenticator code.
+  Roles Founder, CEO, CMO, Other team member; the founder adds, changes and removes team logins (Team tab).
+  New team members create their own login; they get in only after the founder adds them. The database decides every
+  right (kiro-database 0011 + 0012); before those run on live, it works as one full admin with no Team tab.
+- Shop setup questions open right after sign-up and every step must be answered (no Skip / Finish later);
+  "What do you run?" removed from step 1.
+- Daily cash drawer count at closing time (asked again the next morning if missed); a mismatch alerts the owner.
+- Bills: share the bill as a picture/PDF on WhatsApp; Options button (table, customer, voice); phones always "View bill".
+- Menu ⋮ button (add dish, upload menu photo, sections, ready-made notes); plain settings layout for Kitchen/KOT,
+  Tables, Menu and Stations; no keyboard pops up by itself except PIN and password boxes.
+- Staff: Add a person at the bottom, Name → Mobile → Role (no role chosen for you); dark mode fixes.
+- Home shortcuts redrawn, Channels removed, "To pay suppliers" under the shortcuts.
+- Bill design (Settings → Bill design): paper size (58 mm, 80 mm, A5, A4 or any width), text size, logo, extra lines,
+  switch each part of the bill on or off (what a GST tax invoice must show stays on), live preview, test print,
+  or the shop's own bill design with {{placeholders}} (cleaned of scripts and outside links; its styles reach only the bill).
+- HSN / SAC codes removed from the app: dish form, bills and the GST report (now "GST by tax rate").
+- Layout by device, not window size: phones always get the phone layout (also sideways), tablets the tablet layout
+  (upright, sideways, split screen), computers the computer layout (also in a small window, drawn smaller to fit).
+  The build (source/mq_device.py) turns every screen-width rule into a class rule; a head script sets the classes from
+  the device type. Settings → Look and language → Screen layout lets a device fix its layout (kept on that device).
+- Install files (manifest, icons, service worker): the same files as pull request #14, so both merge cleanly.
+
 ## v3.0.0 (2026-12-16)
 Owner chose version 3.0.0 for this release (16 Dec 2026). Brings in pull requests #10 and #11.
 - Security: PINs hashed with PBKDF2-SHA-256 (100,000 rounds), old PINs upgraded safely on next sign-in; 3-day free trial; sign-up through `create_company_v2`.

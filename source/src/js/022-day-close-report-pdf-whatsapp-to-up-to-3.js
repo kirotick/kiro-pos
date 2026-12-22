@@ -23,8 +23,8 @@
       S.staff.forEach(function (st) {
         if (st.role === 'owner') return;
         // From the morning and afternoon marks (owner request 7 Dec 2026).
-        var mA = attMark(st.id, tk, 'am'), mP = attMark(st.id, tk, 'pm'), W = function (m) { return m ? (m.st === 'p' ? 'Present' : 'Absent') : 'Not marked'; };
-        att.push({ name: st.name, role: ROLE_WORD[st.role] || st.role || '', came: !!((mA && mA.st === 'p') || (mP && mP.st === 'p')), in: W(mA), out: W(mP), hours: attDayWord(st.id, tk) });
+        var ses = attSesFor(tk), ms = ses.map(function (x) { return attMark(st.id, tk, x); }), W = function (m) { return m ? (m.st === 'p' ? 'Present' : 'Absent') : 'Not marked'; };
+        att.push({ name: st.name, role: ROLE_WORD[st.role] || st.role || '', came: ms.some(function (m) { return m && m.st === 'p'; }), in: W(ms[0]), out: W(ms[ms.length - 1]), hours: attDayWord(st.id, tk) });
       });
     }
     cash.bills = bills; cash.expiry = expiry; cash.att = att; cash.staff = staffMode();
@@ -57,7 +57,7 @@
     var to = dayReportTo(), d = dayReportData(), text = dayReportText(d);
     var people = to.length ? to.map(function (t, i) {
       var link = whatsappLink(t.phone, text);
-      return '<div class="li dr-row"><span class="aic good" aria-hidden="true">' + ic('send', 20) + '</span><span class="grow"><span class="t1">' + esc(t.name || 'Number ' + (i + 1)) + '</span><span class="t2">+91 ' + esc(t.phone) + '</span></span>' +
+      return '<div class="li dr-row"><span class="aic good" aria-hidden="true">' + ic('send', 20) + '</span><span class="grow"><span class="t1">' + esc(t.name || 'Number ' + (i + 1)) + '</span><span class="t2">' + esc(fmtPhone(t.phone)) + '</span></span>' +
         (link ? '<a class="btn btn-soft btn-sm" href="' + esc(link) + '" target="_blank" rel="noopener" data-act="dayWaSent" data-arg="' + i + '">Send summary</a>' : '') + '</div>';
     }).join('') : '<p class="t2" style="margin:0">No numbers saved yet. Add up to ' + DAY_TO_MAX + ' WhatsApp numbers, like the owner and the manager.</p>';
     return { title: 'Send day report', body: '<div class="form">' +
@@ -75,7 +75,7 @@
     for (var i = 0; i < DAY_TO_MAX; i++) {
       var t = to[i] || {};
       rows += '<div class="dr-num"><span class="dr-i">' + (i + 1) + '</span><input class="input" id="dn-name' + i + '" maxlength="40" autocomplete="off" placeholder="Name" value="' + esc(t.name || '') + '">' +
-        '<div class="prefix"><span class="pre" aria-hidden="true">+91</span><input class="input" id="dn-ph' + i + '" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="WhatsApp number" value="' + esc(t.phone || '') + '"></div></div>';
+        '<div class="prefix">' + dialPre() + '<input class="input" id="dn-ph' + i + '" type="tel" inputmode="tel" maxlength="16" autocomplete="off" placeholder="WhatsApp number" value="' + esc(t.phone || '') + '"></div></div>';
     }
     return { title: 'Day report numbers', body: '<form class="form" data-submit="dayNums" novalidate><p class="t2" style="margin:0">The day close report goes to these WhatsApp numbers. Up to ' + DAY_TO_MAX + '. Leave a row empty to skip it.</p>' + rows +
       '<span class="err" id="sheet-err" role="alert"></span><div class="sheet-foot"><button class="btn btn-primary block" type="submit">Save numbers</button></div></form>' };
@@ -129,12 +129,12 @@
   };
 
   SHEETS.reportPdf = function () {
-    return { title: 'Business report (PDF)', body: '<div class="form"><p class="t2" style="margin:0">A PDF with sales, stock bought, expenses, salaries, money in and out, credit, GST and stock, with charts. Choose the period.</p>' +
+    return { title: 'Business report (PDF)', body: '<div class="form"><p class="t2" style="margin:0">Sales, expenses, GST and stock, with charts.</p>' +
       '<div class="rp-list">' + RP_PERIODS.map(function (p) {
         var r = rpRange(p[0]);
         return '<button class="li" data-act="reportMake" data-arg="' + p[0] + '"><span class="aic info" aria-hidden="true">' + ic('receipt', 22) + '</span><span class="grow"><span class="t1">' + p[1] + '</span><span class="t2">' + esc(rpRangeText(r)) + '</span></span>' + ic('download', 20) + '</button>';
       }).join('') + '</div>' +
-      '<p class="hint" style="margin:0">Keep the backup file too: the PDF is for reading and sharing, the backup file is for restoring.</p></div>' };
+      '<p class="hint" style="margin:0">To restore, use a backup file, not the PDF.</p></div>' };
   };
   ACT.reportPdf = function () { if (!need('reports', 'Only an owner or manager can make the business report.')) return; openSheet('reportPdf'); };
   ACT.reportMake = function (el) {

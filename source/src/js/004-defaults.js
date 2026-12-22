@@ -22,7 +22,7 @@
   }
   // Sample menu outside India: a small café menu in the shop's own currency (prices are examples).
   function sampleDataGlobal(rateId) {
-    var it = function (id, cat, name, minor, type) { return { id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: minor, taxRateId: rateId, hsn: '996331', soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }; };
+    var it = function (id, cat, name, minor, type) { return { id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: minor, taxRateId: rateId, soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }; };
     var d = sampleData();
     d.categories = [{ id: 'c-drinks', name: 'Drinks', sort: 1 }, { id: 'c-food', name: 'Food', sort: 2 }, { id: 'c-sweets', name: 'Desserts', sort: 3 }];
     d.items = [it('g-espresso', 'c-drinks', 'Espresso', 300, 'veg'), it('g-latte', 'c-drinks', 'Latte', 420, 'veg'), it('g-tea', 'c-drinks', 'Tea', 280, 'veg'),
@@ -33,7 +33,7 @@
   function sampleData() {
     var cat = function (id, name, sort) { return { id: id, name: name, sort: sort }; };
     var item = function (id, cat, name, rupees, type, extra) {
-      return Object.assign({ id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: rupees * 100, taxRateId: 'gst5', hsn: '996331', soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }, extra || {});
+      return Object.assign({ id: id, categoryId: cat, name: name, code: '', foodType: type, pricePaise: rupees * 100, taxRateId: 'gst5', soldBy: 'unit', variants: [], addons: [], inStock: true, active: true }, extra || {});
     };
     var tables = [];
     [['T1', 2], ['T2', 4], ['T3', 4], ['T4', 6], ['T5', 6], ['T6', 4], ['T7', 2], ['T8', 4]].forEach(function (t, i) { tables.push({ id: 'tb-h' + (i + 1), areaId: 'ar-hall', name: t[0], seats: t[1] }); });

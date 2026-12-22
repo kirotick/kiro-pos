@@ -344,7 +344,7 @@
     // Credit
     h2('Credit: customers who owe you now', d.owedNow.length ? money(d.owedNow.reduce(function (s, x) { return s + x.owed; }, 0)) + ' from ' + plural(d.owedNow.length, 'customer', 'customers') + ' (today, not just this period)' : '');
     if (d.owedNow.length) table([{ t: 'Customer', w: 3.4 }, { t: 'Mobile', w: 2.2 }, { t: 'Credit bills', w: 1.4, al: 'r' }, { t: 'Owes', w: 2, al: 'r' }],
-      d.owedNow.map(function (x) { return [x.name || 'No name', x.phone ? '+91 ' + x.phone : '—', String(x.sales.length), money(x.owed)]; }),
+      d.owedNow.map(function (x) { return [x.name || 'No name', x.phone ? fmtPhone(x.phone) : '—', String(x.sales.length), money(x.owed)]; }),
       ['Total', '', '', money(d.owedNow.reduce(function (s, x) { return s + x.owed; }, 0))]);
     else para('Nobody owes you money.');
 

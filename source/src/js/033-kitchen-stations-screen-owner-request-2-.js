@@ -3,25 +3,24 @@
   SCREENS.stations = function () {
     setTop('surface');
     var list = stations(), cats = S.categories.slice().sort(function (a, b) { return a.sort - b.sort; });
+    // One settings layout (owner 20 Dec 2026).
     var rows = list.map(function (x, i) {
       var cs = cats.filter(function (c) { return stationOfCat(c.id) === x.id; });
-      return '<div class="li st-row"><span class="st-ic" aria-hidden="true">' + ic(x.icon || 'pot', 22, 2.2) + '</span>' +
-        '<span class="grow"><span class="t1">' + esc(x.name) + (i === 0 && list.length > 1 ? ' <span class="br-cur">Gets anything not ticked</span>' : '') + '</span>' +
-        '<span class="t2">' + (cs.length ? esc(cs.map(function (c) { return c.name; }).join(', ')) : 'No menu categories yet') + '</span></span>' +
-        '<span class="br-acts"><button class="btn btn-soft btn-sm" data-act="stationEdit" data-arg="' + esc(x.id) + '">Edit</button></span></div>';
+      return sgRow({ icon: x.icon || 'pot', tone: 'violet', title: esc(x.name) + (i === 0 && list.length > 1 ? ' <span class="br-cur">Gets anything not ticked</span>' : ''),
+        sub: cs.length ? esc(cs.map(function (c) { return c.name; }).join(', ')) : 'No menu sections yet', act: stationsAllowed() ? 'stationEdit' : null, arg: esc(x.id) });
     }).join('');
-    var quick = list.length ? '' : '<div class="st-quick"><p class="t1" style="margin:0">Quick start</p><div class="chips">' + [['tiffin', 'Tiffin + Main kitchen'], ['juice', 'Kitchen + Juice bar'], ['bar', 'Kitchen + Bar'], ['three', 'Tiffin + Main + Juice bar']].map(function (q) {
-      return '<button class="chip" data-act="stationQuick" data-arg="' + q[0] + '">' + esc(q[1]) + '</button>'; }).join('') + '</div></div>';
+    var quick = list.length || !stationsAllowed() ? '' : sgHead('Quick start') + '<div class="zs zs-pad"><div class="st-chips">' + [['tiffin', 'Tiffin + Main kitchen'], ['juice', 'Kitchen + Juice bar'], ['bar', 'Kitchen + Bar'], ['three', 'Tiffin + Main + Juice bar']].map(function (q) {
+      return '<button class="chip" data-act="stationQuick" data-arg="' + q[0] + '">' + esc(q[1]) + '</button>'; }).join('') + '</div></div><p class="zs-f">Pick one to add kitchens in one tap.</p>';
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Kitchen stations</h1></div>' +
-      '<div class="content">' +
-      '<div class="st-hero"><span class="st-hic" aria-hidden="true">' + ic('pot', 26, 2.2) + '</span><span><span class="t1">More than one kitchen?</span><span class="t2">Add each one, like Tiffin, Main kitchen or Juice bar, and tick the menu categories it makes. Each kitchen screen then shows only its own dishes, rings only for its own orders, and prints its own KOT slip.</span></span></div>' +
-      (stationsAllowed() ? '<button class="btn btn-primary block" data-act="stationAdd">' + ic('plus', 20, 2.4) + 'Add a kitchen</button>' : '') + quick +
-      (list.length ? '<div class="panel">' + rows + '</div>' : '<p class="t2" style="margin:0">Right now you have one kitchen: every dish goes to the same Kitchen screen.</p>') +
-      (list.length === 1 ? '<p class="hint" style="margin:0">Add one more kitchen to split orders. With one, everything goes to it.</p>' : '') +
-      '<p class="hint">How to use it: on each kitchen’s tablet or TV, open Kitchen and tap its name once. The device remembers it. ' +
-      'At the counter, Print after sending a KOT gives one slip for each kitchen, with the kitchen’s name on top. ' +
-      'A bill shows “Cooking” until every kitchen has marked its part ready.</p></div></div>';
+      '<div class="content zs-wrap">' +
+      sgHead('Your kitchens') +
+      sgGroup((list.length ? rows : sgRow({ icon: 'pot', tone: 'violet', title: 'One kitchen', sub: 'All dishes go to it.' })) +
+        (stationsAllowed() ? sgRow({ icon: 'plus', tone: 'blue', title: 'Add a kitchen', sub: 'Then pick the dishes it makes.', act: 'stationAdd' }) : ''),
+        list.length === 1 ? 'Add one more kitchen to split orders.' : 'Each dish goes to the kitchen that makes it.') +
+      quick +
+      sgHead('How to use') + sgGroup(sgRow({ icon: 'device', tone: 'grey', title: 'On each kitchen’s tablet', sub: 'Open Kitchen and tap its name.' })) +
+      '</div></div>';
   };
   function stationAdd(name, icon) { var x = { id: 'st-' + uid(), name: name, icon: icon || 'pot', cats: [] }; S.settings.stations = stations().concat([x]); return x; }
   ACT.stationQuick = function (el) {
@@ -115,7 +114,7 @@
       persist([kvOp('settings'), auditOp('Branch changed', name)]);
     } else {
       if (list.length >= branchLimit()) return sheetErr('Your ' + effPlan().name + ' plan allows ' + branchLimit() + ' branch' + (branchLimit() === 1 ? '' : 'es') + '.');
-      var used = list.map(function (x) { return x.prefix; }), prefix = BRANCH_LETTERS.split('').filter(function (c) { return used.indexOf(c) < 0; })[0];
+      var prefix = nextBranchPrefix(list);
       b = { id: 'br-' + uid(), name: name, address: addr, gstin: gstin, prefix: prefix, createdAt: nowIso() };
       list.push(b);
       persist([kvOp('settings'), auditOp('Branch added', name + ', bills ' + prefix + '1')]);
@@ -210,6 +209,7 @@
         var b = e.target.closest && e.target.closest('[data-lk]'); if (!b) return;
         var k = b.getAttribute('data-lk');
         if (k === 'bio') return lockBio();
+        if (k === 'out') { lockOpen(); if (ACT.signOut) ACT.signOut(); return; }
         if (k === 'del') LK.pin = LK.pin.slice(0, -1);
         else if (/^\d$/.test(k) && LK.pin.length < 6 && Date.now() >= LK.waitUntil) { LK.pin += k; LK.msg = ''; }
         lockPaint();
@@ -237,7 +237,8 @@
       '<div class="lk-dots' + (shake ? ' lk-shake' : '') + '" aria-label="' + LK.pin.length + ' digits typed">' + dots + '</div>' +
       '<p class="lk-msg" role="alert">' + esc(wait ? 'Too many wrong PINs. Wait ' + wait + ' seconds.' : LK.msg) + '</p>' +
       '<div class="lk-pad">' + keys + '</div>' +
-      (c.bio ? '<button type="button" class="lk-bio-l" data-lk="bio">Use ' + bioWord() + '</button>' : '') + '</div>';
+      (c.bio ? '<button type="button" class="lk-bio-l" data-lk="bio">Use ' + bioWord() + '</button>' : '') +
+      (UI.user && staffMode() ? '<button type="button" class="lk-bio-l lk-switch" data-lk="out">Switch person or sign in with password</button>' : '') + '</div>';
   }
   ['pointerdown', 'keydown', 'touchstart'].forEach(function (t) { document.addEventListener(t, function () { if (!LK.on) LK.last = Date.now(); }, { passive: true, capture: true }); });
   setInterval(function () { var c = lockCfg(); if (c.on && c.after > 0 && !LK.on && Date.now() - LK.last > c.after * 60000) lockNow('idle'); }, 10000);

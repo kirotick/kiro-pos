@@ -115,7 +115,7 @@
   function keepItemForm() {
     var st = UI.sheet.state;
     st.draft = {};
-    ['it-name', 'it-cat', 'it-price', 'it-cost', 'it-tax', 'it-code', 'it-hsn', 'it-bottle', 'it-ml'].forEach(function (id) { var i = document.getElementById(id); if (i) st.draft[id] = i.value; });
+    ['it-name', 'it-cat', 'it-price', 'it-cost', 'it-tax', 'it-code', 'it-bottle', 'it-ml'].forEach(function (id) { var i = document.getElementById(id); if (i) st.draft[id] = i.value; });
   }
   function restoreItemForm() {
     var d = UI.sheet && UI.sheet.state.draft;

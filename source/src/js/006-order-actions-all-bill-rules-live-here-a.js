@@ -41,7 +41,7 @@
     if (pb) addons = addons.concat(packLabelAddons(pb.labels));
     var note = (opt.note || '').trim();
     var liq = itemIsLiquor(it);
-    if (liq && !liquorTax()) { toast('Set the liquor tax first: Menu → Alcohol and liquor tax.'); return false; }
+    if (liq && !liquorTax()) { toast('Set the liquor tax for this state first: Settings → Taxes.'); return false; }
     var rate = liq ? liquorRate() : taxRate(it.taxRateId);
     var unit = it.soldBy === 'weight' ? 'kg' : 'pc';
     var same = null;
@@ -55,7 +55,7 @@
       same.qty = same.qty + (opt.qty || 1);
     } else {
       o.lines.push({
-        id: uid(), itemId: it.id, name: it.name, variant: variant ? variant.name : '', foodType: it.foodType, hsn: it.hsn,
+        id: uid(), itemId: it.id, name: it.name, variant: variant ? variant.name : '', foodType: it.foodType,
         unitPricePaise: pb ? pb.unit : variant ? variant.pricePaise : it.pricePaise, unit: unit, addons: addons, qty: opt.qty || 1,
         taxRateId: rate.id, taxRateName: rate.name, taxComponents: rate.components.map(function (c) { return { code: c.code, bp: c.bp }; }),
         note: note, kotNo: null, addedAt: nowIso()
@@ -68,6 +68,8 @@
 
   function finalizeOps(o) {
     if (o.status !== 'open') return [];
+    // 3-day trial over and no plan paid (owner request 17 Dec 2026): no new bill numbers.
+    if (!o.reopened && trialLocked()) throw new Error('Your free trial has ended. Pay for a plan to keep billing.');
     if (!liveLines(o).length) throw new Error('Add at least one item first.');
     var bill = billOf(o);
     if (o.reopened) {

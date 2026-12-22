@@ -23,7 +23,7 @@
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
   var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', member: 'Team member' };
-  var SCREEN_PERM = { orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
+  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
   var EXPENSE_CATS = ['Raw materials (milk, flour, vegetables)', 'Gas and fuel', 'Electricity and water', 'Staff wages', 'Rent', 'Packaging', 'Cleaning', 'Repairs', 'Other'];
   var EXP_METHODS = { cash: 'Cash', upi: 'UPI', card: 'Card', bank: 'Bank', other: 'Other' };
 
@@ -137,7 +137,7 @@
     }
     var r = creditBook().filter(function (x) { return x.key === key; })[0];
     var before = r ? r.owed : 0;
-    return '<div class="card"><p class="t1" style="margin:0">Record ' + money(due) + ' as credit for ' + esc(o.customer.name || ('+91 ' + o.customer.phone)) + '?</p>' +
+    return '<div class="card"><p class="t1" style="margin:0">Record ' + money(due) + ' as credit for ' + esc(o.customer.name || fmtPhone(o.customer.phone)) + '?</p>' +
       '<p class="t2" style="margin:0">They owe ' + money(before) + ' now, and will owe ' + money(before + due) + ' after this bill.</p>' +
       '<button class="btn btn-primary block" data-act="payCredit">Record as credit</button>' +
       '<button class="btn btn-soft block" data-act="payMethod" data-arg="cash">Collect now instead</button></div>';
@@ -251,7 +251,7 @@
   function whatsappLink(phone, text) {
     var digits = String(phone || '').replace(/\D/g, '').slice(-10);
     if (!/^[6-9][0-9]{9}$/.test(digits)) return '';
-    return 'https://wa.me/' + (isIN() ? '91' + digits : waNum(digits)) + '?text=' + encodeURIComponent(text);
+    return 'https://wa.me/' + waNum(digits) + '?text=' + encodeURIComponent(text);
   }
   ACT.remLang = function (el) { UI.remLang = el.dataset.arg; render(); };
   ACT.remTone = function (el) { UI.remTone = el.dataset.arg; render(); };
@@ -282,7 +282,7 @@
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Payment reminders</h1></div>' +
       '<div class="content">' +
-      '<p class="hint" style="margin:0">Nothing is sent automatically. Tap “Open in WhatsApp”, check the message, and press send yourself. Only message customers who agreed to hear from you.</p>' +
+      '<p class="hint" style="margin:0">You send each one from WhatsApp. Only to customers who agreed.</p>' +
       '<div class="field"><span class="flabel">Language of the message</span>' + seg('remLang', lang, [['en', 'English'], ['hi', 'हिन्दी'], ['te', 'తెలుగు']]) + '</div>' +
       '<div class="field"><span class="flabel">Kind of reminder</span>' + seg('remTone', tone, [['friendly', 'Friendly reminder'], ['gentle', 'Follow-up']]) + '</div>' +
       (rows ? '<div class="panel">' + rows + '</div>' : '<p class="empty">No customer owes you money right now.</p>') +
@@ -334,7 +334,7 @@
     }).join('');
     return { title: 'Sales channel', body: '<div class="optlist" role="radiogroup">' + rows + '</div>' };
   };
-  ACT.rpP = function (el) { UI.rpP = el.dataset.arg; render(); };
+  ACT.rpP = function (el) { UI.rpP = el.dataset.arg; if (UI.sheet) closeSheet(true); render(); };
   // Reports: search any day or range (owner request 28 Nov 2026). Up to one year at a time, compared with the same number of days before.
   ACT.rpDate = function () { openSheet('rpDate'); };
   function rpQuick() {
@@ -345,14 +345,17 @@
     var t = todayKey(), P = UI.rpP || 'today';
     var from = P === 'range' ? UI.rpFrom : P === 'yesterday' ? shiftDay(t, -1) : P === 'week' ? shiftDay(t, -6) : P === 'month' ? monthStart(t) : t;
     var to = P === 'range' ? UI.rpTo : P === 'yesterday' ? shiftDay(t, -1) : t;
-    return { title: 'Report for dates', body: '<form class="form bfs bfd" data-submit="rpDate" novalidate>' +
-      '<div class="bfs-g"><h3 class="bfs-h">Quick pick</h3><div class="bfs-chips" role="group" aria-label="Quick pick">' + rpQuick().map(function (q) {
+    var mainPick = '<div class="optlist rp-opts" role="radiogroup" aria-label="Period">' + [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['month', 'This month']].map(function (x) {
+      return '<button type="button" class="opt" role="radio" data-act="rpP" data-arg="' + x[0] + '" aria-checked="' + (P === x[0]) + '"><span>' + x[1] + '</span>' + (P === x[0] ? ic('check', 18, 2.4) : '') + '</button>'; }).join('') + '</div>';
+    return { title: 'Show sales for', body: mainPick +   // phones too, now that the pill row is gone (owner 18 Dec 2026)
+      '<form class="form bfs bfd" data-submit="rpDate" novalidate>' +
+      '<div class="bfs-g"><h3 class="bfs-h">' + 'More' + '</h3><div class="bfs-chips" role="group" aria-label="Quick pick">' + rpQuick().map(function (q) {
         return '<button type="button" class="chip" data-act="rpQuick" data-arg="' + q[0] + '" aria-pressed="' + (P === 'range' && UI.rpFrom === q[2] && UI.rpTo === q[3]) + '">' + q[1] + '</button>'; }).join('') + '</div></div>' +
       '<div class="bfd-row">' + field('rd-from', 'From', '<input class="input" type="date" id="rd-from" max="' + t + '" value="' + from + '">') +
       field('rd-to', 'To', '<input class="input" type="date" id="rd-to" max="' + t + '" value="' + to + '">') + '</div>' +
       '<p class="t2 bfd-tip">For one day, pick the same date in both. Up to one year at a time.</p>' +
       '<div class="bfs-foot">' + (P === 'range' ? '<button type="button" class="btn btn-soft" data-act="rpDateClear">Back to today</button>' : '') +
-      '<button class="btn btn-primary grow" type="submit">Show report</button></div></form>' };
+      '<button class="btn btn-primary grow" type="submit">' + (DASH_MQ.matches ? 'Show these dates' : 'Show report') + '</button></div></form>' };
   };
   SUB.rpDate = function (form) {
     var a = form.querySelector('#rd-from').value, b = form.querySelector('#rd-to').value, t = todayKey();
@@ -516,9 +519,8 @@
       '<span class="t2">' + rows.length + (rows.length === 1 ? ' entry' : ' entries') + ' · Paid out ' + money(paidOut) + ' · Still to pay, all time ' + money(toPay) + '</span>' +
       (catRows ? '<div class="dash"></div>' + catRows : '') + '</div>' +
       (can('expenses') ? '<button class="btn btn-primary block" data-act="expenseAdd">' + ic('plus', 20, 2.2) + 'Add an expense</button>' : '') +
-      (lines ? '<div class="panel">' + lines + '</div>' : '<p class="empty">No expenses in this period.</p>') +
-      '<button class="btn block" data-act="goto" data-arg="accounts">See Accounts summary</button>' +
-      '<p class="hint">An expense counts when it is incurred. Any part not yet paid stays in “Still to pay” until you record the payment. Entries are never edited or deleted; a mistake is corrected with a new entry.</p>' +
+      // Empty line, "See Accounts summary" and the long note removed (owner 20 Dec 2026).
+      (lines ? '<div class="panel">' + lines + '</div>' : '') +
       '</div></div>' + navHtml('');
   };
 

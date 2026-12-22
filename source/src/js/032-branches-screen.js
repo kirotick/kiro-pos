@@ -1,5 +1,11 @@
   // ---------- Branches screen ----------
   var BRANCH_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+  // Bill-number letters: A…Z first (24, no I or O), then AA, AB … (576 more) so a 75- or 500-outlet chain never runs out.
+  function nextBranchPrefix(list) {
+    var used = list.map(function (x) { return x.prefix; }), L = BRANCH_LETTERS.split(''), all = L.slice();
+    L.forEach(function (a) { L.forEach(function (b) { all.push(a + b); }); });
+    return all.filter(function (c) { return used.indexOf(c) < 0; })[0];
+  }
   // Custom: the number of outlets the business paid for (main + extra, ₹7,999 each extra). Until the KIRO team
   // sets it, Custom means 2 outlets. Basic and Pro are one location (owner 9 Dec 2026).
   function branchLimit() {

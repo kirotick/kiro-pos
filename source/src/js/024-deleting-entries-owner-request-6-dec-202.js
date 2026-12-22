@@ -225,7 +225,7 @@
     var rows = creditBook().filter(function (r) { return r.owed > 0; });
     var total = rows.reduce(function (s, r) { return s + r.owed; }, 0);
     var list = rows.map(function (r) {
-      return '<button class="li" data-act="creditOpen" data-arg="' + esc(r.key) + '"><span class="grow"><span class="t1">' + esc(r.name || 'No name') + '</span><span class="t2">' + (r.phone ? '+91 ' + esc(r.phone) : 'No mobile number') + ', ' + r.sales.length + ' credit ' + (r.sales.length === 1 ? 'bill' : 'bills') + '</span></span><span class="amt">' + money(r.owed) + '</span></button>';
+      return '<button class="li" data-act="creditOpen" data-arg="' + esc(r.key) + '"><span class="grow"><span class="t1">' + esc(r.name || 'No name') + '</span><span class="t2">' + (r.phone ? esc(fmtPhone(r.phone)) : 'No mobile number') + ', ' + r.sales.length + ' credit ' + (r.sales.length === 1 ? 'bill' : 'bills') + '</span></span><span class="amt">' + money(r.owed) + '</span></button>';
     }).join('');
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Credit book</h1></div>' +
@@ -240,7 +240,7 @@
     var lines = r.sales.map(function (x) { return { at: x.at, label: 'Bill ' + (x.bill || '') + ' on credit', amt: '+' + money(x.amountPaise) }; })
       .concat(r.repays.map(function (x) { return { at: x.at, label: 'Paid, ' + EXP_METHODS[x.method], amt: '−' + money(x.amountPaise), del: x.id ? delLink('repay', x.id) : '' }; }))
       .sort(function (x, y) { return x.at < y.at ? 1 : -1; });
-    return { title: esc(r.name || 'Customer'), body: '<p class="t2" style="margin:0">' + (r.phone ? '+91 ' + esc(r.phone) : 'No mobile number') + '</p>' +
+    return { title: esc(r.name || 'Customer'), body: '<p class="t2" style="margin:0">' + (r.phone ? esc(fmtPhone(r.phone)) : 'No mobile number') + '</p>' +
       '<div class="card" style="padding:12px 14px"><span class="t2">Owes now</span><span style="font-size:26px;font-weight:700">' + money(Math.max(0, r.owed)) + '</span></div>' +
       '<div class="sums">' + lines.map(function (l) { return '<div class="sumrow"><span>' + esc(l.label) + ', ' + fmtDate(l.at) + '</span><span>' + l.amt + (l.del ? ' ' + l.del : '') + '</span></div>'; }).join('') + '</div>' +
       (r.owed > 0 ? '<button class="btn btn-primary block" data-act="creditRepayOpen" data-arg="' + esc(r.key) + '">Receive payment</button>' : '<p class="t2" style="margin:0">Nothing owed.</p>') };
@@ -278,14 +278,14 @@
   // Filters button with a count; what is switched on shows as chips you can tap to remove. A line under it says
   // how many bills and how much money you are looking at, and how many are not paid.
   var BF = {
-    status: [['all', 'All'], ['paid', 'Paid'], ['void', 'Cancelled']],
+    status: [['all', 'All'], ['paid', 'Paid'], ['notpaid', 'Not paid'], ['void', 'Cancelled']],
     type: [['all', 'All'], ['dine_in', 'Dine-in'], ['takeaway', 'Takeaway'], ['delivery', 'Delivery']],
     pay: [['all', 'All'], ['cash', 'Cash'], ['upi', 'UPI'], ['card', 'Card'], ['credit', 'Credit']]
   };
   var BF_DAY = [['today', 'Today'], ['yesterday', 'Yesterday'], ['week', 'Last 7 days'], ['all', 'All']];
   function billsF() {
     if (UI.billsFilter === 'open') UI.billsFilter = 'all';
-    if (UI.billsStatus === 'running' || UI.billsStatus === 'notpaid') UI.billsStatus = 'all'; // these moved to Orders (8 Dec 2026)
+    if (UI.billsStatus === 'running') UI.billsStatus = 'notpaid'; // owner 18 Dec 2026: running and unpaid orders show on Bills again, under Not paid
     if (UI.billsFilter === 'range' && !(UI.billsFrom && UI.billsTo)) UI.billsFilter = 'today';
     if (billsTodayOnly()) { UI.billsFilter = 'today'; UI.billsFrom = UI.billsTo = ''; }
     return { day: UI.billsFilter || 'today', from: UI.billsFrom || '', to: UI.billsTo || '', status: UI.billsStatus || 'all', type: UI.billsType || 'all', pay: UI.billsPay || 'all' };
@@ -294,16 +294,18 @@
     var tk = todayKey(), yk = shiftDay(tk, -1), wk = shiftDay(tk, -6);
     return S.orders.filter(function (o) {
       if (!inBranch(o)) return false;
-      if (o.status === 'open' || (o.status === 'billed' && f.status !== 'notpaid')) return false; // running and unpaid are on Orders
+      // Owner 18 Dec 2026: All includes orders not paid yet (running with saved items, or bill printed); Not paid shows only them.
+      var unpaidO = (o.status === 'open' && orderSaved(o) && liveLines(o).length > 0) || o.status === 'billed';
+      if (o.status === 'open' && !unpaidO) return false;
+      if (f.status === 'notpaid' && !unpaidO) return false;
       if (f.type !== 'all' && o.type !== f.type) return false;
       if (f.pay !== 'all' && !(o.payments || []).some(function (p) { return p.method === f.pay; })) return false;
-      if (f.status === 'notpaid' && o.status !== 'billed') return false;
       if (f.status === 'running' && o.status !== 'open') return false;
       if (f.status === 'paid' && o.status !== 'paid') return false;
       if (f.status === 'void' && !(o.status === 'void' || o.status === 'cancelled')) return false;
       var day = dayKeyOf(o.billedAt || o.createdAt);
       if (f.day === 'today' && day !== tk && o.status !== 'open') return false;
-      if (f.day === 'yesterday' && day !== yk) return false;
+      if (f.day === 'yesterday' && day !== yk && !unpaidO) return false;
       if (f.day === 'week' && day < wk && o.status !== 'open') return false;
       if (f.day === 'range' && (day < f.from || day > f.to)) return false;
       return true;
@@ -340,7 +342,7 @@
   }
   var BF_TILE = { today: 'today', yesterday: 'yesterday', week: 'week', all: 'all' };
   // Bills = finished bills only; running and printed-unpaid orders are on the Orders page (owner 8 Dec 2026).
-  var BF_ST = [['all', 'All', 'stall'], ['paid', 'Paid', 'paid'], ['void', 'Cancelled', 'void']];
+  var BF_ST = [['all', 'All', 'stall'], ['paid', 'Paid', 'paid'], ['notpaid', 'Not paid', 'unpaid'], ['void', 'Cancelled', 'void']];
   function billsBar() {
     var f = billsF(), list = billsList(f), act = billsActive(f).filter(function (k) { return k !== 'status'; });
     // One rounded pill holds the days and Filters, in the same colours as the Tables area bar (owner request 28 Nov 2026).
@@ -351,8 +353,12 @@
       '</div>';
     var np = liveOrders();
     // Phones: Date and Filters move out of the pill into round buttons beside the summary, so the four day buttons keep their room.
-    out += '<div class="bf-row2"><p class="bf-sum">' + (f.day !== 'today' ? '<button type="button" class="link bf-dl" data-act="billsDate">' + (f.day === 'range' ? rangeLabel(f.from, f.to) : BF_DAY.filter(function (d) { return d[0] === f.day; })[0][1].replace(/^All$/, 'All dates')) + '</button> · ' : '') + '<b>' + plural(list.length, 'bill', 'bills') + '</b> · ' + moneyC(billsTotal(list)) +
-      (np.length ? ' · <button class="link bf-np" data-act="billsNotPaid">' + np.length + (np.length === 1 ? ' order' : ' orders') + ' not paid yet (' + moneyC(np.reduce(function (t, o) { return t + billOf(o).total; }, 0)) + ') ›</button>' : '') + '</p>' +
+    out += '<div class="bf-row2"><p class="bf-sum">' + (f.day !== 'today' ? '<button type="button" class="link bf-dl" data-act="billsDate">' + (f.day === 'range' ? rangeLabel(f.from, f.to) : BF_DAY.filter(function (d) { return d[0] === f.day; })[0][1].replace(/^All$/, 'All dates')) + '</button> · ' : '') + (function () {
+        var un = list.filter(function (o) { return o.status === 'open' || o.status === 'billed'; }), done = list.filter(function (o) { return un.indexOf(o) < 0; });
+        if (f.status === 'notpaid') return '<b>' + plural(un.length, 'order', 'orders') + ' not paid</b> · ' + moneyC(billsTotal(un)) + ' to collect';
+        return '<b>' + plural(done.length, 'bill', 'bills') + '</b> · ' + moneyC(billsTotal(done)) + (un.length ? ' · <span class="bf-unp">' + un.length + ' not paid (' + moneyC(billsTotal(un)) + ')</span>' : '');
+      })() +
+      (np.length && f.status !== 'all' && f.status !== 'notpaid' ? ' · <button class="link bf-np" data-act="billsNotPaid">' + np.length + (np.length === 1 ? ' order' : ' orders') + ' not paid yet (' + moneyC(np.reduce(function (t, o) { return t + billOf(o).total; }, 0)) + ') ›</button>' : '') + '</p>' +
       '<div class="bf-tools"><button class="bf-btn bf-fbig' + (act.length ? ' on' : '') + '" data-act="billsFilters" aria-label="Filters' + (act.length ? ', ' + act.length + ' on' : '') + '">' + tileIc('filters') + '<span>Filters</span>' + (act.length ? '<span class="bf-n">' + act.length + '</span>' : '') + '</button>' + (billsTodayOnly() ? '' : '<button class="bf-mini' + (f.day === 'range' ? ' on' : '') + '" data-act="billsDate" aria-pressed="' + (f.day === 'range') + '" aria-label="' + (f.day === 'range' ? 'Dates ' + rangeLabel(f.from, f.to) + ', change' : 'Pick dates') + '">' + tileIc('date', 20) + '</button>') +
       '<button class="bf-mini' + (act.length ? ' on' : '') + '" data-act="billsFilters" aria-label="Filters' + (act.length ? ', ' + act.length + ' on' : '') + '">' + tileIc('filters', 20) + (act.length ? '<span class="bf-mc">' + act.length + '</span>' : '') + '</button></div></div>';
     if (act.length) out += '<div class="bf-on-row">' + act.map(function (k) {
@@ -666,18 +672,14 @@
   };
   SHEETS.kitchenMode = function () {
     var on = kitchenOn();
-    return { title: 'Kitchen and KOT', body:
-      '<p style="margin:0">' + (on ? 'Now <b>on</b>: you can send orders to the kitchen (KOT), and the Kitchen screen is shown.' : 'Now <b>off</b>: KIRO is billing and accounts only.') + '</p>' +
-      '<div class="panel"><div class="li"><span class="grow"><span class="t1">Use Kitchen and KOT</span><span class="t2">Turn off if you only need billing, payments and the ledger (shops, counters, retail).</span></span>' +
-      '<button class="tgl" data-act="kitchenSet" data-arg="' + (on ? 'off' : 'on') + '" role="switch" aria-checked="' + on + '" aria-label="Use Kitchen and KOT"><span class="tgl-k"></span></button></div></div>' +
-      '<div class="panel"><div class="li"><span class="grow"><span class="t1">Cancel alert sound</span><span class="t2">Everyone using this app hears a warning sound and sees a red notice when food sent to the kitchen is cancelled.</span></span>' +
-        '<button class="tgl" data-act="cxSoundSet" role="switch" aria-checked="' + cxSoundOn() + '" aria-label="Cancel alert sound"><span class="tgl-k"></span></button></div></div>' +
-      (on ? '<div class="panel"><div class="li"><span class="grow"><span class="t1">Print KOT automatically</span><span class="t2">The KOT slip prints the moment an order is sent to the kitchen. Turn off if the kitchen only uses a screen.</span></span>' +
-        '<button class="tgl" data-act="kotAutoSet" role="switch" aria-checked="' + kotAutoOn() + '" aria-label="Print KOT automatically"><span class="tgl-k"></span></button></div></div>' : '') +
-      (on ? '<div class="panel"><div class="li"><span class="grow"><span class="t1">Print a cancel slip</span><span class="t2">When food already sent to the kitchen is cancelled, print a CANCELLED slip on the kitchen printer. Keep this on if the kitchen has no screen.</span></span>' +
-        '<button class="tgl" data-act="cancelPrintSet" role="switch" aria-checked="' + cancelPrintOn() + '" aria-label="Print a cancel slip"><span class="tgl-k"></span></button></div></div>' : '') +
-      (on ? '<button class="btn btn-soft block" data-act="goto" data-arg="stations">' + ic('pot', 20, 2.2) + 'Kitchen stations' + (multiStation() ? ' · ' + stations().length : '') + '</button>' : '') +
-      '<p class="t2" style="margin:0">When off: no Send KOT button, no Kitchen tab or shortcut. Bills, token numbers, payments, reports and the company ledger all work the same. You can turn it back on any time; nothing is deleted.</p>' };
+    return { title: 'Kitchen and KOT', body: '<div class="zs-wrap">' +
+      sgGroup(sgRow({ icon: 'pot', tone: on ? 'green' : 'grey', title: 'Use Kitchen and KOT', sub: on ? 'On. Orders go to the kitchen.' : 'Off. Billing only.', right: sgSwitch('kitchenSet', on, 'Use Kitchen and KOT', on ? 'off' : 'on') }), 'Off hides KOT and Kitchen. Nothing is deleted.') +
+      sgHead('Alerts' + (on ? ' and printing' : '')) +
+      sgGroup(sgRow({ icon: 'bell', tone: 'red', title: 'Cancel alert sound', sub: 'Sound and red notice when a sent dish is cancelled.', right: sgSwitch('cxSoundSet', cxSoundOn(), 'Cancel alert sound') }) +
+        (on ? sgRow({ icon: 'printer', tone: 'blue', title: 'Print KOT automatically', sub: 'Prints as soon as an order is sent.', right: sgSwitch('kotAutoSet', kotAutoOn(), 'Print KOT automatically') }) : '') +
+        (on ? sgRow({ icon: 'x', tone: 'amber', title: 'Print a cancel slip', sub: 'Prints CANCELLED on the kitchen printer.', right: sgSwitch('cancelPrintSet', cancelPrintOn(), 'Print a cancel slip') }) : '')) +
+      (on ? sgHead('Kitchens') + sgGroup(sgRow({ icon: 'utensils', tone: 'violet', title: 'Kitchen stations', sub: multiStation() ? stations().length + ' kitchens' : 'One kitchen. Add more to split orders.', act: 'goto', arg: 'stations' })) : '') +
+      '</div>' };
   };
   ACT.cxSoundSet = function () {
     if (staffMode() && !(UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager'))) return toast('Only the owner or a manager can change this.');
@@ -752,7 +754,7 @@
         '<div class="lx-meters">' + meter('sa-low', 'Warn me at', '', true, '—', o(x.low)) + meter('sa-par', 'Fill up to', '', true, '—', o(x.par)) + '</div>' +
         '<p class="hint" style="margin:0">Falls to the warning level → shows as Low. The shopping list buys up to “Fill up to”.</p>' +
         field('sa-sup', 'Usual supplier', '<input class="input" id="sa-sup" maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Sri Balaji Traders" value="' + esc(x.supplier || '') + '">') +
-        field('sa-sph', 'Supplier’s WhatsApp', '<div class="prefix"><span class="pre" aria-hidden="true">+91</span><input class="input" id="sa-sph" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" value="' + esc(x.supplierPhone || '') + '"></div>') +
+        field('sa-sph', 'Supplier’s WhatsApp', '<div class="prefix">' + dialPre() + '<input class="input" id="sa-sph" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" value="' + esc(x.supplierPhone || '') + '"></div>') +
       '</div></details>';
   }
   // Live "Stock value" while typing: quantity x price, worked out in paise like everything else.
@@ -787,7 +789,7 @@
     if (r.low == null) return openMore('Type the warning level, like 2 or 0.5.');
     if (r.par == null) return openMore('Type the fill-up amount, like 10 or 2.5.');
     if (r.par && r.low && r.par <= r.low) return openMore('Fill up to must be more than the warning level.');
-    if (r.supplierPhone && !/^[6-9]\d{9}$/.test(r.supplierPhone)) return openMore('Type a 10 digit mobile number for the supplier.');
+    if (r.supplierPhone && !phoneOkAny(r.supplierPhone)) return openMore('Type a 10 digit mobile number for the supplier.');
     if (isNew) {
       r.unit = v('sa-unit'); r.qty = parseQty(v('sa-qty') || '0');
       var ct = v('sa-cost'); r.cost = ct === '' ? 0 : E.parseRupees(ct);
@@ -1769,15 +1771,15 @@
     var top = '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Shifts and holidays</h1></div>';
     if (!attMarkerOrOwner()) return '<div class="screen">' + banner() + top + '<div class="content"><p class="empty">Only the owner or a manager can change shifts.</p></div></div>';
     var own = isOwner(), r = payRules();
-    var shifts = '<h2 class="h2">Shift timings</h2><div class="panel">' + shiftList().map(function (x) {
+    var shifts = '<section class="card rs-card rs-shifts"><header class="rs-hd"><span class="rs-ic" aria-hidden="true">' + ic('clock', 18, 2.2) + '</span><h2 class="h2">Shift timings</h2><button type="button" class="btn btn-soft btn-sm" data-act="shiftEdit" data-arg="">' + ic('plus', 16, 2.4) + 'Add</button></header><div class="panel">' + shiftList().map(function (x) {
       var n = S.staff.filter(function (st) { return st.shiftId === x.id; }).length;
       return '<button class="li" data-act="shiftEdit" data-arg="' + x.id + '"><span class="aic info" aria-hidden="true">' + ic('clock', 20) + '</span><span class="grow"><span class="t1">' + esc(x.name) + '</span><span class="t2">' + shiftTimes(x) + ' · ' + plural(n, 'person', 'people') + '</span></span><span class="att-go" aria-hidden="true">' + ic('chevron', 18, 2.2) + '</span></button>';
-    }).join('') + '</div><button class="btn btn-soft block" data-act="shiftEdit" data-arg="">' + ic('plus', 20, 2.2) + 'Add a shift</button>';
+    }).join('') + '</div></section>';
     // This week's roster: who works which shift each day, with weekly offs and holidays.
     var tk = todayKey(), wd = weekdayOf(tk), mon = shiftDay(tk, -((wd + 6) % 7)), days = [];
     for (var i = 0; i < 7; i++) days.push(shiftDay(mon, i));
     var ppl = attPeople();
-    var grid = '<h2 class="h2">This week</h2><div class="ros-wrap"><table class="ros"><thead><tr><th scope="col">Person</th>' + days.map(function (d) {
+    var grid = '<section class="card rs-card rs-week"><header class="rs-hd"><span class="rs-ic" aria-hidden="true">' + ic('calendar', 18, 2.2) + '</span><h2 class="h2">This week</h2><span class="rs-tip">Tap a name to set their shift and weekly off</span></header><div class="ros-wrap"><table class="ros"><thead><tr><th scope="col">Person</th>' + days.map(function (d) {
       var h = holidayOn(d); return '<th scope="col" class="' + (d === tk ? 'ros-today' : '') + '">' + WEEKDAY[weekdayOf(d)].slice(0, 3) + '<span>' + (+d.slice(8)) + '</span>' + (h ? '<em>' + esc(h.name) + '</em>' : '') + '</th>'; }).join('') + '</tr></thead><tbody>' +
       ppl.map(function (st) {
         var x = st.shiftId && shiftById(st.shiftId);
@@ -1785,18 +1787,18 @@
           var off = offDay(st, d);
           return '<td class="' + (off ? 'ros-off' : x ? 'ros-on' : 'ros-none') + (d === tk ? ' ros-today' : '') + '">' + (off ? (off.indexOf('Holiday') === 0 ? 'Holiday' : 'Off') : x ? esc(x.name) : '—') + '</td>';
         }).join('') + '</tr>';
-      }).join('') + '</tbody></table></div><p class="hint" style="margin:0">Tap a name to set their shift and weekly off.</p>';
+      }).join('') + '</tbody></table></div></section>';
     var hol = holidays().filter(function (h) { return h.day >= shiftDay(tk, -31); }).sort(function (a, b) { return a.day < b.day ? -1 : 1; });
-    var hols = '<h2 class="h2">Shop holidays</h2><div class="panel">' + (hol.length ? hol.map(function (h) {
+    var hols = '<section class="card rs-card rs-hols"><header class="rs-hd"><span class="rs-ic" aria-hidden="true">' + ic('sun', 18, 2.2) + '</span><h2 class="h2">Shop holidays</h2><button type="button" class="btn btn-soft btn-sm" data-act="holidayAdd">' + ic('plus', 16, 2.4) + 'Add</button></header><div class="panel">' + (hol.length ? hol.map(function (h) {
       return '<div class="li"><span class="aic warn" aria-hidden="true">' + ic('calendar', 20) + '</span><span class="grow"><span class="t1">' + esc(h.name) + '</span><span class="t2">' + rpKeyDate(h.day, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + '</span></span><button class="link danger" data-act="holidayRemove" data-arg="' + h.day + '" aria-label="Remove ' + esc(h.name) + '">Remove</button></div>';
-    }).join('') : '<p class="empty">No holidays added. On a holiday nobody needs to be marked, and monthly pay is not cut.</p>') + '</div>' +
-      '<button class="btn btn-soft block" data-act="holidayAdd">' + ic('plus', 20, 2.2) + 'Add a holiday</button>';
-    var rules = '<h2 class="h2">Leave, late and overtime</h2><div class="card">' +
+    }).join('') : '<p class="empty">No holidays added. On a holiday nobody needs to be marked, and monthly pay is not cut.</p>') + '</div></section>';
+    var rules = '<section class="card rs-card rs-rules"><header class="rs-hd"><span class="rs-ic" aria-hidden="true">' + ic('note', 18, 2.2) + '</span><h2 class="h2">Leave, late and overtime</h2></header>' +
       sumRow('Paid leave each month', attDaysText(r.paidLeave)) +
       sumRow('Late marks', r.lateEvery ? 'Every ' + r.lateEvery + ' late = half day cut' : 'No cut for late') +
       sumRow('Overtime pay', r.otRatePaise ? money(r.otRatePaise) + ' an hour' : 'Same as normal pay per hour') +
-      (own ? '<button class="btn btn-outline block" data-act="payRulesEdit">' + ic('pencil', 20) + 'Change rules</button>' : '<p class="hint" style="margin:0">Only the owner can change these.</p>') + '</div>';
-    return '<div class="screen">' + banner() + top + '<div class="content">' + shifts + grid + hols + rules + '</div></div>';
+      (own ? '<button class="btn btn-outline block" data-act="payRulesEdit">' + ic('pencil', 20) + 'Change rules</button>' : '<p class="hint" style="margin:0">Only the owner can change these.</p>') + '</section>';
+    // Arranged as cards (owner 19 Dec 2026): week table on top, then shifts, holidays and rules side by side.
+    return '<div class="screen">' + banner() + top + '<div class="content rs-page">' + grid + shifts + hols + rules + '</div></div>';
   };
   ACT.personEditFrom = function (el) { if (!need('staff', 'Only an owner or manager can edit staff.')) return; openSheet('personEdit', { id: el.dataset.arg }); };
   ACT.shiftEdit = function (el) { if (!attMarkerOrOwner()) return; openSheet('shiftEdit', { id: el.dataset.arg || null }); };
@@ -1880,23 +1882,29 @@
   // Weekly offs and shop holidays need no marks. Changing a mark on an earlier day needs a reason and goes in the
   // activity log; every change is also kept on the mark. Salaries come only from these marks: a month must be fully
   // marked before its salary is paid, and a paid month is locked.
-  var ATT_SES = [['am', 'Morning'], ['pm', 'Afternoon']];
+  // Three rounds a day from 18 Dec 2026 (owner request): Morning, Afternoon, Evening. Days before the change keep their
+  // two rounds, so old salaries do not move. Each round is an equal share of the day.
+  var ATT_SES = [['am', 'Morning'], ['pm', 'Afternoon'], ['ev', 'Evening']];
   var ATT_ST = { p: 'Present', a: 'Absent', l: 'Leave' };
-  function attSesWord(s) { return s === 'am' ? 'Morning' : 'Afternoon'; }
-  function attMarker() { return attMarkerOrOwner(); }
+  function att3From() {
+    var f = S.settings && S.settings.att3From;
+    if (!f && S.settings) { f = S.settings.att3From = todayKey(); try { persist([kvOp('settings')]); } catch (e) {} }
+    return f || todayKey();
+  }
+  function attSesFor(day) { return day >= att3From() ? ['am', 'pm', 'ev'] : ['am', 'pm']; }
+  function attSesWord(s) { return s === 'am' ? 'Morning' : s === 'pm' ? 'Afternoon' : 'Evening'; }
+  // Owner, manager and cashier mark attendance (a cashier cannot mark a manager); see attCanMark.
+  function attMarker() { return staffMode() && !!UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager' || UI.user.role === 'cashier'); }
   // People still to be marked for today's morning or afternoon (none on their day off).
-  function attTodayOpen() { var tk = todayKey(); return attPeople().filter(function (st) { return (!UI.user || st.id !== UI.user.id) && !offDay(st, tk) && (!attMark(st.id, tk, 'am') || !attMark(st.id, tk, 'pm')); }).length; }
+  function attTodayOpen() { var tk = todayKey(); return attPeople().filter(function (st) { return (!UI.user || st.id !== UI.user.id) && !offDay(st, tk) && attSesFor(tk).some(function (s) { return !attMark(st.id, tk, s); }); }).length; }
   function attPeople() { return (S.staff || []).filter(function (x) { return x.role !== 'owner'; }); }
   function attMark(staffId, day, s) { var a = S.attMarks || []; for (var i = 0; i < a.length; i++) if (a[i].staffId === staffId && a[i].day === day && a[i].s === s) return a[i]; return null; }
   function attDayWord(staffId, day) {
-    var m = attMark(staffId, day, 'am'), n = attMark(staffId, day, 'pm'), st = staffById(staffId), off = offDay(st, day);
-    var late = m && m.late ? ', late' : '';
-    if (!m && !n) return off || 'Not marked';
-    if (m && n) {
-      if (m.st === n.st) return (m.st === 'p' ? 'Full day' : m.st === 'a' ? 'Absent' : 'On leave') + late + (off ? ' (' + off.toLowerCase() + ')' : '');
-      return 'Half day' + late + ' (' + ATT_ST[m.st].toLowerCase() + ' morning, ' + ATT_ST[n.st].toLowerCase() + ' afternoon)';
-    }
-    var one = m || n; return attSesWord(one.s) + ' ' + ATT_ST[one.st].toLowerCase() + late + ', ' + attSesWord(m ? 'pm' : 'am').toLowerCase() + ' not marked';
+    var ses = attSesFor(day), ms = ses.map(function (x) { return attMark(staffId, day, x); }), st = staffById(staffId), off = offDay(st, day);
+    var late = ms[0] && ms[0].late ? ', late' : '', got = ms.filter(Boolean);
+    if (!got.length) return off || 'Not marked';
+    if (got.length === ses.length && got.every(function (m) { return m.st === got[0].st; })) return (got[0].st === 'p' ? 'Full day' : got[0].st === 'a' ? 'Absent' : 'On leave') + late + (off ? ' (' + off.toLowerCase() + ')' : '');
+    return ses.map(function (x, i) { return attSesWord(x) + ' ' + (ms[i] ? ATT_ST[ms[i].st].toLowerCase() : 'not marked'); }).join(', ') + late;
   }
   // One month for one person: present / absent / leave days (a session is half a day), late marks, overtime,
   // days off (weekly off or holiday), extra days worked on a day off, and sessions still to mark.
@@ -1907,19 +1915,20 @@
     var r = { present: 0, absent: 0, leave: 0, late: 0, otMin: 0, offDays: 0, extra: 0, unmarked: 0, firstUnmarked: null, preJoin: preJoin };
     for (var d = from; d <= to; d = shiftDay(d, 1)) {
       var off = offDay(st, d), worked = 0;
-      ATT_SES.forEach(function (x) {
-        var m = attMark(staffId, d, x[0]);
+      var sesD = attSesFor(d), w = 1 / sesD.length;
+      sesD.forEach(function (x) {
+        var m = attMark(staffId, d, x);
         if (!m) { if (!off) { r.unmarked++; if (!r.firstUnmarked) r.firstUnmarked = d; } return; }
-        if (m.st === 'p') { if (off) worked++; else r.present += 0.5; if (m.late) r.late++; }
-        else if (m.st === 'a') { if (!off) r.absent += 0.5; }
-        else if (!off) r.leave += 0.5;
+        if (m.st === 'p') { if (off) worked++; else r.present += w; if (m.late) r.late++; }
+        else if (m.st === 'a') { if (!off) r.absent += w; }
+        else if (!off) r.leave += w;
       });
       var o = attMark(staffId, d, 'ot'); if (o) r.otMin += o.min || 0;
-      if (off) { r.offDays++; r.extra += worked / 2; }
+      if (off) { r.offDays++; r.extra += worked * w; }
     }
     return r;
   }
-  function attDaysText(n) { return (n % 1 ? n.toFixed(1) : String(n)) + (n === 1 ? ' day' : ' days'); }
+  function attDaysText(n) { n = Math.round(n * 100) / 100; var t = n % 1 ? (Math.abs(n * 2 - Math.round(n * 2)) < 0.01 ? n.toFixed(1) : n.toFixed(2)) : String(n); return t + (n === 1 ? ' day' : ' days'); }
   function attLocked(staffId, day) { return !!slipFor(staffId, day.slice(0, 7)); }
   // Managers mark today only; earlier days are marked or changed by the owner (owner request 7 Dec 2026).
   function attMinDay() { return isOwner() ? monthShift(monthKey(), -1) + '-01' : todayKey(); }
@@ -1960,13 +1969,17 @@
       '<button type="button" class="att-nb" data-act="attDay" data-arg="1" aria-label="Next day"' + (day >= tk ? ' disabled' : '') + '><span class="att-flip">' + ic('back', 20, 2.4) + '</span></button></div>' +
       (day !== tk ? '<button type="button" class="link att-today" data-act="attDay" data-arg="today">Back to today</button>' : '');
     var sum = hol ? '<p class="att-hol">' + ic('calendar', 18, 2.2) + '<span><b>' + esc(hol.name) + '</b> is a shop holiday. Nobody needs to be marked. Mark anyone who worked and it counts as an extra day.</span></p>' :
-      '<div class="att-sum">' + ATT_SES.map(function (x) { return '<div class="att-sc"><span>' + x[1] + '</span><b>' + cnt(x[0]) + ' of ' + due.length + '</b><em>present</em>' +
-      (open(x[0]) ? '<button type="button" class="att-all" data-act="attAll" data-arg="' + x[0] + '">' + ic('check', 16, 2.6) + 'All present</button>' : '') + '</div>'; }).join('') + '</div>';
+      '<div class="att-sum">' + attSesFor(day).map(function (x) { var sv = attSaved(day, x), lockR = sv && !isOwner();
+        return '<div class="att-sc' + (sv ? ' att-saved' : '') + '"><span>' + attSesWord(x) + '</span><b>' + cnt(x) + ' of ' + due.length + '</b><em>present</em>' +
+        (open(x) && !lockR ? '<button type="button" class="att-all" data-act="attAll" data-arg="' + x + '">' + ic('check', 16, 2.6) + 'All present</button>' : '') +
+        (sv ? '<span class="att-svd">' + ic('check', 14, 2.6) + 'Saved by ' + esc(sv.by) + ', ' + fmtTime(sv.at) + '</span>'
+          : '<button type="button" class="att-save" data-act="attSave" data-arg="' + day + '|' + x + '">Save ' + attSesWord(x).toLowerCase() + '</button>') + '</div>'; }).join('') + '</div>';
     // Simple rows (owner request 7 Dec 2026): one big button for the morning and one for the afternoon.
     // Tap to change: Not marked → Present → Absent → Leave → Present. Late and overtime sit behind "More".
     var rows = ppl.map(function (st) {
-      var self = st.id === UI.user.id, locked = attLocked(st.id, day), off = offDay(st, day), dis = (self || locked) ? ' disabled' : '';
+      var self = st.id === UI.user.id, locked = attLocked(st.id, day), off = offDay(st, day), noRole = !attCanMark(st), dis = (self || locked || noRole) ? ' disabled' : '';
       var tap = function (s) {
+        var dis = (self || locked || noRole || (attSaved(day, s) && !isOwner())) ? ' disabled' : '';
         var m = attMark(st.id, day, s), v = m ? m.st : 'u', word = m ? ATT_ST[m.st] : (off ? 'Off' : 'Not marked');
         var icn = v === 'p' ? 'check' : v === 'a' ? 'x' : v === 'l' ? 'calendar' : 'minus';
         return '<button type="button" class="att-t att-t' + v + '" data-act="attTap" data-arg="' + st.id + '|' + day + '|' + s + '" aria-label="' + esc(st.name) + ', ' + attSesWord(s) + ': ' + word + '. Tap to change."' + dis + '>' +
@@ -1976,12 +1989,12 @@
       return '<div class="att-row' + (off && !hol ? ' att-isoff' : '') + '"><div class="att-who"><span class="att-av" aria-hidden="true">' + esc(initials(st.name)) + '</span><span class="att-nm"><b>' + esc(st.name) + '</b><em>' + jobText(st) + (off ? ' · ' + esc(off) : st.shiftId ? ' · ' + esc(shiftText(st)) : '') + '</em>' +
         (otMin ? '<em class="att-dw">Overtime ' + hoursText(otMin * 60000) + '</em>' : '') + '</span>' +
         '<button type="button" class="att-more" data-act="attMore" data-arg="' + st.id + '|' + day + '" aria-label="More for ' + esc(st.name) + ': late, overtime"' + dis + '>More</button></div>' +
-        '<div class="att-ss">' + tap('am') + tap('pm') + '</div>' +
-        (self ? '<p class="att-note">Your own attendance is marked by the owner.</p>' : locked ? '<p class="att-note">' + monthName(day.slice(0, 7)) + ' salary is paid, so this month is locked.</p>' : '') + '</div>';
+        '<div class="att-ss att-ss' + attSesFor(day).length + '">' + attSesFor(day).map(tap).join('') + '</div>' +
+        (self ? '<p class="att-note">Your own attendance is marked by the owner.</p>' : noRole ? '<p class="att-note">A manager’s attendance is marked by the owner.</p>' : locked ? '<p class="att-note">' + monthName(day.slice(0, 7)) + ' salary is paid, so this month is locked.</p>' : '') + '</div>';
     }).join('');
     // Catch up (owner request 7 Dec 2026): earlier days of this month that are still not marked.
     var gap = [], from = isOwner() ? monthKey() + '-01' : tk;
-    for (var d0 = from; d0 < tk; d0 = shiftDay(d0, 1)) if (ppl.some(function (st) { return st.id !== UI.user.id && !attLocked(st.id, d0) && !offDay(st, d0) && (!st.joinedOn || st.joinedOn <= d0) && (!attMark(st.id, d0, 'am') || !attMark(st.id, d0, 'pm')); })) gap.push(d0);
+    for (var d0 = from; d0 < tk; d0 = shiftDay(d0, 1)) if (ppl.some(function (st) { return st.id !== UI.user.id && !attLocked(st.id, d0) && !offDay(st, d0) && (!st.joinedOn || st.joinedOn <= d0) && attSesFor(d0).some(function (x) { return !attMark(st.id, d0, x); }); })) gap.push(d0);
     var catchUp = gap.length ? '<div class="att-catch"><div><b>' + plural(gap.length, 'earlier day is', 'earlier days are') + ' not marked</b><span>' + (gap.length === 1 ? keyLabel(gap[0]) : keyLabel(gap[0]) + ' to ' + keyLabel(gap[gap.length - 1])) + '</span></div>' +
       '<div class="att-cb"><button type="button" class="btn btn-primary" data-act="attFill">' + ic('check', 18, 2.4) + 'Mark all present</button><button type="button" class="btn btn-soft" data-act="attGoGap" data-arg="' + gap[0] + '">Go day by day</button></div></div>' : '';
     var ym = day.slice(0, 7);
@@ -1991,7 +2004,7 @@
         (am.unmarked ? ' · <b class="att-miss">' + am.unmarked + ' not marked</b>' : '') + '</span></span><span class="att-go" aria-hidden="true">' + ic('chevron', 18, 2.2) + '</span></button>';
     }).join('') + '</div>';
     return '<div class="card att-card"><div class="att-hd"><h2 class="h2" style="margin:0">Mark attendance</h2><button type="button" class="link" data-act="goto" data-arg="roster">Shifts and holidays</button></div>' + catchUp + nav + sum + '<div class="att-list">' + rows + '</div>' +
-      '<p class="hint" style="margin:0">Tap Morning or Afternoon to change it: Present, Absent, Leave. Use More for late and overtime. Salaries are worked out from these marks.' + (isOwner() ? '' : ' You can mark today only. For earlier days, ask the owner.') + '</p></div>' + month;
+      '<p class="hint" style="margin:0">Tap a round to mark Present, Absent or Leave, then Save. ' + (isOwner() ? 'You can change saved rounds.' : 'Once saved, only the owner can change it.') + '</p></div>' + month;
   }
   // What a person (not the owner) sees: their own marks, read only.
   function attMine() {
@@ -2002,7 +2015,7 @@
       sumRow('Present', attDaysText(am.present)) + sumRow('Absent', attDaysText(am.absent)) + (am.leave ? sumRow('Leave', attDaysText(am.leave)) : '') + (am.late ? sumRow('Late', String(am.late)) : '') + (am.otMin ? sumRow('Overtime', hoursText(am.otMin * 60000)) : '') +
       (am.unmarked ? sumRow('Not marked yet', am.unmarked + (am.unmarked === 1 ? ' session' : ' sessions')) : '') +
       '<p class="hint" style="margin:0">The ' + (me.role === 'manager' ? 'owner' : 'owner or manager') + ' marks attendance every morning and afternoon. Ask them if something is wrong.</p></div>' +
-      '<h2 class="h2">Last days</h2><div class="panel">' + days.map(function (d) { var off = st && offDay(st, d); return '<div class="li att-mine"><span class="grow"><span class="t1">' + (d === tk ? 'Today' : rpKeyDate(d, { weekday: 'short', day: 'numeric', month: 'short' })) + '</span><span class="att-chips">' + (off && !attMark(me.id, d, 'am') && !attMark(me.id, d, 'pm') ? '<span class="att-chip att-u">' + esc(off) + '</span>' : chip(d, 'am') + chip(d, 'pm')) + '</span></span></div>'; }).join('') + '</div>';
+      '<h2 class="h2">Last days</h2><div class="panel">' + days.map(function (d) { var off = st && offDay(st, d); return '<div class="li att-mine"><span class="grow"><span class="t1">' + (d === tk ? 'Today' : rpKeyDate(d, { weekday: 'short', day: 'numeric', month: 'short' })) + '</span><span class="att-chips">' + (off && !attMark(me.id, d, 'am') && !attMark(me.id, d, 'pm') ? '<span class="att-chip att-u">' + esc(off) + '</span>' : attSesFor(d).map(function (x) { return chip(d, x); }).join('')) + '</span></span></div>'; }).join('') + '</div>';
   }
 
   SCREENS.attendance = function () {
@@ -2108,7 +2121,7 @@
     if (price == null || price <= 0) return sheetErr('Type the price, like 15 or 20.50.');
     if (price > 1000000) return sheetErr('That price looks too high.');
     if (!/^\d{1,2}$/.test(qn) || +qn < 1) return sheetErr('Type how many, from 1 to 99.');
-    var pseudo = { id: 'open:' + x.id, name: x.name, pricePaise: price, taxRateId: x.taxRateId || (S.taxRates[0] && S.taxRates[0].id), foodType: '', hsn: '', soldBy: 'unit', variants: [], addons: [] };
+    var pseudo = { id: 'open:' + x.id, name: x.name, pricePaise: price, taxRateId: x.taxRateId || (S.taxRates[0] && S.taxRates[0].id), foodType: '', soldBy: 'unit', variants: [], addons: [] };
     addLine(o, pseudo, { qty: +qn, note: form.querySelector('#oi-note').value.slice(0, 60) });
     var l = o.lines[o.lines.length - 1]; l.open = true;
     saveOrder(o, [auditOp('Open item added', qn + ' x ' + x.name + ' at ' + money(price) + ', ' + whereOf(o), o)]);
@@ -2239,9 +2252,11 @@
     render();
   };
   ACT.attSet = function (el) {
-    if (!attMarker()) return toast('Only the owner or a manager can mark attendance.');
+    if (!attMarker()) return toast('Only the owner, a manager or a cashier can mark attendance.');
     var p = el.dataset.arg.split('|'), st = staffById(p[0]), day = p[1], s = p[2], kind = p[3], raw = p[4];
-    if (!st || (s !== 'am' && s !== 'pm') || (kind !== 'st' && kind !== 'late')) return;
+    if (!st || attSesFor(day).indexOf(s) < 0 || (kind !== 'st' && kind !== 'late')) return;
+    if (!attCanMark(st)) return toast('A manager’s attendance is marked by the owner.');
+    if (attSaved(day, s) && !isOwner()) return toast(attSesWord(s) + ' is saved. Only the owner can change it.');
     var val = kind === 'st' ? raw : raw === '1';
     if (kind === 'st' && !ATT_ST[val]) return;
     if (st.id === UI.user.id) return toast('Your own attendance is marked by the owner.');
@@ -2258,9 +2273,11 @@
   };
   var ATT_NEXT = { u: 'p', p: 'a', a: 'l', l: 'p' };
   ACT.attTap = function (el) {
-    if (!attMarker()) return toast('Only the owner or a manager can mark attendance.');
+    if (!attMarker()) return toast('Only the owner, a manager or a cashier can mark attendance.');
     var p = el.dataset.arg.split('|'), st = staffById(p[0]), day = p[1], s = p[2];
-    if (!st || (s !== 'am' && s !== 'pm')) return;
+    if (!st || attSesFor(day).indexOf(s) < 0) return;
+    if (!attCanMark(st)) return toast('A manager’s attendance is marked by the owner.');
+    if (attSaved(day, s) && !isOwner()) return toast(attSesWord(s) + ' is saved. Only the owner can change it.');
     if (st.id === UI.user.id) return toast('Your own attendance is marked by the owner.');
     if (day > todayKey() || !attDayOk(day)) return;
     if (attLocked(st.id, day)) return toast(monthName(day.slice(0, 7)) + ' salary is paid, so this month is locked.');
@@ -2315,7 +2332,7 @@
     var tk = todayKey(), out = [], ppl = attPeople();
     for (var d = monthKey() + '-01'; d < tk; d = shiftDay(d, 1)) {
       var n = 0;
-      ppl.forEach(function (st) { if (st.id === UI.user.id || attLocked(st.id, d) || offDay(st, d) || (st.joinedOn && st.joinedOn > d)) return; ATT_SES.forEach(function (x) { if (!attMark(st.id, d, x[0])) n++; }); });
+      ppl.forEach(function (st) { if (st.id === UI.user.id || attLocked(st.id, d) || offDay(st, d) || (st.joinedOn && st.joinedOn > d)) return; attSesFor(d).forEach(function (x) { if (!attMark(st.id, d, x)) n++; }); });
       if (n) out.push({ day: d, n: n });
     }
     return out;
@@ -2335,7 +2352,7 @@
     g.forEach(function (x) {
       ppl.forEach(function (st) {
         if (st.id === UI.user.id || attLocked(st.id, x.day) || offDay(st, x.day) || (st.joinedOn && st.joinedOn > x.day)) return;
-        ATT_SES.forEach(function (y) { if (!attMark(st.id, x.day, y[0])) { S.attMarks.push({ id: uid(), staffId: st.id, name: st.name, day: x.day, s: y[0], st: 'p', by: by, at: at, log: [], filled: true }); n++; } });
+        attSesFor(x.day).forEach(function (y0) { var y = [y0]; if (!attMark(st.id, x.day, y[0])) { S.attMarks.push({ id: uid(), staffId: st.id, name: st.name, day: x.day, s: y[0], st: 'p', by: by, at: at, log: [], filled: true }); n++; } });
       });
     });
     if (n) persist([kvOp('attMarks'), auditOp('Attendance filled', 'Marked present on ' + plural(g.length, 'day', 'days') + ' that were empty (' + g.map(function (x) { return keyLabel(x.day); }).join(', ') + ')')]);
@@ -2392,7 +2409,8 @@
   ACT.attAll = function (el) {
     if (!attMarker()) return;
     var s = el.dataset.arg, day = UI.attDay || todayKey(), n = 0;
-    attPeople().forEach(function (st) { if (st.id !== UI.user.id && !offDay(st, day) && !attLocked(st.id, day) && !attMark(st.id, day, s)) { S.attMarks.push({ id: uid(), staffId: st.id, name: st.name, day: day, s: s, st: 'p', by: UI.user.name, at: nowIso(), log: [] }); n++; } });
+    if (attSaved(day, s) && !isOwner()) return toast(attSesWord(s) + ' is saved. Only the owner can change it.');
+    attPeople().forEach(function (st) { if (st.id !== UI.user.id && attCanMark(st) && !offDay(st, day) && !attLocked(st.id, day) && !attMark(st.id, day, s)) { S.attMarks.push({ id: uid(), staffId: st.id, name: st.name, day: day, s: s, st: 'p', by: UI.user.name, at: nowIso(), log: [] }); n++; } });
     if (n) persist([kvOp('attMarks')]);
     render();
     toast(n + (n === 1 ? ' person' : ' people') + ' marked present for the ' + attSesWord(s).toLowerCase() + '.');
@@ -2590,7 +2608,7 @@
   function personalCard(st) {
     var self = UI.user && UI.user.id === st.id, mayEdit = self || can('staff') || !UI.user;
     if (!mayEdit) return '';
-    var tel = function (n) { return n ? '<a href="tel:+91' + esc(n) + '" class="pf-tel">' + esc(n) + '</a>' : 'Not added'; };
+    var tel = function (n) { return n ? '<a href="tel:' + esc(telOf(n)) + '" class="pf-tel">' + esc(fmtPhone(n)) + '</a>' : 'Not added'; };
     var age = ageOf(st.dob), na = '<span class="pf-na">Not added</span>';
     var role = ROLE_LABEL[st.role] || 'Team member', ini = String(st.name || '?').split(/\s+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join('');
     return '<div class="card pf-card"><div class="pf-top"><span class="pf-av" aria-hidden="true">' + esc(ini) + '</span><span class="grow"><span class="pf-n">' + esc(st.name) + (self ? ' (you)' : '') + '</span><span class="t2">' + esc(role) + (st.job ? ' · ' + esc(st.job) : '') + '</span></span>' +
@@ -2631,11 +2649,11 @@
     var v = function (id) { return form.querySelector('#' + id).value.trim(); };
     var blood = v('pd-blood'), mob = v('pd-mobile'), dob = v('pd-dob'), email = v('pd-email'), addr = v('pd-addr').slice(0, 200), emName = v('pd-emname').slice(0, 40), emRel = v('pd-emrel').slice(0, 20), emPhone = v('pd-emphone');
     if (blood && BLOOD.indexOf(blood) < 0) return sheetErr('Choose a blood group from the list.');
-    if (mob && !/^[6-9]\d{9}$/.test(mob)) return sheetErr('Type a 10 digit mobile number, or leave it empty.');
+    if (mob && !phoneOkAny(mob)) return sheetErr('Type a 10 digit mobile number, or leave it empty.');
     if (dob && (!/^\d{4}-\d{2}-\d{2}$/.test(dob) || dob > todayKey() || ageOf(dob) > 100)) return sheetErr('Choose a real date of birth.');
     if (dob && ageOf(dob) < 14) return sheetErr('Staff must be at least 14 years old. Check the date of birth.');
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return sheetErr('That email doesn’t look right.');
-    if (emPhone && !/^[6-9]\d{9}$/.test(emPhone)) return sheetErr('Type a 10 digit emergency number, or leave it empty.');
+    if (emPhone && !phoneOkAny(emPhone)) return sheetErr('Type a 10 digit emergency number, or leave it empty.');
     if (emPhone && emPhone === mob) return sheetErr('The emergency number should be someone else’s phone.');
     st.blood = blood; st.mobile = mob; st.dob = dob; st.email = email; st.address = addr; st.emName = emName; st.emRel = emRel; st.emPhone = emPhone;
     // The log says who changed what kind of detail, never the details themselves.
@@ -2679,7 +2697,7 @@
     if (!can('staff')) return sheetErr('Only an owner or manager can edit staff.');
     var st = staffById(UI.sheet.args.id); if (!st) return;
     var mob = form.querySelector('#pe-mobile').value.trim(), joined = form.querySelector('#pe-joined').value;
-    if (mob && !/^[6-9]\d{9}$/.test(mob)) return sheetErr('Type a 10 digit mobile number.');
+    if (mob && !phoneOkAny(mob)) return sheetErr('Type a 10 digit mobile number.');
     if (joined && (!/^\d{4}-\d{2}-\d{2}$/.test(joined) || joined > todayKey())) return sheetErr('Choose a joining date that is not in the future.');
     var changes = [];
     if (isOwner()) {
@@ -2998,25 +3016,26 @@
   var AUTH_ART = null;
   SCREENS.signin = function () {
     setTop('brand');
-    var list = loginStaff().map(function (st) {
+    var list = pinListStaff().map(function (st) {
       return '<button class="li auth-who" data-act="staffPick" data-arg="' + st.id + '"><span class="auth-av" aria-hidden="true">' + esc(initials(st.name)) + '</span><span class="grow"><span class="t1">' + esc(st.name) + '</span><span class="t2">' + ROLE_LABEL[st.role] + '</span></span>' + ic('chevron', 20) + '</button>';
     }).join('');
     // PC / laptop (owner request 4 Dec 2026): a full-page layout. A black panel on the left with the logo, shop and
     // today's date; on the right everyone as a grid of cards. Phones keep the single card below.
     var now = new Date();
     var day = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    var cards = loginStaff().map(function (st) {
+    var cards = pinListStaff().map(function (st) {
       return '<button class="aw-card" data-act="staffPick" data-arg="' + st.id + '" data-role="' + st.role + '"><span class="aw-av" aria-hidden="true">' + esc(initials(st.name)) + '</span><span class="aw-t"><span class="aw-n">' + esc(st.name) + '</span><span class="aw-r">' + ROLE_LABEL[st.role] + '</span></span><span class="aw-go" aria-hidden="true">' + ic('chevron', 18, 2.2) + '</span></button>';
     }).join('');
-    var pc = '<aside class="aw-side"><div class="aw-logo">' + kiroMark('auth-logo') + '</div>' +
+    var pc = '<aside class="aw-side aw-side-mos">' + kiroMosaic(16, 4) +
       '<div class="aw-mid"><p class="aw-kick">' + esc(day) + '</p><p class="aw-big">Welcome back</p><p class="aw-shop">' + esc(S.settings.shop.name) + '</p></div>' +
       '<p class="aw-foot">Each person signs in with their own PIN and sees only what their role allows.</p></aside>' +
       '<section class="aw-main"><div class="aw-head"><h2 class="aw-h">Who is working now?</h2><p class="aw-sub">Click your name, then enter your PIN.</p></div>' +
       '<div class="aw-grid">' + cards + '</div></section>';
     // Only one of the two layouts is drawn, so every name button exists once.
     if (sideOn()) return '<div class="screen auth-screen">' + banner() + '<div class="aw-pc">' + pc.replace('<h2 class="aw-h">', '<h1 class="aw-h" tabindex="-1">').replace('</h2>', '</h1>') + '</div></div>';
-    return '<div class="screen auth-screen">' + banner() + '<div class="auth">' +
-      '<section class="auth-form"><div class="auth-brand">' + kiroMark('auth-logo') + '</div>' +
+    // Mosaic band on top (owner request 17 Dec 2026); its badge carries the logo, so the small logo is not repeated.
+    return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' +
+      '<section class="auth-form">' +
       '<div class="auth-head"><h1 tabindex="-1">Welcome back</h1><p class="t2">' + esc(S.settings.shop.name) + ' · Who is working now?</p></div>' +
       '<div class="auth-list">' + list + '</div>' +
       '<p class="hint">Tap your name and enter your own PIN. You see only what your role allows.</p></section>' +
@@ -3043,6 +3062,9 @@
       if (h === who.hash) {
         if (pinIsOld(who.hash)) hashStaff(who.salt, pin).then(function (nh) { who.hash = nh; persist([kvOp('staff')]); });
         UI.tries[who.id] = 0;
+        // Chains: only at an outlet this person works at (owner request 17 Dec 2026).
+        if (!enterOutlet(who)) { persist([auditOp('Sign-in refused', who.name + ' is not set up for ' + (siOutlet() || {}).name)]); return sheetErr('You are not set up for ' + (siOutlet() || {}).name + '. Ask your manager.'); }
+        if (!attGateCheck(who, sheetErr)) return;   // attendance lock
         UI.user = { id: who.id, name: who.name, role: who.role };
         // No second splash after signing in (owner request 29 Nov 2026): the dashboard opens straight away and only the total flips in.
         closeSheet(true);
@@ -3050,6 +3072,8 @@
         UI.scrollTop = true;
         persist([auditOp('Signed in', ROLE_LABEL[who.role])]);
         render();
+        // No mobile and password yet (shops from before 17 Dec 2026): ask once, they can say Later.
+        if (!who.pwHash) setTimeout(function () { openSheet('loginSet', { id: who.id, first: true }); }, 400);
         return;
       }
       UI.tries[who.id] = (UI.tries[who.id] || 0) + 1;
@@ -3088,8 +3112,8 @@
       '<button class="btn btn-primary block" data-act="staffAdd">' + ic('plus', 20, 2.2) + 'Add a person</button>' +
       (rows ? '<div class="panel">' + rows + '</div>' : '<p class="empty">Nobody added yet. Add yourself first, as the owner.</p>') +
       roleAccessHtml() +
-      '<p class="hint">Each person with a login signs in with their own PIN on this device. Team members (cooks, helpers, cleaners) need no login: the owner or a manager marks their attendance and pays them here.</p>' +
-      '<p class="hint">This keeps people apart on this device. It is not a bank-grade lock. The PIN is short, so keep backups private. Full logins arrive with the online database.</p></div></div>';
+      '<p class="hint">Staff sign in with their own PIN. Cooks and helpers need no login.</p>' +
+      '<p class="hint">A PIN is a light lock. Keep backups private.</p></div></div>';
   };
   function roleAccessHtml() {
     var roles = ['manager', 'cashier', 'waiter', 'kitchen'], r = roles.indexOf(UI.permRole) >= 0 ? UI.permRole : 'cashier';
@@ -3103,7 +3127,7 @@
         '<span class="sw' + (on ? ' on' : '') + '" aria-hidden="true"><i></i></span></button>';
     }).join('');
     return '<section class="ra" style="--rk:' + ROLE_LOOK[r][1] + '"><h2 class="h2" style="margin:0">What each role can see</h2>' +
-      '<p class="t2" style="margin:0">' + (mine ? 'Switch a thing off and people with that role can’t see it. The owner always sees everything.' : 'Only the owner can change these.') + '</p>' +
+      '<p class="t2" style="margin:0">' + (mine ? 'Off = hidden for that role. The owner sees all.' : 'Only the owner can change these.') + '</p>' +
       '<div class="ra-tabs" role="group" aria-label="Role">' + tabs + '</div>' +
       '<div class="panel">' + rows + '</div>' +
       (mine && custom ? '<button class="btn btn-soft block" data-act="permReset">Back to the standard ' + ROLE_LABEL[r] + ' access</button>' : '') + '</section>';
@@ -3211,26 +3235,35 @@
         (can('settings') ? (up && up.contact ? '<button type="button" class="btn btn-soft" data-act="planContact">Contact us</button>' : up ? '<button type="button" class="btn btn-soft" data-act="planFromSheet">See plans</button>' : '') : '') + '</div>' : '') +
       (first ? '<p class="t2" style="margin:0">Start with the owner. Your PIN signs you in on this device from now on.</p>' : '') +
       field('sp-name', 'Name', '<input class="input" id="sp-name" maxlength="40" autocomplete="off">') +
-      // Roles as big buttons with an icon and one line each (a phone's own dropdown can't show icons).
-      '<div class="field"><span class="flabel" id="sp-role-l">Role</span><div class="role-list" role="radiogroup" aria-labelledby="sp-role-l">' + roles.map(function (r) {
-        var m = ROLE_LOOK[r], on = r === (roles.indexOf('cashier') >= 0 ? 'cashier' : roles[0]);
-        return '<label class="role-opt" style="--rk:' + m[1] + '"><input type="radio" name="sp-role" value="' + r + '"' + (on ? ' checked' : '') + '>' +
-          '<span class="role-ic" aria-hidden="true">' + ic(m[0], 22, 2.1) + '</span><span class="role-t"><b>' + ROLE_LABEL[r] + '</b><em>' + m[2] + '</em></span>' +
-          '<span class="role-tick" aria-hidden="true">' + ic('check', 16, 3) + '</span></label>';
-      }).join('') + '</div></div>' +
+      // Order (owner 20 Dec 2026): Name, Mobile number, then Role as a drop-down.
+      field('sp-mobile', 'Mobile number', mobileInput('sp-mobile', ''), 'People with a login sign in with it. Also used for salary slips on WhatsApp.') +
+      (function () {
+        // No role picked in advance (owner 20 Dec 2026): the bar says "Choose a role" until one is tapped.
+        var def = roles.length < 2 ? roles[0] : '', m0 = ROLE_LOOK[def] || ['user', '#8E8E93', 'Tap to pick what this person does'];
+        var opts = roles.map(function (r) {
+          var m = ROLE_LOOK[r], on = r === def;
+          return '<label class="role-opt" style="--rk:' + m[1] + '"><input type="radio" name="sp-role" value="' + r + '"' + (on ? ' checked' : '') + '>' +
+            '<span class="role-ic" aria-hidden="true">' + ic(m[0], 22, 2.1) + '</span><span class="role-t"><b>' + ROLE_LABEL[r] + '</b><em>' + m[2] + '</em></span>' +
+            '<span class="role-tick" aria-hidden="true">' + ic('check', 16, 3) + '</span></label>';
+        }).join('');
+        return '<div class="field"><span class="flabel" id="sp-role-l">Role</span>' +
+          (roles.length < 2 ? '<div class="role-list" role="radiogroup" aria-labelledby="sp-role-l">' + opts + '</div>'
+          : '<details class="role-dd"><summary class="role-sum" style="--rk:' + m0[1] + '"><span class="role-ic" aria-hidden="true">' + ic(m0[0], 22, 2.1) + '</span><span class="role-t"><b>' + (def ? ROLE_LABEL[def] : 'Choose a role') + '</b><em>' + m0[2] + '</em></span><span class="role-chev" aria-hidden="true">' + ic('chevron', 20, 2.2) + '</span></summary>' +
+            '<div class="role-list" role="radiogroup" aria-labelledby="sp-role-l">' + opts + '</div></details>') + '</div>';
+      })() +
       '<div class="sp-job">' + field('sp-job', 'Work they do', '<input class="input" id="sp-job" maxlength="30" autocomplete="off" placeholder="For example: Cook, Helper, Cleaner, Driver">') + '</div>' +
-      field('sp-mobile', 'Mobile number (optional)', '<input class="input" id="sp-mobile" inputmode="numeric" maxlength="10" autocomplete="off">', 'Used to send salary slips on WhatsApp.') +
-      '<div class="sp-pin">' + field('sp-new', 'PIN (4 to 6 digits)', '<input class="input" id="sp-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off">') +
-      field('sp-new2', 'Type the PIN again', '<input class="input" id="sp-new2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">') + '</div>' +
+      '<div class="sp-pin">' + field('sp-pw', 'Password', pwInput('sp-pw', 'new-password'), 'At least 8 characters. Mix letters and numbers.') +
+      field('sp-new', 'Quick PIN (4 to 6 digits)', '<input class="input" id="sp-new" type="password" inputmode="numeric" maxlength="6" autocomplete="off">', 'Unlocks the screen during their shift.') + '</div>' +
       '<span class="err" id="sheet-err" role="alert"></span><button class="btn btn-primary block" type="submit">Save person</button></form>' };
   };
   SUB.staffAdd = function (form) {
     var name = form.querySelector('#sp-name').value.trim().slice(0, 40);
     var role = (form.querySelector('input[name="sp-role"]:checked') || {}).value || '';
-    var a = form.querySelector('#sp-new').value, b2 = form.querySelector('#sp-new2').value;
-    var job = ((form.querySelector('#sp-job') || {}).value || '').trim().slice(0, 30), mob = ((form.querySelector('#sp-mobile') || {}).value || '').trim();
+    var a = form.querySelector('#sp-new').value, pw = ((form.querySelector('#sp-pw') || {}).value || '');
+    var job = ((form.querySelector('#sp-job') || {}).value || '').trim().slice(0, 30), mobRaw = ((form.querySelector('#sp-mobile') || {}).value || '').trim(), mob = normMobile(mobRaw);
     if (!name) return sheetErr('Type the person’s name.');
-    if (mob && !/^[6-9]\d{9}$/.test(mob)) return sheetErr('Type a 10 digit mobile number, or leave it empty.');
+    if (!role) { var dd = form.querySelector('.role-dd'); if (dd) dd.open = true; return sheetErr('Choose a role.'); }
+    if (mobRaw && !mob) return sheetErr(isIN() ? 'Type a 10 digit mobile number.' : 'Type a valid mobile number.');
     if (role === 'member') {
       if (!staffMode()) return sheetErr('Add yourself as the owner first.');
       if (!can('staff')) return sheetErr('Only an owner or manager can add people.');
@@ -3243,19 +3276,25 @@
     if (staffMode() && !can('staff')) return sheetErr('Only an owner or manager can add people.');
     if (allowedRoles().indexOf(role) < 0) return sheetErr('You cannot add that role.');
     if (staffMode() && role !== 'member' && loginStaff().length >= effPlan().users) return sheetErr('Your ' + effPlan().name + ' plan allows ' + effPlan().users + ' user' + (curPlan().users === 1 ? '' : 's') + '. Move up a plan to add more.');
-    if (!/^\d{4,6}$/.test(a)) return sheetErr('Use a PIN of 4 to 6 digits.');
-    if (a !== b2) return sheetErr('The two PINs don’t match.');
+    if (!mob) return sheetErr('Type their mobile number. They sign in with it.');
+    if (mobileTaken(mob)) return sheetErr('Someone else already signs in with this mobile number.');
+    var pwBad = pwProblem(pw, mob); if (pwBad) return sheetErr('Password: ' + pwBad);
+    if (!/^\d{4,6}$/.test(a)) return sheetErr('Use a quick PIN of 4 to 6 digits.');
+    if (/^(\d)\1+$/.test(a) || '01234567890'.indexOf(a) >= 0 || '9876543210'.indexOf(a) >= 0) return sheetErr('That quick PIN is too easy to guess. Avoid 1111 or 1234.');
     var salt = uid();
-    hashStaff(salt, a).then(function (h) {
-      var first = !staffMode();
-      var rec = { id: uid(), name: name, role: role, salt: salt, hash: h, mobile: mob, joinedOn: todayKey(), createdAt: nowIso() };
+    Promise.all([hashStaff(salt, a), makePassword(pw)]).then(function (hh) {
+      var h = hh[0], first = !staffMode();
+      var rec = { id: uid(), name: name, role: role, salt: salt, hash: h, mobile: mob, pwSalt: hh[1].pwSalt, pwHash: hh[1].pwHash, pwAt: hh[1].pwAt, joinedOn: todayKey(), createdAt: nowIso() };
+      // Chains: a new person works at this device's outlet; change it in Details → Works at.
+      if (multiBranch() && role !== 'owner') rec.access = { all: false, areas: [], branches: [curBranch().id] };
+      if (role !== 'owner' && S.settings.attGateAll) rec.attGate = true;   // attendance lock for everyone
       S.staff.push(rec);
       if (first) UI.user = { id: rec.id, name: rec.name, role: rec.role };
       persist([kvOp('staff'), auditOp('Person added', name + ', ' + ROLE_LABEL[role])]);
       closeSheet(true);
       if (first) { UI.screen = homeFor(); UI.scrollTop = true; }
       render();
-      toast(name + ' added.');
+      toast(name + ' added.' + (rec.access ? ' Works at ' + curBranch().name + '. Change it in Details.' : ''));
     }).catch(function (e) { sheetErr(e.message); });
   };
   ACT.staffRemove = function (el) {
