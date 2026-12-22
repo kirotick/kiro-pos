@@ -174,5 +174,14 @@ def process(css, outer=()):
     return ''.join(res)
 
 
+VP = re.compile(r'(?<![\w.#-])(-?\d*\.?\d+)((?:d|s|l)?(?:vh|vw|vmin|vmax))\b')
+
+
+def _viewport_units(css):
+    # When a narrow window draws the layout smaller (CSS zoom on <html>), "100vh" would be drawn smaller too and
+    # leave an empty band. Dividing every viewport length by the zoom (--kz, 1 when not zoomed) keeps them full size.
+    return VP.sub(lambda m: 'calc(' + m.group(1) + m.group(2) + ' / var(--kz, 1))', css)
+
+
 def transform_css(css):
-    return process(css), TH
+    return _viewport_units(process(css)), TH

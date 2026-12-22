@@ -47,6 +47,7 @@
     if (root.classList) { root.classList.remove.apply(root.classList, off); root.classList.add.apply(root.classList, on); }
     root.setAttribute('data-lay', f);
     root.style.zoom = z < 1 ? String(Math.round(z * 1000) / 1000) : '';
+    root.style.setProperty('--kz', z < 1 ? String(Math.round(z * 1000) / 1000) : '1');
     return true;
   }
   apply();
