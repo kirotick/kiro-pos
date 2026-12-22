@@ -1262,3 +1262,20 @@ html@@ROOT301@@[data-kiro-theme="dark"] body .home-hero .mg-item .mg-ic svg, htm
   html@@ROOT301@@:not([data-theme="light"]):not([data-kiro-theme="light"]) body .home-hero .mg-item .mg-ic svg, html@@ROOT301@@:not([data-theme="light"]):not([data-kiro-theme="light"]) body .home-hero .mg-item .mg-ic svg * { stroke: #fff !important; color: #fff !important; }
 }
 @media (max-width: 400px) { html@@ROOT301@@ body .home-hero .hsc .mg-grid { gap: 8px !important; } html@@ROOT301@@ body .home-hero .mg-item { min-height: 92px !important; padding: 12px 4px 10px !important; } html@@ROOT301@@ body .home-hero .mg-item .mg-ic { width: 40px !important; height: 40px !important; } html@@ROOT301@@ body .home-hero .mg-item .mg-l { font-size: 12.5px !important; } }
+
+/* Owner / staff PIN sign-in as one proper card (owner 22 Dec 2026, 10:05 am): the person on top, then the PIN box
+   across the full width, then a full-width Sign in button. Same shape in light and dark; no white box on dark. */
+html@@ROOT40@@ body .ks-picked { border: 1.5px solid var(--ks-line, #D9DAE0) !important; border-bottom: 0 !important; border-radius: 20px 20px 0 0 !important; background: var(--ks-card, #FFFFFF) !important; margin-bottom: 0 !important; box-shadow: none !important; padding: 16px 18px 10px !important; }
+html@@ROOT40@@ body .ks-pinbox { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 12px !important; padding: 6px 18px 18px !important; margin-top: calc(-1 * var(--ks-gap, 10px)) !important; border: 1.5px solid var(--ks-line, #D9DAE0) !important; border-top: 0 !important; border-radius: 0 0 20px 20px !important; background: var(--ks-card, #FFFFFF) !important; box-shadow: 0 8px 24px rgba(0,0,0,.06) !important; }
+html@@ROOT40@@ body .auth-list .ks-pinbox { margin-top: calc(-1 * var(--auth-gap, 10px)) !important; }
+html@@ROOT40@@ body .ks-pinbox .ks-pinlab { grid-column: 1 !important; text-align: left !important; font-size: 14px !important; font-weight: 700 !important; opacity: .7; margin: 4px 0 0; }
+html@@ROOT40@@ body .ks-pinbox .ks-pinin { height: 62px !important; border-radius: 16px !important; border: 1.5px solid var(--ks-line, #D9DAE0) !important; background: var(--ks-field, #F6F6F8) !important; color: var(--ks-ink, #111) !important; font-size: 28px !important; font-weight: 800 !important; letter-spacing: .5em !important; text-indent: .5em; text-align: center !important; box-shadow: none !important; }
+html@@ROOT40@@ body .ks-pinbox .ks-pinin::placeholder { color: var(--ks-ink, #111) !important; opacity: .28; }
+html@@ROOT40@@ body .ks-pinbox .ks-pinin:focus { border-color: #C8102E !important; box-shadow: 0 0 0 4px rgba(200,16,46,.14) !important; outline: none; }
+html@@ROOT40@@ body .ks-pinbox .err { grid-column: 1 !important; text-align: left !important; margin: 0; }
+html@@ROOT40@@ body .ks-pinbox .btn { grid-column: 1 !important; width: 100% !important; min-height: 56px !important; border-radius: 16px !important; font-size: 17px !important; font-weight: 800 !important; margin: 2px 0 0 !important; }
+html@@ROOT40@@[data-kiro-theme="dark"] body, html@@ROOT40@@[data-theme="dark"]:not([data-kiro-theme="light"]) body { --ks-line: rgba(255,255,255,.16); --ks-card: #1C1C1E; --ks-field: #2C2C2E; --ks-ink: #F4F4F5; }
+@media (prefers-color-scheme: dark) { html@@ROOT40@@:not([data-theme="light"]):not([data-kiro-theme="light"]) body { --ks-line: rgba(255,255,255,.16); --ks-card: #1C1C1E; --ks-field: #2C2C2E; --ks-ink: #F4F4F5; } }
+/* Same PIN box on phones (PIN sheet) */
+html@@ROOT40@@ body .sheet #sp-pin { height: 62px !important; border-radius: 16px !important; font-size: 28px !important; font-weight: 800 !important; letter-spacing: .5em !important; text-indent: .5em; text-align: center !important; }
+html@@ROOT40@@ body .sheet #sp-pin:focus { border-color: #C8102E !important; box-shadow: 0 0 0 4px rgba(200,16,46,.14) !important; outline: none; }
