@@ -2,7 +2,11 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
-## Unreleased (next: v3.1.0)
+## v3.1.1 (2026-12-22)
+- Narrow windows (iPad split screen, a small computer window): when the layout is drawn smaller to fit, full-height
+  screens still fill the window (viewport lengths are divided by the zoom). Before, an empty band showed below.
+
+## v3.1.0 (2026-12-22)
 Brings the repository up to the app the owner has tested in the preview (17–21 Dec 2026).
 - KIRO team sign-in inside the app (button on the welcome and sign-in screens): email + password + authenticator code.
   Roles Founder, CEO, CMO, Other team member; the founder adds, changes and removes team logins (Team tab).
