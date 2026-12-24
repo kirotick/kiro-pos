@@ -2,6 +2,11 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.1.2 (2026-12-24)
+- Bills list on phones: the "1 item cancelled" note no longer slides over the Bill, KOT and Cancel chips (the chips
+  now wrap onto a second line when space is short), and every bill with a coloured left bar (red not paid, amber
+  item cancelled) has the same gap before its text. Before, red-bar bills had their text touching the bar.
+
 ## v3.1.1 (2026-12-22)
 - Narrow windows (iPad split screen, a small computer window): when the layout is drawn smaller to fit, full-height
   screens still fill the window (viewport lengths are divided by the zoom). Before, an empty band showed below.
