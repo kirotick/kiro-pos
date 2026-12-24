@@ -2,6 +2,18 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.2.0 (2026-12-24)
+Owner decisions 24 Dec 2026: only the KIRO team creates shops; devices join by a one-time QR from the founder portal.
+- Welcome: "Create a new business" is now **Scan KIRO QR**. Setup on a device opens only after that device was
+  linked as an owner by a KIRO QR.
+- The QR is a web address (www.kirobill.com/app/#join=...), so the phone's own Camera app opens KIRO and signs in.
+  Inside the app, the camera scans where the browser can read QR codes; the code can also be typed or pasted.
+  The secret is wiped from the address at once and never reaches a server log.
+- Owner: the shop's name, owner name, country and type come from KIRO and the owner finishes setup.
+  Other devices: linked to the shop and role, with a plain note that the shop's data appears once sync is on.
+- About shows the shop number (KR-IN-00001).
+- Needs kiro-database 0014 live and Supabase "Allow anonymous sign-ins" on.
+
 ## v3.1.2 (2026-12-24)
 - Bills list on phones: the "1 item cancelled" note no longer slides over the Bill, KOT and Cancel chips (the chips
   now wrap onto a second line when space is short), and every bill with a coloured left bar (red not paid, amber

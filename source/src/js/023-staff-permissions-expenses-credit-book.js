@@ -85,7 +85,7 @@
   }
   function screenAllowed(s) {
     if (s === 'kitchen' && !kitchenOn()) return false;
-    if (!S.settings && ['welcome', 'haveAccount', 'restore', 'setup'].indexOf(s) >= 0) return true;
+    if (!S.settings && ['welcome', 'joinQr', 'haveAccount', 'restore', 'setup'].indexOf(s) >= 0) return true;
     if (!staffMode() || ['signin', 'welcome', 'haveAccount', 'setup', 'loading', 'cloudSignin', 'cloudShop', 'locked', 'plan'].indexOf(s) >= 0) return true;
     if (!UI.user) return false;
     if (s === 'person' && UI.personId === UI.user.id) return true; // everyone may see their own details

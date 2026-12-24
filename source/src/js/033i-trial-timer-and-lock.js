@@ -36,7 +36,7 @@
   }
 
   // ----- the bar at the top of every app screen -----
-  var AUTH_SCREENS = ['welcome', 'setup', 'haveAccount', 'signin', 'cloudSignin', 'onboard'];
+  var AUTH_SCREENS = ['welcome', 'joinQr', 'setup', 'haveAccount', 'signin', 'cloudSignin', 'onboard'];
   function trialBar() {
     if (!S.settings || paidActive() || AUTH_SCREENS.indexOf(UI.screen) >= 0) return '';
     var l = trialLeftMs(); if (l == null) return '';
