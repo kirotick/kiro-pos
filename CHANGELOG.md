@@ -2,6 +2,16 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.5.0 (2026-12-24)
+Owner request 24 Dec 2026 (paytmpayments.com/docs): Paytm as the third online payment choice.
+- Settings → Business → Online payments: Razorpay, PhonePe or **Paytm**. Paytm asks for the MID and the 16-character
+  Merchant Key (Paytm for Business → Developer Settings → API Keys) and Test or Production. The key never stays on the
+  phone. Then the app shows the webhook URL to paste in Paytm (Webhooks → Payment Status).
+- Collect → Online with Paytm: a UPI QR for exactly the bill (Paytm Dynamic QR), paid from any UPI app. The bill closes
+  only when the KIRO server has Paytm's signed "TXN_SUCCESS, exactly this amount". No WhatsApp link (a UPI link does not
+  open from WhatsApp) and no Cancel (the QR closes by itself after 10 minutes).
+- Needs kiro-database 0017 and the `paytm` Edge Function.
+
 ## v3.4.0 (2026-12-24)
 Owner request 24 Dec 2026: get KIRO ready for the Apple App Store and Google Play.
 - Settings → Help and account: **Privacy policy** and **Delete account**. The owner types the Manager PIN, then DELETE.

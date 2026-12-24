@@ -61,7 +61,7 @@ To review:
 2. Finish the 5 short sign-up steps. Any mobile number (for example 9876543210), any password, and PIN 2580.
 3. You are on Home with a sample menu. Try: New bill → add dishes → Save & Print (AirPrint) → Collect → Cash.
 Delete account: Settings → Help and account → Delete account (PIN 2580, type DELETE).
-The camera is used only to scan KIRO sign-in QR codes. Online payments (Razorpay or PhonePe) need the shop's
+The camera is used only to scan KIRO sign-in QR codes. Online payments (Razorpay, PhonePe or Paytm) need the shop's
 own payment account and are not connected in the review shop.
 ```
 Contact: your name, +91 99489 66018, kirotick@gmail.com.
@@ -80,7 +80,7 @@ Contact: your name, +91 99489 66018, kirotick@gmail.com.
   - App activity: Other actions (activity log). Collected, for App functionality and Fraud prevention / security.
 - **Account deletion URL:** https://www.kirobill.com/delete-account.html
 - **Privacy policy:** https://www.kirobill.com/privacy.html
-- **Financial features declaration:** shops take payments from their customers through their own Razorpay or PhonePe account. KIRO is not a bank, lender or payment company.
+- **Financial features declaration:** shops take payments from their customers through their own Razorpay, PhonePe or Paytm account. KIRO is not a bank, lender or payment company.
 - **Government app:** No.
 
 ## 4. Owner steps (in order)
