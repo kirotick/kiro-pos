@@ -1844,7 +1844,7 @@
     item('app', 'aboutKiro', '', 'note', 'About KIRO', 'Version ' + APP_VERSION);
     if (devInput() === 'mouse') item('app', 'keysHelp', '', 'note', 'Keyboard shortcuts', 'Alt + N for a new bill, and more');
     if (!appInstalled()) item('app', 'installApp', '', 'download', 'Install KIRO app', 'Own icon, full screen, works offline');
-    if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay: customers pay by UPI or card, KIRO checks it');
+    if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay or PhonePe: customers pay by UPI or card, KIRO checks it');
     if (UI.cloud) item('plan', 'goto', 'plan', 'lock', 'Plan and account', planName(UI.cloud.plan) + ', ' + (UI.cloud.status === 'trial' ? 'trial' : UI.cloud.status));
     else if (can('settings')) { var pl = curPlan(), trl = trialInfo(); item('plan', 'goto', 'plan', 'userplus', 'Plan', trl.on ? 'Free trial · ' + plural(trl.left, 'day', 'days') + ' left' : pl.name + ' · ' + moneyC(pl.pricePaise) + ' a year' + (planExpiry() ? ' · ' + planExpiryText(true) : '')); }
     return items;
