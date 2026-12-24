@@ -6,7 +6,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" tools:node="remove" />
     <!-- Only the internet. KIRO sends no notifications, so no notification permission (Play: only needed permissions).
          The camera for the KIRO QR is asked for by Chrome itself, only when the owner taps Scan. -->
 

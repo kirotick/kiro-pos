@@ -11,7 +11,7 @@ final class KIROTests: XCTestCase {
         wv.load(URLRequest(url: KIROWeb.start))
         let ready = expectation(description: "KIRO app started")
         func poll(_ n: Int) {
-            wv.evaluateJavaScript("!!(window.__kiro && window.__kiro.UI && window.__kiro.UI.screen)") { r, _ in
+            wv.evaluateJavaScript("!!(window.__kiro && window.__kiro.UI && window.__kiro.UI.screen && window.__kiro.UI.screen !== 'loading')") { r, _ in
                 if (r as? Bool) == true { ready.fulfill() } else if n > 0 { DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { poll(n - 1) } }
             }
         }

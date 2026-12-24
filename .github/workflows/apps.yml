@@ -164,7 +164,9 @@ jobs:
           # Google Play rules (checked on every build): target Android 16 (API 36), only the internet permission,
           # and no native code, so 64-bit and 16 KB memory pages are met without any .so files to align.
           grep -q "targetSdkVersion:'36'" out/apk-badging.txt
-          [ "$(grep -c "^uses-permission:" out/apk-badging.txt)" -eq 1 ]
+          # Permissions people can be asked for: only INTERNET. (Android adds com.kirotick.pos.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION,
+          # the app's own internal permission that no other app and no person ever sees.)
+          [ "$(grep "^uses-permission:" out/apk-badging.txt | grep -vc "name='com.kirotick.pos\.")" -eq 1 ]
           if unzip -l "$aab" | grep -q '\.so$'; then echo "Native code found: check 64-bit and 16 KB page alignment"; exit 1; fi
           unzip -l "$aab" | grep -q "base/manifest/AndroidManifest.xml" 
           size=$(stat -c %s "$apk"); echo "APK size: $size bytes"; [ "$size" -lt 5000000 ]
