@@ -32,10 +32,11 @@
             row('wc-call', 'href="tel:+' + ph + '"', 'Call', esc(SUPPORT.phone)) : '') +
           row('wc-mail', 'href="mailto:' + esc(SUPPORT.email) + '?subject=' + encodeURIComponent('KIRO help') + '"', 'Email', esc(SUPPORT.email)) + '</div>') +
         wcCorner('about', 'right', 'i', 'About', '<p class="wc-pt">About KIRO</p><div class="wc-list">' +
-          row('wc-plans', 'data-act="wcSheet" data-arg="wcPlans"', 'Plans and prices', 'From ' + planPriceShort()) +
+          (STORE_APP ? '' : row('wc-plans', 'data-act="wcSheet" data-arg="wcPlans"', 'Plans and prices', 'From ' + planPriceShort())) +
           row('wc-how', 'data-act="wcSheet" data-arg="wcHow"', 'How KIRO works', '4 steps') +
           row('wc-data', 'data-act="wcSheet" data-arg="wcData"', 'Your data', 'On your device') +
-          (appInstalled() ? '' : row('wc-inst', 'data-act="installApp"', 'Install KIRO', 'On this ' + esc(devWord()))) + '</div>' +
+          row('wc-privacy', 'href="https://www.kirobill.com/privacy.html" target="_blank" rel="noopener"', 'Privacy policy', 'What KIRO keeps') +
+          (appInstalled() || STORE_APP ? '' : row('wc-inst', 'data-act="installApp"', 'Install KIRO', 'On this ' + esc(devWord()))) + '</div>' +
           '<p class="wc-ver">KIRO ' + esc(APP_VERSION) + ' · Tick. Paid. Done.</p>') +
       '</div></div>';
   };

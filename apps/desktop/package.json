@@ -1,0 +1,12 @@
+{
+  "name": "kiro-desktop",
+  "private": true,
+  "description": "KIRO for Windows, Mac and Linux: a small Tauri window that opens the KIRO web app.",
+  "scripts": {
+    "icons": "tauri icon ../icon-1024.png -o src-tauri/icons",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.1"
+  }
+}

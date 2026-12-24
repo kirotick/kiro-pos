@@ -124,7 +124,7 @@
   SHEETS.branchFull = function () {
     var lim = branchLimit();
     return { title: 'Your plan is full', body: '<p style="margin:0">The ' + esc(effPlan().name) + ' plan allows ' + plural(lim, 'branch', 'branches') + '.</p>' +
-      (effPlan().code === 'custom' ? '<p class="t2" style="margin:0">To add one more outlet, it is ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year. Talk to us and we will add it.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>' : '') + (effPlan().code === 'custom' ? '' : '<p class="t2" style="margin:0">Basic and Pro are for one location. For more outlets, the Custom plan adds ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year for each extra outlet.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>') };
+      (effPlan().code === 'custom' && !STORE_APP ? '<p class="t2" style="margin:0">To add one more outlet, it is ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year. Talk to us and we will add it.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>' : '') + (effPlan().code === 'custom' ? '' : '<p class="t2" style="margin:0">Basic and Pro are for one location. For more outlets, the Custom plan adds ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year for each extra outlet.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>') };
   };
   ACT.branchUse = function (el) {
     var b = branches().filter(function (x) { return x.id === el.dataset.arg; })[0]; if (!b) return;

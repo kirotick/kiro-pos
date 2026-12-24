@@ -1,4 +1,19 @@
   // ---------- small helpers ----------
+  // Store app (App Store / Google Play, 24 Dec 2026). The iPhone/iPad app opens KIRO with ?src=ios-store (and adds
+  // "KIROiOS/" to its user agent); the Android app opens it with ?src=android-store. In the store apps KIRO shows no
+  // plan prices and no buttons or links to buy or renew a plan outside the store (Apple 3.1.1(a), Google Play Payments):
+  // plans are arranged with the KIRO team directly. Customers' bill payments are not affected (goods and services).
+  var STORE_APP = (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('src');
+      if (q === 'ios-store' || q === 'android-store') sessionStorage.setItem('kiro-store', q);
+      var v = sessionStorage.getItem('kiro-store') || '';
+      if (!v && /KIROiOS\//.test(navigator.userAgent)) v = 'ios-store';
+      if (!v && String(document.referrer).indexOf('android-app://com.kirotick.pos') === 0) v = 'android-store';
+      if (v) { sessionStorage.setItem('kiro-store', v); document.documentElement.classList.add('kiro-store'); }
+      return v;
+    } catch (e) { return ''; }
+  })();
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
