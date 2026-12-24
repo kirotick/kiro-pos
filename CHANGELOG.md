@@ -2,6 +2,28 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.5.0 (2026-12-24)
+Owner request 24 Dec 2026 (paytmpayments.com/docs): Paytm as the third online payment choice.
+- Settings → Business → Online payments: Razorpay, PhonePe or **Paytm**. Paytm asks for the MID and the 16-character
+  Merchant Key (Paytm for Business → Developer Settings → API Keys) and Test or Production. The key never stays on the
+  phone. Then the app shows the webhook URL to paste in Paytm (Webhooks → Payment Status).
+- Collect → Online with Paytm: a UPI QR for exactly the bill (Paytm Dynamic QR), paid from any UPI app. The bill closes
+  only when the KIRO server has Paytm's signed "TXN_SUCCESS, exactly this amount". No WhatsApp link (a UPI link does not
+  open from WhatsApp) and no Cancel (the QR closes by itself after 10 minutes).
+- Needs kiro-database 0017 and the `paytm` Edge Function.
+
+## v3.4.0 (2026-12-24)
+Owner request 24 Dec 2026: get KIRO ready for the Apple App Store and Google Play.
+- Settings → Help and account: **Privacy policy** and **Delete account**. The owner types the Manager PIN, then DELETE.
+  KIRO's server is asked first (an owner's shop is deleted there within 30 days); only then is this device emptied, so a
+  failed request deletes nothing. A team member on a linked device deletes their own sign-in at once.
+- Store apps (opened with ?src=ios-store or ?src=android-store): no plan prices, no "Plans and prices", no buttons or
+  WhatsApp links to buy or renew a plan, no "Install KIRO". The plan page, trial-ended card and feature locks only say
+  the plan is managed by the KIRO team. The website app and browsers are unchanged.
+- Welcome → About has a Privacy policy link.
+- A device linked with a KIRO review code (kiro-database 0016) goes straight to Home after the sign-up steps, so app
+  reviewers can reach every screen.
+
 ## v3.3.0 (2026-12-24)
 Owner request 24 Dec 2026: customers pay shop bills with PhonePe, built to PhonePe's developer rules.
 - Settings → Business → Online payments: the owner picks **Razorpay or PhonePe**. PhonePe asks for the Client ID,

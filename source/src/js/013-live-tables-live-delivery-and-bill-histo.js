@@ -1843,8 +1843,10 @@
     item('app', 'setupReopen', '', 'check', 'Show the setup guide', 'The first-steps card on Home');
     item('app', 'aboutKiro', '', 'note', 'About KIRO', 'Version ' + APP_VERSION);
     if (devInput() === 'mouse') item('app', 'keysHelp', '', 'note', 'Keyboard shortcuts', 'Alt + N for a new bill, and more');
-    if (!appInstalled()) item('app', 'installApp', '', 'download', 'Install KIRO app', 'Own icon, full screen, works offline');
-    if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay or PhonePe: customers pay by UPI or card, KIRO checks it');
+    item('app', 'privacyOpen', '', 'lock', 'Privacy policy', 'What KIRO keeps and why');
+    item('app', 'deleteAccount', '', 'trash', 'Delete account', 'Delete your KIRO account and data');
+    if (!appInstalled() && !STORE_APP) item('app', 'installApp', '', 'download', 'Install KIRO app', 'Own icon, full screen, works offline');
+    if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay, PhonePe or Paytm: customers pay by UPI or card, KIRO checks it');
     if (UI.cloud) item('plan', 'goto', 'plan', 'lock', 'Plan and account', planName(UI.cloud.plan) + ', ' + (UI.cloud.status === 'trial' ? 'trial' : UI.cloud.status));
     else if (can('settings')) { var pl = curPlan(), trl = trialInfo(); item('plan', 'goto', 'plan', 'userplus', 'Plan', trl.on ? 'Free trial · ' + plural(trl.left, 'day', 'days') + ' left' : pl.name + ' · ' + moneyC(pl.pricePaise) + ' a year' + (planExpiry() ? ' · ' + planExpiryText(true) : '')); }
     return items;
@@ -1869,7 +1871,7 @@
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
     var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
-      ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro']]];
+      ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
@@ -1879,7 +1881,7 @@
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'layoutAsk', 'colours', 'shortcutsEdit'], 'Language, screen layout, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
-      ['help', 'Help', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro'], 'Setup guide, app and about KIRO']
+      ['help', 'Help and account', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount'], 'Setup guide, about KIRO, privacy, delete account']
     ];
     var RENAME = { upi: 'UPI and payments', staff: 'Staff', shop: 'Business details', counter: 'Counters and bill numbers', pinSetup: 'Manager PIN', resetAsk: 'Reset this device' };
     var byKey = {}; items.forEach(function (i) { byKey[key(i)] = i; });

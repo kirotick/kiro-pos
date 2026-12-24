@@ -1,0 +1,61 @@
+# KIRO for iPhone and iPad. XcodeGen makes the Xcode project from this file (the workflow runs `xcodegen generate`),
+# so no hand-edited project.pbxproj lives in the repository.
+# The app carries its own copy of the KIRO app (KIRO/Web, copied from app/ by the workflow): it opens and bills with
+# no internet, and the phone's own camera code scans the KIRO QR. Built with Xcode 26 and the iOS 26 SDK
+# (App Store rule since 28 April 2026).
+name: KIRO
+options:
+  bundleIdPrefix: com.kirotick
+  deploymentTarget: { iOS: "16.0" }
+  createIntermediateGroups: true
+settings:
+  base:
+    MARKETING_VERSION: "0.0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+targets:
+  KIRO:
+    type: application
+    platform: iOS
+    sources:
+      - path: KIRO
+        excludes: [Web]
+      - path: KIRO/Web
+        type: folder
+        buildPhase: resources
+    info:
+      path: KIRO/Info.plist
+      properties:
+        CFBundleDisplayName: KIRO
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        ITSAppUsesNonExemptEncryption: false
+        NSCameraUsageDescription: "KIRO uses the camera only to scan the KIRO QR code that links this device to your shop. Nothing is recorded or sent."
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.kirotick.pos
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  KIROTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [KIROTests]
+    dependencies: [{ target: KIRO }]
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/KIRO.app/KIRO
+        BUNDLE_LOADER: $(TEST_HOST)
+schemes:
+  KIRO:
+    build: { targets: { KIRO: all, KIROTests: [test] } }
+    test: { targets: [KIROTests] }
