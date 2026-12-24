@@ -51,7 +51,14 @@
     return ph ? '<a class="link" href="https://wa.me/' + ph + '?text=' + encodeURIComponent('Hi KIRO, I need a QR to sign in to my shop.') + '" target="_blank" rel="noopener">Need a QR? Message KIRO on WhatsApp</a>'
       : '<a class="link" href="mailto:' + esc(SUPPORT.email || 'kirotick@gmail.com') + '?subject=' + encodeURIComponent('KIRO sign-in QR') + '">Need a QR? Email KIRO</a>';
   }
-  function canScan() { return 'BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); }
+  // The iPhone/iPad app (apps/ios) scans with the phone's own camera code and hands the text back (24 Dec 2026).
+  function nativeScan() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kiroScan); }
+  function canScan() { return nativeScan() || ('BarcodeDetector' in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)); }
+  window.__kiroNativeScan = function (text) {
+    var c = joinCodeOf(String(text || ''));
+    if (c) { joinClaim(c); return; }
+    JOIN.msg = text ? 'That is not a KIRO sign-in QR.' : ''; render();
+  };
   SCREENS.joinQr = function () {
     setTop('brand');
     // Opened from the QR link: sign in straight away (once), no extra tap.
@@ -88,6 +95,7 @@
   ACT.joinBack = function () { joinCamStop(); JOIN.msg = ''; JOIN.code = ''; go('welcome', { noBack: true }); };
   ACT.joinCamStop = function () { joinCamStop(); render(); };
   ACT.joinCam = function () {
+    if (nativeScan()) { JOIN.msg = ''; window.webkit.messageHandlers.kiroScan.postMessage('scan'); return; }
     JOIN.msg = '';
     navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function (stream) {
       joinStream = stream; JOIN.cam = true; render();
