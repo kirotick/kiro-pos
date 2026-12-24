@@ -141,7 +141,7 @@
       return joinClient.from('companies').select('name,country_code,outlet_type,shop_no').eq('id', d.company_id).single().then(function (c) {
         var shop = (c && c.data) || {};
         var link = { shopNo: d.shop_no, companyId: d.company_id, role: d.role, name: d.name, staffId: d.staff_id,
-          shopName: shop.name || '', country: shop.country_code || 'IN', type: shop.outlet_type || '', at: new Date().toISOString() };
+          shopName: shop.name || '', country: shop.country_code || 'IN', type: shop.outlet_type || '', review: !!d.review, at: new Date().toISOString() };
         saveLink(link);
         JOIN.busy = false;
         if (d.role === 'owner' && !S.settings) { joinStartSetup(link); return; }

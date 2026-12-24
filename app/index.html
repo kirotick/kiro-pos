@@ -9421,6 +9421,9 @@ html body .jq-cam .jq-frame { position: absolute; inset: 14%; border: 3px solid 
 html body .jq-done .t1 { display: flex; align-items: center; gap: 8px; color: #1E7A43; }
 html body .jq-no { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; }
 
+/* Delete account sheet (24 Dec 2026) */
+.da-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; line-height: 1.45; }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -11531,6 +11534,21 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   var APP_VERSION = '0.1';
 
   // ---------- small helpers ----------
+  // Store app (App Store / Google Play, 24 Dec 2026). The iPhone/iPad app opens KIRO with ?src=ios-store (and adds
+  // "KIROiOS/" to its user agent); the Android app opens it with ?src=android-store. In the store apps KIRO shows no
+  // plan prices and no buttons or links to buy or renew a plan outside the store (Apple 3.1.1(a), Google Play Payments):
+  // plans are arranged with the KIRO team directly. Customers' bill payments are not affected (goods and services).
+  var STORE_APP = (function () {
+    try {
+      var q = new URLSearchParams(location.search).get('src');
+      if (q === 'ios-store' || q === 'android-store') sessionStorage.setItem('kiro-store', q);
+      var v = sessionStorage.getItem('kiro-store') || '';
+      if (!v && /KIROiOS\//.test(navigator.userAgent)) v = 'ios-store';
+      if (!v && String(document.referrer).indexOf('android-app://com.kirotick.pos') === 0) v = 'android-store';
+      if (v) { sessionStorage.setItem('kiro-store', v); document.documentElement.classList.add('kiro-store'); }
+      return v;
+    } catch (e) { return ''; }
+  })();
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -15506,7 +15524,9 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     item('app', 'setupReopen', '', 'check', 'Show the setup guide', 'The first-steps card on Home');
     item('app', 'aboutKiro', '', 'note', 'About KIRO', 'Version ' + APP_VERSION);
     if (devInput() === 'mouse') item('app', 'keysHelp', '', 'note', 'Keyboard shortcuts', 'Alt + N for a new bill, and more');
-    if (!appInstalled()) item('app', 'installApp', '', 'download', 'Install KIRO app', 'Own icon, full screen, works offline');
+    item('app', 'privacyOpen', '', 'lock', 'Privacy policy', 'What KIRO keeps and why');
+    item('app', 'deleteAccount', '', 'trash', 'Delete account', 'Delete your KIRO account and data');
+    if (!appInstalled() && !STORE_APP) item('app', 'installApp', '', 'download', 'Install KIRO app', 'Own icon, full screen, works offline');
     if (can('collect') || isOwner()) item('shop', 'onlinePay', '', 'link', 'Online payments', 'Razorpay or PhonePe: customers pay by UPI or card, KIRO checks it');
     if (UI.cloud) item('plan', 'goto', 'plan', 'lock', 'Plan and account', planName(UI.cloud.plan) + ', ' + (UI.cloud.status === 'trial' ? 'trial' : UI.cloud.status));
     else if (can('settings')) { var pl = curPlan(), trl = trialInfo(); item('plan', 'goto', 'plan', 'userplus', 'Plan', trl.on ? 'Free trial · ' + plural(trl.left, 'day', 'days') + ' left' : pl.name + ' · ' + moneyC(pl.pricePaise) + ' a year' + (planExpiry() ? ' · ' + planExpiryText(true) : '')); }
@@ -15532,7 +15552,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
     var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
-      ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro']]];
+      ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
@@ -15542,7 +15562,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'layoutAsk', 'colours', 'shortcutsEdit'], 'Language, screen layout, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
-      ['help', 'Help', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro'], 'Setup guide, app and about KIRO']
+      ['help', 'Help and account', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount'], 'Setup guide, about KIRO, privacy, delete account']
     ];
     var RENAME = { upi: 'UPI and payments', staff: 'Staff', shop: 'Business details', counter: 'Counters and bill numbers', pinSetup: 'Manager PIN', resetAsk: 'Reset this device' };
     var byKey = {}; items.forEach(function (i) { byKey[key(i)] = i; });
@@ -24352,7 +24372,7 @@ document.addEventListener('click', function (ev) {
   SHEETS.branchFull = function () {
     var lim = branchLimit();
     return { title: 'Your plan is full', body: '<p style="margin:0">The ' + esc(effPlan().name) + ' plan allows ' + plural(lim, 'branch', 'branches') + '.</p>' +
-      (effPlan().code === 'custom' ? '<p class="t2" style="margin:0">To add one more outlet, it is ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year. Talk to us and we will add it.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>' : '') + (effPlan().code === 'custom' ? '' : '<p class="t2" style="margin:0">Basic and Pro are for one location. For more outlets, the Custom plan adds ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year for each extra outlet.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>') };
+      (effPlan().code === 'custom' && !STORE_APP ? '<p class="t2" style="margin:0">To add one more outlet, it is ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year. Talk to us and we will add it.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>' : '') + (effPlan().code === 'custom' ? '' : '<p class="t2" style="margin:0">Basic and Pro are for one location. For more outlets, the Custom plan adds ' + INR_FMT.format(planByCode('custom').outletPaise / 100) + ' a year for each extra outlet.</p><button class="btn btn-primary block" data-act="planContact">Contact us</button>') };
   };
   ACT.branchUse = function (el) {
     var b = branches().filter(function (x) { return x.id === el.dataset.arg; })[0]; if (!b) return;
@@ -25585,10 +25605,11 @@ document.addEventListener('click', function (ev) {
             row('wc-call', 'href="tel:+' + ph + '"', 'Call', esc(SUPPORT.phone)) : '') +
           row('wc-mail', 'href="mailto:' + esc(SUPPORT.email) + '?subject=' + encodeURIComponent('KIRO help') + '"', 'Email', esc(SUPPORT.email)) + '</div>') +
         wcCorner('about', 'right', 'i', 'About', '<p class="wc-pt">About KIRO</p><div class="wc-list">' +
-          row('wc-plans', 'data-act="wcSheet" data-arg="wcPlans"', 'Plans and prices', 'From ' + planPriceShort()) +
+          (STORE_APP ? '' : row('wc-plans', 'data-act="wcSheet" data-arg="wcPlans"', 'Plans and prices', 'From ' + planPriceShort())) +
           row('wc-how', 'data-act="wcSheet" data-arg="wcHow"', 'How KIRO works', '4 steps') +
           row('wc-data', 'data-act="wcSheet" data-arg="wcData"', 'Your data', 'On your device') +
-          (appInstalled() ? '' : row('wc-inst', 'data-act="installApp"', 'Install KIRO', 'On this ' + esc(devWord()))) + '</div>' +
+          row('wc-privacy', 'href="https://www.kirobill.com/privacy.html" target="_blank" rel="noopener"', 'Privacy policy', 'What KIRO keeps') +
+          (appInstalled() || STORE_APP ? '' : row('wc-inst', 'data-act="installApp"', 'Install KIRO', 'On this ' + esc(devWord()))) + '</div>' +
           '<p class="wc-ver">KIRO ' + esc(APP_VERSION) + ' · Tick. Paid. Done.</p>') +
       '</div></div>';
   };
@@ -28670,7 +28691,7 @@ document.addEventListener('click', function (ev) {
       return joinClient.from('companies').select('name,country_code,outlet_type,shop_no').eq('id', d.company_id).single().then(function (c) {
         var shop = (c && c.data) || {};
         var link = { shopNo: d.shop_no, companyId: d.company_id, role: d.role, name: d.name, staffId: d.staff_id,
-          shopName: shop.name || '', country: shop.country_code || 'IN', type: shop.outlet_type || '', at: new Date().toISOString() };
+          shopName: shop.name || '', country: shop.country_code || 'IN', type: shop.outlet_type || '', review: !!d.review, at: new Date().toISOString() };
         saveLink(link);
         JOIN.busy = false;
         if (d.role === 'owner' && !S.settings) { joinStartSetup(link); return; }
@@ -29010,6 +29031,158 @@ document.addEventListener('click', function (ev) {
     if (Date.now() - olpLast < 4000) return;
     olpCheck(false);
   }, 1000);
+
+  // ---------- App Store and Google Play readiness (owner request 24 Dec 2026) ----------
+  // 1. Privacy policy inside the app (Apple 5.1.1(i)).
+  // 2. Delete account inside the app (Apple 5.1.1(v), Google Play account deletion). Uses request_account_deletion
+  //    (kiro-database 0016): an owner's shop is deleted on the server within 30 days; a team member's sign-in at once.
+  // 3. Store apps (STORE_APP, 001): no plan prices, no buttons or links to buy or renew outside the store.
+  // 4. Review shop (review codes, 0016): reviewers skip the shop setup questions so every screen is reachable.
+  var PRIVACY_URL = 'https://www.kirobill.com/privacy.html';
+  var DELETE_URL = 'https://www.kirobill.com/delete-account.html';
+
+  ACT.privacyOpen = function () { window.open(PRIVACY_URL, '_blank', 'noopener'); };
+
+  // ----- Delete account -----
+  function ownerHere() { return !S.settings || isOwner(); }
+  function linkNow() { return typeof kiroLink === 'function' ? kiroLink() : null; }
+  ACT.deleteAccount = function () {
+    var open = function () { openSheet('deleteAccount', {}); };
+    if (ownerHere() && S.settings && S.settings.pin && S.settings.pin.hash) askPin('Deleting the account').then(function (ok) { if (ok) open(); });
+    else open();
+  };
+  function daState() { return UI.sheet && UI.sheet.name === 'deleteAccount' ? UI.sheet.state : null; }
+  SHEETS.deleteAccount = function (a, st) {
+    var l = linkNow(), b = '<div class="form">';
+    if (ownerHere()) {
+      b += '<form class="form" data-submit="deleteAccount" novalidate>' +
+        '<p class="t1" style="margin:0">This deletes your KIRO account</p>' +
+        '<ul class="da-list"><li><b>On this device, now:</b> every bill, the menu, staff, settings and your sign-in.</li>' +
+        (l ? '<li><b>On KIRO’s server, within 30 days:</b> your shop ' + esc(l.shopNo || '') + ', its team and sign-ins, plan and online payment records.</li>' : '') +
+        '<li>Records the law makes us keep (such as tax and payment records) are kept only as long as required.</li></ul>' +
+        '<p class="t2" style="margin:0">It can’t be undone. Download a backup first if you need your bills.</p>' +
+        '<button type="button" class="btn btn-soft block" data-act="backup">' + ic('download', 20) + 'Download a backup first</button>' +
+        field('da-word', 'Type DELETE to confirm', '<input class="input" id="da-word" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">') +
+        '<span class="err" id="sheet-err" role="alert">' + esc(st.msg || '') + '</span>' +
+        '<button class="btn btn-danger block" type="submit"' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Deleting…' : 'Delete my account') + '</button></form>';
+    } else if (l && l.role !== 'owner') {
+      b += '<p class="t1" style="margin:0">Delete your KIRO sign-in on this device</p>' +
+        '<p class="t2" style="margin:0">Your sign-in is deleted at once and this device leaves the shop’s KIRO account. The shop’s bills stay with the shop.</p>' +
+        '<span class="err" id="sheet-err" role="alert">' + esc(st.msg || '') + '</span>' +
+        '<button class="btn btn-danger block" data-act="daStaff"' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? 'Deleting…' : 'Delete my sign-in') + '</button>';
+    } else {
+      b += '<p class="t1" style="margin:0">Your account belongs to the shop</p>' +
+        '<p class="t2" style="margin:0">Ask the owner to remove you in Settings → Staff. Or ask KIRO to delete your data:</p>' +
+        '<a class="btn btn-soft block" href="' + DELETE_URL + '" target="_blank" rel="noopener">' + ic('link', 18, 2) + 'Delete account page</a>';
+    }
+    return { title: 'Delete account', body: b + '</div>', noOk: true, autofocus: ownerHere() };
+  };
+  // Ask KIRO's server first (if this shop is linked); only then delete on the device, so a failed request loses nothing.
+  function serverDelete() {
+    var l = linkNow(), c0 = olpCfg && olpCfg();
+    if (!l && !(c0 && c0.companyId) && !UI.cloud) return Promise.resolve(null);
+    return payClient().then(function (c) {
+      return c.auth.getSession().then(function (r) {
+        if (!(r && r.data && r.data.session)) return null;   // nothing signed in on this device: nothing on the server to ask for
+        return c.rpc('request_account_deletion', { p_reason: 'Deleted in the KIRO app' }).then(function (x) { if (x.error) throw x.error; return x.data; });
+      });
+    });
+  }
+  function forgetSignIns() {
+    try {
+      Object.keys(localStorage).forEach(function (k) {
+        if (k === 'kiro-link' || k.indexOf('kiro-device-auth') === 0 || k.indexOf('kiro-pay-auth') === 0 || /^sb-.*-auth-token/.test(k)) localStorage.removeItem(k);
+      });
+    } catch (e) { /* storage blocked: nothing kept there */ }
+    joinClient = null; payClientP = null;
+  }
+  SUB.deleteAccount = function (form) {
+    var st = daState(); if (!st || st.busy) return;
+    if (form.querySelector('#da-word').value.trim().toUpperCase() !== 'DELETE') return showErr('da-word', 'Type DELETE to confirm.');
+    st.busy = true; st.msg = ''; renderSheet();
+    serverDelete().then(function (res) {
+      return DB.clearAll().then(function () {
+        S = { settings: null, taxRates: [], categories: [], items: [], areas: [], tables: [], counters: { invoice: {}, kot: {} }, orders: [], audit: [], expenses: [], expensePays: [], expenseCats: [], ledger: [], staff: [], online: [], channels: {}, attendance: [], attMarks: [], shifts: [], salaries: [], advances: [], stock: [], stockMoves: [], ledgers: [], journal: [] };
+        window.__kiro.S = S;
+        UI.user = null; UI.cloud = null;
+        forgetSignIns();
+        closeSheet(true); applyTheme(); go('welcome');
+        var due = res && res.due_by ? new Date(res.due_by).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+        toast(res && res.scope === 'shop' ? 'Deleted on this device. KIRO deletes your shop on the server by ' + due + '.' : 'Your KIRO account is deleted on this device.');
+      });
+    }).catch(function (e) {
+      st.busy = false;
+      st.msg = 'Could not reach KIRO to delete your account on the server, so nothing was deleted. Check the internet and try again' +
+        (e && e.message && !/fetch|network/i.test(e.message) ? ' (' + String(e.message).replace(/^[a-z_]+:\s*/, '') + ')' : '') + '.';
+      if (daState() === st) renderSheet();
+    });
+  };
+  ACT.daStaff = function () {
+    var st = daState(); if (!st || st.busy) return;
+    st.busy = true; st.msg = ''; renderSheet();
+    serverDelete().then(function () {
+      forgetSignIns(); closeSheet(true); render();
+      toast('Your KIRO sign-in is deleted. This device is no longer linked to the shop.');
+    }).catch(function () { st.busy = false; st.msg = 'Could not reach KIRO. Check the internet and try again.'; if (daState() === st) renderSheet(); });
+  };
+
+  // ----- Store apps: plans are arranged with the KIRO team; nothing is sold or priced here -----
+  if (STORE_APP) {
+    var storePlanNote = '<p class="t2" style="margin:0">Your shop’s KIRO plan is managed by the KIRO team.</p>';
+    var planRows = function () {
+      var c = UI.cloud, p = c ? { name: planName(c.plan) } : curPlan(), left = typeof trialLeftMs === 'function' ? trialLeftMs() : null;
+      var paid = typeof paidActive === 'function' && paidActive();
+      return '<div class="card"><span class="t2">Shop</span><span class="t1">' + esc((c && c.company.name) || (S.settings && S.settings.shop.name) || '') + '</span>' +
+        '<div class="sumrow"><span>Plan</span><span>' + esc(p.name) + '</span></div>' +
+        '<div class="sumrow"><span>Status</span><span>' + (paid ? 'Active' : left != null && left > 0 ? 'Free trial, ' + esc(leftText(left)) + ' left' : left != null ? 'Trial ended' : 'Active') + '</span></div></div>';
+    };
+    SCREENS.plan = function () {
+      setTop('surface');
+      return '<div class="screen">' + banner() +
+        '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Plan</h1></div>' +
+        '<div class="content">' + planRows() + storePlanNote + '</div></div>' + navHtml('more');
+    };
+    SHEETS.payWall = function () {
+      var locked = trialLocked(), left = trialLeftMs() || 0;
+      return { title: locked ? 'Free trial ended' : 'Free trial', body: '<div class="form pv-card">' +
+        '<p class="pv-trial' + (locked ? ' over' : '') + '">' + (locked ? 'This shop’s free trial has ended. Your data is safe on this device.' : 'Free trial ends in <b data-tl-left>' + leftText(left) + '</b>') + '</p>' +
+        storePlanNote +
+        (can('backup') ? '<button type="button" class="btn btn-soft block" data-act="backup" data-tl-ok>' + ic('download', 20) + 'Download a backup of my data</button>' : '') +
+        (staffMode() && UI.user ? '<button type="button" class="link pw-out" data-act="signOut" data-tl-ok>Sign out</button>' : '') + '</div>' };
+    };
+    SHEETS.planLock = function () {
+      var key = (UI.sheet.args || {}).key;
+      return { title: 'Not in your plan', body: '<div class="form"><div class="pl-lock"><span class="pl-lic" aria-hidden="true">' + ic('lock', 26, 2) + '</span>' +
+        '<b>' + esc(FEAT_NAME[key] || 'This') + '</b><span class="t2">is not part of your shop’s plan.</span></div>' +
+        '<p class="t2" style="margin:0">Billing, dishes and expenses keep working on every plan.</p>' + storePlanNote + '</div>' };
+    };
+    SHEETS.planContact = SHEETS.wcPlans = function () { return { title: 'Plan', body: '<div class="form">' + storePlanNote + '</div>' }; };
+    SHEETS.branchFull = function () {
+      return { title: 'Your plan is full', body: '<p style="margin:0">The ' + esc(effPlan().name) + ' plan allows ' + plural(branchLimit(), 'branch', 'branches') + '.</p>' + storePlanNote };
+    };
+    SCREENS.locked = function () {
+      setTop('surface');
+      var c = UI.cloud;
+      return '<div class="screen">' + banner() +
+        '<section class="setup-hero"><div class="logo logo-round" aria-hidden="true">' + kiroMark() + '</div><h1 tabindex="-1">Your plan has ended</h1>' +
+        '<p>' + (c ? esc(c.company.name) + ' · ' + esc(planName(c.plan)) : '') + '</p></section>' +
+        '<div class="content"><div class="card"><p class="t2" style="margin:0">Your saved bills and settings stay on this device. Nothing is deleted.</p>' + storePlanNote + '</div>' +
+        '<button class="btn btn-soft block" data-act="cloudSignOut">Sign out</button></div></div>';
+    };
+  }
+
+  // ----- Review shop: reviewers go straight to Home after the sign-up steps -----
+  var onboardBase = SCREENS.onboard;
+  SCREENS.onboard = function () {
+    var l = linkNow();
+    if (l && l.review && S.settings) {
+      var ob = obState();
+      if (!ob.finished) { ob.finished = true; persist([kvOp('settings')]); }
+      UI.screen = 'home';
+      return SCREENS.home();
+    }
+    return onboardBase.apply(this, arguments);
+  };
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {

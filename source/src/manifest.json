@@ -79,6 +79,7 @@
  "js/033y-screen-layout.js",
  "js/033z-kiro-qr-join.js",
  "js/034a-online-payments-razorpay.js",
+ "js/034b-store-ready-account.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"
