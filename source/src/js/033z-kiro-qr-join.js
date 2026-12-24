@@ -149,7 +149,7 @@
       });
     }).catch(fail);
   }
-  var TYPE_LABEL = { restaurant: 'Restaurant', cafe: 'Café', bakery: 'Bakery or sweet shop', cloud_kitchen: 'Cloud kitchen', qsr: 'Quick service or food court', bar: 'Bar or pub', food_truck: 'Other', other: 'Other' };
+  var OUTLET_TYPE_LABEL = { restaurant: 'Restaurant', cafe: 'Café', bakery: 'Bakery or sweet shop', cloud_kitchen: 'Cloud kitchen', qsr: 'Quick service or food court', bar: 'Bar or pub', food_truck: 'Other', other: 'Other' };
   // The owner finishes setup on this device: name, country and type are filled in from KIRO (they can still change them).
   function joinStartSetup(link) {
     UI.setupCountry = COUNTRY[link.country] ? link.country : 'IN';
@@ -158,7 +158,7 @@
     setTimeout(function () {
       var put = function (id, v) { var el = document.getElementById(id); if (el && v && !el.value) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); } };
       put('setup-name', link.shopName); put('setup-owner', link.name);
-      var t = document.getElementById('setup-type'); if (t && TYPE_LABEL[link.type]) t.value = TYPE_LABEL[link.type];
+      var t = document.getElementById('setup-type'); if (t && OUTLET_TYPE_LABEL[link.type]) t.value = OUTLET_TYPE_LABEL[link.type];
       toast('Signed in to ' + (link.shopName || 'your shop') + ' (' + link.shopNo + '). Finish setting up your shop.');
     }, 60);
   }
