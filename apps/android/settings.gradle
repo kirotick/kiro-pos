@@ -1,0 +1,11 @@
+// KIRO for Android: a Trusted Web Activity. It opens the KIRO web app (https://kiro-pos.netlify.app/app/)
+// full screen using the phone's Chrome engine, so the Android app is always the same version as the website.
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'kiro-android'
+include ':app'

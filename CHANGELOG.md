@@ -2,6 +2,59 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.5.0 (2026-12-24)
+Owner request 24 Dec 2026 (paytmpayments.com/docs): Paytm as the third online payment choice.
+- Settings → Business → Online payments: Razorpay, PhonePe or **Paytm**. Paytm asks for the MID and the 16-character
+  Merchant Key (Paytm for Business → Developer Settings → API Keys) and Test or Production. The key never stays on the
+  phone. Then the app shows the webhook URL to paste in Paytm (Webhooks → Payment Status).
+- Collect → Online with Paytm: a UPI QR for exactly the bill (Paytm Dynamic QR), paid from any UPI app. The bill closes
+  only when the KIRO server has Paytm's signed "TXN_SUCCESS, exactly this amount". No WhatsApp link (a UPI link does not
+  open from WhatsApp) and no Cancel (the QR closes by itself after 10 minutes).
+- Needs kiro-database 0017 and the `paytm` Edge Function.
+
+## v3.4.0 (2026-12-24)
+Owner request 24 Dec 2026: get KIRO ready for the Apple App Store and Google Play.
+- Settings → Help and account: **Privacy policy** and **Delete account**. The owner types the Manager PIN, then DELETE.
+  KIRO's server is asked first (an owner's shop is deleted there within 30 days); only then is this device emptied, so a
+  failed request deletes nothing. A team member on a linked device deletes their own sign-in at once.
+- Store apps (opened with ?src=ios-store or ?src=android-store): no plan prices, no "Plans and prices", no buttons or
+  WhatsApp links to buy or renew a plan, no "Install KIRO". The plan page, trial-ended card and feature locks only say
+  the plan is managed by the KIRO team. The website app and browsers are unchanged.
+- Welcome → About has a Privacy policy link.
+- A device linked with a KIRO review code (kiro-database 0016) goes straight to Home after the sign-up steps, so app
+  reviewers can reach every screen.
+
+## v3.3.0 (2026-12-24)
+Owner request 24 Dec 2026: customers pay shop bills with PhonePe, built to PhonePe's developer rules.
+- Settings → Business → Online payments: the owner picks **Razorpay or PhonePe**. PhonePe asks for the Client ID,
+  Client Version and Client Secret (PhonePe Business Dashboard → Developer Settings), Test (UAT) or Live, and a webhook
+  username and password. The secret and the password never stay on the phone. After connecting, the app shows the
+  webhook URL to paste in PhonePe and the two events to tick.
+- Collect → Online with PhonePe: the QR is PhonePe's own payment page. The bill closes only when the KIRO server has
+  PhonePe's answer "COMPLETED, exactly this amount". PENDING keeps waiting; FAILED clears the QR. A PhonePe payment
+  cannot be cancelled, so there is no Cancel button; the app says when it closes by itself.
+- A phone linked by the KIRO QR uses that sign-in for online payments (no email). The app no longer offers to
+  "put the shop online" itself (only the KIRO team creates shops), and there is no Sign out on a linked phone.
+- If a key is wrong, what the owner typed stays (except the secrets).
+- Needs kiro-database 0015 and the `phonepe` Edge Function on the server.
+
+## v3.2.0 (2026-12-24)
+Owner decisions 24 Dec 2026: only the KIRO team creates shops; devices join by a one-time QR from the founder portal.
+- Welcome: "Create a new business" is now **Scan KIRO QR**. Setup on a device opens only after that device was
+  linked as an owner by a KIRO QR.
+- The QR is a web address (www.kirobill.com/app/#join=...), so the phone's own Camera app opens KIRO and signs in.
+  Inside the app, the camera scans where the browser can read QR codes; the code can also be typed or pasted.
+  The secret is wiped from the address at once and never reaches a server log.
+- Owner: the shop's name, owner name, country and type come from KIRO and the owner finishes setup.
+  Other devices: linked to the shop and role, with a plain note that the shop's data appears once sync is on.
+- About shows the shop number (KR-IN-00001).
+- Needs kiro-database 0014 live and Supabase "Allow anonymous sign-ins" on.
+
+## v3.1.2 (2026-12-24)
+- Bills list on phones: the "1 item cancelled" note no longer slides over the Bill, KOT and Cancel chips (the chips
+  now wrap onto a second line when space is short), and every bill with a coloured left bar (red not paid, amber
+  item cancelled) has the same gap before its text. Before, red-bar bills had their text touching the bar.
+
 ## v3.1.1 (2026-12-22)
 - Narrow windows (iPad split screen, a small computer window): when the layout is drawn smaller to fit, full-height
   screens still fill the window (viewport lengths are divided by the zoom). Before, an empty band showed below.

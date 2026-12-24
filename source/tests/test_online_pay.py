@@ -2,6 +2,8 @@
 # KIRO payment server that answers like the real Edge Function. Run: python3 tests/test_online_pay.py $PWD/dist/index.html
 import sys, json
 from playwright.sync_api import sync_playwright
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from kiro_setup import link_as_owner, setup_shop
 F = 'file://' + (sys.argv[1] if len(sys.argv) > 1 else 'app/index.html')
 K = 'window.__kiro'; ok = bad = 0
 SECRET = 'abcdefghijklmnopqrstuvwx'
@@ -28,7 +30,7 @@ window.supabase = { createClient: function (url, key, opts) {
     },
     rpc: function (name, args) { f.calls.push(['rpc', name]);
       if (name === 'claim_staff') return ok(0);
-      if (name === 'my_account') return ok(f.hasShop ? { company: { id: 'aaaaaaaa-0000-0000-0000-000000000001', name: 'S' }, role: 'owner', plan: 'pro', status: 'trial' } : null);
+      if (name === 'my_shop' || name === 'my_account') return ok(f.hasShop ? { company: { id: 'aaaaaaaa-0000-0000-0000-000000000001', name: 'S' }, role: 'owner', plan: 'pro', status: 'trial' } : null);
       if (name === 'create_company_v2') { f.hasShop = true; f.calls.push(['shop', JSON.stringify(args)]); return ok({ company_id: 'aaaaaaaa-0000-0000-0000-000000000001' }); }
       return ok(null); },
     from: function (t) { var q = { select: function () { return q; }, eq: function () { return q; },
@@ -44,6 +46,7 @@ with sync_playwright() as p:
         server = {'links': {}, 'next': 'created', 'calls': [], 'n': 0, 'createFail': False}
         pg = br.new_page(viewport={'width': w, 'height': 860}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.add_init_script(FAKE_SUPABASE)
+        link_as_owner(pg)   # only the KIRO team creates shops (0014): this phone was linked as the owner by the KIRO QR
         def fn(route, request):
             body = json.loads(request.post_data or '{}'); server['calls'].append((body, request.headers.get('authorization')))
             def send(st, j): route.fulfill(status=st, content_type='application/json', body=json.dumps(j))
@@ -67,9 +70,7 @@ with sync_playwright() as p:
             return send(400, {'error': 'Unknown action.'})
         pg.route('**/functions/v1/razorpay', fn)
         pg.goto(F); pg.wait_for_timeout(700)
-        if pg.locator('[data-act=welcomeNew]').count(): pg.locator('[data-act=welcomeNew]').click()
-        if pg.locator('#setup-sample').count() and not pg.is_checked('#setup-sample'): pg.check('#setup-sample')
-        pg.fill('#setup-name', 'S'); pg.fill('#setup-owner', 'S'); pg.fill('#setup-pin', '2580'); pg.fill('#setup-pin2', '2580'); pg.locator('#setup-name').press('Enter'); pg.wait_for_timeout(1500)
+        setup_shop(pg)
         J(pg, f"window.print=()=>0;{K}.S.settings.reviewFirst=false;{K}.S.settings.pay.upiId='shop@okaxis';{K}.S.settings.plan={{code:'pro',since:new Date().toISOString()}};0")
 
         # ----- Settings
@@ -82,9 +83,10 @@ with sync_playwright() as p:
         pg.fill('#olp-email', 'owner@shop.in'); pg.fill('#olp-pass', 'wrongpass99'); click(pg, '.sheet form[data-submit=olpSignIn] button[type=submit]', 500)
         check(t + ' MUST REFUSE: wrong password, plain words', 'Email or password is wrong' in pg.inner_text('.sheet'))
         pg.fill('#olp-email', 'owner@shop.in'); pg.fill('#olp-pass', 'goodpass123'); click(pg, '.sheet form[data-submit=olpSignIn] button[type=submit]', 600)
-        check(t + ' signed in, no shop online yet: offers to put the shop online', 'Put S online' in pg.inner_text('.sheet'))
-        click(pg, '[data-act=olpMakeShop]', 600)
-        check(t + ' shop put online as India restaurant', any(c[0] == 'shop' and '"IN"' in c[1] and 'restaurant' in c[1] for c in J(pg, "window.__fake.calls")))
+        check(t + ' signed in, shop not linked yet: points to the KIRO QR (only the KIRO team creates shops)', 'Scan KIRO QR' in pg.inner_text('.sheet') and pg.locator('[data-act=olpJoin]').count() == 1)
+        check(t + ' MUST REFUSE: the app never creates a shop itself', not any(c[0] == 'shop' or c[1:] == ['create_company_v2'] for c in J(pg, "window.__fake.calls")))
+        J(pg, "window.__fake.hasShop = true"); J(pg, f"{K}.ACT.olpRetry()"); pg.wait_for_timeout(600)
+        click(pg, '[data-act=olpPick][data-arg=razorpay]', 200)
         check(t + ' owner sees the Connect Razorpay form', pg.locator('#olp-key').count() == 1 and pg.locator('#olp-secret').get_attribute('type') == 'password')
         before = len(server['calls'])
         pg.fill('#olp-key', 'sk_live_123'); pg.fill('#olp-secret', SECRET); click(pg, '.sheet form[data-submit=olpConnect] button[type=submit]')
