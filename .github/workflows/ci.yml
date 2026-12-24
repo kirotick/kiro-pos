@@ -33,8 +33,6 @@ jobs:
         with:
           repository: kirotick/kiro-qa-testing
           path: ws/kiro-qa-testing
-          # Temporary (24 Dec 2026): tests that know Scan KIRO QR (kiro-qa-testing test/qr-and-demo); back to main after it merges.
-          ref: test/qr-and-demo
       - name: No two app files declare the same name (a clash once showed "undefined" on bills)
         working-directory: ws/kiro-pos
         run: python3 source/tests/test_no_name_clash.py
