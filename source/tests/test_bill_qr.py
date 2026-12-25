@@ -44,6 +44,7 @@ with sync_playwright() as p:
             return send(400, {'error': 'unknown'})
         pg.route('**/functions/v1/razorpay', fn)
         pg.goto(F); pg.wait_for_timeout(1500); setup_shop(pg)
+        J(pg, f"{K}.S.settings.plan = {{code:'pro',since:new Date().toISOString()}}")   # Bill QR with tips is a Pro feature (0022)
         J(pg, f"{K}.S.settings.onlinePay = {{ connected: true, companyId: 'aaaaaaaa-0000-0000-0000-000000000001', provider: 'razorpay', mode: 'test', keyId: 'rzp_test_ABCDEFGHIJKLMN' }}")
         J(pg, f"{K}.UI.moreGroup='shop';{K}.go('moreGroup')"); pg.wait_for_timeout(300)
         check(t + ' Razorpay connected: More → Shop shows "Bill QR with tips: Off"', 'Bill QR with tips' in pg.inner_text('body'))

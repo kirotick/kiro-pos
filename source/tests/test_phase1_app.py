@@ -19,6 +19,7 @@ STUB = """(()=>{window.__calls=[];window.__kiroTqrRpc((name,args)=>{window.__cal
  if(name==='shop_devices')return Promise.resolve(%s);
  if(name==='owner_unlink_device')return Promise.resolve({ok:true});
  if(name==='device_seen')return Promise.resolve(null);
+ if(name==='plan_limits')return window.__srvPlan?Promise.resolve(window.__srvPlan):Promise.reject(new TypeError('offline'));
  return Promise.reject(new Error('unexpected '+name));});})()""" % json.dumps(DEVICES)
 def as_role(pg, role, name):
     J(pg, f"(()=>{{const K={K};if(!K.S.staff.some(s=>s.id==='own'))K.S.staff.push({{id:'own',name:'S',role:'owner',salt:'s',hash:'h'}});K.S.staff.push({{id:'x-{role}',name:{json.dumps(name)},role:'{role}',salt:'s',hash:'h'}});K.UI.user={{id:'x-{role}',name:{json.dumps(name)},role:'{role}'}};}})()")
@@ -88,6 +89,21 @@ with sync_playwright() as p:
     J(pg, "window.__calls=[]"); J(pg, "window.__kiroDevSeen()"); pg.wait_for_timeout(300)
     seen = J(pg, "window.__calls.find(c=>c.name==='device_seen')")
     check('a linked device tells the server it is here, with its platform', seen and seen['args']['p_app'] in ('web', 'iphone', 'android', 'desktop'), seen)
+    # ---- plan features from the server ----
+    J(pg, f"{K}.UI.user={{id:'own',name:'S',role:'owner'}};{K}.S.settings.plan={{code:'standard',since:new Date().toISOString()}};{K}.S.settings.trialEnds=null;0")
+    J(pg, f"{K}.UI.srvPlan=null;{K}.ACT.tqrOpen()"); pg.wait_for_timeout(300)
+    basic_locked = J(pg, f"{K}.UI.screen") != 'tableQr' and 'Pro' in pg.inner_text('body')
+    check('offline on Basic: Table QR shows it is part of Pro', basic_locked, J(pg, f"{K}.UI.screen"))
+    J(pg, "document.querySelector('[data-act=closeSheet]')&&document.querySelector('[data-act=closeSheet]').click()")
+    J(pg, "window.__srvPlan={plan:'basic',features:['table_qr'],max_logins:3,logins_used:1}"); J(pg, "window.__kiroPlanLoad()"); pg.wait_for_timeout(300)
+    J(pg, f"{K}.ACT.tqrOpen()"); pg.wait_for_timeout(300)
+    check('the server moves Table QR to Basic: it opens with no app release', J(pg, f"{K}.UI.screen") == 'tableQr')
+    J(pg, f"{K}.S.settings.plan={{code:'pro',since:new Date().toISOString()}};window.__srvPlan={{plan:'pro',features:[],max_logins:8,logins_used:1}}"); J(pg, "window.__kiroPlanLoad()"); pg.wait_for_timeout(300)
+    J(pg, f"{K}.go('home');{K}.ACT.tqrOpen()"); pg.wait_for_timeout(300)
+    check('MUST REFUSE: the server takes Table QR out of the plan, the app follows', J(pg, f"{K}.UI.screen") != 'tableQr')
+    J(pg, "document.querySelector('[data-act=closeSheet]')&&document.querySelector('[data-act=closeSheet]').click()")
+    J(pg, f"{K}.ACT.bqSetup()"); pg.wait_for_timeout(300)
+    check('MUST REFUSE: Bill QR with tips when the server plan lacks it', 'Pro' in pg.inner_text('body') and pg.locator('#bq-on').count() == 0)
     check('no script errors', not errs, errs)
     br.close()
 print(f'{ok} passed, {bad} failed')
