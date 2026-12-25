@@ -99,7 +99,17 @@
   var chain = Promise.resolve();
   var failing = false;
   // Waits for the device. Resolves only when the write has really finished.
+  // View-only sign-ins (auditor): their own attendance marks and the activity log are saved; nothing else.
+  function viewOnlyBlocks(ops) {
+    if (typeof viewOnly !== 'function' || !viewOnly()) return false;
+    return (ops || []).some(function (o) { return !(o.store === 'audit' || (o.store === 'kv' && (o.key === 'attMarks' || o.key === 'attendance' || o.key === '__probe'))); });
+  }
+  function viewOnlyRefuse() {
+    toast('You signed in as an auditor: you can look, but not change anything. Nothing was saved.');
+    refreshData(false);   // put the screen back to what is saved
+  }
   function saveAll(ops) {
+    if (viewOnlyBlocks(ops)) { viewOnlyRefuse(); return Promise.reject(new Error('This sign-in can only look. Nothing was saved.')); }
     var run = chain.then(function () { return DB.write(ops); });
     chain = run.catch(function () { /* keep the queue moving; the caller handles the error */ });
     return run.then(function () {
@@ -148,6 +158,7 @@
     refreshData(false);
   }, 60000);
   function persist(ops) {
+    if (viewOnlyBlocks(ops)) { viewOnlyRefuse(); return chain; }
     chain = chain.then(function () { return DB.write(ops); }).then(function () {
       if (UI.storageError) { UI.storageError = null; render(); }
     }).catch(function (err) {
