@@ -1869,15 +1869,15 @@
     var items = moreItems();
     var key = function (i) { return i.act === 'goto' ? i.arg : i.act; };
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
-    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
+    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'tablesSetup', 'tqrInbox', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
       ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
-      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables and kitchen'],
+      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
-      ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
+      ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
       ['look', 'Look and language', 'globe', ['language', 'layoutAsk', 'colours', 'shortcutsEdit'], 'Language, screen layout, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],

@@ -47,6 +47,8 @@ with sync_playwright() as p:
         J(pg, f"{K}.S.settings.onlinePay = {{ connected: true, companyId: 'aaaaaaaa-0000-0000-0000-000000000001', provider: 'razorpay', mode: 'test', keyId: 'rzp_test_ABCDEFGHIJKLMN' }}")
         J(pg, f"{K}.UI.moreGroup='shop';{K}.go('moreGroup')"); pg.wait_for_timeout(300)
         check(t + ' Razorpay connected: More → Shop shows "Bill QR with tips: Off"', 'Bill QR with tips' in pg.inner_text('body'))
+        J(pg, f"{K}.go('msettings')"); pg.wait_for_timeout(300)
+        check(t + ' Settings → Business lists "Bill QR with tips" too', pg.locator('[data-act=bqSetup]').count() >= 1)
         J(pg, f"{K}.ACT.bqSetup()"); pg.wait_for_timeout(300)
         check(t + ' setup says to ask Razorpay Support for QR Codes', 'Razorpay Support' in pg.inner_text('.sheet'))
         pg.locator('label:has(#bq-on)').click(); J(pg, "document.querySelector('.sheet form').requestSubmit()"); pg.wait_for_timeout(400)

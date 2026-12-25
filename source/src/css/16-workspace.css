@@ -1330,3 +1330,8 @@ html body .bq-line { margin: 6px 0 0; font-weight: 700; }
 html body .bq-short { color: var(--danger); } html body .bq-paid { color: var(--ok); } html body .bq-wait { color: var(--action-soft-ink); }
 @media (prefers-reduced-motion: reduce) { html body .bq-c-short { animation: none; } }
 @keyframes bq-pulse { 50% { box-shadow: 0 0 0 6px var(--danger-soft); } }
+/* Table QR ordering (034i) */
+.tqr-row { flex-direction: row; align-items: center; gap: 12px; }
+.tqr-qr { flex: 0 0 auto; width: 96px; height: 96px; background: #fff; border-radius: 8px; padding: 4px; }
+.tqr-qr svg { width: 100%; height: 100%; display: block; }
+.switchrow.dim { opacity: .55; }
