@@ -73,6 +73,12 @@ enum KIROWebFactory {
         #endif
         return wv
     }
+
+    /// iOS can stop the page's web process (low memory, long time in the background). Without this the cashier
+    /// sees a blank white screen. Bills and settings are saved on the phone, so loading the app again loses nothing.
+    static func recover(_ webView: WKWebView) {
+        if webView.url == nil { webView.load(URLRequest(url: KIROWeb.start)) } else { webView.reload() }
+    }
 }
 
 struct KIROWebView: UIViewRepresentable {
@@ -140,6 +146,7 @@ struct KIROWebView: UIViewRepresentable {
             UIApplication.shared.open(url)                                       // WhatsApp, tel:, mailto:, https pages
             decisionHandler(.cancel, preferences)
         }
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { KIROWebFactory.recover(webView) }
         func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse, decisionHandler: @escaping (WKNavigationResponsePolicy) -> Void) {
             decisionHandler(response.canShowMIMEType ? .allow : .download)
         }

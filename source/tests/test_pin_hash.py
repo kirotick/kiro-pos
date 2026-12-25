@@ -1,6 +1,7 @@
 # PIN upgrade: new PINs use PBKDF2; an old SHA-256 PIN still opens the lock and is upgraded after one correct entry.
 import sys, json
 from playwright.sync_api import sync_playwright
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
 F='file://' + (sys.argv[1] if len(sys.argv) > 1 else 'app/index.html'); ok=bad=0
 def check(n,c,x=''):
     global ok,bad
@@ -8,9 +9,8 @@ def check(n,c,x=''):
     else: bad+=1; print('FAIL',n,x)
 with sync_playwright() as p:
     b=p.chromium.launch(); pg=b.new_page(); errs=[]; pg.on('pageerror',lambda e: errs.append(str(e)))
-    pg.goto(F); pg.wait_for_timeout(600)
-    pg.locator('[data-act=welcomeNew]').click()
-    pg.fill('#setup-name','S'); pg.fill('#setup-owner','S'); pg.fill('#setup-pin','2580'); pg.fill('#setup-pin2','2580'); pg.locator('#setup-name').press('Enter'); pg.wait_for_timeout(1500)
+    link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(600)
+    setup_shop(pg, 'S')
     K='window.__kiro'
     h=pg.evaluate(f"{K}.S.settings.pin.hash"); st=pg.evaluate(f"{K}.S.staff.map(s=>s.hash)")
     check('new owner PIN saved in the slow PBKDF2 format', h.startswith('p2$') and len(h)==67, h)

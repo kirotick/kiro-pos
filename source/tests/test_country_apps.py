@@ -1,6 +1,7 @@
 # Delivery apps and scan-and-pay follow the shop's country (owner 16 Dec 2026). Run: python3 tests/test_country_apps.py /path/dist/index.html
 import sys
 from playwright.sync_api import sync_playwright
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
 F = 'file://' + (sys.argv[1] if len(sys.argv) > 1 else '/home/claude/kiro/dist/index.html')
 K = 'window.__kiro'; ok = bad = 0
 def check(n, c, x=''):
@@ -13,9 +14,8 @@ EXPECT = {'IN': ['Zomato', 'Swiggy'], 'AE': ['Talabat', 'Careem', 'Deliveroo', '
 with sync_playwright() as p:
     br = p.chromium.launch(); pg = br.new_page(viewport={'width': 390, 'height': 844}); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.goto(F); pg.wait_for_timeout(700)
-    if pg.locator('[data-act=welcomeNew]').count(): pg.locator('[data-act=welcomeNew]').click()
-    pg.fill('#setup-name', 'Shop'); pg.fill('#setup-owner', 'Ravi'); pg.fill('#setup-pin', '2580'); pg.fill('#setup-pin2', '2580'); pg.locator('#setup-name').press('Enter'); pg.wait_for_timeout(1500)
+    link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700)
+    setup_shop(pg, 'Shop')
     J(pg, f"{K}.S.settings.plan={{code:'pro',since:new Date().toISOString()}};window.__opened=[];window.open=(u)=>{{window.__opened.push(u);return null}};0")
     for cc, names in EXPECT.items():
         J(pg, f"{K}.S.settings.country='{cc}';{K}.go('online')"); pg.wait_for_timeout(300)

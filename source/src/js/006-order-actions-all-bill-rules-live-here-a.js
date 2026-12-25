@@ -103,7 +103,8 @@
   function recordPayment(o, method, amountPaise, extra) {
     extra = extra || {};
     if (failing) return Promise.reject(new Error('This device cannot save right now, so payments are paused. Try again in a moment.'));
-    if (!can('collect')) return Promise.reject(new Error('Only a cashier or manager can take payment.'));
+    // extra.system: a payment the server already checked with the gateway (bill QR), recorded on any staff member's device.
+    if (!(extra.system && extra.gateway) && !can('collect')) return Promise.reject(new Error('Only a cashier or manager can take payment.'));
     if (method === 'credit' && !custKey(o.customer)) return Promise.reject(new Error('Add the customer’s name or mobile number before recording credit.'));
     if (!(amountPaise > 0)) return Promise.reject(new Error('Enter an amount more than ' + CURSYM() + '0.'));
     // Razorpay payments were checked by the server with Razorpay itself, so they carry Razorpay's id instead of a UTR.
