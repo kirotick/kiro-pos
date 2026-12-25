@@ -1295,3 +1295,12 @@ html body .jq-no { font-family: ui-monospace, Menlo, Consolas, monospace; font-w
 
 /* Delete account sheet (24 Dec 2026) */
 .da-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; line-height: 1.45; }
+
+/* Owner login (25 Dec 2026): step label, big one-hand inputs, code and licence in fixed-width letters */
+html body .own-step { margin: 0; font-weight: 700; letter-spacing: .02em; }
+html body .own-h { margin: 2px 0 10px; font-size: 22px; line-height: 1.25; }
+html body .own-big { height: 56px; font-size: 20px; }
+html body .own-code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 28px; letter-spacing: .45em; text-align: center; padding-left: .45em; }
+html body .own-lic { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: .06em; text-align: center; }
+html body .own-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+html body .own-row .link[disabled] { opacity: .55; cursor: default; }
