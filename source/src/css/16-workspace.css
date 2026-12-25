@@ -1304,3 +1304,11 @@ html body .own-code { font-family: ui-monospace, Menlo, Consolas, monospace; fon
 html body .own-lic { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; letter-spacing: .06em; text-align: center; }
 html body .own-row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 html body .own-row .link[disabled] { opacity: .55; cursor: default; }
+
+/* Audit batch 1 (25 Dec 2026): NC tag, held line, "KOT did not print" strip */
+html body .nc-tag { background: #E7F6EC; color: #17803D; border-color: #17803D; font-weight: 800; }
+html body .link.hold-on { color: #9A5A06; font-weight: 800; }
+html body .kot-np-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60;
+  background: #B42318; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font: 700 15px/1.2 inherit; min-height: 44px;
+  box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; max-width: calc(100vw - 24px); }
+html body .kot-np-bar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

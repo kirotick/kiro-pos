@@ -181,7 +181,8 @@
     return out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
   }
   function sendKot(o) {
-    var pending = liveLines(o).filter(function (l) { return !l.kotNo; });
+    // Course hold (audit 25 Dec 2026): a held line waits for "Send held items" (fire).
+    var pending = liveLines(o).filter(function (l) { return !l.kotNo && (!l.hold || o.firing); });
     if (!pending.length) return null;
     var dk = todayKey();
     var no = (S.counters.kot[dk] || 0) + 1;
@@ -198,6 +199,7 @@
     persist([kvOp('counters'), orderOp(o)]);
     // Print the KOT for the kitchen straight away (owner request 6 Dec 2026); a switch in Kitchen and KOT turns it off.
     if (kotAutoOn()) setTimeout(function () { printKot(o, kot); }, 250);
+    else kot.printOk = null;
     return kot;
   }
   window.__kiroPurgeDrafts = function () {

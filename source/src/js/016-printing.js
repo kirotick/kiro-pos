@@ -8,9 +8,11 @@
     document.documentElement.style.setProperty('--paper', ((p && p.width) || S.settings.print.width || 80) + 'mm');
     var title = document.title;
     if (p) document.title = 'KIRO – ' + p.name + (p.area ? ' (' + p.area + ')' : '');
-    try { window.print(); } catch (e) { toast('This screen can’t open printing. Open KIRO in its own browser tab to print.'); }
+    var ok = true;
+    try { window.print(); } catch (e) { ok = false; toast('This screen can’t open printing. Open KIRO in its own browser tab to print.'); }
     document.title = title;
-    if (p && printers().length > 1) toast('Sent to ' + p.name + (p.area ? ' (' + p.area + ')' : '') + '.');
+    if (ok && p && printers().length > 1) toast('Sent to ' + p.name + (p.area ? ' (' + p.area + ')' : '') + '.');
+    return ok;
   }
   function rRow(a, b, cls) { return '<div class="r-row' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; }
   // Every reprinted slip ends with a big REPRINT mark at the bottom (owner request 6 Dec 2026).

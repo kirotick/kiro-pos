@@ -81,6 +81,7 @@
  "js/034a-online-payments-razorpay.js",
  "js/034b-store-ready-account.js",
  "js/034c-owner-otp-licence.js",
+ "js/034e-nc-hold-print-check.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"
