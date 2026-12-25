@@ -2,6 +2,7 @@
 # Close day lists UPI to check with the bank. Run: python3 tests/test_upi_ref.py $PWD/dist/index.html
 import sys
 from playwright.sync_api import sync_playwright
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
 F = 'file://' + (sys.argv[1] if len(sys.argv) > 1 else 'app/index.html')
 K = 'window.__kiro'; ok = bad = 0
 def check(n, c, x=''):
@@ -14,10 +15,8 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     for w in (390, 1180):
         pg = br.new_page(viewport={'width': w, 'height': 860}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(F); pg.wait_for_timeout(700)
-        if pg.locator('[data-act=welcomeNew]').count(): pg.locator('[data-act=welcomeNew]').click()
-        if pg.locator('#setup-sample').count() and not pg.is_checked('#setup-sample'): pg.check('#setup-sample')
-        pg.fill('#setup-name', 'S'); pg.fill('#setup-owner', 'S'); pg.fill('#setup-pin', '2580'); pg.fill('#setup-pin2', '2580'); pg.locator('#setup-name').press('Enter'); pg.wait_for_timeout(1500)
+        link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700)
+        setup_shop(pg, 'S')
         t = f'[{w}]'
         J(pg, f"window.print=()=>0;{K}.S.settings.reviewFirst=false;{K}.S.settings.pay.upiId='shop@okaxis';{K}.S.settings.plan={{code:'pro',since:new Date().toISOString()}};0")
         def bill():

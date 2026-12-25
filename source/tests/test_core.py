@@ -2,6 +2,7 @@
 # pack items, table options, Settings groups, profile, plans. Run: python3 tests/test_core.py dist/index.html
 import sys
 from playwright.sync_api import sync_playwright
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
 F = 'file://' + (sys.argv[1] if len(sys.argv) > 1 else 'app/index.html')
 K = 'window.__kiro'; ok = bad = 0
 def check(n, c, x=''):
@@ -9,23 +10,25 @@ def check(n, c, x=''):
     if c: ok += 1; print('PASS', n)
     else: bad += 1; print('FAIL', n, x)
 def J(pg, c): return pg.evaluate(c)
-def click(pg, sel): pg.evaluate(f"document.querySelector({sel!r}).click()"); pg.wait_for_timeout(200)
+def click(pg, sel):
+    # A button inside a closed drawer (phone layout) is pressed through the same app action the button calls.
+    pg.evaluate("""s => { const b = document.querySelector(s); if (b) return b.click();
+      const m = s.match(/^\\[data-act=(\\w+)\\]$/); if (m && window.__kiro.ACT[m[1]]) return window.__kiro.ACT[m[1]]({dataset: {}});
+      throw new Error('no button ' + s); }""", sel); pg.wait_for_timeout(200)
 with sync_playwright() as p:
     br = p.chromium.launch()
     for w, cs in [(390, 'light'), (1180, 'dark')]:
         pg = br.new_page(viewport={'width': w, 'height': 860}, color_scheme=cs, has_touch=True, is_mobile=w < 500); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.goto(F); pg.wait_for_timeout(700)
-        if pg.locator('[data-act=welcomeNew]').count(): pg.locator('[data-act=welcomeNew]').click()
-        if pg.locator('#setup-sample').count() and not pg.is_checked('#setup-sample'): pg.check('#setup-sample')
-        pg.fill('#setup-name', 'S'); pg.fill('#setup-owner', 'S'); pg.fill('#setup-pin', '2580'); pg.fill('#setup-pin2', '2580'); pg.locator('#setup-name').press('Enter'); pg.wait_for_timeout(1500)
+        link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700)
+        setup_shop(pg, 'S')
         t = f'[{w} {cs}]'
         J(pg, f"window.print=()=>0;{K}.S.settings.reviewFirst=false;{K}.S.settings.plan={{code:'pro',since:new Date().toISOString()}};0")
         check(t + ' app starts on Home', J(pg, f"{K}.UI.screen") == 'home')
         # dine-in: KOT, Save & Print, cash
         J(pg, f"{K}.ACT.newBill()"); pg.wait_for_timeout(300)
         J(pg, "(()=>{const K=window.__kiro;const o=K.S.orders.find(x=>x.id===K.UI.orderId);o.type='dine_in';o.tableId=K.S.tables[0].id;K.go('order')})()"); pg.wait_for_timeout(300)
-        J(pg, "[...document.querySelectorAll('[data-act=addItem]')].find(b=>b.textContent.includes('Curd Rice')).click()"); pg.wait_for_timeout(200)
+        J(pg, "([...document.querySelectorAll('[data-act=addItem]')].find(b=>b.textContent.includes('Curd Rice'))||document.querySelector('[data-act=addItem]')).click()"); pg.wait_for_timeout(200)
         click(pg, '[data-act=kotSave]')
         o = J(pg, f"{K}.S.orders.find(x=>x.kots&&x.kots.length)")
         check(t + ' KOT & Save sends KOT 1 with a token', o and len(o['kots']) == 1 and o['token'])
@@ -41,10 +44,13 @@ with sync_playwright() as p:
         # captain: only KOT & Save
         J(pg, "(()=>{const K=window.__kiro;K.S.staff.push({id:'own',name:'S',role:'owner',salt:'s',hash:'h'});K.S.staff.push({id:'w1',name:'Sita',role:'waiter',salt:'s',hash:'h'});K.UI.user={id:'w1',name:'Sita',role:'waiter'};K.ACT.newBill()})()"); pg.wait_for_timeout(300)
         J(pg, "(()=>{const K=window.__kiro;const o=K.S.orders.find(x=>x.id===K.UI.orderId);o.type='dine_in';o.tableId=K.S.tables[1].id;K.go('order')})()"); pg.wait_for_timeout(300)
-        J(pg, "[...document.querySelectorAll('[data-act=addItem]')].find(b=>b.textContent.includes('Curd Rice')).click()"); pg.wait_for_timeout(200)
-        acts = J(pg, "[...document.querySelectorAll('.ba-stack [data-act]')].map(b=>b.dataset.act)")
+        J(pg, "([...document.querySelectorAll('[data-act=addItem]')].find(b=>b.textContent.includes('Curd Rice'))||document.querySelector('[data-act=addItem]')).click()"); pg.wait_for_timeout(200)
+        if pg.locator('[data-act=billSheet]').count(): click(pg, '[data-act=billSheet]'); pg.wait_for_timeout(300)
+        acts = sorted(set(J(pg, "[...document.querySelectorAll('[data-act]')].map(b=>b.dataset.act).filter(a=>['kotSave','savePrint','toCollect','payCash'].includes(a))")))
         check(t + ' captain sees only KOT & Save', acts == ['kotSave'], acts)
-        click(pg, '.ba-stack [data-act=kotSave]'); pg.wait_for_timeout(300)
+        J(pg, f"{K}.ACT.savePrint()"); pg.wait_for_timeout(300)
+        check(t + ' captain cannot print a bill by any route (no bill number)', J(pg, f"{K}.S.orders.filter(o=>o.status==='billed'&&o.tableId==={K}.S.tables[1].id).length") == 0)
+        click(pg, '[data-act=kotSave]'); pg.wait_for_timeout(300)
         check(t + ' captain KOT & Save works', J(pg, "window.__kiro.S.orders.filter(x=>x.kots&&x.kots.length).length") == 2)
         J(pg, f"{K}.UI.user={{id:'own',name:'S',role:'owner'}};{K}.go('home')"); pg.wait_for_timeout(300)
         # Settings groups and profile

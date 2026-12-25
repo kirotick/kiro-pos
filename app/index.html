@@ -17371,6 +17371,8 @@ document.addEventListener('click', function (ev) {
   ACT.savePrint = function () {
     var o = curOrder();
     if (!o || !liveLines(o).length) return;
+    // Same rule as the button: only roles that may collect payment give a bill its number (Phase 0 audit, 25 Dec 2026).
+    if (!can('collect')) { toast('Only the cashier or manager can print the bill. Use KOT & Save.'); return; }
     if (UI.sheet && UI.sheet.name === 'bill') closeSheet(true);
     if (o.type === 'dine_in' && !o.tableId) { openSheet('pickTable'); toast('Choose a table first.'); return; }
     var pending = liveLines(o).some(function (l) { return !l.kotNo; });
