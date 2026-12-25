@@ -182,7 +182,7 @@
   }
   function sendKot(o) {
     // Course hold (audit 25 Dec 2026): a held line waits for "Send held items" (fire).
-    var pending = liveLines(o).filter(function (l) { return !l.kotNo && (!l.hold || o.firing); });
+    var pending = liveLines(o).filter(function (l) { return !l.kotNo && !l.charge && (!l.hold || o.firing); });
     if (!pending.length) return null;
     var dk = todayKey();
     var no = (S.counters.kot[dk] || 0) + 1;
