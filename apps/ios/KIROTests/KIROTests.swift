@@ -3,11 +3,31 @@ import WebKit
 @testable import KIRO
 
 /// Runs the real KIRO app inside the app's own web view on the simulator and checks what App Review will see.
+/// The same recovery the app uses when iOS stops the page's web process.
+final class RecoverOnCrash: NSObject, WKNavigationDelegate {
+    private(set) var crashes = 0
+    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { crashes += 1; KIROWebFactory.recover(webView) }
+}
+
 final class KIROTests: XCTestCase {
+    private var window: UIWindow?
+    private var webView: WKWebView?
+    private let recovery = RecoverOnCrash()
+
+    // Each test closes its own web view, so earlier tests don't leave web processes running on the simulator.
+    override func tearDown() {
+        webView?.stopLoading(); webView?.navigationDelegate = nil; webView?.removeFromSuperview()
+        window?.isHidden = true
+        webView = nil; window = nil
+        super.tearDown()
+    }
+
     private func boot() throws -> WKWebView {
         let wv = KIROWebFactory.make(coordinator: nil)
+        wv.navigationDelegate = recovery
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
         window.addSubview(wv); wv.frame = window.bounds; window.makeKeyAndVisible()
+        self.window = window; self.webView = wv
         wv.load(URLRequest(url: KIROWeb.start))
         let ready = expectation(description: "KIRO app started")
         func poll(_ n: Int) {
@@ -32,6 +52,11 @@ final class KIROTests: XCTestCase {
 
     func testAppFilesAreInTheBundle() {
         XCTAssertNotNil(Bundle.main.url(forResource: "index", withExtension: "html", subdirectory: "Web"), "KIRO/Web/index.html must be in the app")
+    }
+    func testAppReloadsIfIOSStopsThePage() {
+        let c = KIROWebView.Coordinator()
+        XCTAssertTrue(c.responds(to: #selector(WKNavigationDelegate.webViewWebContentProcessDidTerminate(_:))),
+                      "without this the cashier sees a blank white screen")
     }
     func testCameraReasonIsWritten() {
         let s = Bundle.main.object(forInfoDictionaryKey: "NSCameraUsageDescription") as? String ?? ""
