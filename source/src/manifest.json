@@ -84,6 +84,7 @@
  "js/034e-nc-hold-print-check.js",
  "js/034f-till-shifts-z-report.js",
  "js/034g-packaging-charge.js",
+ "js/034h-bill-qr-tips.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"

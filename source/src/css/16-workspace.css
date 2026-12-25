@@ -1306,9 +1306,27 @@ html body .own-row { display: flex; justify-content: space-between; gap: 12px; f
 html body .own-row .link[disabled] { opacity: .55; cursor: default; }
 
 /* Audit batch 1 (25 Dec 2026): NC tag, held line, "KOT did not print" strip */
-html body .nc-tag { background: #E7F6EC; color: #17803D; border-color: #17803D; font-weight: 800; }
-html body .link.hold-on { color: #9A5A06; font-weight: 800; }
+html body .nc-tag { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); font-weight: 800; }
+html body .link.hold-on { color: var(--action-soft-ink); font-weight: 800; }
 html body .kot-np-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 60;
-  background: #B42318; color: #fff; border: 0; border-radius: 999px; padding: 12px 18px; font: 700 15px/1.2 inherit; min-height: 44px;
+  background: var(--danger); color: var(--surface); border: 0; border-radius: 999px; padding: 12px 18px; font: 700 15px/1.2 inherit; min-height: 44px;
   box-shadow: 0 6px 18px rgba(0,0,0,.25); cursor: pointer; max-width: calc(100vw - 24px); }
 html body .kot-np-bar:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Bill QR with tips (25 Dec 2026): amber waiting, red short with STILL DUE, green paid with tip.
+   Uses the app's theme colours (the colour themes recolour fixed hex values). */
+html body .bq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+html body .bq-card { border-radius: 14px; padding: 14px; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+html body .bq-card.bq-c-wait { border-color: var(--action-soft-ink); background: var(--action-soft); color: var(--action-soft-ink); }
+html body .bq-card.bq-c-short { border-color: var(--danger); border-width: 3px; background: var(--danger-soft); color: var(--ink); animation: bq-pulse 1.2s ease-in-out 3; }
+html body .bq-card .bq-due { color: var(--danger); white-space: nowrap; }
+html body .bq-card.bq-c-paid { border-color: var(--ok); background: var(--ok-soft); color: var(--ink); }
+html body .bq-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+html body .bq-tbl { font-weight: 800; font-size: 18px; }
+html body .bq-card .bq-tip { background: var(--ok); color: var(--surface); border-radius: 999px; padding: 3px 10px; font-weight: 800; font-size: 14px; }
+html body .bq-big { font-weight: 800; font-size: 20px; margin-top: 6px; }
+html body .bq-sub { font-size: 14px; opacity: .85; margin-top: 2px; }
+html body .bq-line { margin: 6px 0 0; font-weight: 700; }
+html body .bq-short { color: var(--danger); } html body .bq-paid { color: var(--ok); } html body .bq-wait { color: var(--action-soft-ink); }
+@media (prefers-reduced-motion: reduce) { html body .bq-c-short { animation: none; } }
+@keyframes bq-pulse { 50% { box-shadow: 0 0 0 6px var(--danger-soft); } }
