@@ -73,13 +73,14 @@
   // Kitchen slips: one print job per kitchen printer when kitchens have their own printers, otherwise one job
   // with a page break between kitchens (as before).
   function printSlips(slips, html) {
-    var byPrn = {}, order = [];
+    var byPrn = {}, order = [], allOk = true;
     slips.forEach(function (g) { var p = typeof printerFor === 'function' ? printerFor('kot', g[0]) : null, key = p ? p.id : '';
       if (!byPrn[key]) { byPrn[key] = []; order.push(key); } byPrn[key].push(g); });
     order.forEach(function (key) {
       var gs = byPrn[key];
-      printHtml(gs.map(function (g, i) { return '<div class="r-slip"' + (i < gs.length - 1 ? ' style="break-after:page;page-break-after:always"' : '') + '>' + html(g) + '</div>'; }).join(''), 'kot', gs[0][0]);
+      if (printHtml(gs.map(function (g, i) { return '<div class="r-slip"' + (i < gs.length - 1 ? ' style="break-after:page;page-break-after:always"' : '') + '>' + html(g) + '</div>'; }).join(''), 'kot', gs[0][0]) === false) allOk = false;
     });
+    return allOk;
   }
   function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
   function printCancel(o, entries, reason, whole, reprint) {
@@ -175,5 +176,9 @@
     try { persist([orderOp(o)]); } catch (e) {}
     var groups = sid ? [sid] : multiStation() ? kotStations(k) : [''];
     var slips = groups.map(function (x) { return [x, x ? k.items.filter(function (it) { return stationOfItem(it) === x; }) : k.items]; }).filter(function (g) { return g[1].length; });
-    printSlips(slips, function (g) { return kotSlipHtml(o, k, multiStation() ? g[0] : '', g[1], reprint); });
+    var ok = printSlips(slips, function (g) { return kotSlipHtml(o, k, multiStation() ? g[0] : '', g[1], reprint); });
+    // Print record (audit 25 Dec 2026): a KOT whose print could not open is listed under "KOTs not printed".
+    k.printOk = ok !== false; k.printAt = nowIso();
+    try { persist([orderOp(o)]); } catch (e) {}
+    return ok;
   }
