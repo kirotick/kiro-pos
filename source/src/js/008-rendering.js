@@ -85,6 +85,7 @@
       appEl.innerHTML = dbar + (shell ? '<div class="kd-shell erp-frame' + (erpMini() ? ' erp-mini' : '') + (wsHome ? ' erp-home' : '') + '">' + erpSideHtml() + '<div class="kd-page">' + fn() + '</div></div>' : fn());
       cxNoteDraw();
       if (shell) kdFitRail();
+      if (shell && typeof sideSync === 'function') sideSync(); else if (!shell) { var sc0 = document.getElementById('erp-scrim'); if (sc0) sc0.remove(); }
       document.body.classList.toggle('sidenav', !!appEl.querySelector('header.dside'));
       // Floating Menu button sits just above the bottom action bar on phones, near the bottom of the dishes elsewhere.
       var cdock = appEl.querySelector('.catdock');

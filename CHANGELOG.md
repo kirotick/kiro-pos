@@ -3,6 +3,10 @@
 All notable changes are recorded here. Versions follow semantic versioning.
 
 ## v3.6.1 (2026-12-26)
+- **Left list opens and folds by itself** on computers: folded to icons (with tooltips); it opens over the page while the
+  mouse is on it and folds when the mouse leaves or a page is chosen. The button at the top (three lines) keeps it open,
+  and the page makes room; the same button folds it again. Kept on this device. On iPads and touch screens, tap the
+  button to open it and tap outside (or choose a page) to close it. On billing screens it opens over the dishes.
 - **iPads and Android tablets get the computer layout** (left list, top bar, wide pages), held either way, sized for
   touch. Upright, the left list folds to icons. Phones keep the phone layout. Settings → Look and language → Screen
   layout can still pick another layout for one device.

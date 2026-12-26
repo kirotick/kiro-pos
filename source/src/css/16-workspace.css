@@ -1382,3 +1382,33 @@ html.tdesk:not(.mn900) body.desk .screen.with-bar .items { grid-template-columns
 /* Touch screens in the computer layout: bigger targets in the left list and top bar. */
 html.tdesk body.desk .erp-side .erp-nav { min-height: 46px; }
 html.tdesk body.desk .deskbar button, html.tdesk body.desk .deskbar a { min-height: 44px; min-width: 44px; }
+
+/* ---------- Left list: button at the top, opens on hover, folds on leave (owner 26 Dec 2026) ---------- */
+@property --erp-sw { syntax: '<length>'; inherits: true; initial-value: 232px; }
+html body.kdshell .kd-shell.erp-frame { transition: --erp-sw 220ms ease; }
+html body .erp-side { width: var(--erp-sw); transition: width 220ms ease, box-shadow 220ms ease; z-index: 40; background: var(--es-card); }
+html body .erp-side .erp-top { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; min-height: 40px; }
+html body .erp-side .erp-tog { all: unset; box-sizing: border-box; flex: none; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 10px; color: var(--es-ink); cursor: pointer; position: relative; }
+html body .erp-side .erp-tog:hover { background: var(--es-soft); }
+html body .erp-side .erp-tog:focus-visible { outline: 3px solid var(--es-blue); outline-offset: 2px; }
+html body .erp-side .erp-top .erp-shop { margin: 0; min-width: 0; flex: 1; }
+html body .erp-side .erp-gl { display: none; }
+/* Folded: icons only, tooltips on hover. */
+html body .erp-side.mini .erp-top { justify-content: center; }
+html body .erp-side.mini .erp-top .erp-shop, html body .erp-side.mini .erp-gh { display: none; }
+html body .erp-side.mini .erp-gl { display: block; }
+html body .erp-side.mini .erp-tog[data-tip]:is(:hover, :focus-visible)::after { content: attr(data-tip); position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+  white-space: nowrap; background: #111; color: #fff; font-size: 13px; font-weight: 600; padding: 6px 10px; border-radius: 8px; pointer-events: none; z-index: 50; }
+/* Open over the page (hover, or tapped open): the page does not move. */
+html body .erp-side.mini.peek { width: 232px; box-shadow: 10px 0 28px rgba(0, 0, 0, .14); overflow-y: auto; }
+html body .erp-side.mini.peek .erp-top { justify-content: flex-start; }
+html body .erp-side.mini.peek .erp-top .erp-shop, html body .erp-side.mini.peek .erp-gh { display: block; }
+html body .erp-side.mini.peek .erp-gl { display: none; }
+html body .erp-side.mini.peek .erp-nl { position: static; width: auto; height: auto; overflow: hidden; clip: auto; text-overflow: ellipsis; white-space: nowrap; }
+html body .erp-side.mini.peek :is(.erp-nav, .erp-small) { justify-content: flex-start; padding: 0 12px; }
+html body .erp-side.mini.peek [data-tip]::after { content: none !important; }
+html body .erp-side.mini.peek .erp-gn { position: static; margin-left: auto; }
+/* Touch screens: a tap outside closes it. */
+.erp-scrim { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .28); }
+@media (prefers-reduced-motion: reduce) { html body .erp-side, html body.kdshell .kd-shell.erp-frame { transition: none !important; } }
