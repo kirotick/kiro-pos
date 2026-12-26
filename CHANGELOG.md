@@ -2,6 +2,16 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.7.0 (2026-12-26)
+- **Table reservations.** Settings → Kitchen and menu → Reservations (and "Reservations" in the computer's left list).
+  - Make a reservation: guest name, phone, date on a calendar, time, number of people, notes, and a table picked from a
+    drawing of each floor (tables with their chairs). Several tables can be joined for a big group.
+  - Rules: a table cannot be booked twice for overlapping times; the tables must seat everyone; no past dates, no days
+    off, only times inside business hours (every 15 minutes, last one 30 minutes before closing).
+  - Reservation list: Today, Tomorrow, All upcoming, Past and closed. Arrived (opens the table for the order), Did not
+    come, Cancel (needs a reason). Bookings, changes and cancellations go to the activity log.
+  - Business hours: opening and closing time, how long each booking holds the table, days off.
+
 ## v3.6.2 (2026-12-26)
 - **Left list opens and folds by itself** on computers: folded to icons (with tooltips); it opens over the page while the
   mouse is on it and folds when the mouse leaves or a page is chosen. The button at the top (three lines) keeps it open,

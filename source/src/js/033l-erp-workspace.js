@@ -108,7 +108,7 @@
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
       extra = wsHomeExtra();
-      links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
+      links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
         wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
         wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
         wsLinks('People', [['Staff', '', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
@@ -187,7 +187,7 @@
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
     var th = (S.settings && S.settings.theme) || '';
     var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    var GO = [['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
+    var GO = [['tables', 'Tables', 'grid'], ['resv', 'Reservations', 'calendar'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
       ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['msettings', 'Settings', 'gear']];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen, onGo = GO.some(function (g) { return g[0] === here; });
     var nLive = liveOrders().length;

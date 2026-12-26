@@ -17,6 +17,7 @@
  "css/14-part.css",
  "css/15-device.css",
  "css/16-workspace.css",
+ "css/17-reservations.css",
  "html/10-head-end-and-boot.html",
  "html/20-body-and-small-scripts.html",
  "html/21-art-sprite.html",
@@ -90,6 +91,7 @@
  "js/034k-plan-features.js",
  "js/034l-demo-login.js",
  "js/034m-one-plan.js",
+ "js/034n-reservations.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"

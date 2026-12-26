@@ -1875,7 +1875,7 @@
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
-      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
+      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'resv', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
