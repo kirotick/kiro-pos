@@ -1341,3 +1341,20 @@ html body .erp-side .erp-gh { margin: 14px 12px 4px; font-size: 12px; font-weigh
 html body .erp-side .erp-gl { border: 0; border-top: 1px solid var(--es-line); margin: 10px 4px; }
 html body .erp-side .erp-gn { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--es-red); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
 html body .erp-side.mini .erp-gn { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; font-size: 11px; }
+
+/* Home: live tables instead of the chart when the shop has tables (owner 26 Dec 2026). */
+html body .erp .erp-tables .erp-chh { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+html body .erp .erp-tbk { display: flex; gap: 14px; font-size: 13px; color: var(--es-mute); margin-right: auto; }
+html body .erp .erp-tbk i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+html body .erp .erp-tbk .free i { background: var(--es-line); } html body .erp .erp-tbk .run i { background: #16A34A; } html body .erp .erp-tbk .billed i { background: #F59E0B; }
+html body .erp .erp-tbgo { width: auto; min-height: 36px; border: 1px solid var(--es-line); color: var(--es-ink); font-weight: 600; }
+html body .erp .erp-tbs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+html body .erp .erp-tb { all: unset; box-sizing: border-box; width: 100%; min-height: 84px; padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+  border: 1px solid var(--es-line); background: var(--es-card, transparent); color: var(--es-ink); }
+html body .erp .erp-tb:hover { background: var(--es-soft); }
+html body .erp .erp-tb:focus-visible { outline: 3px solid var(--es-blue); outline-offset: 2px; }
+html body .erp .erp-tb.run { border-color: #16A34A; box-shadow: inset 4px 0 0 #16A34A; }
+html body .erp .erp-tb.billed { border-color: #F59E0B; box-shadow: inset 4px 0 0 #F59E0B; }
+html body .erp .erp-tbn { font-size: 17px; font-weight: 800; }
+html body .erp .erp-tba { font-size: 16px; font-weight: 700; }
+html body .erp .erp-tbm { font-size: 13px; color: var(--es-mute); }

@@ -58,6 +58,30 @@
       '<div class="erp-plot"><div class="erp-grid" aria-hidden="true">' + grid + '</div><ol class="erp-bars">' + bars + '</ol></div>' +
       (max ? '' : '<p class="erp-empty">No paid bills in the last 14 days yet. The bars fill in as bills are paid.</p>') + '</section>';
   }
+  // Home on a computer (owner 26 Dec 2026): "remove that graph and add the tables; if they don't have tables, keep the
+  // graph as a bar graph in days". Every table at a glance: free, eating (amount and minutes) or bill printed.
+  // Tapping one opens it, the same as on the Tables screen. Shops without tables keep the 14-day bar chart.
+  function wsTables() {
+    var list = S.tables.slice(), multi = S.areas.length > 1, run = 0, billed = 0;
+    var areaName = function (id) { var a = S.areas.filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; };
+    if (multi) list.sort(function (x, y) { return S.areas.findIndex(function (a) { return a.id === x.areaId; }) - S.areas.findIndex(function (a) { return a.id === y.areaId; }); });
+    var tiles = list.map(function (t) {
+      var o = tableOrder(t.id), b = o ? billOf(o) : null, st = !o ? 'free' : o.status === 'billed' ? 'billed' : 'run';
+      if (st === 'run') run++; else if (st === 'billed') billed++;
+      var mins = o ? minsSince(st === 'billed' ? o.billedAt : o.createdAt) : 0;
+      var word = st === 'free' ? 'Free' : st === 'billed' ? 'Bill printed' : 'Eating';
+      return '<li><button class="erp-tb ' + st + '" data-act="tableTap" data-arg="' + t.id + '" aria-label="Table ' + esc(t.name) + (multi ? ', ' + esc(areaName(t.areaId)) : '') + ', ' + word +
+        (o ? ', ' + money(b.total) + ', ' + mins + ' minutes' : '') + '"><span class="erp-tbn">' + esc(t.name) + '</span>' +
+        (o ? '<span class="erp-tba tnum">' + esc(moneyC(b.total)) + '</span><span class="erp-tbm">' + esc(word) + ' · ' + esc(minsLabel(mins)) + '</span>'
+           : '<span class="erp-tbm">Free' + (t.seats ? ' · ' + t.seats + ' seats' : '') + '</span>') + '</button></li>';
+    }).join('');
+    var free = list.length - run - billed;
+    return '<section class="erp-card erp-tables" aria-labelledby="erp-tb-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-tb-t">Tables</h3>' +
+      '<span class="erp-tbk"><span class="free"><i></i>Free ' + free + '</span><span class="run"><i></i>Eating ' + run + '</span><span class="billed"><i></i>Bill printed ' + billed + '</span></span>' +
+      (can('sell') ? '<button class="erp-small erp-tbgo" data-act="goto" data-arg="tables">Open Tables</button>' : '') + '</div>' +
+      '<ul class="erp-tbs">' + tiles + '</ul></section>';
+  }
+  function wsHomeExtra() { return (S.tables && S.tables.length && can('sell')) ? wsTables() : wsChart(); }
   function wsPresent() {
     var tk = todayKey(), n = 0;
     (S.staff || []).forEach(function (s) {
@@ -81,7 +105,7 @@
         var n = counts[id] || 0;
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
-      extra = wsChart();
+      extra = wsHomeExtra();
       links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
         wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
         wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
