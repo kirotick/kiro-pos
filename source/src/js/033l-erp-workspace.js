@@ -173,12 +173,15 @@
   function wsOf(screen) { return screen === 'home' ? (UI.ws || 'home') : (WS_OF[screen] || 'setup'); }
   // Billing screens keep every pixel for dishes and the bill: the list shows icons only there.
   var WS_MINI_SCREENS = ['order', 'collect', 'paid', 'counter', 'partnerOrder'];
-  // Narrow computer layouts (an upright iPad, under 1000 px) fold the list to icons unless the person opened it.
-  function erpMini() {
-    if (WS_MINI_SCREENS.indexOf(UI.screen) >= 0) return true;
-    if (S.settings && S.settings.erpMini != null) return !!S.settings.erpMini;
-    return typeof layoutW === 'function' && layoutW() < 1000;
-  }
+  // ---------- Left list: open and close (owner 26 Dec 2026) ----------
+  // Folded to icons by default. With a mouse it opens while the pointer is over it (drawn over the page, so the page
+  // never jumps) and folds when the pointer leaves or a page is chosen. The button at the top keeps it open ("pinned":
+  // the page then makes room) or folds it again. On touch screens, and on the billing screens, the button opens it
+  // over the page and a tap outside (or choosing a page, or Esc) closes it. Kept on this device only.
+  function sidePinned() { try { return localStorage.getItem('kiro-side') === 'open'; } catch (e) { return false; } }
+  function sideTouch() { return !(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); }
+  function sideForced() { return WS_MINI_SCREENS.indexOf(UI.screen) >= 0; }
+  function erpMini() { return sideForced() || !sidePinned(); }
   // The workspace list, on every computer screen (owner 18 Dec 2026: "pc and laptop view must change to that").
   function erpSideHtml() {
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
@@ -199,15 +202,92 @@
       return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="wsGo" data-arg="' + w[0] + '"' + (on ? ' aria-current="' + (UI.screen === 'home' ? 'page' : 'true') + '"' : '') +
         (mini ? ' data-tip="' + esc(w[1]) + '" aria-label="' + esc(w[1]) + '"' : '') + '>' + ic(w[2], 18, 2) + '<span class="erp-nl">' + esc(w[1]) + '</span></button></li>';
     }).join('');
-    return '<nav class="erp-side' + (mini ? ' mini' : '') + '" aria-label="Workspaces">' +
-      (mini ? '' : '<p class="erp-shop">' + esc(S.settings.shop.name) + '</p>') + '<ul>' + items + '</ul>' + (go ? (mini ? '<hr class="erp-gl">' : '<p class="erp-gh">Go to</p>') + '<ul>' + go + '</ul>' : '') +
+    var pinned = !mini, togLabel = pinned ? 'Fold the list' : (sideForced() || sideTouch() ? 'Open the list' : 'Keep the list open');
+    return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Workspaces">' +
+      '<div class="erp-top"><button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + togLabel + '" data-tip="' + togLabel + '">' +
+      (pinned ? SIDE_ICON.fold : SIDE_ICON.burger) + '</button><p class="erp-shop">' + esc(S.settings.shop.name) + '</p></div>' +
+      '<ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
       '<div class="erp-bot">' +
-      '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours"' + (mini ? ' data-tip="Light"' : '') + '>' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
-      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours"' + (mini ? ' data-tip="Dark"' : '') + '>' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
-      (forced ? '' : '<button class="erp-small erp-fold" data-act="erpFold" aria-label="' + (mini ? 'Show names' : 'Hide names') + '"' + (mini ? ' data-tip="Show names"' : '') + '>' + ic('chevron', 16, 2.4) + '<span class="erp-nl">Hide names</span></button>') +
+      '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
+      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
       '</div></nav>';
   }
-  ACT.erpFold = function () { S.settings.erpMini = !erpMini(); persist([kvOp('settings')]); render(); };
+  var SIDE_ICON = {
+    burger: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    fold: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16 9l-3 3 3 3"/></svg>'
+  };
+  // Hover and touch state lives here, not in the page, so redrawing a screen keeps it.
+  var SIDE = { peek: false, open: false, hush: false, tOpen: 0, tShut: 0 };
+  function sideEl() { return document.getElementById('erp-side'); }
+  function sideFrame() { return document.querySelector('.kd-shell.erp-frame'); }
+  function sideSync() {
+    var el = sideEl(), fr = sideFrame(); if (!el || !fr) return;
+    var over = (SIDE.peek || SIDE.open) && erpMini();
+    el.classList.toggle('peek', over);
+    fr.classList.toggle('side-over', over);
+    var tog = el.querySelector('.erp-tog');
+    if (tog && erpMini()) {
+      tog.setAttribute('aria-expanded', String(over));
+      if (SIDE.open) { tog.innerHTML = SIDE_ICON.fold; tog.setAttribute('aria-label', 'Close the list'); tog.setAttribute('data-tip', 'Close the list'); }
+    }
+    var scrim = document.getElementById('erp-scrim');
+    if (SIDE.open && erpMini() && !scrim) {
+      scrim = document.createElement('div'); scrim.id = 'erp-scrim'; scrim.className = 'erp-scrim';
+      scrim.addEventListener('click', function () { sideClose(); });
+      document.body.appendChild(scrim);
+    } else if (!(SIDE.open && erpMini()) && scrim) scrim.remove();
+  }
+  function sideClose() { SIDE.open = false; SIDE.peek = false; sideSync(); }
+  ACT.sideToggle = function () {
+    clearTimeout(SIDE.tOpen); clearTimeout(SIDE.tShut);
+    if (sideForced() || sideTouch()) {                       // over the page: open or close
+      SIDE.open = !SIDE.open; SIDE.peek = false; if (!SIDE.open) SIDE.hush = true;
+      render(); return;
+    }
+    try { if (sidePinned()) localStorage.removeItem('kiro-side'); else localStorage.setItem('kiro-side', 'open'); } catch (e) {}
+    SIDE.peek = false; SIDE.open = false; SIDE.hush = !sidePinned();   // folding with the pointer on it: stay folded until it leaves
+    // Slide first (the page makes room or takes it back smoothly), then redraw with the new labels.
+    var fr = sideFrame(), el = sideEl(), pin = sidePinned();
+    if (fr && el && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      el.classList.remove('peek'); fr.classList.toggle('erp-mini', !pin); el.classList.toggle('mini', !pin);
+      setTimeout(render, 230);
+    } else render();
+  };
+  ACT.erpFold = ACT.sideToggle;                                // older name
+  if (!window.__kiroSideWired) {
+    window.__kiroSideWired = true;
+    var inSide = function (n) { return !!(n && n.closest && n.closest('#erp-side')); };
+    document.addEventListener('pointerover', function (e) {
+      if (e.pointerType !== 'mouse') return;
+      // Now outside the list (also when the list was redrawn under the pointer and its old buttons are gone).
+      if (!inSide(e.target)) {
+        SIDE.hush = false; clearTimeout(SIDE.tOpen);
+        if (SIDE.peek) { clearTimeout(SIDE.tShut); SIDE.tShut = setTimeout(function () { SIDE.peek = false; sideSync(); }, 180); }
+        return;
+      }
+      if (inSide(e.relatedTarget)) return;
+      clearTimeout(SIDE.tShut);
+      if (SIDE.hush || SIDE.peek || !erpMini()) return;
+      clearTimeout(SIDE.tOpen);
+      SIDE.tOpen = setTimeout(function () { SIDE.peek = true; sideSync(); }, 120);   // a short wait: passing over it does not open it
+    });
+    document.addEventListener('pointerout', function (e) {
+      if (e.pointerType !== 'mouse' || !inSide(e.target) || inSide(e.relatedTarget)) return;
+      clearTimeout(SIDE.tOpen);
+      SIDE.hush = false;
+      if (!SIDE.peek) return;
+      clearTimeout(SIDE.tShut);
+      SIDE.tShut = setTimeout(function () { SIDE.peek = false; sideSync(); }, 180);
+    });
+    // Choosing a page folds the list (it opens again when the pointer comes back).
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('#erp-side [data-act="nav"], #erp-side [data-act="wsGo"]');
+      if (!b) return;
+      clearTimeout(SIDE.tOpen); clearTimeout(SIDE.tShut);
+      if (SIDE.peek || SIDE.open) { SIDE.hush = SIDE.peek; SIDE.peek = false; SIDE.open = false; }
+    }, true);
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && (SIDE.open || SIDE.peek)) { SIDE.hush = SIDE.peek; sideClose(); } });
+  }
   function homeWs() {
     setTop('brand');
     var ws = UI.ws || 'home';
