@@ -153,13 +153,23 @@
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
     var th = (S.settings && S.settings.theme) || '';
     var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var GO = [['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
+      ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['msettings', 'Settings', 'gear']];
+    var here = UI.screen === 'more' ? 'msettings' : UI.screen, onGo = GO.some(function (g) { return g[0] === here; });
+    var nLive = liveOrders().length;
+    var go = GO.filter(function (g) { return deskLinkOk(g[0]); }).map(function (g) {
+      var on = g[0] === here, n = g[0] === 'orders' ? nLive : 0;
+      return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="nav" data-arg="' + g[0] + '"' + (on ? ' aria-current="page"' : '') +
+        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + ' live' : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
+        (n ? '<span class="erp-gn" aria-hidden="true">' + n + '</span>' : '') + '</button></li>';
+    }).join('');
     var items = WS.map(function (w) {
-      var on = w[0] === cur;
+      var on = w[0] === cur && !onGo;
       return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="wsGo" data-arg="' + w[0] + '"' + (on ? ' aria-current="' + (UI.screen === 'home' ? 'page' : 'true') + '"' : '') +
         (mini ? ' data-tip="' + esc(w[1]) + '" aria-label="' + esc(w[1]) + '"' : '') + '>' + ic(w[2], 18, 2) + '<span class="erp-nl">' + esc(w[1]) + '</span></button></li>';
     }).join('');
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" aria-label="Workspaces">' +
-      (mini ? '' : '<p class="erp-shop">' + esc(S.settings.shop.name) + '</p>') + '<ul>' + items + '</ul>' +
+      (mini ? '' : '<p class="erp-shop">' + esc(S.settings.shop.name) + '</p>') + '<ul>' + items + '</ul>' + (go ? (mini ? '<hr class="erp-gl">' : '<p class="erp-gh">Go to</p>') + '<ul>' + go + '</ul>' : '') +
       '<div class="erp-bot">' +
       '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours"' + (mini ? ' data-tip="Light"' : '') + '>' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
       '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours"' + (mini ? ' data-tip="Dark"' : '') + '>' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +

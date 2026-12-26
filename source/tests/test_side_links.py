@@ -1,0 +1,38 @@
+# Computer layout (owner 26 Dec 2026): "add that shortcuts left side, remove that top buttons".
+# The page buttons (Tables, Orders, Kitchen, Bills, Reports, Accounts, Settings) sit in the left list; the top row has none.
+# Run: python3 tests/test_side_links.py /abs/path/app/index.html
+import sys
+from playwright.sync_api import sync_playwright
+import os as _o; sys.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
+F = 'file://' + sys.argv[1]; K = 'window.__kiro'; ok = bad = 0
+def check(n, c, x=''):
+    global ok, bad
+    if c: ok += 1; print('PASS', n)
+    else: bad += 1; print('FAIL', n, x)
+def J(pg, c): return pg.evaluate(c)
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    for cs in ['light', 'dark']:
+        pg = br.new_page(viewport={'width': 1440, 'height': 900}, color_scheme=cs); errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700); setup_shop(pg, 'Srujan Cafe')
+        J(pg, f"{K}.S.settings.plan={{code:'pro',since:new Date().toISOString()}};{K}.go('home')"); pg.wait_for_timeout(400)
+        t = f'[1440 {cs}]'
+        if cs == 'light': pg.screenshot(path='/tmp/side-links.png')
+        check(t + ' no page buttons in the top row', pg.locator('.deskbar .dlinks').count() == 0)
+        check(t + ' top row keeps New bill, search and alerts', pg.locator('.deskbar .dnew').count() == 1 and pg.locator('.deskbar .dsearch').count() == 1)
+        names = J(pg, "[...document.querySelectorAll('.erp-side [data-act=nav] .erp-nl')].map(e=>e.textContent)")
+        check(t + ' left list has the pages', names == ['Tables', 'Orders', 'Kitchen', 'Bills', 'Reports', 'Accounts', 'Settings'], names)
+        pg.click('.erp-side [data-act=nav][data-arg=bills]'); pg.wait_for_timeout(400)
+        check(t + ' Bills opens from the left and is marked', J(pg, f"{K}.UI.screen") == 'bills' and pg.locator('.erp-side [data-arg=bills][aria-current=page]').count() == 1)
+        check(t + ' no workspace is marked on a page from Go to', pg.locator('.erp-side [data-act=wsGo].on').count() == 0)
+        pg.click('.erp-side [data-arg=msettings]'); pg.wait_for_timeout(400)
+        check(t + ' Settings opens from the left', J(pg, f"{K}.UI.screen") in ('msettings', 'more'))
+        J(pg, f"{K}.UI.user={{id:'w1',name:'Ravi',role:'waiter'}};{K}.go('home')"); pg.wait_for_timeout(300)
+        side = pg.locator('.erp-side').count(); top = pg.locator('.deskbar .dlinks').count()
+        check(t + ' a person without Home still gets the top buttons (no left list)', side == 0 and top == 1 or side == 1, (side, top))
+        J(pg, f"{K}.UI.user=null;{K}.go('home')"); pg.wait_for_timeout(300)
+        check(t + ' no script errors', not errs, errs)
+        pg.close()
+    br.close()
+print(f'{ok} passed, {bad} failed')
