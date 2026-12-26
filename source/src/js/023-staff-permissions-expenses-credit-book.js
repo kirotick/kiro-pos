@@ -5,6 +5,10 @@
     cashier: ['sell', 'kot', 'collect', 'discount', 'bills', 'tables', 'kitchen', 'expenses', 'credit', 'home', 'online'],
     waiter: ['sell', 'kot', 'tables'],  // no Home page: waiters work from Tables
     kitchen: ['kitchen'],
+    // Phase 1 (26 Dec 2026): three roles with the least they need. The server checks the same (kiro-database 0022).
+    accountant: ['home', 'bills', 'billsAll', 'reports', 'expenses', 'credit'],  // the books: no billing, no taking payment
+    auditor: ['home', 'bills', 'billsAll', 'reports'],                          // looks at everything, changes nothing (viewOnly)
+    inventory: ['menu'],                                                         // dishes, prices and stock
     member: []  // team member with no app login: attendance and pay only (owner request 7 Dec 2026)
   };
   // What each role can see and do. The owner can switch these on and off per role (owner request 27 Nov 2026).
@@ -22,12 +26,14 @@
     ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'],
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
-  var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', member: 'Team member' };
+  var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', accountant: 'Accountant', auditor: 'Auditor', inventory: 'Inventory manager', member: 'Team member' };
   var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
   var EXPENSE_CATS = ['Raw materials (milk, flour, vegetables)', 'Gas and fuel', 'Electricity and water', 'Staff wages', 'Rent', 'Packaging', 'Cleaning', 'Repairs', 'Other'];
   var EXP_METHODS = { cash: 'Cash', upi: 'UPI', card: 'Card', bank: 'Bank', other: 'Other' };
 
   function staffMode() { return !!(S.staff && S.staff.length); }
+  // An auditor looks and changes nothing: every save from that sign-in is refused (persist and saveAll check this).
+  function viewOnly() { return staffMode() && !!UI.user && UI.user.role === 'auditor'; }
   // People who sign in to the app. Team members (no login) are not counted in the plan's user limit.
   function loginStaff() { return (S.staff || []).filter(function (x) { return x.role !== 'member'; }); }
   function jobText(st) { return st.role === 'member' ? (st.job ? esc(st.job) : 'Team member') + ' · no login' : (ROLE_LABEL[st.role] || ''); }
@@ -94,7 +100,7 @@
   }
   function allowedRoles() {
     if (!staffMode()) return ['owner'];
-    if (UI.user && UI.user.role === 'owner') return ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'member'];
+    if (UI.user && UI.user.role === 'owner') return ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'accountant', 'auditor', 'inventory', 'member'];
     return ['manager', 'cashier', 'waiter', 'kitchen', 'member'];
   }
   function hashStaff(salt, pin, stored) { return pinDigest('kiro-staff', salt, pin, stored); }

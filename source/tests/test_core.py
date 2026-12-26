@@ -59,7 +59,20 @@ with sync_playwright() as p:
         # plans
         J(pg, f"{K}.go('plan')"); pg.wait_for_timeout(300)
         txt = pg.inner_text('body')
-        check(t + ' plans: Basic ₹9,999, Pro ₹24,999, Custom ₹7,999 per extra outlet', '₹9,999' in txt and '₹24,999' in txt and '₹7,999' in txt)
+        # One plan since 26 Dec 2026: ₹14,999 a year + 18% GST = ₹17,698.82, about ₹1,250 a month. The old plans are gone.
+        check(t + ' one plan: KIRO ₹14,999 + 18% GST, ₹17,698.82 in all, about ₹1,250 a month', 'KIRO' in txt and '₹14,999' in txt and '18% GST' in txt and '₹17,698.82' in txt and '₹1,250 a month' in txt, txt[:400])
+        check(t + ' the old plans and prices are not shown', not any(x in txt for x in ('₹9,999', '₹24,999', '₹7,999', 'Basic', 'Custom plan')))
+        m = J(pg, "window.__kiroPlanMoney()")
+        ab = m.pop('abroad', None)
+        check(t + ' plan money in whole paise: 1499900 + 269982 GST = 1769882', m == {'price': 1499900, 'gst': 269982, 'total': 1769882, 'month': 124992}, m)
+        check(t + ' country prices in whole minor units', ab == {'AE': {'cur': 'AED', 'minor': 139900}, 'GB': {'cur': 'GBP', 'minor': 26900}, 'US': {'cur': 'USD', 'minor': 36900}, 'CA': {'cur': 'CAD', 'minor': 46900}, 'AU': {'cur': 'AUD', 'minor': 56900}}, ab)
+        for cc, yr, mo in (('US', '$369', '$31'), ('GB', '£269', '£22'), ('AE', 'AED 1,399', 'AED 117'), ('CA', 'CA$469', 'CA$39'), ('AU', 'A$569', 'A$47')):
+            J(pg, f"{K}.S.settings.country='{cc}';{K}.go('more');{K}.go('plan')"); pg.wait_for_timeout(250)
+            tx = pg.inner_text('body').replace('\xa0', ' ')
+            check(t + f' {cc}: {yr} a year + local taxes, about {mo} a month, no rupees or GST', yr in tx and 'local taxes' in tx and mo + ' a month' in tx and '₹' not in tx and '18% GST' not in tx, tx[:300])
+        J(pg, f"{K}.S.settings.country='DE';{K}.go('more');{K}.go('plan')"); pg.wait_for_timeout(250)
+        check(t + ' a country without a price says talk to KIRO', 'Talk to' in pg.inner_text('body'))
+        J(pg, f"{K}.S.settings.country='IN';{K}.go('home')"); pg.wait_for_timeout(250)
         check(t + ' old PC dashboard is gone', J(pg, "!document.querySelector('.pd-main')"))
         check(t + ' no script errors', not errs, errs)
         pg.close()

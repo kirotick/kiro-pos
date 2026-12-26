@@ -9464,6 +9464,29 @@ html body .bq-short { color: var(--danger); } html body .bq-paid { color: var(--
 .tqr-qr svg { width: 100%; height: 100%; display: block; }
 .switchrow.dim { opacity: .55; }
 
+/* "Go to" pages in the left list (owner 26 Dec 2026): the old top links live here now. */
+html body .erp-side .erp-gh { margin: 14px 12px 4px; font-size: 12px; font-weight: 700; color: var(--es-mute); }
+html body .erp-side .erp-gl { border: 0; border-top: 1px solid var(--es-line); margin: 10px 4px; }
+html body .erp-side .erp-gn { margin-left: auto; min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: var(--es-red); color: #fff; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+html body .erp-side.mini .erp-gn { position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; font-size: 11px; }
+
+/* Home: live tables instead of the chart when the shop has tables (owner 26 Dec 2026). */
+html body .erp .erp-tables .erp-chh { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+html body .erp .erp-tbk { display: flex; gap: 14px; font-size: 13px; color: var(--es-mute); margin-right: auto; }
+html body .erp .erp-tbk i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+html body .erp .erp-tbk .free i { background: var(--es-line); } html body .erp .erp-tbk .run i { background: #16A34A; } html body .erp .erp-tbk .billed i { background: #F59E0B; }
+html body .erp .erp-tbgo { width: auto; min-height: 36px; border: 1px solid var(--es-line); color: var(--es-ink); font-weight: 600; }
+html body .erp .erp-tbs { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+html body .erp .erp-tb { all: unset; box-sizing: border-box; width: 100%; min-height: 84px; padding: 12px; border-radius: 12px; display: flex; flex-direction: column; gap: 4px; cursor: pointer;
+  border: 1px solid var(--es-line); background: var(--es-card, transparent); color: var(--es-ink); }
+html body .erp .erp-tb:hover { background: var(--es-soft); }
+html body .erp .erp-tb:focus-visible { outline: 3px solid var(--es-blue); outline-offset: 2px; }
+html body .erp .erp-tb.run { border-color: #16A34A; box-shadow: inset 4px 0 0 #16A34A; }
+html body .erp .erp-tb.billed { border-color: #F59E0B; box-shadow: inset 4px 0 0 #F59E0B; }
+html body .erp .erp-tbn { font-size: 17px; font-weight: 800; }
+html body .erp .erp-tba { font-size: 16px; font-weight: 700; }
+html body .erp .erp-tbm { font-size: 13px; color: var(--es-mute); }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -11849,7 +11872,17 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   var chain = Promise.resolve();
   var failing = false;
   // Waits for the device. Resolves only when the write has really finished.
+  // View-only sign-ins (auditor): their own attendance marks and the activity log are saved; nothing else.
+  function viewOnlyBlocks(ops) {
+    if (typeof viewOnly !== 'function' || !viewOnly()) return false;
+    return (ops || []).some(function (o) { return !(o.store === 'audit' || (o.store === 'kv' && (o.key === 'attMarks' || o.key === 'attendance' || o.key === '__probe'))); });
+  }
+  function viewOnlyRefuse() {
+    toast('You signed in as an auditor: you can look, but not change anything. Nothing was saved.');
+    refreshData(false);   // put the screen back to what is saved
+  }
   function saveAll(ops) {
+    if (viewOnlyBlocks(ops)) { viewOnlyRefuse(); return Promise.reject(new Error('This sign-in can only look. Nothing was saved.')); }
     var run = chain.then(function () { return DB.write(ops); });
     chain = run.catch(function () { /* keep the queue moving; the caller handles the error */ });
     return run.then(function () {
@@ -11898,6 +11931,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     refreshData(false);
   }, 60000);
   function persist(ops) {
+    if (viewOnlyBlocks(ops)) { viewOnlyRefuse(); return chain; }
     chain = chain.then(function () { return DB.write(ops); }).then(function () {
       if (UI.storageError) { UI.storageError = null; render(); }
     }).catch(function (err) {
@@ -15602,7 +15636,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
-      ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'activity', 'errors'], 'PIN, screen lock and logs'],
+      ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
       ['look', 'Look and language', 'globe', ['language', 'layoutAsk', 'colours', 'shortcutsEdit'], 'Language, screen layout, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
       ['help', 'Help and account', 'note', ['setupReopen', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount'], 'Setup guide, about KIRO, privacy, delete account']
@@ -19294,6 +19328,10 @@ document.addEventListener('click', function (ev) {
     cashier: ['sell', 'kot', 'collect', 'discount', 'bills', 'tables', 'kitchen', 'expenses', 'credit', 'home', 'online'],
     waiter: ['sell', 'kot', 'tables'],  // no Home page: waiters work from Tables
     kitchen: ['kitchen'],
+    // Phase 1 (26 Dec 2026): three roles with the least they need. The server checks the same (kiro-database 0022).
+    accountant: ['home', 'bills', 'billsAll', 'reports', 'expenses', 'credit'],  // the books: no billing, no taking payment
+    auditor: ['home', 'bills', 'billsAll', 'reports'],                          // looks at everything, changes nothing (viewOnly)
+    inventory: ['menu'],                                                         // dishes, prices and stock
     member: []  // team member with no app login: attendance and pay only (owner request 7 Dec 2026)
   };
   // What each role can see and do. The owner can switch these on and off per role (owner request 27 Nov 2026).
@@ -19311,12 +19349,14 @@ document.addEventListener('click', function (ev) {
     ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'],
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
-  var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', member: 'Team member' };
+  var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', accountant: 'Accountant', auditor: 'Auditor', inventory: 'Inventory manager', member: 'Team member' };
   var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
   var EXPENSE_CATS = ['Raw materials (milk, flour, vegetables)', 'Gas and fuel', 'Electricity and water', 'Staff wages', 'Rent', 'Packaging', 'Cleaning', 'Repairs', 'Other'];
   var EXP_METHODS = { cash: 'Cash', upi: 'UPI', card: 'Card', bank: 'Bank', other: 'Other' };
 
   function staffMode() { return !!(S.staff && S.staff.length); }
+  // An auditor looks and changes nothing: every save from that sign-in is refused (persist and saveAll check this).
+  function viewOnly() { return staffMode() && !!UI.user && UI.user.role === 'auditor'; }
   // People who sign in to the app. Team members (no login) are not counted in the plan's user limit.
   function loginStaff() { return (S.staff || []).filter(function (x) { return x.role !== 'member'; }); }
   function jobText(st) { return st.role === 'member' ? (st.job ? esc(st.job) : 'Team member') + ' · no login' : (ROLE_LABEL[st.role] || ''); }
@@ -19383,7 +19423,7 @@ document.addEventListener('click', function (ev) {
   }
   function allowedRoles() {
     if (!staffMode()) return ['owner'];
-    if (UI.user && UI.user.role === 'owner') return ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'member'];
+    if (UI.user && UI.user.role === 'owner') return ['owner', 'manager', 'cashier', 'waiter', 'kitchen', 'accountant', 'auditor', 'inventory', 'member'];
     return ['manager', 'cashier', 'waiter', 'kitchen', 'member'];
   }
   function hashStaff(salt, pin, stored) { return pinDigest('kiro-staff', salt, pin, stored); }
@@ -23054,6 +23094,9 @@ document.addEventListener('click', function (ev) {
     cashier: ['cash', '#16A34A', 'Bills, payments, expenses, credit'],
     waiter: ['utensils', '#7C3AED', 'Takes orders, sends KOTs, sees tables'],
     kitchen: ['pot', '#EA580C', 'Kitchen tickets only'],
+    accountant: ['book', '#0F766E', 'Reports, accounts, expenses and credit. No billing or payments'],
+    auditor: ['note', '#6D28D9', 'Looks at bills and reports. Cannot change anything'],
+    inventory: ['pencil', '#A16207', 'Dishes, prices and stock. No billing or payments'],
     member: ['user', '#475569', 'No app login. Helper, cook, cleaner or driver: attendance and pay only']
   };
   SHEETS.staffEdit = function () {
@@ -24134,6 +24177,13 @@ document.addEventListener('click', function (ev) {
     if (s !== 'moreGroup') t.push([SCREEN_NAME[s], '', '']);
     return t;
   }
+  // The left workspace list carries the main pages on a computer when it is shown (owner 26 Dec 2026: "add that
+  // shortcuts left side, remove that top buttons"). Same rules as the old top links: role and plan.
+  function deskLinksInSide() { return isDesk() && typeof dashOn === 'function' && dashOn(); }
+  function deskLinkOk(key) {
+    if (key !== 'msettings' && !can(SCREEN_PERM[key] || key)) return false;
+    return !(FEAT_PLAN[key] && !featOK(key));
+  }
   function deskbarHtml() {
     if (!isDesk() || !S.settings || NO_CHROME.indexOf(UI.screen) >= 0) return '';
     if (staffMode() && (!UI.user || UI.user.role === 'kitchen')) return '';
@@ -24157,7 +24207,8 @@ document.addEventListener('click', function (ev) {
     return '<header class="deskbar"><div class="dinner">' +
       // KIRO logo back in its regular place, at the left (owner request 1 Dec 2026, 11:44 pm).
       '<button class="dlogo" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
-      '<div class="dlinks" role="navigation" aria-label="Main">' + link('home', 'Home') + link('tables', 'Tables') + link('orders', 'Orders' + (liveOrders().length ? ' <span class="dl-n">' + liveOrders().length + '</span>' : '')) + link('kitchen', 'Kitchen') + link('bills', 'Bills') + link('reports', 'Reports') + link('accounts', 'Accounts') + link('msettings', 'Settings') + '</div>' +
+      // Computers with the workspace list (owner 26 Dec 2026): these links moved to the left list, so the top row is empty.
+      (deskLinksInSide() ? '' : '<div class="dlinks" role="navigation" aria-label="Main">' + link('home', 'Home') + link('tables', 'Tables') + link('orders', 'Orders' + (liveOrders().length ? ' <span class="dl-n">' + liveOrders().length + '</span>' : '')) + link('kitchen', 'Kitchen') + link('bills', 'Bills') + link('reports', 'Reports') + link('accounts', 'Accounts') + link('msettings', 'Settings') + '</div>') +
       '<div class="dright">' +
       '<button class="dicon drefresh' + (UI.refreshing ? ' spin' : '') + '" data-act="appRefresh" aria-label="Refresh: get the latest bills, orders and attendance' + (UI.lastRefresh ? '. Last updated ' + tFmt.format(new Date(UI.lastRefresh)) : '') + '">' + ic('refresh', 20, 2.2) + '</button>' +
       '<button class="dsearch" data-act="searchOpen" aria-keyshortcuts="Control+K" aria-label="Search dishes, bills and settings">' + ic('search', 18) + '<span>Search</span><kbd>Ctrl K</kbd></button>' +
@@ -26313,6 +26364,30 @@ document.addEventListener('click', function (ev) {
       '<div class="erp-plot"><div class="erp-grid" aria-hidden="true">' + grid + '</div><ol class="erp-bars">' + bars + '</ol></div>' +
       (max ? '' : '<p class="erp-empty">No paid bills in the last 14 days yet. The bars fill in as bills are paid.</p>') + '</section>';
   }
+  // Home on a computer (owner 26 Dec 2026): "remove that graph and add the tables; if they don't have tables, keep the
+  // graph as a bar graph in days". Every table at a glance: free, eating (amount and minutes) or bill printed.
+  // Tapping one opens it, the same as on the Tables screen. Shops without tables keep the 14-day bar chart.
+  function wsTables() {
+    var list = S.tables.slice(), multi = S.areas.length > 1, run = 0, billed = 0;
+    var areaName = function (id) { var a = S.areas.filter(function (x) { return x.id === id; })[0]; return a ? a.name : ''; };
+    if (multi) list.sort(function (x, y) { return S.areas.findIndex(function (a) { return a.id === x.areaId; }) - S.areas.findIndex(function (a) { return a.id === y.areaId; }); });
+    var tiles = list.map(function (t) {
+      var o = tableOrder(t.id), b = o ? billOf(o) : null, st = !o ? 'free' : o.status === 'billed' ? 'billed' : 'run';
+      if (st === 'run') run++; else if (st === 'billed') billed++;
+      var mins = o ? minsSince(st === 'billed' ? o.billedAt : o.createdAt) : 0;
+      var word = st === 'free' ? 'Free' : st === 'billed' ? 'Bill printed' : 'Eating';
+      return '<li><button class="erp-tb ' + st + '" data-act="tableTap" data-arg="' + t.id + '" aria-label="Table ' + esc(t.name) + (multi ? ', ' + esc(areaName(t.areaId)) : '') + ', ' + word +
+        (o ? ', ' + money(b.total) + ', ' + mins + ' minutes' : '') + '"><span class="erp-tbn">' + esc(t.name) + '</span>' +
+        (o ? '<span class="erp-tba tnum">' + esc(moneyC(b.total)) + '</span><span class="erp-tbm">' + esc(word) + ' · ' + esc(minsLabel(mins)) + '</span>'
+           : '<span class="erp-tbm">Free' + (t.seats ? ' · ' + t.seats + ' seats' : '') + '</span>') + '</button></li>';
+    }).join('');
+    var free = list.length - run - billed;
+    return '<section class="erp-card erp-tables" aria-labelledby="erp-tb-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-tb-t">Tables</h3>' +
+      '<span class="erp-tbk"><span class="free"><i></i>Free ' + free + '</span><span class="run"><i></i>Eating ' + run + '</span><span class="billed"><i></i>Bill printed ' + billed + '</span></span>' +
+      (can('sell') ? '<button class="erp-small erp-tbgo" data-act="goto" data-arg="tables">Open Tables</button>' : '') + '</div>' +
+      '<ul class="erp-tbs">' + tiles + '</ul></section>';
+  }
+  function wsHomeExtra() { return (S.tables && S.tables.length && can('sell')) ? wsTables() : wsChart(); }
   function wsPresent() {
     var tk = todayKey(), n = 0;
     (S.staff || []).forEach(function (s) {
@@ -26331,12 +26406,14 @@ document.addEventListener('click', function (ev) {
         wsNum('To collect', esc(moneyC(st.unpaid)), '<span class="erp-tr">' + plural(st.pendingCount, 'bill', 'bills') + ' not paid</span>', can('bills') ? 'goto' : '', 'bills', st.pendingCount ? 'warn' : '') +
         wsNum('Average bill', esc(st.count ? moneyC(avg) : '—'), '<span class="erp-tr">Per paid bill</span>') +
         (featOK('expenses') ? wsNum('Spent today', esc(moneyC(st.expTotal)), '<span class="erp-tr">' + plural(st.exps.length, 'expense', 'expenses') + '</span>', can('expenses') ? 'goto' : '', 'expenses') : '');
-      tiles = currentShortcuts().map(function (id) {
+      // Owner 26 Dec 2026: "remove that shortcuts on the screen, already left side there": the left list has the pages.
+      tiles = '';
+      if (false) currentShortcuts().map(function (id) {
         var d = SHORTCUTS[id]; if (!d) return '';
         var n = counts[id] || 0;
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
-      extra = wsChart();
+      extra = wsHomeExtra();
       links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
         wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
         wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
@@ -26408,17 +26485,26 @@ document.addEventListener('click', function (ev) {
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
     var th = (S.settings && S.settings.theme) || '';
     var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    var GO = [['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
+      ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['msettings', 'Settings', 'gear']];
+    var here = UI.screen === 'more' ? 'msettings' : UI.screen, onGo = GO.some(function (g) { return g[0] === here; });
+    var nLive = liveOrders().length;
+    var go = GO.filter(function (g) { return deskLinkOk(g[0]); }).map(function (g) {
+      var on = g[0] === here, n = g[0] === 'orders' ? nLive : 0;
+      return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="nav" data-arg="' + g[0] + '"' + (on ? ' aria-current="page"' : '') +
+        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + ' live' : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
+        (n ? '<span class="erp-gn" aria-hidden="true">' + n + '</span>' : '') + '</button></li>';
+    }).join('');
     var items = WS.map(function (w) {
-      var on = w[0] === cur;
+      var on = w[0] === cur && !onGo;
       return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="wsGo" data-arg="' + w[0] + '"' + (on ? ' aria-current="' + (UI.screen === 'home' ? 'page' : 'true') + '"' : '') +
         (mini ? ' data-tip="' + esc(w[1]) + '" aria-label="' + esc(w[1]) + '"' : '') + '>' + ic(w[2], 18, 2) + '<span class="erp-nl">' + esc(w[1]) + '</span></button></li>';
     }).join('');
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" aria-label="Workspaces">' +
-      (mini ? '' : '<p class="erp-shop">' + esc(S.settings.shop.name) + '</p>') + '<ul>' + items + '</ul>' +
+      (mini ? '' : '<p class="erp-shop">' + esc(S.settings.shop.name) + '</p>') + '<ul>' + items + '</ul>' + (go ? (mini ? '<hr class="erp-gl">' : '<p class="erp-gh">Go to</p>') + '<ul>' + go + '</ul>' : '') +
       '<div class="erp-bot">' +
       '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours"' + (mini ? ' data-tip="Light"' : '') + '>' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
       '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours"' + (mini ? ' data-tip="Dark"' : '') + '>' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
-      (can('home') ? '<button class="erp-small" data-act="shortcutsEdit" aria-label="Edit shortcuts"' + (mini ? ' data-tip="Edit shortcuts"' : '') + '>' + ic('pencil', 16, 2) + '<span class="erp-nl">Edit shortcuts</span></button>' : '') +
       (forced ? '' : '<button class="erp-small erp-fold" data-act="erpFold" aria-label="' + (mini ? 'Show names' : 'Hide names') + '"' + (mini ? ' data-tip="Show names"' : '') + '>' + ic('chevron', 16, 2.4) + '<span class="erp-nl">Hide names</span></button>') +
       '</div></nav>';
   }
@@ -30312,6 +30398,273 @@ document.addEventListener('click', function (ev) {
         html: '<button class="li" data-act="goto" data-arg="tqrInbox"><span class="aic info" aria-hidden="true">' + ic('qr', 22) + '</span><span class="grow"><span class="t1">QR orders</span><span class="t2">' + esc(s2) + '</span></span>' + ic('chevron', 20) + '</button>' });
     }
     return items;
+  };
+
+  // ---------- Devices (Phase 1, 26 Dec 2026; server: kiro-database 0022) ----------
+  // Settings → Security → Devices: every phone, tablet and computer linked to this shop, when each was last seen,
+  // and the last 30 days of devices linked and unlinked. The owner can unlink a lost phone (Manager PIN and a reason);
+  // it loses access at once, because the server checks the link on every request.
+  function devPlatform() {
+    var ua = navigator.userAgent || '';
+    return /KIROiOS/.test(ua) ? 'iphone' : /KIRODesktop|Electron/.test(ua) ? 'desktop' : /Android/.test(ua) && /wv\)|KIROAndroid/.test(ua) ? 'android' : 'web';
+  }
+  // A linked device says it is here: soon after opening, then every 30 minutes while open (the server keeps one per 5 min).
+  function devSeen() {
+    if (!tqrCompany() || document.hidden) return;
+    tqrRpc('device_seen', { p_app: devPlatform(), p_name: (S.settings && S.settings.device && S.settings.device.name) || '' })
+      .catch(function () { /* offline: next time */ });
+  }
+  setTimeout(function () { if (S.settings) devSeen(); }, 8000);
+  window.__kiroDevSeen = devSeen;  // tests
+  setInterval(function () { if (S.settings) devSeen(); }, 30 * 60000);
+
+  function devAgo(iso) {
+    if (!iso) return 'Not seen yet';
+    var m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+    if (m < 10) return 'Active now';
+    if (m < 60) return m + ' minutes ago';
+    if (m < 48 * 60) return Math.round(m / 60) + ' hours ago';
+    return fmtDate(iso);
+  }
+  var DEV_PLATFORM = { iphone: 'iPhone or iPad app', android: 'Android app', desktop: 'Computer app', web: 'Browser' };
+  function devLoad() {
+    UI.devSt = { busy: true };
+    var comp = tqrCompany();
+    if (!comp) { UI.devSt = { err: 'Link this phone to KIRO first: scan your KIRO QR.' }; render(); return; }
+    tqrRpc('shop_devices', { p_company: comp }).then(function (d) { UI.devSt = { data: d }; render(); })
+      .catch(function (e) { UI.devSt = { err: e.message }; render(); });
+  }
+  SCREEN_PERM.devices = 'staff';
+  SCREENS.devices = function () {
+    setTop('surface');
+    if (!UI.devSt) setTimeout(devLoad, 0);
+    var st = UI.devSt || { busy: true }, d = st.data || {};
+    var head = '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Devices</h1>' +
+      '<button class="chipbtn sm" data-act="devRefresh" aria-label="Check again">' + ic('refresh', 18) + '</button></div>';
+    if (st.busy) return '<div class="screen">' + head + '<p class="empty">Checking…</p></div>';
+    if (st.err) return '<div class="screen">' + head + '<p class="err" role="alert">' + esc(st.err) + '</p><button class="btn btn-soft block" data-act="devRefresh">Try again</button></div>';
+    var owner = UI.user ? UI.user.role === 'owner' : true;
+    var rows = (d.devices || []).map(function (x) {
+      return '<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:8px"><span class="grow"><span class="t1">' + esc(x.name) + (x.this_device ? ' · This device' : '') + '</span>' +
+        '<span class="t2">' + esc(ROLE_LABEL[x.role] || x.role) + ' · ' + esc(DEV_PLATFORM[x.app_version] || 'App') + (x.device_name ? ' · ' + esc(x.device_name) : '') + '</span>' +
+        '<span class="t2">' + esc(devAgo(x.last_seen_at)) + '</span></span>' +
+        (owner && !x.this_device ? '<button class="btn btn-soft btn-sm" data-act="devUnlink" data-arg="' + esc(x.staff_id) + '">Unlink</button>' : '') + '</div></div>';
+    }).join('') || '<p class="empty">No linked devices yet. The KIRO team links each device with a one-time QR.</p>';
+    var hist = (d.history || []).map(function (h) {
+      return '<div class="zs-row"><span class="zs-tx"><span class="zs-t">' + esc(h.detail) + '</span><span class="t2">' + esc(fmtDate(h.at) + ' ' + fmtTime(h.at)) + '</span></span></div>';
+    }).join('') || '<p class="t2" style="margin:0">No devices linked or unlinked in the last 30 days.</p>';
+    return '<div class="screen">' + head +
+      '<p class="t2" style="margin:0 2px 8px">A lost or old phone? Unlink it here. It loses access to your shop at once. Bills already saved on it stay on that phone.</p>' +
+      rows + '<h2 class="t1" style="margin:16px 2px 8px">Linked and unlinked (last 30 days)</h2><div class="card"><div class="zs">' + hist + '</div></div></div>';
+  };
+  ACT.devRefresh = function () { UI.devSt = null; render(); };
+  ACT.devUnlink = function (el) {
+    var id = el.dataset.arg, x = ((UI.devSt && UI.devSt.data && UI.devSt.data.devices) || []).filter(function (r) { return r.staff_id === id; })[0];
+    if (!x) return;
+    askPin('Unlink ' + x.name + '’s device').then(function (ok) {
+      if (!ok) return;
+      openSheet('reason', { title: 'Unlink ' + x.name + '’s device?', button: 'Unlink device', danger: true, text: 'That device loses access to your shop at once. To use it again, the KIRO team links it with a new QR.',
+        quick: ['Phone lost', 'Phone stolen', 'Person left the job', 'Old device replaced'],
+        onDone: function (reason) {
+          tqrRpc('owner_unlink_device', { p_staff: id, p_reason: reason }).then(function (r) {
+            if (r && r.ok === false) { toast(r.error || 'This person has no linked device.'); return; }
+            persist([auditOp('Device unlinked', x.name + ' (' + (ROLE_LABEL[x.role] || x.role) + '): ' + reason)]);
+            toast(x.name + '’s device is unlinked.'); UI.devSt = null; render();
+          }).catch(function (e) { toast(e.message); });
+        } });
+    });
+  };
+  var moreItemsDev = moreItems;
+  moreItems = function () {
+    var items = moreItemsDev.apply(this, arguments);
+    if (can('staff') && tqrCompany()) {
+      items.push({ group: 'safety', act: 'goto', arg: 'devices', icon: 'lock', title: 'Devices', sub: 'Phones and tablets linked to your shop',
+        html: '<button class="li" data-act="goto" data-arg="devices"><span class="aic info" aria-hidden="true">' + ic('lock', 22) + '</span><span class="grow"><span class="t1">Devices</span><span class="t2">Phones and tablets linked to your shop</span></span>' + ic('chevron', 20) + '</button>' });
+    }
+    return items;
+  };
+  // tests: the save path, to prove a view-only sign-in cannot save
+  window.__kiroStore = { persist: function (ops) { return persist(ops); }, kvOp: function (k) { return kvOp(k); }, auditOp: function (a, d) { return auditOp(a, d); } };
+
+  // ---------- Plan features decided on the server (kiro-database 0022, 26 Dec 2026) ----------
+  // Which plan includes Table QR ordering and Bill QR with tips is set in ONE place on the server (plans.features), so the
+  // KIRO team can change it without an app release. This device asks the server (plan_limits) and keeps the answer in
+  // memory only. Offline, or before the first answer, it uses the plan it knows (Pro and up). The server refuses the
+  // feature anyway when the plan does not include it, so the app can never give more than the plan allows.
+  var SRV_FEAT = { tableQr: 'table_qr', billQr: 'bill_qr' };
+  // Not in FEAT_PLAN on purpose: that list also locks screens of the same name, and here the server decides.
+  FEAT_NAME.tableQr = 'Table QR ordering'; FEAT_NAME.billQr = 'Bill QR with tips';
+  UI.srvPlan = UI.srvPlan || null;
+  function srvFeat(key) {
+    var sp = UI.srvPlan;
+    if (sp && Array.isArray(sp.features)) return sp.features.indexOf(SRV_FEAT[key]) >= 0;
+    return effPlan().rank >= planByCode('pro').rank;
+  }
+  function srvPlanLoad() {
+    var comp = tqrCompany(); if (!comp) return Promise.resolve();
+    return tqrRpc('plan_limits', { p_company: comp }).then(function (r) {
+      UI.srvPlan = { plan: r.plan, features: Array.isArray(r.features) ? r.features : [], maxLogins: r.max_logins, loginsUsed: r.logins_used, at: Date.now() };
+      if (UI.screen === 'more' || UI.screen === 'msettings' || UI.screen === 'tableQr') render();
+    }).catch(function () { /* offline: keep what we had */ });
+  }
+  window.__kiroPlanLoad = srvPlanLoad;  // tests
+  setTimeout(function () { if (S.settings) srvPlanLoad(); }, 9000);
+  setInterval(function () { if (S.settings && !document.hidden) srvPlanLoad(); }, 60 * 60000);
+
+  // The two features follow the server's answer everywhere they appear.
+  var tqrLiveBase = tqrLive;
+  tqrLive = function () { return srvFeat('tableQr') && tqrLiveBase(); };
+  var bqOnBase = bqOn;
+  bqOn = function () { return srvFeat('billQr') && bqOnBase(); };
+  var tqrOpenBase = ACT.tqrOpen;
+  ACT.tqrOpen = function (el) { if (!srvFeat('tableQr')) return planLock('tableQr'); return tqrOpenBase(el); };
+  var bqSetupBase = ACT.bqSetup;
+  ACT.bqSetup = function (el) { if (!srvFeat('billQr')) return planLock('billQr'); return bqSetupBase(el); };
+  // In Settings the two show "Pro plan" when this shop's plan does not include them.
+  var moreItemsPf = moreItems;
+  moreItems = function () {
+    return moreItemsPf.apply(this, arguments).map(function (i) {
+      var key = i.act === 'tqrOpen' ? 'tableQr' : i.act === 'bqSetup' ? 'billQr' : null;
+      if (!key || srvFeat(key)) return i;
+      var sub = 'Not in your plan: ask KIRO';
+      return Object.assign({}, i, { sub: sub, html: i.html.replace(/<span class="t2">[^<]*<\/span>/, '<span class="t2">' + sub + '</span>') });
+    });
+  };
+
+  // ---------- Try a demo (owner request 26 Dec 2026; server: kiro-database 0023) ----------
+  // The KIRO team makes a demo in the founder portal and gives a username (demo1234) and one password. On the Welcome
+  // screen, "Try a demo" signs in with them. The server says whether it is a live demo; then this device joins the demo
+  // shop like an owner's login does, and setup opens with the shop name filled in. A demo has every Pro feature, can
+  // never take real money (the server refuses payment accounts for it), and stops when the KIRO team ends it.
+  var DEMO = { busy: false, msg: '', user: '' };
+  function demoUser(v) { var u = String(v || '').toLowerCase().replace(/\s+/g, ''); return /^demo[0-9]{4,6}$/.test(u) ? u : ''; }
+  var welcomeDemo = SCREENS.welcome;
+  SCREENS.welcome = function () {
+    var h = welcomeDemo();
+    if (UI.screen !== 'welcome' || h.indexOf('data-act="welcomeHave"') < 0) return h;
+    return h.replace(/(<button type="button" class="wc-have" data-act="welcomeHave">[^<]*<\/button>)/,
+      '$1<button type="button" class="wc-have" data-act="demoOpen">Try a demo</button>');
+  };
+  ACT.demoOpen = function () { DEMO.msg = ''; go('demoLogin'); };
+  SCREENS.demoLogin = function () {
+    setTop('brand');
+    return '<div class="screen auth-screen"><div class="auth"><section class="auth-form">' +
+      '<div class="auth-head"><button type="button" class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1 tabindex="-1">Try a demo</h1>' +
+      '<p class="t2">Type the demo username and password the KIRO team gave you. It is a practice shop with every feature: no real money.</p></div>' +
+      '<form class="form" data-submit="demoLogin" novalidate>' +
+      field('demo-user', 'Demo username', '<input class="input" id="demo-user" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="12" placeholder="demo1234" value="' + esc(DEMO.user) + '">') +
+      field('demo-pass', 'Password', '<input class="input" id="demo-pass" type="password" autocomplete="current-password" maxlength="40" autocapitalize="characters" spellcheck="false">') +
+      '<span class="err" id="demo-err" role="alert">' + esc(DEMO.msg) + '</span>' +
+      '<button class="btn btn-primary block" type="submit"' + (DEMO.busy ? ' disabled' : '') + '>' + (DEMO.busy ? 'Opening the demo…' : 'Open the demo') + '</button>' +
+      '<p class="t2" style="margin:0">No demo login? Ask the KIRO team, or go back and tap <b>Create a new business</b>.</p></form></section></div></div>';
+  };
+  function demoFail(m) { DEMO.busy = false; DEMO.msg = m; render(); }
+  SUB.demoLogin = function (form) {
+    if (DEMO.busy) return;
+    DEMO.user = form.querySelector('#demo-user').value.trim();   // kept when the screen redraws after a mistake
+    var u = demoUser(DEMO.user), pw = form.querySelector('#demo-pass').value.trim().toUpperCase();
+    if (!u) return demoFail('A demo username looks like demo1234.');
+    if (!pw) return demoFail('Type the password.');
+    DEMO.busy = true; DEMO.msg = ''; render();
+    var client, st;
+    ownClient().then(function (c) { client = c; return c.auth.signInWithPassword({ email: u + '@demo.kirobill.com', password: pw }); }).then(function (r) {
+      if (r.error) throw new Error(/fetch|network/i.test(r.error.message) ? 'No internet. Connect and try again.' : 'The demo username or password is wrong.');
+      return client.rpc('my_login_status');
+    }).then(function (r) {
+      st = (r && r.data) || {};
+      if (st.kind !== 'demo') { client.auth.signOut(); throw new Error('This is not a demo login.'); }
+      if (st.ended) { client.auth.signOut(); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
+      return client.rpc('my_shop');
+    }).then(function (r) {
+      var d = r && r.data;
+      if (!d || !d.company || !d.company.id) throw new Error('The demo shop was not found. Ask the KIRO team.');
+      DEMO.busy = false;
+      setTimeout(function () { toast('This is a demo until ' + fmtDate(st.expires_at) + '. Tick "Add a sample menu" to try billing at once.'); }, 1200);
+      return ownFinish(client, { company_id: d.company.id, shop_no: d.company.shop_no, role: d.role || 'owner', name: 'Demo owner', staff_id: null });
+    }).catch(function (e) { demoFail(e.message); });
+  };
+
+  // ---------- One plan (owner decision 26 Dec 2026) ----------
+  // "Keep one plan like 14,999 + 18% GST, no others, all included." KIRO has ONE plan: every feature, no login limit,
+  // Rs 14,999 a year plus 18% GST for each outlet (Rs 17,698.82 with GST), about Rs 1,250 a month paid yearly.
+  // The old plan codes (standard/Basic, pro, custom) all mean this plan, so nothing that names them breaks, and the
+  // server agrees (kiro-database 0022: no login limit, every feature). Abroad (owner 26 Dec 2026, set from what the
+  // leading POS charges there, then lowered): one yearly price per outlet before local taxes. Any other country: talk to us.
+  var KIRO_PLAN = { code: 'pro', name: 'KIRO', rank: 2, users: 999, outlets: 999, pricePaise: 1499900, gstBp: 1800,
+    line: 'Everything KIRO does, for one outlet. No limit on logins.',
+    feats: ['Billing with UPI, cash and card', 'Menu, tables, kitchen tickets and kitchen screen', 'Stock with low-stock and expiry alerts',
+      'Expenses, credit book (udhar) and day close', 'Reports, accounts and GST reports', 'Zomato and Swiggy orders, table QR ordering',
+      'Bill QR with tips', 'Attendance, rosters and staff pay', 'Branches: each extra outlet is one more plan', 'Unlimited logins'] };
+  PLANS.length = 0; PLANS.push(KIRO_PLAN);
+  // Yearly price per outlet in the smallest unit of the money (fils, pence, cents), before local taxes.
+  var KIRO_ABROAD = { AE: { cur: 'AED', minor: 139900 }, GB: { cur: 'GBP', minor: 26900 }, US: { cur: 'USD', minor: 36900 },
+    CA: { cur: 'CAD', minor: 46900 }, AU: { cur: 'AUD', minor: 56900 } };
+  function abroadPrice() { return isIN() ? null : (KIRO_ABROAD[ccode()] || null); }
+  function money0(cur, minor) { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(minor / 100); }
+  function abroadYear() { var a = abroadPrice(); return a ? money0(a.cur, a.minor) : null; }
+  function abroadMonth() { var a = abroadPrice(); return a ? money0(a.cur, Math.round(a.minor / 12)) : null; }
+  planByCode = function () { return KIRO_PLAN; };                 // every old code is this plan
+  planName = function () { return 'KIRO'; };
+  Object.keys(FEAT_PLAN).forEach(function (k) { FEAT_PLAN[k] = 'pro'; });
+  PLAN_TABLE.length = 0;
+  var INR2 = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function kiroGstPaise() { return Math.round(KIRO_PLAN.pricePaise * KIRO_PLAN.gstBp / 10000); }          // 2,69,982 paise
+  function kiroTotalPaise() { return KIRO_PLAN.pricePaise + kiroGstPaise(); }                              // 17,69,882 paise
+  function kiroMonthPaise() { return Math.round(KIRO_PLAN.pricePaise / 12); }                               // 1,24,992 paise
+  planAmount = function () { return isIN() ? INR_FMT.format(KIRO_PLAN.pricePaise / 100) : abroadYear(); };
+  planPer = function () { return 'year'; };
+  planPriceLine = function () {
+    return isIN() ? INR_FMT.format(KIRO_PLAN.pricePaise / 100) + ' a year + 18% GST (' + INR2.format(kiroTotalPaise() / 100) + '), about ' + INR_FMT.format(Math.round(kiroMonthPaise() / 100)) + ' a month'
+      : abroadPrice() ? abroadYear() + ' a year before local taxes, about ' + abroadMonth() + ' a month' : 'price for your country: talk to us';
+  };
+  planPrice = function () { return isIN() ? INR_FMT.format(KIRO_PLAN.pricePaise / 100) + '<small> / year + 18% GST</small>' : abroadPrice() ? abroadYear() + '<small> / year + local taxes</small>' : 'Talk to us'; };
+  planPriceShort = function () { return isIN() ? INR_FMT.format(KIRO_PLAN.pricePaise / 100) + ' + GST a year' : abroadPrice() ? abroadYear() + ' a year' : 'one price'; };
+  planTableHtml = function () { return ''; };
+  window.__kiroPlanMoney = function () { return { price: KIRO_PLAN.pricePaise, gst: kiroGstPaise(), total: kiroTotalPaise(), month: kiroMonthPaise(), abroad: KIRO_ABROAD }; };  // tests
+
+  function kiroPlanCard(withButtons) {
+    var e = planExpiry();
+    return '<div class="plan-card pl2 on best"><div class="plan-top"><span class="plan-n">KIRO</span>' + (e ? '<span class="plan-cur">Your plan</span>' : '') + '</div>' +
+      '<p class="t2" style="margin:0">' + esc(KIRO_PLAN.line) + '</p>' +
+      '<div class="plan-price">' + planPrice() + '</div>' +
+      (isIN() ? '<span class="pl-gst">' + INR_FMT.format(kiroGstPaise() / 100) + ' GST, ' + INR2.format(kiroTotalPaise() / 100) + ' in all · about ' + INR_FMT.format(Math.round(kiroMonthPaise() / 100)) + ' a month, paid yearly</span>' : abroadPrice() ? '<span class="pl-gst">About ' + abroadMonth() + ' a month, paid yearly</span>' : '') +
+      '<ul class="pl-feats">' + KIRO_PLAN.feats.map(function (f) { return '<li>' + ic('check', 16, 2.6) + '<span>' + esc(isIN() ? f : f.replace('UPI, ', '').replace('GST reports', 'tax reports')) + '</span></li>'; }).join('') + '</ul>' +
+      (withButtons ? '<button class="btn btn-primary block" data-act="planContact">' + (e && e.state !== 'ok' ? 'Renew with KIRO' : 'Talk to KIRO') + '</button>' : '') + '</div>';
+  }
+  planLocalScreen = function () {
+    var e = planExpiry();
+    return '<div class="screen">' + banner() +
+      '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Plan</h1></div>' +
+      '<div class="content">' + (e ? '<div class="card"><span class="t2">Your plan</span><span class="t1" style="font-size:22px">KIRO</span><span class="t1 pl-valid pl-' + e.state + '">' + esc(planExpiryText()) + '</span></div>' : '') +
+      '<div class="plan-grid">' + kiroPlanCard(true) + '</div>' +
+      '<p class="hint plan-note" style="margin:0">' + (isIN() ? 'One plan for each outlet, for one year. GST is added at 18%.' : abroadPrice() ? 'One plan for each outlet, for one year. Local taxes are added.' : 'The price in your country is set by the KIRO team. Tap Talk to KIRO.') + '</p></div></div>' + navHtml('more');
+  };
+  SHEETS.wcPlans = function () {
+    return { title: 'KIRO plan', body: '<div class="form">' + kiroPlanCard(false) + '<p class="hint" style="margin:0">One plan with everything. Try it free for 3 days, then the KIRO team sets up your plan.</p></div>' };
+  };
+  SHEETS.planContact = function () {
+    var ph = SUPPORT.phone.replace(/\D/g, ''), shop = (S.settings && S.settings.shop && S.settings.shop.name) || 'my business';
+    var msg = encodeURIComponent('Hi KIRO, I want the KIRO plan for ' + shop + '.');
+    var btns = ph ? '<a class="btn btn-primary block" href="https://wa.me/' + ph + '?text=' + msg + '" target="_blank" rel="noopener">WhatsApp KIRO</a><a class="btn btn-soft block" href="tel:+' + ph + '">Call KIRO</a>' : '';
+    var mail = SUPPORT.email ? '<a class="btn btn-soft block" href="mailto:' + esc(SUPPORT.email) + '?subject=' + encodeURIComponent('KIRO plan for ' + shop) + '">Email KIRO</a>' : '';
+    return { title: 'KIRO plan', body: '<div class="form"><p style="margin:0">' + (isIN() || abroadPrice() ? esc(planPriceLine()) + ' for each outlet.' : 'Ask us for the price in your country.') + '</p>' +
+      (btns || mail ? btns + mail : '<p class="t2" style="margin:0">Our support number is being set up. Until then, ask the person who set up KIRO for you.</p>') + '</div>' };
+  };
+  // The Settings card: the plan, its price and its validity; no "Upgrade" (there is nothing above it).
+  planTopCard = function () {
+    if (!S.settings || !can('settings') || UI.cloud) return '';
+    var e = planExpiry();
+    return '<button type="button" class="pl-top pl-top2' + (e ? ' pl-' + e.state : '') + '" data-act="goto" data-arg="plan" aria-label="Your plan: KIRO. ' + esc(planExpiryText()) + '. Open plan">' +
+      '<span class="pl-top-l"><span class="pl-top-n">KIRO plan</span><span class="pl-top-s">' + (isIN() ? INR_FMT.format(KIRO_PLAN.pricePaise / 100) + ' a year + GST' : abroadPrice() ? abroadYear() + ' a year + tax' : 'Price for your country: ask KIRO') + ' · unlimited logins</span>' +
+      (e ? '<span class="pl2-exp">' + esc(planExpiryText()) + '</span>' : '') + '</span>' +
+      '<span class="pl-top-r pl2-pill">' + (e && e.state !== 'ok' ? 'Renew' : 'All features') + ic('chevron', 14, 2.6) + '</span></button>';
+  };
+  // A feature the KIRO team has taken out of this shop's plan (server plans.features): say so, no bigger plan to sell.
+  SHEETS.planLock = function () {
+    var key = (UI.sheet.args || {}).key;
+    return { title: 'Not in your plan', body: '<div class="form"><div class="pl-lock"><span class="pl-lic" aria-hidden="true">' + ic('lock', 26, 2) + '</span>' +
+      '<b>' + esc(FEAT_NAME[key] || 'This') + '</b><span class="t2">is not turned on for your shop. Please ask KIRO to turn it on.</span></div>' +
+      '<button class="btn btn-primary block" data-act="planContact">Talk to KIRO</button></div>' };
   };
 
   // ---------- events ----------

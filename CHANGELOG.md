@@ -2,6 +2,23 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.6.0 (2026-12-26)
+Owner requests 18–26 Dec 2026. One release with everything since v3.5.0.
+- **One plan:** KIRO is ₹14,999 a year for each outlet + 18% GST (₹17,698.82), about ₹1,250 a month, with every
+  feature and no limit on logins. Basic, Pro and Custom are gone; shops on the old codes get everything. Abroad, per
+  outlet a year before local taxes: AED 1,399, £269, $369, CA$469, A$569. Other countries: talk to KIRO.
+- **Computers:** Home shows every table live (free, eating with the amount, bill printed) instead of the sales chart; shops without tables keep the 14-day bar chart. The Shortcuts tiles are gone from the computer Home. The page buttons (Tables, Orders, Kitchen, Bills, Reports, Accounts, Settings) moved from the top row
+  to the left list under "Go to".
+- **Table QR ordering:** publish the menu, a QR for each table, a QR orders inbox; paid orders go straight to the
+  kitchen as a KOT. Needs kiro-database 0020 and the `table` Edge Function.
+- **New roles:** Accountant, Auditor (view only, cannot change anything) and Inventory manager. The server checks each
+  role too (kiro-database 0022).
+- **Devices:** Settings → Devices lists every phone and computer signed in to the shop; the owner can unlink one with
+  the PIN and a reason (written to the activity log).
+- **Try a demo:** the welcome screen opens a demo shop with a demo username and password from the KIRO team.
+- Captains can no longer print a bill by any route; iPhone and iPad reload by themselves if iOS stops the page.
+- Needs kiro-database 0020 to 0023 and the `table` and `team` Edge Functions.
+
 ## v3.5.0 (2026-12-24)
 Owner request 24 Dec 2026 (paytmpayments.com/docs): Paytm as the third online payment choice.
 - Settings → Business → Online payments: Razorpay, PhonePe or **Paytm**. Paytm asks for the MID and the 16-character

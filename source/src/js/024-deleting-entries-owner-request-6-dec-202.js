@@ -3222,6 +3222,9 @@
     cashier: ['cash', '#16A34A', 'Bills, payments, expenses, credit'],
     waiter: ['utensils', '#7C3AED', 'Takes orders, sends KOTs, sees tables'],
     kitchen: ['pot', '#EA580C', 'Kitchen tickets only'],
+    accountant: ['book', '#0F766E', 'Reports, accounts, expenses and credit. No billing or payments'],
+    auditor: ['note', '#6D28D9', 'Looks at bills and reports. Cannot change anything'],
+    inventory: ['pencil', '#A16207', 'Dishes, prices and stock. No billing or payments'],
     member: ['user', '#475569', 'No app login. Helper, cook, cleaner or driver: attendance and pay only']
   };
   SHEETS.staffEdit = function () {

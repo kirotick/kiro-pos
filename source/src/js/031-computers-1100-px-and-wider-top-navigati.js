@@ -30,6 +30,13 @@
     if (s !== 'moreGroup') t.push([SCREEN_NAME[s], '', '']);
     return t;
   }
+  // The left workspace list carries the main pages on a computer when it is shown (owner 26 Dec 2026: "add that
+  // shortcuts left side, remove that top buttons"). Same rules as the old top links: role and plan.
+  function deskLinksInSide() { return isDesk() && typeof dashOn === 'function' && dashOn(); }
+  function deskLinkOk(key) {
+    if (key !== 'msettings' && !can(SCREEN_PERM[key] || key)) return false;
+    return !(FEAT_PLAN[key] && !featOK(key));
+  }
   function deskbarHtml() {
     if (!isDesk() || !S.settings || NO_CHROME.indexOf(UI.screen) >= 0) return '';
     if (staffMode() && (!UI.user || UI.user.role === 'kitchen')) return '';
@@ -53,7 +60,8 @@
     return '<header class="deskbar"><div class="dinner">' +
       // KIRO logo back in its regular place, at the left (owner request 1 Dec 2026, 11:44 pm).
       '<button class="dlogo" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
-      '<div class="dlinks" role="navigation" aria-label="Main">' + link('home', 'Home') + link('tables', 'Tables') + link('orders', 'Orders' + (liveOrders().length ? ' <span class="dl-n">' + liveOrders().length + '</span>' : '')) + link('kitchen', 'Kitchen') + link('bills', 'Bills') + link('reports', 'Reports') + link('accounts', 'Accounts') + link('msettings', 'Settings') + '</div>' +
+      // Computers with the workspace list (owner 26 Dec 2026): these links moved to the left list, so the top row is empty.
+      (deskLinksInSide() ? '' : '<div class="dlinks" role="navigation" aria-label="Main">' + link('home', 'Home') + link('tables', 'Tables') + link('orders', 'Orders' + (liveOrders().length ? ' <span class="dl-n">' + liveOrders().length + '</span>' : '')) + link('kitchen', 'Kitchen') + link('bills', 'Bills') + link('reports', 'Reports') + link('accounts', 'Accounts') + link('msettings', 'Settings') + '</div>') +
       '<div class="dright">' +
       '<button class="dicon drefresh' + (UI.refreshing ? ' spin' : '') + '" data-act="appRefresh" aria-label="Refresh: get the latest bills, orders and attendance' + (UI.lastRefresh ? '. Last updated ' + tFmt.format(new Date(UI.lastRefresh)) : '') + '">' + ic('refresh', 20, 2.2) + '</button>' +
       '<button class="dsearch" data-act="searchOpen" aria-keyshortcuts="Control+K" aria-label="Search dishes, bills and settings">' + ic('search', 18) + '<span>Search</span><kbd>Ctrl K</kbd></button>' +
