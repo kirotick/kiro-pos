@@ -7,7 +7,7 @@ Owner requests 18–26 Dec 2026. One release with everything since v3.5.0.
 - **One plan:** KIRO is ₹14,999 a year for each outlet + 18% GST (₹17,698.82), about ₹1,250 a month, with every
   feature and no limit on logins. Basic, Pro and Custom are gone; shops on the old codes get everything. Abroad, per
   outlet a year before local taxes: AED 1,399, £269, $369, CA$469, A$569. Other countries: talk to KIRO.
-- **Computers:** Home shows every table live (free, eating with the amount, bill printed) instead of the sales chart; shops without tables keep the 14-day bar chart. The page buttons (Tables, Orders, Kitchen, Bills, Reports, Accounts, Settings) moved from the top row
+- **Computers:** Home shows every table live (free, eating with the amount, bill printed) instead of the sales chart; shops without tables keep the 14-day bar chart. The Shortcuts tiles are gone from the computer Home. The page buttons (Tables, Orders, Kitchen, Bills, Reports, Accounts, Settings) moved from the top row
   to the left list under "Go to".
 - **Table QR ordering:** publish the menu, a QR for each table, a QR orders inbox; paid orders go straight to the
   kitchen as a KOT. Needs kiro-database 0020 and the `table` Edge Function.

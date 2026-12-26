@@ -100,7 +100,9 @@
         wsNum('To collect', esc(moneyC(st.unpaid)), '<span class="erp-tr">' + plural(st.pendingCount, 'bill', 'bills') + ' not paid</span>', can('bills') ? 'goto' : '', 'bills', st.pendingCount ? 'warn' : '') +
         wsNum('Average bill', esc(st.count ? moneyC(avg) : '—'), '<span class="erp-tr">Per paid bill</span>') +
         (featOK('expenses') ? wsNum('Spent today', esc(moneyC(st.expTotal)), '<span class="erp-tr">' + plural(st.exps.length, 'expense', 'expenses') + '</span>', can('expenses') ? 'goto' : '', 'expenses') : '');
-      tiles = currentShortcuts().map(function (id) {
+      // Owner 26 Dec 2026: "remove that shortcuts on the screen, already left side there": the left list has the pages.
+      tiles = '';
+      if (false) currentShortcuts().map(function (id) {
         var d = SHORTCUTS[id]; if (!d) return '';
         var n = counts[id] || 0;
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
@@ -197,7 +199,6 @@
       '<div class="erp-bot">' +
       '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours"' + (mini ? ' data-tip="Light"' : '') + '>' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
       '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours"' + (mini ? ' data-tip="Dark"' : '') + '>' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
-      (can('home') ? '<button class="erp-small" data-act="shortcutsEdit" aria-label="Edit shortcuts"' + (mini ? ' data-tip="Edit shortcuts"' : '') + '>' + ic('pencil', 16, 2) + '<span class="erp-nl">Edit shortcuts</span></button>' : '') +
       (forced ? '' : '<button class="erp-small erp-fold" data-act="erpFold" aria-label="' + (mini ? 'Show names' : 'Hide names') + '"' + (mini ? ' data-tip="Show names"' : '') + '>' + ic('chevron', 16, 2.4) + '<span class="erp-nl">Hide names</span></button>') +
       '</div></nav>';
   }

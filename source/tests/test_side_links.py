@@ -23,6 +23,8 @@ with sync_playwright() as p:
         check(t + ' top row keeps New bill, search and alerts', pg.locator('.deskbar .dnew').count() == 1 and pg.locator('.deskbar .dsearch').count() == 1)
         names = J(pg, "[...document.querySelectorAll('.erp-side [data-act=nav] .erp-nl')].map(e=>e.textContent)")
         check(t + ' left list has the pages', names == ['Tables', 'Orders', 'Kitchen', 'Bills', 'Reports', 'Accounts', 'Settings'], names)
+        check(t + ' no Shortcuts section on the computer Home (the left list has the pages)', pg.locator('#erp-sc-t').count() == 0 and pg.locator('.erp-sc').count() == 0)
+        check(t + ' no Edit shortcuts in the left list', pg.locator('.erp-side [data-act=shortcutsEdit]').count() == 0)
         # Home: live tables instead of the chart (owner 26 Dec 2026); without tables, the 14-day bar chart stays
         nt = J(pg, f"{K}.S.tables.length")
         check(t + f' home shows the {nt} tables, not the chart', nt > 0 and pg.locator('.erp-tables .erp-tb').count() == nt and pg.locator('.erp-chart').count() == 0, (nt, pg.locator('.erp-tb').count()))
