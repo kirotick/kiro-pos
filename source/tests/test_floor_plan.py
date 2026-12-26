@@ -16,7 +16,7 @@ def run_table(pg, tid):
 with sync_playwright() as p:
     br = p.chromium.launch()
     for vp, tag, touch in [({'width': 1440, 'height': 900}, 'computer', False), ({'width': 1024, 'height': 768}, 'ipad', True), ({'width': 390, 'height': 844}, 'phone', True)]:
-        pg = br.new_page(viewport=vp, is_mobile=tag == 'phone', has_touch=touch); errs = []
+        pg = br.new_page(viewport=vp, is_mobile=tag == 'phone', has_touch=touch, timezone_id='Asia/Kolkata'); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.clock.install(time="2026-12-26T19:00:00")
         link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700); setup_shop(pg, 'Srujan Cafe')
