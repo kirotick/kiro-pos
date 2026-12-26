@@ -9541,6 +9541,255 @@ html body .erp-side.mini.peek .erp-gn { position: static; margin-left: auto; }
 .erp-scrim { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .28); }
 @media (prefers-reduced-motion: reduce) { html body .erp-side, html body.kdshell .kd-shell.erp-frame { transition: none !important; } }
 
+/* ---------- Table reservations (owner 26 Dec 2026) ---------- */
+.rv-screen .rv-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 120px; }
+html.mn900 .rv-screen .rv-wrap { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); align-items: start; }
+.rv-form { display: flex; flex-direction: column; gap: 6px; }
+.rv-l { display: block; margin: 10px 0 2px; font-size: 13px; font-weight: 700; color: var(--ink2, #5F636E); }
+.rv-err { margin: 2px 0 0; font-size: 13px; font-weight: 600; color: #C2261B; }
+.input.bad { border-color: #C2261B !important; }
+.rv-datebox { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line, #E6E8EE); border-radius: 12px; }
+.rv-cal { border: 1px solid var(--line, #E6E8EE); border-radius: 14px; padding: 10px; margin-top: 6px; }
+.rv-calh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; font-size: 15px; }
+.rv-arr { all: unset; width: 36px; height: 36px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border: 1px solid var(--line, #E6E8EE); }
+.rv-arr.fwd svg { transform: rotate(180deg); }
+.rv-arr:disabled { opacity: .35; cursor: default; }
+.rv-wk, .rv-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; text-align: center; }
+.rv-wk span { font-size: 11px; font-weight: 700; color: var(--ink2, #5F636E); padding: 4px 0; }
+.rv-cd { all: unset; box-sizing: border-box; height: 38px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 14px; font-weight: 600; cursor: pointer; }
+.rv-cd:hover:not(:disabled) { background: var(--soft, #F2F3F6); }
+.rv-cd.today { box-shadow: inset 0 0 0 1.5px var(--line, #CFD2DA); }
+.rv-cd.on { background: #D8261C !important; color: #fff; }
+.rv-cd:disabled { color: #B5B8C0; cursor: default; }
+.rv-cd.closed { text-decoration: line-through; }
+.rv-cd:focus-visible, .rv-tb:focus-visible, .rv-tab:focus-visible, .rv-sb:focus-visible, .rv-arr:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+.rv-step { display: flex; align-items: center; gap: 10px; }
+.rv-sb { all: unset; width: 48px; height: 48px; border-radius: 12px; border: 1px solid var(--line, #E6E8EE); display: inline-flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 700; cursor: pointer; }
+.rv-sb:disabled { opacity: .35; cursor: default; }
+.rv-step output { min-width: 110px; text-align: center; font-size: 17px; font-weight: 700; }
+.rv-pick { border: 1px solid var(--line, #E6E8EE); border-radius: 16px; padding: 14px; background: var(--card, #fff); }
+.rv-pick .rv-l { margin-top: 0; }
+.rv-tabs { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); border: 1px solid var(--line, #E6E8EE); border-radius: 12px; overflow: hidden; margin: 8px 0 12px; }
+.rv-tab { all: unset; text-align: center; min-height: 42px; font-size: 14px; font-weight: 600; cursor: pointer; border-left: 1px solid var(--line, #E6E8EE); }
+.rv-tab:first-child { border-left: 0; }
+.rv-tab.on { background: #14151A; color: #fff; }
+.rv-hint, .rv-none { margin: 6px 0 10px; font-size: 13px; color: var(--ink2, #5F636E); }
+.rv-floor { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 18px 14px; padding: 8px 4px; }
+.rv-tb { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; padding: 4px; border-radius: 14px; }
+.rv-ch { display: flex; gap: 6px; justify-content: center; min-height: 12px; }
+.rv-ch i { width: 18px; height: 12px; border-radius: 5px; background: #DADDE3; }
+.rv-top { width: 100%; min-height: 64px; border-radius: 12px; border: 1.5px solid #DADDE3; background: #F7F8FA; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.rv-top b { font-size: 16px; } .rv-top small { font-size: 12px; color: var(--ink2, #5F636E); }
+.rv-tb:hover:not(:disabled) .rv-top { border-color: #9AA0AA; }
+.rv-tb.on .rv-top { border-color: #D8261C; background: #FDECEA; color: #B11F17; }
+.rv-tb.on .rv-ch i { background: #F2A39C; }
+.rv-tb.busy { cursor: not-allowed; opacity: .55; }
+.rv-tb.busy .rv-top { background: repeating-linear-gradient(135deg, #F0F1F4 0 8px, #E6E8EE 8px 16px); }
+.rv-sum { margin: 12px 0 0; font-size: 14px; font-weight: 600; }
+.rv-sum.warn { color: #B45309; }
+.rv-bar { position: sticky; bottom: 0; display: flex; justify-content: flex-end; gap: 10px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--bg, #F7F7F5); border-top: 1px solid var(--line, #E6E8EE); z-index: 5; }
+.rv-bar .btn { min-width: 140px; }
+html.mx640 .rv-bar .btn { flex: 1; min-width: 0; }
+.rv-foot { margin: 8px 16px 16px; font-size: 12px; color: var(--ink2, #5F636E); }
+.rv-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-n { display: inline-flex; min-width: 20px; height: 20px; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: #D8261C; color: #fff; font-size: 12px; align-items: center; justify-content: center; }
+.rv-open { margin: 10px 0 12px; }
+.rv-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.rv-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 14px; border: 1px solid var(--line, #E6E8EE); border-radius: 14px; background: var(--card, #fff); }
+html.mx640 .rv-row { grid-template-columns: 76px minmax(0, 1fr); } html.mx640 .rv-act { grid-column: 1 / -1; }
+.rv-row.cancelled, .rv-row.no_show { opacity: .7; }
+.rv-when b { display: block; font-size: 17px; } .rv-when small { font-size: 12px; color: var(--ink2, #5F636E); }
+.rv-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; } .rv-who > span { font-size: 13px; color: var(--ink2, #5F636E); }
+.rv-tel { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: #1D4ED8; text-decoration: none; width: fit-content; }
+.rv-note { font-size: 13px; font-style: italic; }
+.rv-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: flex-end; }
+.rv-st { font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #EEF2FF; color: #3730A3; }
+.rv-st.arrived { background: #DCFCE7; color: #166534; } .rv-st.cancelled, .rv-st.no_show { background: #F3F4F6; color: #4B5563; }
+.rv-empty { padding: 28px 0; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.rv-hgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.rv-hgrid label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; font-size: 14px; }
+.rv-off { display: flex; flex-wrap: wrap; gap: 6px; }
+html[data-kiro-theme="dark"] .rv-top, html[data-theme="dark"]:not([data-kiro-theme="light"]) .rv-top { background: #22242A; border-color: #3A3D45; }
+html[data-kiro-theme="dark"] .rv-tb.on .rv-top, html[data-theme="dark"]:not([data-kiro-theme="light"]) .rv-tb.on .rv-top { background: #3A1C1A; border-color: #F0643C; color: #FFB4A8; }
+html[data-kiro-theme="dark"] .rv-tab.on, html[data-theme="dark"]:not([data-kiro-theme="light"]) .rv-tab.on { background: #F1F1F3; color: #14151A; }
+/* Stronger than the general button and page styles */
+html body .rv-screen .rv-tab.on { background: #14151A !important; color: #fff !important; }
+html body .rv-screen .rv-tb.on .rv-top { border-color: #D8261C !important; background: #FDECEA !important; color: #B11F17 !important; box-shadow: 0 0 0 3px rgba(216, 38, 28, .15); }
+html body .rv-list .content, html body .rv-screen .content.rv-wrap > * { min-width: 0; }
+html body .rv-list .screen > .content, html body .screen.rv-list > .content { display: block !important; }
+html body .screen.rv-list .rv-rows { max-width: 1100px; }
+html[data-lay="phone"] body .rv-bar, html[data-lay="tablet"] body .rv-bar { bottom: calc(var(--rv-nav, 78px) + env(safe-area-inset-bottom, 0px)); }
+html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; max-width: 1240px !important; }
+
+/* ===== Cream look on computers and tablets (owner 26 Dec 2026, chose option B from a dashboard picture) =====
+   A warm cream panel with rounded corners on a light surround; white cards; near-black for the chosen item and main
+   buttons; orange for counts and highlights. Phones keep their own look. */
+body.kdshell {
+  --cr-out: #E4E0D9; --cr-panel: #F3EFE8; --cr-card: #FFFFFF; --cr-ink: #1F1915; --cr-mute: #7C7268; --cr-line: #E7E0D6;
+  --cr-dark: #221B16; --cr-acc: #E06A26; --cr-acc2: #F4B183; --cr-acc3: #F9E3D2; --cr-ok: #3F8F5A;
+  background: var(--cr-out) !important;
+}
+html[data-kiro-theme="dark"] body.kdshell, html[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell {
+  --cr-out: #0E0B09; --cr-panel: #17120F; --cr-card: #221B17; --cr-ink: #F3ECE4; --cr-mute: #A89A8D; --cr-line: #352B24;
+  --cr-dark: #2E241E; --cr-acc: #F08A4B; --cr-acc2: #B8693A; --cr-acc3: #3A2619; --cr-ok: #6FC08A;
+}
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell {
+  --cr-out: #0E0B09; --cr-panel: #17120F; --cr-card: #221B17; --cr-ink: #F3ECE4; --cr-mute: #A89A8D; --cr-line: #352B24;
+  --cr-dark: #2E241E; --cr-acc: #F08A4B; --cr-acc2: #B8693A; --cr-acc3: #3A2619; --cr-ok: #6FC08A; } }
+
+/* The rounded panel that holds the top bar, the list and the page */
+html body.desk.kdshell #app { background: var(--cr-panel) !important; margin: 12px !important; border-radius: 26px; min-height: calc(calc(100vh / var(--kz, 1)) - 24px); overflow: clip; color: var(--cr-ink);
+  --bg: var(--cr-panel); --surface: var(--cr-panel); }
+html body.kdshell .deskbar { background: var(--cr-panel) !important; box-shadow: none !important; clip-path: none !important; border-bottom: 0 !important; }
+html body.kdshell .deskbar .dnew { background: var(--cr-dark) !important; color: #fff !important; border-radius: 999px !important; }
+html body.kdshell .deskbar :is(.dsearch, .dref, .dbell, button:not(.dnew)) { border-radius: 999px !important; background: var(--cr-card) !important; border-color: var(--cr-line) !important; }
+html body.kdshell .kd-shell.erp-frame { --es-card: var(--cr-panel); --es-ink: var(--cr-ink); --es-mute: var(--cr-mute); --es-line: transparent; --es-soft: rgba(0, 0, 0, .05);
+  --es-red: var(--cr-acc); background: var(--cr-panel) !important; }
+html body.kdshell .kd-shell.erp-frame > .kd-page { background: transparent; }
+
+/* ---------- the left list ---------- */
+html body.kdshell .erp-side { background: var(--cr-panel); padding: 8px 14px 16px; }
+html body.kdshell .erp-side .erp-tog { background: var(--cr-card); border: 1px solid var(--cr-line); }
+html body.kdshell .erp-side .erp-shop { display: none !important; }
+html body.kdshell .erp-hello { margin: 6px 6px 14px; display: flex; flex-direction: column; gap: 4px; }
+html body.kdshell .erp-hello b { font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+html body.kdshell .erp-hello span { font-size: 13px; color: var(--cr-mute); }
+html body.kdshell .erp-side .erp-gh { margin: 12px 8px 6px; font-size: 12px; font-weight: 600; color: var(--cr-mute); }
+html body.kdshell .erp-side .erp-nav { border-radius: 999px; min-height: 46px; gap: 12px; padding: 0 10px 0 6px; font-weight: 600; }
+html body.kdshell .erp-side .erp-nav svg { box-sizing: content-box; padding: 8px; border-radius: 50%; background: var(--cr-card); color: var(--cr-ink); }
+html body.kdshell .erp-side .erp-nav:hover { background: rgba(0, 0, 0, .05); }
+html body.kdshell .erp-side .erp-nav.on { background: var(--cr-dark) !important; color: #fff; box-shadow: none !important; }
+html body.kdshell .erp-side .erp-nav.on svg { background: rgba(255, 255, 255, .12); color: #fff; }
+html body.kdshell .erp-side .erp-gn { background: var(--cr-acc); }
+html body.kdshell .erp-side .erp-gl { border-top-color: var(--cr-line); }
+/* Today card and person card near the bottom */
+html body.kdshell .erp-side .erp-bot { border-top: 0; margin-top: 18px; padding-top: 0; gap: 10px; }
+html body.kdshell .erp-today { background: var(--cr-card); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+html body.kdshell .erp-tdh { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+html body.kdshell .erp-tdh span { color: var(--cr-mute); font-size: 12px; }
+html body.kdshell .erp-tdv { margin: 0; font-size: 26px; font-weight: 700; }
+html body.kdshell .erp-tdv small { font-size: 12px; font-weight: 500; color: var(--cr-mute); }
+html body.kdshell :is(.erp-tdbar, .erp-paybar) { display: flex; gap: 3px; height: 10px; }
+html body.kdshell :is(.erp-tdbar, .erp-paybar) i { border-radius: 4px; min-width: 6px; }
+html body.kdshell .erp-tdbar .p, html body.kdshell .erp-tdl i.p { background: var(--cr-acc); }
+html body.kdshell .erp-tdbar .d, html body.kdshell .erp-tdl i.d { background: repeating-linear-gradient(135deg, var(--cr-acc) 0 3px, var(--cr-acc2) 3px 6px); }
+html body.kdshell .erp-tdbar .o, html body.kdshell .erp-tdl i.o { background: var(--cr-acc2); }
+html body.kdshell .erp-tdbar .z { background: var(--cr-line); }
+html body.kdshell :is(.erp-tdl, .erp-payl) { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12.5px; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li { display: flex; align-items: center; gap: 8px; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li b { margin-left: auto; font-weight: 700; }
+html body.kdshell .erp-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+html body.kdshell .erp-theme .erp-small { border-radius: 999px; justify-content: center; }
+html body.kdshell .erp-me { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--cr-card); cursor: pointer; position: relative; }
+html body.kdshell .erp-me:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+html body.kdshell .erp-av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--cr-acc3); color: var(--cr-acc); font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+html body.kdshell .erp-me .erp-nl { display: flex; flex-direction: column; min-width: 0; }
+html body.kdshell .erp-me .erp-nl b { font-size: 14px; } html body.kdshell .erp-me .erp-nl small { font-size: 12px; color: var(--cr-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Folded list: only icons, the person's initials, no welcome and no today card */
+html body.kdshell .erp-side.mini:not(.peek) :is(.erp-hello, .erp-today, .erp-gh) { display: none !important; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-theme { grid-template-columns: 1fr; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-me { padding: 4px; justify-content: center; background: transparent; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-nav { padding: 0; justify-content: center; }
+html body.kdshell .erp-side.mini.peek { width: 260px; background: var(--cr-panel); box-shadow: 12px 0 30px rgba(31, 25, 21, .16); }
+html body.kdshell .kd-shell.erp-frame:not(.erp-mini) { --erp-sw: 260px; }
+
+/* ---------- pages and Home ---------- */
+html body.kdshell .kd-page :is(.card, .erp-card, .erp-num, .stat, .rv-pick, .rv-row, .rv-cal) { background: var(--cr-card); border-color: transparent; border-radius: 20px; box-shadow: none; }
+html body.kdshell .kd-page .topbar h1 { font-size: 30px; }
+html body.kdshell .kd-page .btn-primary { background: var(--cr-dark); border-color: var(--cr-dark); color: #fff; border-radius: 999px; }
+html body.kdshell .kd-page .btn-soft { background: var(--cr-card); border-radius: 999px; }
+html body.kdshell .kd-page .chip.on { background: var(--cr-dark); color: #fff; }
+html body.kdshell .erp .erp-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+html body.kdshell .erp .erp-date { order: -1; font-size: 13px; color: var(--cr-mute); margin: 0; }
+html body.kdshell .erp .erp-h1 { font-size: 34px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+html body.kdshell .erp-pill { font-size: 12.5px; font-weight: 700; letter-spacing: 0; padding: 4px 10px; border-radius: 999px; background: #FBEFC9; color: #7A5A06; }
+html body.kdshell .erp .erp-nums { gap: 14px; }
+html body.kdshell .erp .erp-num { padding: 18px; border: 0 !important; }
+html body.kdshell .erp .erp-num .erp-nl { color: var(--cr-mute); font-weight: 500; }
+html body.kdshell .erp .erp-num .erp-nv { font-size: 32px; font-weight: 600; }
+html body.kdshell .erp .erp-num .erp-tr::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cr-acc); margin-right: 6px; vertical-align: 1px; }
+html body.kdshell .erp .erp-num.hot { box-shadow: inset 0 3px 0 var(--cr-acc); }
+html body.kdshell .erp-two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+html.tdesk:not(.mn1100) body.kdshell .erp-two { grid-template-columns: minmax(0, 1fr); }
+html body.kdshell .erp-twos { display: grid; gap: 16px; }
+html body.kdshell .erp-twom > .erp-card { margin: 0 !important; }
+html body.kdshell .erp-chh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html body.kdshell .erp-ct { font-size: 20px; font-weight: 600; margin: 0; }
+html body.kdshell .erp-chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--cr-panel); color: var(--cr-mute); }
+html body.kdshell .erp-pay { padding: 20px; display: grid; gap: 14px; }
+html body.kdshell .erp-paybar { height: 14px; }
+html body.kdshell .erp-pay .c1 { background: var(--cr-acc); } html body.kdshell .erp-pay .c2 { background: var(--cr-acc2); }
+html body.kdshell .erp-pay .c3 { background: #9A5B2E; } html body.kdshell .erp-pay .c4 { background: #C9A227; } html body.kdshell .erp-pay .c5 { background: #A39C94; }
+html body.kdshell .erp-payl { font-size: 14px; gap: 8px; }
+/* Dark "Coming up" card */
+html body.kdshell .erp-soon { background: var(--cr-dark) !important; color: #F6EFE8; padding: 20px; display: grid; gap: 12px; }
+html body.kdshell .erp-soon .erp-ct { color: #fff; }
+html body.kdshell .erp-round { all: unset; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--cr-dark); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+html body.kdshell .erp-soons, html body.kdshell .erp-soone { margin: 0; font-size: 13px; color: #CDBFB2; }
+html body.kdshell .erp-soonl { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+html body.kdshell .erp-soonl li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .07); }
+html body.kdshell .erp-st2 { font-weight: 700; color: var(--cr-acc2); min-width: 70px; font-size: 14px; }
+html body.kdshell .erp-sn { display: flex; flex-direction: column; } html body.kdshell .erp-sn small { color: #CDBFB2; font-size: 12px; }
+html body.kdshell .erp-soonb { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 999px; background: #fff; color: var(--cr-dark); font-weight: 700; cursor: pointer; }
+html body.kdshell :is(.erp-round, .erp-soonb):focus-visible { outline: 3px solid var(--cr-acc2); outline-offset: 2px; }
+/* Live tables card in the cream look */
+html body.kdshell .erp .erp-tables { padding: 20px; }
+html body.kdshell .erp .erp-tb { background: var(--cr-panel); border: 0; border-radius: 16px; }
+html body.kdshell .erp .erp-tb.run { background: var(--cr-acc3); box-shadow: inset 0 0 0 2px var(--cr-acc); }
+html body.kdshell .erp .erp-tb.billed { background: var(--cr-acc); color: #fff; box-shadow: 0 6px 18px rgba(224, 106, 38, .35); }
+html body.kdshell .erp .erp-tb.billed .erp-tbm { color: #FFE6D5; }
+html body.kdshell .erp .erp-tbk .run i { background: var(--cr-acc2); } html body.kdshell .erp .erp-tbk .billed i { background: var(--cr-acc); }
+html body.kdshell .erp .erp-tbgo { background: var(--cr-panel); border: 0; border-radius: 999px; }
+html body.kdshell .erp .erp-lcs .erp-card { padding: 18px; }
+@media (prefers-reduced-motion: reduce) { html body.kdshell * { transition: none !important; } }
+/* Stronger than older page rules */
+html body.kdshell :is(.kd-shell, .kd-page, .kd-page > .screen, .erp, .erp-main) { background: transparent !important; }
+html body.kdshell .erp-side .erp-nav.on, html body.kdshell .erp-side .erp-nav.on * { color: #fff !important; }
+html body.kdshell .erp-soon, html body.kdshell .erp-soon :is(h3, b, span, li) { color: #F6EFE8 !important; }
+html body.kdshell .erp-soon :is(.erp-soons, .erp-soone, small) { color: #CDBFB2 !important; }
+html body.kdshell .erp-soon .erp-st2 { color: var(--cr-acc2) !important; }
+html body.kdshell .erp-soon :is(.erp-soonb, .erp-round), html body.kdshell .erp-soon :is(.erp-soonb, .erp-round) * { color: #221B16 !important; }
+html body.kdshell .deskbar .btn.dnew { background: var(--cr-dark) !important; border-color: var(--cr-dark) !important; color: #fff !important; border-radius: 999px !important; }
+html body.kdshell .deskbar .dlogo { background: transparent !important; box-shadow: none !important; }
+html body.desk.kdshell #app { width: auto !important; max-width: none !important; box-sizing: border-box; }
+html body.kdshell .kd-shell.erp-frame { max-width: 100% !important; box-sizing: border-box; }
+
+/* ---------- Tables as a floor plan (computers and tablets) ---------- */
+html body.desk .fp-on .ttiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 26px 20px !important; padding: 10px 4px 96px; }
+html body.desk .fp-on .ttile.fp { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 6px; cursor: pointer; border-radius: 18px; padding: 2px; }
+html body.desk .fp-on .ttile.fp.fp-wide { grid-column: span 2; }
+html body.desk .fp-on .fp-ch { display: flex; justify-content: center; gap: 10px; min-height: 9px; }
+html body.desk .fp-on .fp-ch i { width: 26px; height: 9px; border-radius: 5px; background: #D9D3CB; }
+html body.desk .fp-on .fp-top { position: relative; min-height: 96px; border-radius: 16px; background: var(--cr-card, #fff); box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; text-align: center; color: var(--cr-ink, #1F1915); }
+html body.desk .fp-on .fp-top :is(.top, .tn) { justify-content: center; }
+html body.desk .fp-on .fp-top .tn { font-size: 17px; font-weight: 700; }
+html body.desk .fp-on .fp-top .small, html body.desk .fp-on .fp-top .muted { font-size: 12.5px; }
+html body.desk .fp-on .ttile.fp:hover .fp-top { box-shadow: 0 0 0 2px #CFC6BB; }
+html body.desk .fp-on .ttile.fp:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+html body.desk .fp-on .ttile.fp.run .fp-top { background: var(--cr-acc3, #F9E3D2); }
+html body.desk .fp-on .ttile.fp.run .fp-ch i { background: var(--cr-acc2, #F4B183); }
+html body.desk .fp-on .ttile.fp.billed .fp-top { background: var(--cr-acc, #E06A26); color: #fff; box-shadow: 0 8px 22px rgba(224, 106, 38, .38); }
+html body.desk .fp-on .ttile.fp.billed .fp-top * { color: #fff !important; }
+html body.desk .fp-on .ttile.fp.billed .fp-ch i { background: var(--cr-acc, #E06A26); }
+html body.desk .fp-on .ttile.fp.jsel .fp-top { box-shadow: 0 0 0 3px var(--cr-dark, #221B16); }
+html body.desk .fp-on .fp-bk { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #EDE7FB; color: #4C2E9B; }
+html body.desk .fp-on .ttile.fp.fp-soon .fp-top { box-shadow: inset 0 0 0 2px #C9B8F2; }
+/* Floor tabs at the bottom, centred */
+html body.desk .fp-on :is(.tp-tabs, .seg.apill) { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 20; display: inline-flex; gap: 4px; padding: 5px;
+  border-radius: 999px; background: var(--cr-card, #fff); box-shadow: 0 6px 24px rgba(31, 25, 21, .14); }
+html body.desk .fp-on :is(.tp-tab, .apill .ap) { border-radius: 999px; min-height: 40px; padding: 0 16px; }
+html body.desk .fp-on :is(.tp-tab, .apill .ap).on { background: var(--cr-dark, #221B16) !important; color: #fff !important; }
+html[data-kiro-theme="dark"] body.desk .fp-on .fp-ch i, html[data-theme="dark"]:not([data-kiro-theme="light"]) body.desk .fp-on .fp-ch i { background: #4A3F37; }
+html body.desk .fp-on .ttile.fp, html body.desk .fp-on .ttile.fp:is(.run, .billed, .free, .joined) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: inherit !important; min-height: 0 !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top, html body.desk .fp-on .ttile.fp.run .fp-top * { color: #5A2A0C !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top { box-shadow: inset 0 0 0 2px var(--cr-acc2, #F4B183); }
+html body.desk .fp-on .lg-items span:nth-child(1) i { background: var(--cr-card, #fff) !important; border: 1.5px solid #CFC6BB !important; }
+html body.desk .fp-on .lg-items span:nth-child(2) i { background: var(--cr-acc2, #F4B183) !important; border-color: var(--cr-acc2, #F4B183) !important; }
+html body.desk .fp-on .lg-items span:nth-child(3) i { background: var(--cr-acc, #E06A26) !important; border-color: var(--cr-acc, #E06A26) !important; }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -15694,7 +15943,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
-      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
+      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'tablesSetup', 'resv', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
@@ -26448,6 +26697,29 @@ document.addEventListener('click', function (ev) {
       (can('sell') ? '<button class="erp-small erp-tbgo" data-act="goto" data-arg="tables">Open Tables</button>' : '') + '</div>' +
       '<ul class="erp-tbs">' + tiles + '</ul></section>';
   }
+  // How people paid today: one bar split by method, with the amounts.
+  function wsPayCard(st) {
+    var M = [['cash', 'Cash', 'c1'], ['upi', 'UPI', 'c2'], ['card', 'Card', 'c3'], ['credit', 'Credit (udhar)', 'c4'], ['platform', 'Delivery apps', 'c5']];
+    var tot = M.reduce(function (s, m) { return s + (st.by[m[0]] || 0); }, 0);
+    var rows = M.filter(function (m) { return st.by[m[0]]; });
+    return '<section class="erp-card erp-pay" aria-labelledby="erp-pay-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-pay-t">How people paid</h3><span class="erp-chip">Today</span></div>' +
+      (tot ? '<div class="erp-paybar" aria-hidden="true">' + rows.map(function (m) { return '<i class="' + m[2] + '" style="flex:' + st.by[m[0]] + '"></i>'; }).join('') + '</div>' +
+        '<ul class="erp-payl">' + rows.map(function (m) { return '<li><i class="' + m[2] + '"></i>' + m[1] + '<b class="tnum">' + esc(moneyC(st.by[m[0]])) + '</b></li>'; }).join('') + '</ul>'
+        : '<p class="erp-empty">No payments yet today.</p>') + '</section>';
+  }
+  // Dark card: the next bookings today (and a way to make one).
+  function wsSoonCard() {
+    if (!can('tables') || typeof rvActive !== 'function') return '';
+    var k = todayKey(), now = (function () { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+    var list = rvActive().filter(function (r) { return r.date === k && rvMin(r.time) >= now - 30; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }).slice(0, 4);
+    return '<section class="erp-card erp-soon" aria-labelledby="erp-soon-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-soon-t">Coming up</h3>' +
+      '<button class="erp-round" data-act="goto" data-arg="resv" aria-label="Open reservations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div>' +
+      '<p class="erp-soons">Table bookings for today</p>' +
+      (list.length ? '<ol class="erp-soonl">' + list.map(function (r) {
+        return '<li><span class="erp-st2 tnum">' + esc(rvTime12(r.time)) + '</span><span class="erp-sn"><b>' + esc(r.name) + '</b><small>' + r.people + ' people · ' + esc(rvTablesWord(r.tableIds)) + '</small></span></li>';
+      }).join('') + '</ol>' : '<p class="erp-soone">No bookings coming up today.</p>') +
+      '<button class="erp-soonb" data-act="resvNew">' + ic('calendar', 16, 2) + 'Make a reservation</button></section>';
+  }
   function wsHomeExtra() { return (S.tables && S.tables.length && can('sell')) ? wsTables() : wsChart(); }
   function wsPresent() {
     var tk = todayKey(), n = 0;
@@ -26474,8 +26746,8 @@ document.addEventListener('click', function (ev) {
         var n = counts[id] || 0;
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
-      extra = wsHomeExtra();
-      links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
+      extra = '<div class="erp-two"><div class="erp-twom">' + wsHomeExtra() + '</div><aside class="erp-twos" aria-label="More about today">' + wsPayCard(st) + wsSoonCard() + '</aside></div>';
+      links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
         wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
         wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
         wsLinks('People', [['Staff', '', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
@@ -26554,14 +26826,14 @@ document.addEventListener('click', function (ev) {
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
     var th = (S.settings && S.settings.theme) || '';
     var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    var GO = [['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
+    var GO = [['tables', 'Tables', 'grid'], ['resv', 'Reservations', 'calendar'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
       ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['msettings', 'Settings', 'gear']];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen, onGo = GO.some(function (g) { return g[0] === here; });
-    var nLive = liveOrders().length;
+    var nLive = liveOrders().length, nResv = typeof rvActive === 'function' ? rvActive().filter(function (r) { return r.date === todayKey(); }).length : 0;
     var go = GO.filter(function (g) { return deskLinkOk(g[0]); }).map(function (g) {
-      var on = g[0] === here, n = g[0] === 'orders' ? nLive : 0;
+      var on = g[0] === here, n = g[0] === 'orders' ? nLive : g[0] === 'resv' ? nResv : 0;
       return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="nav" data-arg="' + g[0] + '"' + (on ? ' aria-current="page"' : '') +
-        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + ' live' : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
+        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + (g[0] === 'resv' ? ' today' : ' live') : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
         (n ? '<span class="erp-gn" aria-hidden="true">' + n + '</span>' : '') + '</button></li>';
     }).join('');
     var items = WS.map(function (w) {
@@ -26573,11 +26845,35 @@ document.addEventListener('click', function (ev) {
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Workspaces">' +
       '<div class="erp-top"><button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + togLabel + '" data-tip="' + togLabel + '">' +
       (pinned ? SIDE_ICON.fold : SIDE_ICON.burger) + '</button><p class="erp-shop">' + esc(S.settings.shop.name) + '</p></div>' +
-      '<ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
-      '<div class="erp-bot">' +
-      '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
-      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
+      sideHello() +
+      '<p class="erp-gh">Workspaces</p><ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
+      '<div class="erp-bot">' + sideToday() +
+      '<div class="erp-theme"><button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
+      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button></div>' +
+      sideMe() +
       '</div></nav>';
+  }
+  // Cream look (owner 26 Dec 2026): a welcome at the top of the list, today's money near the bottom, the person last.
+  function sideWho() { return UI.user ? UI.user.name : (S.settings.shop.owner || 'Owner'); }
+  function sideRole() { var r = UI.user ? UI.user.role : 'owner'; return (typeof ROLE_LABEL !== 'undefined' && ROLE_LABEL[r]) || 'Owner'; }
+  function sideHello() {
+    var h = shopHour(new Date()), w = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return '<div class="erp-hello"><b>' + w + ',<br>' + esc(sideWho().split(' ')[0]) + '</b><span>' + esc(S.settings.shop.name) + ' · ' + esc(sideRole()) + '</span></div>';
+  }
+  function sideToday() {
+    if (!can('reports') && !can('home')) return '';
+    var st = dayStats(todayKey()), paid = st.sales, due = st.unpaid, out = st.expTotal || 0, all = Math.max(1, paid + due + out);
+    var seg = function (v, cls) { return v ? '<i class="' + cls + '" style="flex:' + v + '"></i>' : ''; };
+    return '<div class="erp-today"><div class="erp-tdh"><b>Today</b><span>' + plural(st.count, 'bill', 'bills') + '</span></div>' +
+      '<p class="erp-tdv tnum">' + esc(moneyC(paid)) + ' <small>sold</small></p>' +
+      '<div class="erp-tdbar" aria-hidden="true">' + (paid + due + out ? seg(paid, 'p') + seg(due, 'd') + seg(out, 'o') : '<i class="z" style="flex:1"></i>') + '</div>' +
+      '<ul class="erp-tdl"><li><i class="p"></i>Paid<b class="tnum">' + esc(moneyC(paid)) + '</b></li><li><i class="d"></i>To collect<b class="tnum">' + esc(moneyC(due)) + '</b></li>' +
+      (featOK('expenses') ? '<li><i class="o"></i>Spent<b class="tnum">' + esc(moneyC(out)) + '</b></li>' : '') + '</ul></div>';
+  }
+  function sideMe() {
+    var n = sideWho(), ini = n.split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase() || 'K';
+    return '<button type="button" class="erp-me" data-act="goto" data-arg="msettings" aria-label="' + esc(n + ', ' + sideRole() + '. Open settings') + '" data-tip="' + esc(n) + '">' +
+      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span></button>';
   }
   var SIDE_ICON = {
     burger: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
@@ -26665,8 +26961,8 @@ document.addEventListener('click', function (ev) {
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damaged = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
     return '<div class="screen kd kd3 erp">' + banner() + damaged +
-      '<main class="erp-main"><header class="erp-head"><h1 class="erp-h1" tabindex="-1">' + esc(ws === 'home' ? hello + (who ? ', ' + who.split(' ')[0] : '') : name) + '</h1>' +
-      '<p class="erp-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p></header>' +
+      '<main class="erp-main"><header class="erp-head"><p class="erp-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p>' +
+      '<h1 class="erp-h1" tabindex="-1">' + esc(ws === 'home' ? 'Today' : name) + (st.pendingCount ? ' <span class="erp-pill">' + plural(st.pendingCount, 'bill', 'bills') + ' not paid</span>' : '') + '</h1></header>' +
       wsBody(ws, st, prev, counts) + '</main></div>' + navHtml('home');
   }
   SCREENS.home = function () { return dashOn() ? homeWs() : homeClassic(); };
@@ -30811,6 +31107,336 @@ document.addEventListener('click', function (ev) {
     return { title: 'Not in your plan', body: '<div class="form"><div class="pl-lock"><span class="pl-lic" aria-hidden="true">' + ic('lock', 26, 2) + '</span>' +
       '<b>' + esc(FEAT_NAME[key] || 'This') + '</b><span class="t2">is not turned on for your shop. Please ask KIRO to turn it on.</span></div>' +
       '<button class="btn btn-primary block" data-act="planContact">Talk to KIRO</button></div>' };
+  };
+
+  // ---------- Table reservations (owner 26 Dec 2026, from a "Make a reservation" picture) ----------
+  // Data (kept on this device with everything else, in S.reservations; backed up and restored with it):
+  //   { id, at, by, branchId, name, phone, date 'YYYY-MM-DD', time 'HH:MM', people, tableIds[], notes,
+  //     status 'booked' | 'arrived' | 'no_show' | 'cancelled', reason, changedAt }
+  // Business hours: S.settings.resv = { open 'HH:MM', close 'HH:MM', sit minutes, off [0..6 weekdays, 0 = Sunday] }.
+  // Rules: a table cannot be booked twice for overlapping times (time .. time + sitting); the chosen tables must seat
+  // everyone; no date in the past, no day off, no time outside business hours. Cancelling needs a reason and is logged.
+  if (KV_KEYS.indexOf('reservations') < 0) KV_KEYS.push('reservations');
+  if (!S.reservations) S.reservations = [];
+  SCREEN_PERM.resv = 'tables'; SCREEN_PERM.resvNew = 'tables';
+  if (typeof SCREEN_NAME !== 'undefined') { SCREEN_NAME.resv = 'Reservations'; SCREEN_NAME.resvNew = 'Make a reservation'; }
+  if (typeof WS_OF !== 'undefined') { WS_OF.resv = 'selling'; WS_OF.resvNew = 'selling'; }
+
+  var RV_DEF = { open: '11:00', close: '23:00', sit: 90, off: [] };
+  var RV_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var RV_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function rvHours() { var h = (S.settings && S.settings.resv) || {}; return { open: h.open || RV_DEF.open, close: h.close || RV_DEF.close, sit: +h.sit || RV_DEF.sit, off: Array.isArray(h.off) ? h.off : [] }; }
+  function rvMin(t) { var m = /^(\d{2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : -1; }
+  function rvHM(n) { return String(Math.floor(n / 60)).padStart(2, '0') + ':' + String(n % 60).padStart(2, '0'); }
+  function rvTime12(t) { var n = rvMin(t); if (n < 0) return ''; var h = Math.floor(n / 60), m = n % 60; return (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' am' : ' pm'); }
+  function rvToday() { return todayKey(); }
+  function rvDayAdd(k, d) { var p = k.split('-'), x = new Date(+p[0], +p[1] - 1, +p[2] + d); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); }
+  function rvWeekday(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).getDay(); }
+  function rvDateWords(k) { var p = k.split('-'); var d = new Date(+p[0], +p[1] - 1, +p[2]); return RV_DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + RV_MONTHS[d.getMonth()].slice(0, 3) + (p[0] !== rvToday().slice(0, 4) ? ' ' + p[0] : ''); }
+  function rvNowMin() { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+  // Booking times: every 15 minutes from opening until 30 minutes before closing (a close after midnight counts as next day).
+  function rvSlots(date) {
+    var h = rvHours(), a = rvMin(h.open), b = rvMin(h.close), out = [];
+    if (a < 0 || b < 0) return out;
+    if (b <= a) b += 24 * 60;
+    for (var t = a; t <= b - 30; t += 15) {
+      if (t >= 24 * 60) break;
+      if (date === rvToday() && t < rvNowMin() + 15) continue;
+      out.push(rvHM(t));
+    }
+    return out;
+  }
+  function rvActive() { return (S.reservations || []).filter(function (r) { return r.status === 'booked' && inBranch(r); }); }
+  // Tables taken at that date and time (another booking overlaps the sitting).
+  function rvTaken(date, time, skipId) {
+    var t = rvMin(time), sit = rvHours().sit, out = {};
+    if (t < 0) return out;
+    rvActive().forEach(function (r) {
+      if (r.id === skipId || r.date !== date) return;
+      var s = rvMin(r.time);
+      if (s < t + sit && t < s + sit) r.tableIds.forEach(function (id) { out[id] = r; });
+    });
+    return out;
+  }
+  // The next booking for a table today, from 30 minutes ago to the next 3 hours (shown on Home and Tables).
+  function resvSoon(tableId) {
+    var k = rvToday(), now = rvNowMin();
+    return rvActive().filter(function (r) { return r.date === k && r.tableIds.indexOf(tableId) >= 0 && rvMin(r.time) >= now - 30 && rvMin(r.time) <= now + 180; })
+      .sort(function (a, b) { return a.time < b.time ? -1 : 1; })[0] || null;
+  }
+  function rvTableName(id) { var t = S.tables.filter(function (x) { return x.id === id; })[0]; return t ? t.name : 'a removed table'; }
+  function rvTablesWord(ids) { return ids.map(rvTableName).join(' + '); }
+
+  // ---------- the draft (what is typed on Make a reservation) ----------
+  function rvDraft() {
+    if (!UI.rv) {
+      var k = rvToday(), sl = rvSlots(k);
+      UI.rv = { name: '', phone: '', date: k, time: '', people: 2, notes: '', tables: [], area: (S.areas[0] || {}).id || '', month: k.slice(0, 7), err: {} };
+      if (!sl.length) UI.rv.date = rvNextOpen(k);
+    }
+    return UI.rv;
+  }
+  function rvNextOpen(k) { for (var i = 0; i < 60; i++) { var d = rvDayAdd(k, i); if (rvHours().off.indexOf(rvWeekday(d)) < 0 && rvSlots(d).length) return d; } return k; }
+  function rvKeep() {           // copy what is typed into the draft before the screen is redrawn
+    var d = UI.rv; if (!d) return;
+    var v = function (id) { var e = document.getElementById(id); return e ? e.value : null; };
+    if (v('rv-name') != null) d.name = v('rv-name');
+    if (v('rv-phone') != null) d.phone = v('rv-phone');
+    if (v('rv-notes') != null) d.notes = v('rv-notes');
+    if (v('rv-time') != null) d.time = v('rv-time');
+  }
+
+  function rvCalendar(d) {
+    var p = d.month.split('-'), y = +p[0], m = +p[1] - 1, first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+    var today = rvToday(), off = rvHours().off, cells = '';
+    for (var i = 0; i < lead; i++) cells += '<span class="rv-cd blank" aria-hidden="true"></span>';
+    for (var n = 1; n <= days; n++) {
+      var k = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+      var past = k < today, closed = off.indexOf(new Date(y, m, n).getDay()) >= 0, on = k === d.date, isToday = k === today;
+      var no = past || closed;
+      cells += '<button type="button" class="rv-cd' + (on ? ' on' : '') + (isToday ? ' today' : '') + (closed && !past ? ' closed' : '') + '" data-act="rvDate" data-arg="' + k + '"' +
+        (no ? ' disabled' : '') + ' aria-pressed="' + on + '" aria-label="' + esc(rvDateWords(k)) + (closed ? ', closed' : '') + '">' + n + '</button>';
+    }
+    var canPrev = d.month > today.slice(0, 7);
+    return '<div class="rv-cal" role="group" aria-label="Date to come">' +
+      '<div class="rv-calh"><button type="button" class="rv-arr" data-act="rvMonth" data-arg="-1"' + (canPrev ? '' : ' disabled') + ' aria-label="Previous month">' + ic('back', 16, 2.4) + '</button>' +
+      '<b>' + RV_MONTHS[m] + ' ' + y + '</b><button type="button" class="rv-arr fwd" data-act="rvMonth" data-arg="1" aria-label="Next month">' + ic('back', 16, 2.4) + '</button></div>' +
+      '<div class="rv-wk" aria-hidden="true"><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span></div>' +
+      '<div class="rv-days">' + cells + '</div></div>';
+  }
+  // A table drawn from above: the table with its chairs (half on each side), its name and seats.
+  function rvTableTile(t, d, taken) {
+    var seats = Math.max(1, Math.min(12, +t.seats || 2)), top = Math.ceil(seats / 2), bot = seats - top;
+    var sel = d.tables.indexOf(t.id) >= 0, busy = taken[t.id];
+    var chairs = function (n) { var s = ''; for (var i = 0; i < n; i++) s += '<i></i>'; return '<span class="rv-ch">' + s + '</span>'; };
+    var label = 'Table ' + t.name + ', ' + seats + ' seats' + (busy ? ', booked at ' + rvTime12(busy.time) : sel ? ', chosen' : ', free');
+    return '<button type="button" class="rv-tb' + (sel ? ' on' : '') + (busy ? ' busy' : '') + '" data-act="rvTable" data-arg="' + t.id + '"' + (busy ? ' disabled' : '') +
+      ' aria-pressed="' + sel + '" aria-label="' + esc(label) + '">' + chairs(top) +
+      '<span class="rv-top"><b>' + esc(t.name) + '</b>' + (sel ? ic('check', 18, 2.6) : '<small>' + (busy ? 'Booked ' + esc(rvTime12(busy.time)) : seats + ' seats') + '</small>') + '</span>' +
+      chairs(bot) + '</button>';
+  }
+  function rvErr(d, k) { return d.err[k] ? '<p class="rv-err" id="rv-e-' + k + '" role="alert">' + esc(d.err[k]) + '</p>' : ''; }
+
+  SCREENS.resvNew = function () {
+    setTop('surface');
+    var d = rvDraft(), slots = rvSlots(d.date), h = rvHours();
+    if (d.time && slots.indexOf(d.time) < 0) d.time = '';
+    var taken = rvTaken(d.date, d.time, null);
+    d.tables = d.tables.filter(function (id) { return !taken[id] && S.tables.some(function (t) { return t.id === id; }); });
+    var areas = S.areas.length ? S.areas : [{ id: '', name: 'Tables' }];
+    if (!areas.some(function (a) { return a.id === d.area; })) d.area = areas[0].id;
+    var inArea = S.tables.filter(function (t) { return !S.areas.length || t.areaId === d.area; });
+    var seatsChosen = d.tables.reduce(function (s, id) { var t = S.tables.filter(function (x) { return x.id === id; })[0]; return s + (t ? +t.seats || 0 : 0); }, 0);
+    var form =
+      '<div class="rv-form">' +
+      '<label class="rv-l" for="rv-name">Full name</label><input id="rv-name" class="input' + (d.err.name ? ' bad' : '') + '" maxlength="60" autocomplete="off" placeholder="Guest\'s name" value="' + esc(d.name) + '"' + (d.err.name ? ' aria-invalid="true" aria-describedby="rv-e-name"' : '') + '>' + rvErr(d, 'name') +
+      '<label class="rv-l" for="rv-phone">Phone number</label><input id="rv-phone" class="input' + (d.err.phone ? ' bad' : '') + '" inputmode="tel" maxlength="16" autocomplete="off" placeholder="' + (isIN() ? '98765 43210' : 'Phone') + '" value="' + esc(d.phone) + '"' + (d.err.phone ? ' aria-invalid="true" aria-describedby="rv-e-phone"' : '') + '>' + rvErr(d, 'phone') +
+      '<span class="rv-l">Date to come</span><div class="rv-datebox">' + ic('calendar', 16, 2) + '<b>' + esc(rvDateWords(d.date)) + '</b></div>' + rvCalendar(d) + rvErr(d, 'date') +
+      '<label class="rv-l" for="rv-time">Time to come</label>' +
+      (slots.length ? '<select id="rv-time" class="input' + (d.err.time ? ' bad' : '') + '"><option value="">Choose a time</option>' +
+        slots.map(function (s) { return '<option value="' + s + '"' + (s === d.time ? ' selected' : '') + '>' + rvTime12(s) + '</option>'; }).join('') + '</select>'
+        : '<p class="rv-none">No times left on this day. Choose another day.</p>') + rvErr(d, 'time') +
+      '<span class="rv-l" id="rv-pl">Number of people</span><div class="rv-step" role="group" aria-labelledby="rv-pl">' +
+      '<button type="button" class="rv-sb" data-act="rvPeople" data-arg="-1" aria-label="One person less"' + (d.people <= 1 ? ' disabled' : '') + '>−</button>' +
+      '<output aria-live="polite">' + d.people + (d.people === 1 ? ' person' : ' people') + '</output>' +
+      '<button type="button" class="rv-sb" data-act="rvPeople" data-arg="1" aria-label="One person more"' + (d.people >= 99 ? ' disabled' : '') + '>+</button></div>' +
+      '<label class="rv-l" for="rv-notes">Notes</label><textarea id="rv-notes" class="input" rows="2" maxlength="200" placeholder="For example: birthday cake, window seat">' + esc(d.notes) + '</textarea>' +
+      '</div>';
+    var pick =
+      '<section class="rv-pick" aria-labelledby="rv-pt"><h2 class="rv-l" id="rv-pt" tabindex="-1">Choose table' + (d.people > 4 ? 's' : '') + '</h2>' +
+      (areas.length > 1 ? '<div class="rv-tabs" role="tablist">' + areas.map(function (a) {
+        var on = a.id === d.area;
+        return '<button type="button" role="tab" class="rv-tab' + (on ? ' on' : '') + '" aria-selected="' + on + '" data-act="rvArea" data-arg="' + esc(a.id) + '">' + esc(a.name) + '</button>';
+      }).join('') + '</div>' : '') +
+      (d.time ? '' : '<p class="rv-hint">Choose a time first: tables booked at that time are shown as taken.</p>') +
+      '<div class="rv-floor">' + (inArea.length ? inArea.map(function (t) { return rvTableTile(t, d, taken); }).join('') : '<p class="rv-none">No tables here. Add them in Settings → Kitchen and menu → Tables.</p>') + '</div>' +
+      '<p class="rv-sum' + (d.tables.length && seatsChosen < d.people ? ' warn' : '') + '" aria-live="polite">' +
+      (d.tables.length ? 'Chosen: ' + esc(rvTablesWord(d.tables)) + ' · ' + seatsChosen + ' seats for ' + d.people + (seatsChosen < d.people ? '. Add another table so everyone has a seat.' : '') : 'Tap a table to choose it. Tap more than one for a big group.') +
+      '</p>' + rvErr(d, 'tables') + '</section>';
+    return '<div class="screen rv-screen">' + banner() +
+      '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Make a reservation</h1></div>' +
+      '<div class="content rv-wrap">' + form + pick + '</div>' +
+      '<div class="rv-bar"><button type="button" class="btn btn-soft" data-act="rvCancelDraft">Cancel</button>' +
+      '<button type="button" class="btn btn-primary" data-act="rvSave">Book table</button></div>' +
+      '<p class="rv-foot">Open ' + esc(rvTime12(h.open)) + ' to ' + esc(rvTime12(h.close)) + ' · each booking holds the table for ' + h.sit + ' minutes</p></div>' + navHtml('');
+  };
+
+  ACT.resvNew = function () { UI.rv = null; go('resvNew'); };
+  ACT.rvDate = function (el) { rvKeep(); var d = rvDraft(); d.date = el.dataset.arg; d.err.date = ''; render(); };
+  ACT.rvMonth = function (el) {
+    rvKeep(); var d = rvDraft(), p = d.month.split('-'), x = new Date(+p[0], +p[1] - 1 + (+el.dataset.arg), 1);
+    var mk = x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0');
+    if (mk >= rvToday().slice(0, 7)) d.month = mk;
+    render();
+  };
+  ACT.rvTime = function () { rvKeep(); rvDraft().err.time = ''; render(); };
+  ACT.rvPeople = function (el) { rvKeep(); var d = rvDraft(); d.people = Math.max(1, Math.min(99, d.people + (+el.dataset.arg))); render(); };
+  ACT.rvArea = function (el) { rvKeep(); rvDraft().area = el.dataset.arg; render(); };
+  ACT.rvTable = function (el) {
+    rvKeep(); var d = rvDraft(), id = el.dataset.arg, i = d.tables.indexOf(id);
+    if (i >= 0) d.tables.splice(i, 1); else d.tables.push(id);
+    d.err.tables = ''; render();
+  };
+  ACT.rvCancelDraft = function () { UI.rv = null; go('resv'); };
+  // Checks everything, saves, and says what was booked.
+  function rvCheck(d) {
+    var e = {}, slots = rvSlots(d.date), taken = rvTaken(d.date, d.time, null), h = rvHours();
+    var seats = d.tables.reduce(function (s, id) { var t = S.tables.filter(function (x) { return x.id === id; })[0]; return s + (t ? +t.seats || 0 : 0); }, 0);
+    if (!d.name.trim()) e.name = 'Type the guest\'s name.';
+    var ph = d.phone.replace(/[\s()-]/g, '');
+    if (!ph) e.phone = 'Type a phone number, so you can call if plans change.';
+    else if (!validPhone(ph)) e.phone = isIN() ? 'Type a 10-digit mobile number, like 98765 43210.' : 'Type a valid phone number.';
+    if (d.date < rvToday()) e.date = 'This day has passed. Choose today or later.';
+    else if (h.off.indexOf(rvWeekday(d.date)) >= 0) e.date = 'The shop is closed on ' + RV_DAYS[rvWeekday(d.date)] + 'days. Choose another day.';
+    if (!d.time) e.time = 'Choose a time.';
+    else if (slots.indexOf(d.time) < 0) e.time = 'This time is outside business hours or has passed. Choose another.';
+    if (!d.tables.length) e.tables = 'Choose a table.';
+    else if (d.tables.some(function (id) { return taken[id]; })) e.tables = 'A chosen table was just booked for that time. Choose another.';
+    else if (seats < d.people) e.tables = 'These tables seat ' + seats + '. Choose tables for ' + d.people + ' people.';
+    return e;
+  }
+  ACT.rvSave = function () {
+    rvKeep(); var d = rvDraft(); d.err = rvCheck(d);
+    var bad = Object.keys(d.err).filter(function (k) { return d.err[k]; });
+    if (bad.length) { render(); setTimeout(function () { var f = document.getElementById('rv-' + (bad[0] === 'tables' ? 'pt' : bad[0] === 'date' ? 'name' : bad[0])); if (f && f.focus) f.focus(); }, 30); return; }
+    var r = { id: uid(), at: nowIso(), by: UI.user ? UI.user.name : 'Owner', branchId: curBranch().id, name: d.name.trim().slice(0, 60), phone: d.phone.replace(/[\s()-]/g, ''),
+      date: d.date, time: d.time, people: d.people, tableIds: d.tables.slice(), notes: d.notes.trim().slice(0, 200), status: 'booked' };
+    S.reservations.push(r);
+    persist([kvOp('reservations'), auditOp('Reservation made', r.name + ', ' + r.people + ' people, ' + rvDateWords(r.date) + ' ' + rvTime12(r.time) + ', table ' + rvTablesWord(r.tableIds))]);
+    UI.rv = null; UI.rvDay = r.date === rvToday() ? 'today' : 'upcoming';
+    toast('Booked: ' + rvTablesWord(r.tableIds) + ' for ' + r.name + ', ' + rvDateWords(r.date) + ' at ' + rvTime12(r.time) + '.');
+    go('resv');
+  };
+
+  // ---------- Reservation list ----------
+  var RV_STATUS = { booked: 'Booked', arrived: 'Arrived', no_show: 'Did not come', cancelled: 'Cancelled' };
+  SCREENS.resv = function () {
+    setTop('surface');
+    var f = UI.rvDay || 'today', k = rvToday(), mine = (S.reservations || []).filter(inBranch);
+    var pick = {
+      today: function (r) { return r.date === k; },
+      tomorrow: function (r) { return r.date === rvDayAdd(k, 1); },
+      upcoming: function (r) { return r.date >= k && r.status === 'booked'; },
+      past: function (r) { return r.date < k || r.status !== 'booked'; }
+    }[f] || function () { return true; };
+    var list = mine.filter(pick).sort(function (a, b) { var x = a.date + a.time, y = b.date + b.time; return f === 'past' ? (x < y ? 1 : -1) : (x < y ? -1 : 1); });
+    var chips = [['today', 'Today'], ['tomorrow', 'Tomorrow'], ['upcoming', 'All upcoming'], ['past', 'Past and closed']].map(function (c) {
+      var n = mine.filter({ today: function (r) { return r.date === k && r.status === 'booked'; }, tomorrow: function (r) { return r.date === rvDayAdd(k, 1) && r.status === 'booked'; } }[c[0]] || function () { return false; }).length;
+      return '<button type="button" class="chip' + (f === c[0] ? ' on' : '') + '" data-act="rvDay" data-arg="' + c[0] + '" aria-pressed="' + (f === c[0]) + '">' + c[1] + (n ? ' <span class="rv-n">' + n + '</span>' : '') + '</button>';
+    }).join('');
+    var canEdit = can('tables'), canCancel = can('collect') || can('settings');
+    var rows = list.map(function (r) {
+      var live = r.status === 'booked';
+      return '<li class="rv-row ' + r.status + '"><div class="rv-when"><b>' + esc(rvTime12(r.time)) + '</b><small>' + esc(rvDateWords(r.date)) + '</small></div>' +
+        '<div class="rv-who"><b>' + esc(r.name) + '</b><span>' + r.people + (r.people === 1 ? ' person' : ' people') + ' · table ' + esc(rvTablesWord(r.tableIds)) + '</span>' +
+        '<a class="rv-tel" href="tel:' + esc(r.phone) + '">' + esc(r.phone) + '</a>' + (r.notes ? '<span class="rv-note">' + esc(r.notes) + '</span>' : '') +
+        (r.reason ? '<span class="rv-note">Reason: ' + esc(r.reason) + '</span>' : '') + '</div>' +
+        '<div class="rv-act"><span class="rv-st ' + r.status + '">' + RV_STATUS[r.status] + '</span>' +
+        (live && canEdit ? '<button type="button" class="btn btn-primary btn-sm" data-act="rvArrived" data-arg="' + r.id + '">Arrived</button>' +
+          '<button type="button" class="btn btn-soft btn-sm" data-act="rvNoShow" data-arg="' + r.id + '">Did not come</button>' : '') +
+        (live && canCancel ? '<button type="button" class="btn btn-soft btn-sm" data-act="rvCancelAsk" data-arg="' + r.id + '">Cancel</button>' : '') + '</div></li>';
+    }).join('');
+    var empty = { today: 'No bookings today.', tomorrow: 'No bookings tomorrow.', upcoming: 'No bookings coming up.', past: 'Nothing here yet.' }[f];
+    var h = rvHours();
+    return '<div class="screen rv-list">' + banner() +
+      '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Reservations</h1>' +
+      '<span class="topbar-actions">' + (can('settings') ? '<button class="btn btn-soft btn-sm" data-act="rvHours">' + ic('clock', 16, 2) + 'Business hours</button>' : '') +
+      (canEdit ? '<button class="btn btn-primary btn-sm" data-act="resvNew">' + ic('plus', 16, 2.4) + 'Make a reservation</button>' : '') + '</span></div>' +
+      '<div class="content"><div class="rv-chips">' + chips + '</div>' +
+      '<p class="t2 rv-open">Open ' + esc(rvTime12(h.open)) + ' to ' + esc(rvTime12(h.close)) + (h.off.length ? ' · closed on ' + h.off.map(function (n) { return RV_DAYS[n]; }).join(', ') : '') + '</p>' +
+      (rows ? '<ul class="rv-rows">' + rows + '</ul>' : '<div class="rv-empty"><p>' + empty + '</p>' + (canEdit ? '<button class="btn btn-primary" data-act="resvNew">Make a reservation</button>' : '') + '</div>') +
+      '</div></div>' + navHtml('');
+  };
+  ACT.rvDay = function (el) { UI.rvDay = el.dataset.arg; render(); };
+  function rvFind(id) { return (S.reservations || []).filter(function (r) { return r.id === id; })[0]; }
+  function rvSet(r, status, reason, logWord) {
+    r.status = status; r.changedAt = nowIso(); if (reason) r.reason = reason;
+    persist([kvOp('reservations'), auditOp(logWord, r.name + ', ' + rvDateWords(r.date) + ' ' + rvTime12(r.time) + ', table ' + rvTablesWord(r.tableIds) + (reason ? '. Reason: ' + reason : ''))]);
+  }
+  // Arrived: mark it, then open the first table so the waiter can start the order.
+  ACT.rvArrived = function (el) {
+    var r = rvFind(el.dataset.arg); if (!r || r.status !== 'booked') return;
+    rvSet(r, 'arrived', '', 'Reservation arrived');
+    toast(r.name + ' arrived. Opening table ' + rvTableName(r.tableIds[0]) + '.');
+    if (r.date === rvToday() && S.tables.some(function (t) { return t.id === r.tableIds[0]; }) && typeof ACT.tableTap === 'function') {
+      var b = document.createElement('button'); b.dataset.arg = r.tableIds[0]; ACT.tableTap(b);
+    } else render();
+  };
+  ACT.rvNoShow = function (el) { var r = rvFind(el.dataset.arg); if (!r || r.status !== 'booked') return; rvSet(r, 'no_show', '', 'Reservation: did not come'); toast('Marked as did not come. The table is free.'); render(); };
+  ACT.rvCancelAsk = function (el) { openSheet('rvCancel', { id: el.dataset.arg }); };
+  SHEETS.rvCancel = function () {
+    var r = rvFind((UI.sheet.args || {}).id); if (!r) return { title: 'Cancel booking', body: '<p>This booking was not found.</p>' };
+    return { title: 'Cancel this booking?', body: '<div class="form"><p style="margin:0"><b>' + esc(r.name) + '</b>, ' + esc(rvDateWords(r.date)) + ' at ' + esc(rvTime12(r.time)) + ', table ' + esc(rvTablesWord(r.tableIds)) + '.</p>' +
+      '<label for="rv-why">Reason (kept in the activity log)</label><input id="rv-why" class="input" maxlength="120" placeholder="For example: guest called to cancel">' +
+      '<p class="err" id="rv-why-e" role="alert"></p>' +
+      '<button class="btn btn-primary block" data-act="rvCancelDo" data-arg="' + r.id + '">Cancel booking</button><button class="btn btn-soft block" data-act="closeSheet">Keep booking</button></div>' };
+  };
+  ACT.rvCancelDo = function (el) {
+    var r = rvFind(el.dataset.arg), w = (document.getElementById('rv-why') || {}).value || '';
+    if (w.trim().length < 3) { var e = document.getElementById('rv-why-e'); if (e) e.textContent = 'Type a short reason.'; return; }
+    if (!r || r.status !== 'booked') { closeSheet(true); return; }
+    rvSet(r, 'cancelled', w.trim().slice(0, 120), 'Reservation cancelled');
+    closeSheet(true); toast('Booking cancelled. The table is free.'); render();
+  };
+
+  // ---------- Business hours ----------
+  ACT.rvHours = function () { openSheet('rvHours', {}); };
+  SHEETS.rvHours = function () {
+    var h = rvHours(), opts = function (sel) { var s = ''; for (var t = 0; t < 24 * 60; t += 30) s += '<option value="' + rvHM(t) + '"' + (rvHM(t) === sel ? ' selected' : '') + '>' + rvTime12(rvHM(t)) + '</option>'; return s; };
+    return { title: 'Business hours for bookings', body: '<div class="form">' +
+      '<div class="rv-hgrid"><label>Opens<select id="rvh-open" class="input">' + opts(h.open) + '</select></label><label>Closes<select id="rvh-close" class="input">' + opts(h.close) + '</select></label></div>' +
+      '<label for="rvh-sit">Each booking holds the table for</label><select id="rvh-sit" class="input">' + [60, 90, 120, 150, 180].map(function (m) { return '<option value="' + m + '"' + (m === h.sit ? ' selected' : '') + '>' + (m % 60 ? Math.floor(m / 60) + ' h ' + m % 60 + ' min' : m / 60 + (m === 60 ? ' hour' : ' hours')) + '</option>'; }).join('') + '</select>' +
+      '<span class="rv-l">Closed on</span><div class="rv-off">' + [1, 2, 3, 4, 5, 6, 0].map(function (n) { var on = h.off.indexOf(n) >= 0; return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="rvOffDay" data-arg="' + n + '" aria-pressed="' + on + '">' + RV_DAYS[n] + '</button>'; }).join('') + '</div>' +
+      '<p class="err" id="rvh-e" role="alert"></p><button class="btn btn-primary block" data-act="rvHoursSave">Save hours</button></div>' };
+  };
+  ACT.rvOffDay = function (el) { el.classList.toggle('on'); el.setAttribute('aria-pressed', String(el.classList.contains('on'))); };
+  ACT.rvHoursSave = function () {
+    var o = document.getElementById('rvh-open').value, c = document.getElementById('rvh-close').value, sit = +document.getElementById('rvh-sit').value;
+    if (o === c) { document.getElementById('rvh-e').textContent = 'Opening and closing times must be different.'; return; }
+    var off = [].slice.call(document.querySelectorAll('.rv-off .chip.on')).map(function (b) { return +b.dataset.arg; });
+    if (off.length === 7) { document.getElementById('rvh-e').textContent = 'Keep at least one day open.'; return; }
+    S.settings.resv = { open: o, close: c, sit: sit, off: off };
+    persist([kvOp('settings'), auditOp('Booking hours changed', rvTime12(o) + ' to ' + rvTime12(c) + ', ' + sit + ' min per booking' + (off.length ? ', closed ' + off.map(function (n) { return RV_DAYS[n]; }).join(', ') : ''))]);
+    closeSheet(true); toast('Business hours saved.'); render();
+  };
+
+  document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'rv-time') ACT.rvTime(); });
+
+  // ---------- where it shows up ----------
+  // More → Kitchen and menu (phones and tablets in the old layout).
+  var moreItemsRv = moreItems;
+  moreItems = function () {
+    var items = moreItemsRv.apply(this, arguments);
+    if (can('tables')) {
+      var n = rvActive().filter(function (r) { return r.date === rvToday(); }).length, sub = n ? n + ' today' : 'Book tables for guests';
+      items.push({ group: 'shop', act: 'goto', arg: 'resv', icon: 'calendar', title: 'Reservations', sub: sub,
+        html: '<button class="li" data-act="goto" data-arg="resv"><span class="aic info" aria-hidden="true">' + ic('calendar', 22) + '</span><span class="grow"><span class="t1">Reservations</span><span class="t2">' + esc(sub) + '</span></span>' + ic('chevron', 20) + '</button>' });
+    }
+    return items;
+  };
+  window.__kiroResv = { taken: rvTaken, slots: rvSlots, check: rvCheck, soon: resvSoon };   // tests
+
+  // ---------- Tables as a floor plan on computers and tablets (owner 26 Dec 2026, from a floor-plan picture) ----------
+  // Same Tables screen, same actions (open a table, join tables, edit tables); only the drawing changes: each table is
+  // seen from above with its chairs (half on each side, by its seats), tables for six or more are long, free tables
+  // are plain, eating tables are soft orange with the amount and minutes, bill printed is strong orange. A free table
+  // booked in the next three hours shows "Booked 8:30 pm". The floor tabs sit at the bottom of the page.
+  var tablesScreenFp = SCREENS.tables;
+  SCREENS.tables = function () {
+    var html = tablesScreenFp.apply(this, arguments);
+    if (!(typeof isDesk === 'function' && isDesk())) return html;
+    var byId = {}; S.tables.forEach(function (t) { byId[t.id] = t; });
+    var chairs = function (n, side) { var s = ''; for (var i = 0; i < n; i++) s += '<i></i>'; return '<span class="fp-ch ' + side + '" aria-hidden="true">' + s + '</span>'; };
+    html = html.replace(/<button class="ttile([^"]*)"([^>]*?)data-arg="([^"]+)"([^>]*)>([\s\S]*?)<\/button>/g, function (m, cls, a1, id, a2, inner) {
+      var t = byId[id]; if (!t) return m;
+      var seats = Math.max(1, Math.min(12, +t.seats || 2)), top = Math.ceil(seats / 2), bot = seats - top;
+      var soon = /\bfree\b/.test(cls) && typeof resvSoon === 'function' ? resvSoon(id) : null;
+      var tag = soon ? '<span class="fp-bk">' + ic('calendar', 12, 2.4) + 'Booked ' + esc(rvTime12(soon.time)) + '</span>' : '';
+      var label = soon ? a2.replace(/aria-label="([^"]*)"/, function (x, l) { return 'aria-label="' + l + ', booked at ' + esc(rvTime12(soon.time)) + ' for ' + esc(soon.name) + '"'; }) : a2;
+      return '<button class="ttile fp' + cls + (seats >= 6 ? ' fp-wide' : '') + (soon ? ' fp-soon' : '') + '"' + a1 + 'data-arg="' + id + '"' + label + '>' +
+        chairs(top, 't') + '<span class="fp-top">' + inner + tag + '</span>' + chairs(bot, 'b') + '</button>';
+    });
+    return html.replace(/^<div class="screen( tp-screen)?">/, function (m, tp) { return '<div class="screen' + (tp || '') + ' fp-on">'; });
   };
 
   // ---------- events ----------

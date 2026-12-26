@@ -66,7 +66,7 @@ with sync_playwright() as p:
     pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     check(t + ' Esc closes it', sw(pg) <= 72 and pg.locator('#erp-scrim').count() == 0, sw(pg))
     check(t + ' the button can be reached with the keyboard', J(pg, "document.querySelector('.erp-tog').tabIndex") >= 0)
-    check(t + ' all menu pages still there', J(pg, "[...document.querySelectorAll('#erp-side [data-act=nav] .erp-nl')].map(e=>e.textContent).join(',')") == 'Tables,Orders,Kitchen,Bills,Reports,Accounts,Settings')
+    check(t + ' all menu pages still there', J(pg, "[...document.querySelectorAll('#erp-side [data-act=nav] .erp-nl')].map(e=>e.textContent).join(',')") == 'Tables,Reservations,Orders,Kitchen,Bills,Reports,Accounts,Settings')
     check(t + ' no script errors', not errs, errs[:2])
     pg.close()
     # ---------- iPad (touch) ----------

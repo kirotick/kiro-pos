@@ -1,0 +1,168 @@
+/* ===== Cream look on computers and tablets (owner 26 Dec 2026, chose option B from a dashboard picture) =====
+   A warm cream panel with rounded corners on a light surround; white cards; near-black for the chosen item and main
+   buttons; orange for counts and highlights. Phones keep their own look. */
+body.kdshell {
+  --cr-out: #E4E0D9; --cr-panel: #F3EFE8; --cr-card: #FFFFFF; --cr-ink: #1F1915; --cr-mute: #7C7268; --cr-line: #E7E0D6;
+  --cr-dark: #221B16; --cr-acc: #E06A26; --cr-acc2: #F4B183; --cr-acc3: #F9E3D2; --cr-ok: #3F8F5A;
+  background: var(--cr-out) !important;
+}
+html[data-kiro-theme="dark"] body.kdshell, html[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell {
+  --cr-out: #0E0B09; --cr-panel: #17120F; --cr-card: #221B17; --cr-ink: #F3ECE4; --cr-mute: #A89A8D; --cr-line: #352B24;
+  --cr-dark: #2E241E; --cr-acc: #F08A4B; --cr-acc2: #B8693A; --cr-acc3: #3A2619; --cr-ok: #6FC08A;
+}
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell {
+  --cr-out: #0E0B09; --cr-panel: #17120F; --cr-card: #221B17; --cr-ink: #F3ECE4; --cr-mute: #A89A8D; --cr-line: #352B24;
+  --cr-dark: #2E241E; --cr-acc: #F08A4B; --cr-acc2: #B8693A; --cr-acc3: #3A2619; --cr-ok: #6FC08A; } }
+
+/* The rounded panel that holds the top bar, the list and the page */
+html body.desk.kdshell #app { background: var(--cr-panel) !important; margin: 12px !important; border-radius: 26px; min-height: calc(100vh - 24px); overflow: clip; color: var(--cr-ink);
+  --bg: var(--cr-panel); --surface: var(--cr-panel); }
+html body.kdshell .deskbar { background: var(--cr-panel) !important; box-shadow: none !important; clip-path: none !important; border-bottom: 0 !important; }
+html body.kdshell .deskbar .dnew { background: var(--cr-dark) !important; color: #fff !important; border-radius: 999px !important; }
+html body.kdshell .deskbar :is(.dsearch, .dref, .dbell, button:not(.dnew)) { border-radius: 999px !important; background: var(--cr-card) !important; border-color: var(--cr-line) !important; }
+html body.kdshell .kd-shell.erp-frame { --es-card: var(--cr-panel); --es-ink: var(--cr-ink); --es-mute: var(--cr-mute); --es-line: transparent; --es-soft: rgba(0, 0, 0, .05);
+  --es-red: var(--cr-acc); background: var(--cr-panel) !important; }
+html body.kdshell .kd-shell.erp-frame > .kd-page { background: transparent; }
+
+/* ---------- the left list ---------- */
+html body.kdshell .erp-side { background: var(--cr-panel); padding: 8px 14px 16px; }
+html body.kdshell .erp-side .erp-tog { background: var(--cr-card); border: 1px solid var(--cr-line); }
+html body.kdshell .erp-side .erp-shop { display: none !important; }
+html body.kdshell .erp-hello { margin: 6px 6px 14px; display: flex; flex-direction: column; gap: 4px; }
+html body.kdshell .erp-hello b { font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+html body.kdshell .erp-hello span { font-size: 13px; color: var(--cr-mute); }
+html body.kdshell .erp-side .erp-gh { margin: 12px 8px 6px; font-size: 12px; font-weight: 600; color: var(--cr-mute); }
+html body.kdshell .erp-side .erp-nav { border-radius: 999px; min-height: 46px; gap: 12px; padding: 0 10px 0 6px; font-weight: 600; }
+html body.kdshell .erp-side .erp-nav svg { box-sizing: content-box; padding: 8px; border-radius: 50%; background: var(--cr-card); color: var(--cr-ink); }
+html body.kdshell .erp-side .erp-nav:hover { background: rgba(0, 0, 0, .05); }
+html body.kdshell .erp-side .erp-nav.on { background: var(--cr-dark) !important; color: #fff; box-shadow: none !important; }
+html body.kdshell .erp-side .erp-nav.on svg { background: rgba(255, 255, 255, .12); color: #fff; }
+html body.kdshell .erp-side .erp-gn { background: var(--cr-acc); }
+html body.kdshell .erp-side .erp-gl { border-top-color: var(--cr-line); }
+/* Today card and person card near the bottom */
+html body.kdshell .erp-side .erp-bot { border-top: 0; margin-top: 18px; padding-top: 0; gap: 10px; }
+html body.kdshell .erp-today { background: var(--cr-card); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+html body.kdshell .erp-tdh { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+html body.kdshell .erp-tdh span { color: var(--cr-mute); font-size: 12px; }
+html body.kdshell .erp-tdv { margin: 0; font-size: 26px; font-weight: 700; }
+html body.kdshell .erp-tdv small { font-size: 12px; font-weight: 500; color: var(--cr-mute); }
+html body.kdshell :is(.erp-tdbar, .erp-paybar) { display: flex; gap: 3px; height: 10px; }
+html body.kdshell :is(.erp-tdbar, .erp-paybar) i { border-radius: 4px; min-width: 6px; }
+html body.kdshell .erp-tdbar .p, html body.kdshell .erp-tdl i.p { background: var(--cr-acc); }
+html body.kdshell .erp-tdbar .d, html body.kdshell .erp-tdl i.d { background: repeating-linear-gradient(135deg, var(--cr-acc) 0 3px, var(--cr-acc2) 3px 6px); }
+html body.kdshell .erp-tdbar .o, html body.kdshell .erp-tdl i.o { background: var(--cr-acc2); }
+html body.kdshell .erp-tdbar .z { background: var(--cr-line); }
+html body.kdshell :is(.erp-tdl, .erp-payl) { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12.5px; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li { display: flex; align-items: center; gap: 8px; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li b { margin-left: auto; font-weight: 700; }
+html body.kdshell .erp-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+html body.kdshell .erp-theme .erp-small { border-radius: 999px; justify-content: center; }
+html body.kdshell .erp-me { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--cr-card); cursor: pointer; position: relative; }
+html body.kdshell .erp-me:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+html body.kdshell .erp-av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--cr-acc3); color: var(--cr-acc); font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+html body.kdshell .erp-me .erp-nl { display: flex; flex-direction: column; min-width: 0; }
+html body.kdshell .erp-me .erp-nl b { font-size: 14px; } html body.kdshell .erp-me .erp-nl small { font-size: 12px; color: var(--cr-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Folded list: only icons, the person's initials, no welcome and no today card */
+html body.kdshell .erp-side.mini:not(.peek) :is(.erp-hello, .erp-today, .erp-gh) { display: none !important; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-theme { grid-template-columns: 1fr; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-me { padding: 4px; justify-content: center; background: transparent; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-nav { padding: 0; justify-content: center; }
+html body.kdshell .erp-side.mini.peek { width: 260px; background: var(--cr-panel); box-shadow: 12px 0 30px rgba(31, 25, 21, .16); }
+html body.kdshell .kd-shell.erp-frame:not(.erp-mini) { --erp-sw: 260px; }
+
+/* ---------- pages and Home ---------- */
+html body.kdshell .kd-page :is(.card, .erp-card, .erp-num, .stat, .rv-pick, .rv-row, .rv-cal) { background: var(--cr-card); border-color: transparent; border-radius: 20px; box-shadow: none; }
+html body.kdshell .kd-page .topbar h1 { font-size: 30px; }
+html body.kdshell .kd-page .btn-primary { background: var(--cr-dark); border-color: var(--cr-dark); color: #fff; border-radius: 999px; }
+html body.kdshell .kd-page .btn-soft { background: var(--cr-card); border-radius: 999px; }
+html body.kdshell .kd-page .chip.on { background: var(--cr-dark); color: #fff; }
+html body.kdshell .erp .erp-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+html body.kdshell .erp .erp-date { order: -1; font-size: 13px; color: var(--cr-mute); margin: 0; }
+html body.kdshell .erp .erp-h1 { font-size: 34px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+html body.kdshell .erp-pill { font-size: 12.5px; font-weight: 700; letter-spacing: 0; padding: 4px 10px; border-radius: 999px; background: #FBEFC9; color: #7A5A06; }
+html body.kdshell .erp .erp-nums { gap: 14px; }
+html body.kdshell .erp .erp-num { padding: 18px; border: 0 !important; }
+html body.kdshell .erp .erp-num .erp-nl { color: var(--cr-mute); font-weight: 500; }
+html body.kdshell .erp .erp-num .erp-nv { font-size: 32px; font-weight: 600; }
+html body.kdshell .erp .erp-num .erp-tr::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cr-acc); margin-right: 6px; vertical-align: 1px; }
+html body.kdshell .erp .erp-num.hot { box-shadow: inset 0 3px 0 var(--cr-acc); }
+html body.kdshell .erp-two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+html.tdesk:not(.mn1100) body.kdshell .erp-two { grid-template-columns: minmax(0, 1fr); }
+html body.kdshell .erp-twos { display: grid; gap: 16px; }
+html body.kdshell .erp-twom > .erp-card { margin: 0 !important; }
+html body.kdshell .erp-chh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html body.kdshell .erp-ct { font-size: 20px; font-weight: 600; margin: 0; }
+html body.kdshell .erp-chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--cr-panel); color: var(--cr-mute); }
+html body.kdshell .erp-pay { padding: 20px; display: grid; gap: 14px; }
+html body.kdshell .erp-paybar { height: 14px; }
+html body.kdshell .erp-pay .c1 { background: var(--cr-acc); } html body.kdshell .erp-pay .c2 { background: var(--cr-acc2); }
+html body.kdshell .erp-pay .c3 { background: #9A5B2E; } html body.kdshell .erp-pay .c4 { background: #C9A227; } html body.kdshell .erp-pay .c5 { background: #A39C94; }
+html body.kdshell .erp-payl { font-size: 14px; gap: 8px; }
+/* Dark "Coming up" card */
+html body.kdshell .erp-soon { background: var(--cr-dark) !important; color: #F6EFE8; padding: 20px; display: grid; gap: 12px; }
+html body.kdshell .erp-soon .erp-ct { color: #fff; }
+html body.kdshell .erp-round { all: unset; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--cr-dark); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+html body.kdshell .erp-soons, html body.kdshell .erp-soone { margin: 0; font-size: 13px; color: #CDBFB2; }
+html body.kdshell .erp-soonl { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+html body.kdshell .erp-soonl li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .07); }
+html body.kdshell .erp-st2 { font-weight: 700; color: var(--cr-acc2); min-width: 70px; font-size: 14px; }
+html body.kdshell .erp-sn { display: flex; flex-direction: column; } html body.kdshell .erp-sn small { color: #CDBFB2; font-size: 12px; }
+html body.kdshell .erp-soonb { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 999px; background: #fff; color: var(--cr-dark); font-weight: 700; cursor: pointer; }
+html body.kdshell :is(.erp-round, .erp-soonb):focus-visible { outline: 3px solid var(--cr-acc2); outline-offset: 2px; }
+/* Live tables card in the cream look */
+html body.kdshell .erp .erp-tables { padding: 20px; }
+html body.kdshell .erp .erp-tb { background: var(--cr-panel); border: 0; border-radius: 16px; }
+html body.kdshell .erp .erp-tb.run { background: var(--cr-acc3); box-shadow: inset 0 0 0 2px var(--cr-acc); }
+html body.kdshell .erp .erp-tb.billed { background: var(--cr-acc); color: #fff; box-shadow: 0 6px 18px rgba(224, 106, 38, .35); }
+html body.kdshell .erp .erp-tb.billed .erp-tbm { color: #FFE6D5; }
+html body.kdshell .erp .erp-tbk .run i { background: var(--cr-acc2); } html body.kdshell .erp .erp-tbk .billed i { background: var(--cr-acc); }
+html body.kdshell .erp .erp-tbgo { background: var(--cr-panel); border: 0; border-radius: 999px; }
+html body.kdshell .erp .erp-lcs .erp-card { padding: 18px; }
+@media (prefers-reduced-motion: reduce) { html body.kdshell * { transition: none !important; } }
+/* Stronger than older page rules */
+html body.kdshell :is(.kd-shell, .kd-page, .kd-page > .screen, .erp, .erp-main) { background: transparent !important; }
+html body.kdshell .erp-side .erp-nav.on, html body.kdshell .erp-side .erp-nav.on * { color: #fff !important; }
+html body.kdshell .erp-soon, html body.kdshell .erp-soon :is(h3, b, span, li) { color: #F6EFE8 !important; }
+html body.kdshell .erp-soon :is(.erp-soons, .erp-soone, small) { color: #CDBFB2 !important; }
+html body.kdshell .erp-soon .erp-st2 { color: var(--cr-acc2) !important; }
+html body.kdshell .erp-soon :is(.erp-soonb, .erp-round), html body.kdshell .erp-soon :is(.erp-soonb, .erp-round) * { color: #221B16 !important; }
+html body.kdshell .deskbar .btn.dnew { background: var(--cr-dark) !important; border-color: var(--cr-dark) !important; color: #fff !important; border-radius: 999px !important; }
+html body.kdshell .deskbar .dlogo { background: transparent !important; box-shadow: none !important; }
+html body.desk.kdshell #app { width: auto !important; max-width: none !important; box-sizing: border-box; }
+html body.kdshell .kd-shell.erp-frame { max-width: 100% !important; box-sizing: border-box; }
+
+/* ---------- Tables as a floor plan (computers and tablets) ---------- */
+html body.desk .fp-on .ttiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 26px 20px !important; padding: 10px 4px 96px; }
+html body.desk .fp-on .ttile.fp { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 6px; cursor: pointer; border-radius: 18px; padding: 2px; }
+html body.desk .fp-on .ttile.fp.fp-wide { grid-column: span 2; }
+html body.desk .fp-on .fp-ch { display: flex; justify-content: center; gap: 10px; min-height: 9px; }
+html body.desk .fp-on .fp-ch i { width: 26px; height: 9px; border-radius: 5px; background: #D9D3CB; }
+html body.desk .fp-on .fp-top { position: relative; min-height: 96px; border-radius: 16px; background: var(--cr-card, #fff); box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; text-align: center; color: var(--cr-ink, #1F1915); }
+html body.desk .fp-on .fp-top :is(.top, .tn) { justify-content: center; }
+html body.desk .fp-on .fp-top .tn { font-size: 17px; font-weight: 700; }
+html body.desk .fp-on .fp-top .small, html body.desk .fp-on .fp-top .muted { font-size: 12.5px; }
+html body.desk .fp-on .ttile.fp:hover .fp-top { box-shadow: 0 0 0 2px #CFC6BB; }
+html body.desk .fp-on .ttile.fp:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+html body.desk .fp-on .ttile.fp.run .fp-top { background: var(--cr-acc3, #F9E3D2); }
+html body.desk .fp-on .ttile.fp.run .fp-ch i { background: var(--cr-acc2, #F4B183); }
+html body.desk .fp-on .ttile.fp.billed .fp-top { background: var(--cr-acc, #E06A26); color: #fff; box-shadow: 0 8px 22px rgba(224, 106, 38, .38); }
+html body.desk .fp-on .ttile.fp.billed .fp-top * { color: #fff !important; }
+html body.desk .fp-on .ttile.fp.billed .fp-ch i { background: var(--cr-acc, #E06A26); }
+html body.desk .fp-on .ttile.fp.jsel .fp-top { box-shadow: 0 0 0 3px var(--cr-dark, #221B16); }
+html body.desk .fp-on .fp-bk { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #EDE7FB; color: #4C2E9B; }
+html body.desk .fp-on .ttile.fp.fp-soon .fp-top { box-shadow: inset 0 0 0 2px #C9B8F2; }
+/* Floor tabs at the bottom, centred */
+html body.desk .fp-on :is(.tp-tabs, .seg.apill) { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 20; display: inline-flex; gap: 4px; padding: 5px;
+  border-radius: 999px; background: var(--cr-card, #fff); box-shadow: 0 6px 24px rgba(31, 25, 21, .14); }
+html body.desk .fp-on :is(.tp-tab, .apill .ap) { border-radius: 999px; min-height: 40px; padding: 0 16px; }
+html body.desk .fp-on :is(.tp-tab, .apill .ap).on { background: var(--cr-dark, #221B16) !important; color: #fff !important; }
+html[data-kiro-theme="dark"] body.desk .fp-on .fp-ch i, html[data-theme="dark"]:not([data-kiro-theme="light"]) body.desk .fp-on .fp-ch i { background: #4A3F37; }
+html body.desk .fp-on .ttile.fp, html body.desk .fp-on .ttile.fp:is(.run, .billed, .free, .joined) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: inherit !important; min-height: 0 !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top, html body.desk .fp-on .ttile.fp.run .fp-top * { color: #5A2A0C !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top { box-shadow: inset 0 0 0 2px var(--cr-acc2, #F4B183); }
+html body.desk .fp-on .lg-items span:nth-child(1) i { background: var(--cr-card, #fff) !important; border: 1.5px solid #CFC6BB !important; }
+html body.desk .fp-on .lg-items span:nth-child(2) i { background: var(--cr-acc2, #F4B183) !important; border-color: var(--cr-acc2, #F4B183) !important; }
+html body.desk .fp-on .lg-items span:nth-child(3) i { background: var(--cr-acc, #E06A26) !important; border-color: var(--cr-acc, #E06A26) !important; }
