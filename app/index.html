@@ -9756,6 +9756,40 @@ html body.kdshell .deskbar .dlogo { background: transparent !important; box-shad
 html body.desk.kdshell #app { width: auto !important; max-width: none !important; box-sizing: border-box; }
 html body.kdshell .kd-shell.erp-frame { max-width: 100% !important; box-sizing: border-box; }
 
+/* ---------- Tables as a floor plan (computers and tablets) ---------- */
+html body.desk .fp-on .ttiles { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 26px 20px !important; padding: 10px 4px 96px; }
+html body.desk .fp-on .ttile.fp { all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; gap: 6px; cursor: pointer; border-radius: 18px; padding: 2px; }
+html body.desk .fp-on .ttile.fp.fp-wide { grid-column: span 2; }
+html body.desk .fp-on .fp-ch { display: flex; justify-content: center; gap: 10px; min-height: 9px; }
+html body.desk .fp-on .fp-ch i { width: 26px; height: 9px; border-radius: 5px; background: #D9D3CB; }
+html body.desk .fp-on .fp-top { position: relative; min-height: 96px; border-radius: 16px; background: var(--cr-card, #fff); box-shadow: 0 1px 0 rgba(0, 0, 0, .04);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px; text-align: center; color: var(--cr-ink, #1F1915); }
+html body.desk .fp-on .fp-top :is(.top, .tn) { justify-content: center; }
+html body.desk .fp-on .fp-top .tn { font-size: 17px; font-weight: 700; }
+html body.desk .fp-on .fp-top .small, html body.desk .fp-on .fp-top .muted { font-size: 12.5px; }
+html body.desk .fp-on .ttile.fp:hover .fp-top { box-shadow: 0 0 0 2px #CFC6BB; }
+html body.desk .fp-on .ttile.fp:focus-visible { outline: 3px solid #2563EB; outline-offset: 3px; }
+html body.desk .fp-on .ttile.fp.run .fp-top { background: var(--cr-acc3, #F9E3D2); }
+html body.desk .fp-on .ttile.fp.run .fp-ch i { background: var(--cr-acc2, #F4B183); }
+html body.desk .fp-on .ttile.fp.billed .fp-top { background: var(--cr-acc, #E06A26); color: #fff; box-shadow: 0 8px 22px rgba(224, 106, 38, .38); }
+html body.desk .fp-on .ttile.fp.billed .fp-top * { color: #fff !important; }
+html body.desk .fp-on .ttile.fp.billed .fp-ch i { background: var(--cr-acc, #E06A26); }
+html body.desk .fp-on .ttile.fp.jsel .fp-top { box-shadow: 0 0 0 3px var(--cr-dark, #221B16); }
+html body.desk .fp-on .fp-bk { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-size: 11.5px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #EDE7FB; color: #4C2E9B; }
+html body.desk .fp-on .ttile.fp.fp-soon .fp-top { box-shadow: inset 0 0 0 2px #C9B8F2; }
+/* Floor tabs at the bottom, centred */
+html body.desk .fp-on :is(.tp-tabs, .seg.apill) { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 20; display: inline-flex; gap: 4px; padding: 5px;
+  border-radius: 999px; background: var(--cr-card, #fff); box-shadow: 0 6px 24px rgba(31, 25, 21, .14); }
+html body.desk .fp-on :is(.tp-tab, .apill .ap) { border-radius: 999px; min-height: 40px; padding: 0 16px; }
+html body.desk .fp-on :is(.tp-tab, .apill .ap).on { background: var(--cr-dark, #221B16) !important; color: #fff !important; }
+html[data-kiro-theme="dark"] body.desk .fp-on .fp-ch i, html[data-theme="dark"]:not([data-kiro-theme="light"]) body.desk .fp-on .fp-ch i { background: #4A3F37; }
+html body.desk .fp-on .ttile.fp, html body.desk .fp-on .ttile.fp:is(.run, .billed, .free, .joined) { background: transparent !important; border: 0 !important; box-shadow: none !important; color: inherit !important; min-height: 0 !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top, html body.desk .fp-on .ttile.fp.run .fp-top * { color: #5A2A0C !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top { box-shadow: inset 0 0 0 2px var(--cr-acc2, #F4B183); }
+html body.desk .fp-on .lg-items span:nth-child(1) i { background: var(--cr-card, #fff) !important; border: 1.5px solid #CFC6BB !important; }
+html body.desk .fp-on .lg-items span:nth-child(2) i { background: var(--cr-acc2, #F4B183) !important; border-color: var(--cr-acc2, #F4B183) !important; }
+html body.desk .fp-on .lg-items span:nth-child(3) i { background: var(--cr-acc, #E06A26) !important; border-color: var(--cr-acc, #E06A26) !important; }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -31381,6 +31415,29 @@ document.addEventListener('click', function (ev) {
     return items;
   };
   window.__kiroResv = { taken: rvTaken, slots: rvSlots, check: rvCheck, soon: resvSoon };   // tests
+
+  // ---------- Tables as a floor plan on computers and tablets (owner 26 Dec 2026, from a floor-plan picture) ----------
+  // Same Tables screen, same actions (open a table, join tables, edit tables); only the drawing changes: each table is
+  // seen from above with its chairs (half on each side, by its seats), tables for six or more are long, free tables
+  // are plain, eating tables are soft orange with the amount and minutes, bill printed is strong orange. A free table
+  // booked in the next three hours shows "Booked 8:30 pm". The floor tabs sit at the bottom of the page.
+  var tablesScreenFp = SCREENS.tables;
+  SCREENS.tables = function () {
+    var html = tablesScreenFp.apply(this, arguments);
+    if (!(typeof isDesk === 'function' && isDesk())) return html;
+    var byId = {}; S.tables.forEach(function (t) { byId[t.id] = t; });
+    var chairs = function (n, side) { var s = ''; for (var i = 0; i < n; i++) s += '<i></i>'; return '<span class="fp-ch ' + side + '" aria-hidden="true">' + s + '</span>'; };
+    html = html.replace(/<button class="ttile([^"]*)"([^>]*?)data-arg="([^"]+)"([^>]*)>([\s\S]*?)<\/button>/g, function (m, cls, a1, id, a2, inner) {
+      var t = byId[id]; if (!t) return m;
+      var seats = Math.max(1, Math.min(12, +t.seats || 2)), top = Math.ceil(seats / 2), bot = seats - top;
+      var soon = /\bfree\b/.test(cls) && typeof resvSoon === 'function' ? resvSoon(id) : null;
+      var tag = soon ? '<span class="fp-bk">' + ic('calendar', 12, 2.4) + 'Booked ' + esc(rvTime12(soon.time)) + '</span>' : '';
+      var label = soon ? a2.replace(/aria-label="([^"]*)"/, function (x, l) { return 'aria-label="' + l + ', booked at ' + esc(rvTime12(soon.time)) + ' for ' + esc(soon.name) + '"'; }) : a2;
+      return '<button class="ttile fp' + cls + (seats >= 6 ? ' fp-wide' : '') + (soon ? ' fp-soon' : '') + '"' + a1 + 'data-arg="' + id + '"' + label + '>' +
+        chairs(top, 't') + '<span class="fp-top">' + inner + tag + '</span>' + chairs(bot, 'b') + '</button>';
+    });
+    return html.replace(/^<div class="screen( tp-screen)?">/, function (m, tp) { return '<div class="screen' + (tp || '') + ' fp-on">'; });
+  };
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {

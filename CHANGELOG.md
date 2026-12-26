@@ -3,6 +3,10 @@
 All notable changes are recorded here. Versions follow semantic versioning.
 
 ## v3.7.0 (2026-12-26)
+- **Tables as a floor plan on computers and iPads**: each table seen from above with one chair per seat, tables for six
+  or more drawn long, free tables white, eating tables light orange with the amount and minutes, bill printed in strong
+  orange, and "Booked 8:30 pm" on a free table booked in the next few hours. Floor tabs sit at the bottom. Only the
+  drawing changes: opening, joining and editing tables work as before. Phones keep the simple tiles.
 - **New look on computers and iPads** (owner's choice B): a warm cream panel with rounded corners, white cards, a
   near-black chosen item and main buttons, and orange for counts and highlights. Dark mode is a deep brown.
   - Left list: a welcome ("Good evening, name"), Workspaces and Go to sections with count badges (orders now,
