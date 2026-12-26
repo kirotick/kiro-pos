@@ -18,7 +18,7 @@ with sync_playwright() as p:
     for vp, tag, touch in [({'width': 1440, 'height': 900}, 'computer', False), ({'width': 1024, 'height': 768}, 'ipad', True), ({'width': 390, 'height': 844}, 'phone', True)]:
         pg = br.new_page(viewport=vp, is_mobile=tag == 'phone', has_touch=touch, timezone_id='Asia/Kolkata'); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.clock.install(time="2026-12-26T19:00:00")
+        pg.clock.install(time="2026-12-26T19:00:00+05:30")
         link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700); setup_shop(pg, 'Srujan Cafe')
         t = f'[{tag}]'
         J(pg, f"""(()=>{{const R={K};R.S.reservations.push({{id:'r1',at:'',by:'S',branchId:null,name:'Ravi',phone:'9876543210',date:'2026-12-26',time:'20:30',people:2,tableIds:['tb-h7'],notes:'',status:'booked'}});}})()""")
