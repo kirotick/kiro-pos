@@ -55,12 +55,15 @@ with sync_playwright() as p:
         check(t + ' nothing spills off the side', over == 0, over)
         check(t + ' no script errors', not errs, errs)
         pg.close()
-    # Phones and iPads (touch) keep the classic Home
+    # Phones keep the classic Home; tablets (touch, 600 px and wider) get the computer layout since 26 Dec 2026
     for w, h, touch in [(390, 844, True), (1180, 820, True)]:
         pg = br.new_page(viewport={'width': w, 'height': h}, has_touch=touch, is_mobile=w < 500); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         setup(pg)
-        check(f'[{w} touch] keeps the classic Home', pg.locator('.kd').count() == 0 and J(pg, f"{K}.UI.screen") == 'home')
+        if w < 500:
+            check(f'[{w} touch] phone keeps the classic Home', pg.locator('.kd').count() == 0 and pg.locator('.kd-shell').count() == 0 and J(pg, f"{K}.UI.screen") == 'home')
+        else:  # owner 26 Dec 2026: tablets get the computer layout (left list, top bar), never the phone one
+            check(f'[{w} touch] tablet gets the computer layout', J(pg, "window.__kiroLayout.family()") == 'desk' and pg.locator('.kd-shell .erp-side').count() == 1 and J(pg, f"{K}.UI.screen") == 'home')
         check(f'[{w} touch] no script errors', not errs, errs)
         pg.close()
     br.close()

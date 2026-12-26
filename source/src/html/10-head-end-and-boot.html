@@ -1,6 +1,8 @@
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
+// Tablets get the COMPUTER layout (owner 26 Dec 2026: "in laptop, desktop and iPad view the mobile view must never
+// come"): the left list and top bar, sized for touch, down to 768 px wide without shrinking.
 // Layout by DEVICE, not by window size (owner 21 Dec 2026: "it must be recognised by the device and changed by the
 // device, not through the sizes of the software or the screen"). A phone always gets the phone layout (also turned
 // sideways), a tablet always the tablet layout (upright, sideways or split screen), a computer always the computer
@@ -25,33 +27,37 @@
   function auto() {
     var k = kind(), sw = (window.screen && screen.width) || window.innerWidth, sh = (window.screen && screen.height) || window.innerHeight, s = Math.min(sw, sh);
     if (k === 'iphone') return 'phone';
-    if (k === 'ipad') return 'tablet';
-    if (k === 'android') return s < 600 ? 'phone' : 'tablet';
-    var touchFirst = q('(pointer: coarse)') || (!q('(hover: hover)') && !q('(pointer: fine)'));
-    if (touchFirst) return s < 600 ? 'phone' : 'tablet';
+    if (k === 'ipad') return 'desk';
+    if (k === 'android') return s < 600 ? 'phone' : 'desk';
+    if (touchFirst()) return s < 600 ? 'phone' : 'desk';
     return 'desk';
   }
+  function touchFirst() { return q('(pointer: coarse)') || (!q('(hover: hover)') && !q('(pointer: fine)')); }
+  // A tablet (iPad, Android tablet, touch screen) in the computer layout: narrower pages are fine, bigger touch targets.
+  function touchDesk() { var k = kind(); return k === 'ipad' || ((k === 'android' || touchFirst()) && k !== 'iphone'); }
   function family() { return chosen() || auto(); }
   var L = 0, F = '';
   function apply() {
-    var f = family(), r = RANGE[f], w = window.innerWidth || r[0] || 390;
+    var f = family(), td = f === 'desk' && touchDesk(), r = td ? [768, 100000] : RANGE[f], w = window.innerWidth || r[0] || 390;
     var lw = Math.max(r[0], Math.min(r[1], w)), z = w < r[0] ? Math.max(0.5, w / r[0]) : 1;
     var on = [], off = [];
     for (var i = 0; i < TH.length; i++) {
       var t = TH[i], n = +t.slice(2), yes = t.charAt(1) === 'n' ? lw >= n : lw <= n;
       (yes ? on : off).push(t);
     }
-    var key = f + '|' + on.join(' ') + '|' + z.toFixed(3);
+    var key = f + (td ? 't' : '') + '|' + on.join(' ') + '|' + z.toFixed(3);
     if (key === last) return false;
     last = key; L = lw; F = f;
     if (root.classList) { root.classList.remove.apply(root.classList, off); root.classList.add.apply(root.classList, on); }
     root.setAttribute('data-lay', f);
+    if (root.classList) root.classList.toggle('tdesk', td);
     root.style.zoom = z < 1 ? String(Math.round(z * 1000) / 1000) : '';
     root.style.setProperty('--kz', z < 1 ? String(Math.round(z * 1000) / 1000) : '1');
     return true;
   }
   apply();
   window.__kiroLayout = { apply: apply, family: function () { return F || family(); }, auto: auto, chosen: chosen, width: function () { return L; },
+    touch: function () { return F === 'desk' && touchDesk(); },
     set: function (v) { try { if (v) localStorage.setItem('kiro-layout', v); else localStorage.removeItem('kiro-layout'); } catch (e) {} return apply(); } };
 })();
 </script>

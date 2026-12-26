@@ -27,7 +27,7 @@
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Branches</h1></div>' +
       '<div class="content"><button class="btn btn-primary block" data-act="branchAdd">' + ic('plus', 20, 2.4) + 'Add a branch</button>' +
-      '<p class="t2" style="margin:0">' + list.length + ' of ' + (lim >= 999 ? 'as many as you need' : lim) + ' on your ' + esc(effPlan().name) + ' plan.</p>' +
+      '<p class="t2" style="margin:0">' + list.length + (list.length === 1 ? ' outlet' : ' outlets') + '. Each outlet is one KIRO plan.</p>' +
       '<div class="panel">' + rows + '</div>' +
       '<p class="hint">Each branch gets its own bill numbers, sales, expenses and day close. The menu, prices, tables, stock and staff logins are shared for now. ' +
       'This device bills for the branch marked “In use”. Seeing two branches from two phones needs the online database, which comes next.</p></div></div>';

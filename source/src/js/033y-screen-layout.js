@@ -2,7 +2,7 @@
   // Automatic: phones get the phone layout, tablets the tablet layout, computers the computer layout, and turning the
   // device or changing the window size never switches it. A person can fix one layout for this device (kept on this
   // device only, so every phone, tablet and computer in the shop keeps its own).
-  var LAYOUTS = [['', 'Automatic', 'Chosen by this device: phone, tablet or computer'], ['phone', 'Phone', 'Bottom bar, one column, big buttons'], ['tablet', 'Tablet', 'Bottom bar, wider pages'], ['desk', 'Computer', 'Top tabs, dashboard, side lists']];
+  var LAYOUTS = [['', 'Automatic', 'Phones get the phone layout; tablets and computers the computer layout'], ['phone', 'Phone', 'Bottom bar, one column, big buttons'], ['tablet', 'Tablet (old)', 'Bottom bar, wider pages'], ['desk', 'Computer', 'Left list, top bar, wide pages']];
   function layoutWord(f) { return ({ phone: 'Phone layout', tablet: 'Tablet layout', desk: 'Computer layout' })[f] || 'Automatic'; }
   ACT.layoutAsk = function () { openSheet('layoutPick', {}); };
   SHEETS.layoutPick = function () {
