@@ -59,7 +59,11 @@ with sync_playwright() as p:
         # plans
         J(pg, f"{K}.go('plan')"); pg.wait_for_timeout(300)
         txt = pg.inner_text('body')
-        check(t + ' plans: Basic ₹9,999, Pro ₹24,999, Custom ₹7,999 per extra outlet', '₹9,999' in txt and '₹24,999' in txt and '₹7,999' in txt)
+        # One plan since 26 Dec 2026: ₹14,999 a year + 18% GST = ₹17,698.82, about ₹1,250 a month. The old plans are gone.
+        check(t + ' one plan: KIRO ₹14,999 + 18% GST, ₹17,698.82 in all, about ₹1,250 a month', 'KIRO' in txt and '₹14,999' in txt and '18% GST' in txt and '₹17,698.82' in txt and '₹1,250 a month' in txt, txt[:400])
+        check(t + ' the old plans and prices are not shown', not any(x in txt for x in ('₹9,999', '₹24,999', '₹7,999', 'Basic', 'Custom plan')))
+        m = J(pg, "window.__kiroPlanMoney()")
+        check(t + ' plan money in whole paise: 1499900 + 269982 GST = 1769882', m == {'price': 1499900, 'gst': 269982, 'total': 1769882, 'month': 124992}, m)
         check(t + ' old PC dashboard is gone', J(pg, "!document.querySelector('.pd-main')"))
         check(t + ' no script errors', not errs, errs)
         pg.close()

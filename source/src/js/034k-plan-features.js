@@ -38,7 +38,7 @@
     return moreItemsPf.apply(this, arguments).map(function (i) {
       var key = i.act === 'tqrOpen' ? 'tableQr' : i.act === 'bqSetup' ? 'billQr' : null;
       if (!key || srvFeat(key)) return i;
-      var sub = 'Part of the Pro plan';
+      var sub = 'Not in your plan: ask KIRO';
       return Object.assign({}, i, { sub: sub, html: i.html.replace(/<span class="t2">[^<]*<\/span>/, '<span class="t2">' + sub + '</span>') });
     });
   };
