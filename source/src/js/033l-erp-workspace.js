@@ -173,7 +173,12 @@
   function wsOf(screen) { return screen === 'home' ? (UI.ws || 'home') : (WS_OF[screen] || 'setup'); }
   // Billing screens keep every pixel for dishes and the bill: the list shows icons only there.
   var WS_MINI_SCREENS = ['order', 'collect', 'paid', 'counter', 'partnerOrder'];
-  function erpMini() { return WS_MINI_SCREENS.indexOf(UI.screen) >= 0 || !!(S.settings && S.settings.erpMini); }
+  // Narrow computer layouts (an upright iPad, under 1000 px) fold the list to icons unless the person opened it.
+  function erpMini() {
+    if (WS_MINI_SCREENS.indexOf(UI.screen) >= 0) return true;
+    if (S.settings && S.settings.erpMini != null) return !!S.settings.erpMini;
+    return typeof layoutW === 'function' && layoutW() < 1000;
+  }
   // The workspace list, on every computer screen (owner 18 Dec 2026: "pc and laptop view must change to that").
   function erpSideHtml() {
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
@@ -202,7 +207,7 @@
       (forced ? '' : '<button class="erp-small erp-fold" data-act="erpFold" aria-label="' + (mini ? 'Show names' : 'Hide names') + '"' + (mini ? ' data-tip="Show names"' : '') + '>' + ic('chevron', 16, 2.4) + '<span class="erp-nl">Hide names</span></button>') +
       '</div></nav>';
   }
-  ACT.erpFold = function () { S.settings.erpMini = !S.settings.erpMini; persist([kvOp('settings')]); render(); };
+  ACT.erpFold = function () { S.settings.erpMini = !erpMini(); persist([kvOp('settings')]); render(); };
   function homeWs() {
     setTop('brand');
     var ws = UI.ws || 'home';

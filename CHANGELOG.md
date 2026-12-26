@@ -2,6 +2,15 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.6.1 (2026-12-26)
+- **iPads and Android tablets get the computer layout** (left list, top bar, wide pages), held either way, sized for
+  touch. Upright, the left list folds to icons. Phones keep the phone layout. Settings → Look and language → Screen
+  layout can still pick another layout for one device.
+- **No phone patterns on computers and tablets:** buttons are sized to their words instead of stretching across the
+  page; Staff's "Add a person" sits at the top instead of stuck to the bottom; number boxes sit side by side; lists use
+  the page width; page titles are computer-sized.
+- Outlets page: "1 outlet. Each outlet is one KIRO plan." (it said "Basic plan").
+
 ## v3.6.0 (2026-12-26)
 Owner requests 18–26 Dec 2026. One release with everything since v3.5.0.
 - **One plan:** KIRO is ₹14,999 a year for each outlet + 18% GST (₹17,698.82), about ₹1,250 a month, with every

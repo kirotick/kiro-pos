@@ -221,7 +221,7 @@
     return '<div class="screen">' + banner() +
       '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>' + esc(oWord(true)) + '</h1></div>' +
       '<div class="content"><button class="btn btn-primary block" data-act="branchAdd">' + ic('plus', 20, 2.4) + 'Add ' + (/^[aeiou]/i.test(oWord()) ? 'an ' : 'a ') + esc(oword()) + '</button>' +
-      '<p class="t2" style="margin:0">' + list.length + ' of ' + (lim >= 999 ? 'as many as you need' : lim) + ' on your ' + esc(effPlan().name) + ' plan.</p>' + word +
+      '<p class="t2" style="margin:0">' + list.length + (list.length === 1 ? ' outlet' : ' outlets') + '. Each outlet is one KIRO plan.</p>' + word +
       (list.length > 6 ? '<label class="of-search">' + ic('search', 20, 2.2) + '<input class="input" id="br-find" data-in="brFind" autocomplete="off" value="' + esc(q) + '" placeholder="Search name, code or ' + stateWord(ccode()).toLowerCase() + '"></label>' : '') +
       '<div id="br-groups">' + (groups || '<p class="of-none">No ' + oword() + ' matches “' + esc(q) + '”.</p>') + '</div>' +
       '<p class="hint">Each ' + oword() + ' gets its own bill numbers, sales, expenses and day close. Staff sign in only at the ' + oword(true) + ' they work at (Staff → Details → Works at). ' +
