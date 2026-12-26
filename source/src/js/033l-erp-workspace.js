@@ -81,6 +81,29 @@
       (can('sell') ? '<button class="erp-small erp-tbgo" data-act="goto" data-arg="tables">Open Tables</button>' : '') + '</div>' +
       '<ul class="erp-tbs">' + tiles + '</ul></section>';
   }
+  // How people paid today: one bar split by method, with the amounts.
+  function wsPayCard(st) {
+    var M = [['cash', 'Cash', 'c1'], ['upi', 'UPI', 'c2'], ['card', 'Card', 'c3'], ['credit', 'Credit (udhar)', 'c4'], ['platform', 'Delivery apps', 'c5']];
+    var tot = M.reduce(function (s, m) { return s + (st.by[m[0]] || 0); }, 0);
+    var rows = M.filter(function (m) { return st.by[m[0]]; });
+    return '<section class="erp-card erp-pay" aria-labelledby="erp-pay-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-pay-t">How people paid</h3><span class="erp-chip">Today</span></div>' +
+      (tot ? '<div class="erp-paybar" aria-hidden="true">' + rows.map(function (m) { return '<i class="' + m[2] + '" style="flex:' + st.by[m[0]] + '"></i>'; }).join('') + '</div>' +
+        '<ul class="erp-payl">' + rows.map(function (m) { return '<li><i class="' + m[2] + '"></i>' + m[1] + '<b class="tnum">' + esc(moneyC(st.by[m[0]])) + '</b></li>'; }).join('') + '</ul>'
+        : '<p class="erp-empty">No payments yet today.</p>') + '</section>';
+  }
+  // Dark card: the next bookings today (and a way to make one).
+  function wsSoonCard() {
+    if (!can('tables') || typeof rvActive !== 'function') return '';
+    var k = todayKey(), now = (function () { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+    var list = rvActive().filter(function (r) { return r.date === k && rvMin(r.time) >= now - 30; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }).slice(0, 4);
+    return '<section class="erp-card erp-soon" aria-labelledby="erp-soon-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-soon-t">Coming up</h3>' +
+      '<button class="erp-round" data-act="goto" data-arg="resv" aria-label="Open reservations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div>' +
+      '<p class="erp-soons">Table bookings for today</p>' +
+      (list.length ? '<ol class="erp-soonl">' + list.map(function (r) {
+        return '<li><span class="erp-st2 tnum">' + esc(rvTime12(r.time)) + '</span><span class="erp-sn"><b>' + esc(r.name) + '</b><small>' + r.people + ' people · ' + esc(rvTablesWord(r.tableIds)) + '</small></span></li>';
+      }).join('') + '</ol>' : '<p class="erp-soone">No bookings coming up today.</p>') +
+      '<button class="erp-soonb" data-act="resvNew">' + ic('calendar', 16, 2) + 'Make a reservation</button></section>';
+  }
   function wsHomeExtra() { return (S.tables && S.tables.length && can('sell')) ? wsTables() : wsChart(); }
   function wsPresent() {
     var tk = todayKey(), n = 0;
@@ -107,7 +130,7 @@
         var n = counts[id] || 0;
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
-      extra = wsHomeExtra();
+      extra = '<div class="erp-two"><div class="erp-twom">' + wsHomeExtra() + '</div><aside class="erp-twos" aria-label="More about today">' + wsPayCard(st) + wsSoonCard() + '</aside></div>';
       links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
         wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
         wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
@@ -190,11 +213,11 @@
     var GO = [['tables', 'Tables', 'grid'], ['resv', 'Reservations', 'calendar'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
       ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['msettings', 'Settings', 'gear']];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen, onGo = GO.some(function (g) { return g[0] === here; });
-    var nLive = liveOrders().length;
+    var nLive = liveOrders().length, nResv = typeof rvActive === 'function' ? rvActive().filter(function (r) { return r.date === todayKey(); }).length : 0;
     var go = GO.filter(function (g) { return deskLinkOk(g[0]); }).map(function (g) {
-      var on = g[0] === here, n = g[0] === 'orders' ? nLive : 0;
+      var on = g[0] === here, n = g[0] === 'orders' ? nLive : g[0] === 'resv' ? nResv : 0;
       return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="nav" data-arg="' + g[0] + '"' + (on ? ' aria-current="page"' : '') +
-        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + ' live' : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
+        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + (g[0] === 'resv' ? ' today' : ' live') : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
         (n ? '<span class="erp-gn" aria-hidden="true">' + n + '</span>' : '') + '</button></li>';
     }).join('');
     var items = WS.map(function (w) {
@@ -206,11 +229,35 @@
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Workspaces">' +
       '<div class="erp-top"><button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + togLabel + '" data-tip="' + togLabel + '">' +
       (pinned ? SIDE_ICON.fold : SIDE_ICON.burger) + '</button><p class="erp-shop">' + esc(S.settings.shop.name) + '</p></div>' +
-      '<ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
-      '<div class="erp-bot">' +
-      '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
-      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
+      sideHello() +
+      '<p class="erp-gh">Workspaces</p><ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
+      '<div class="erp-bot">' + sideToday() +
+      '<div class="erp-theme"><button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
+      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button></div>' +
+      sideMe() +
       '</div></nav>';
+  }
+  // Cream look (owner 26 Dec 2026): a welcome at the top of the list, today's money near the bottom, the person last.
+  function sideWho() { return UI.user ? UI.user.name : (S.settings.shop.owner || 'Owner'); }
+  function sideRole() { var r = UI.user ? UI.user.role : 'owner'; return (typeof ROLE_LABEL !== 'undefined' && ROLE_LABEL[r]) || 'Owner'; }
+  function sideHello() {
+    var h = shopHour(new Date()), w = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return '<div class="erp-hello"><b>' + w + ',<br>' + esc(sideWho().split(' ')[0]) + '</b><span>' + esc(S.settings.shop.name) + ' · ' + esc(sideRole()) + '</span></div>';
+  }
+  function sideToday() {
+    if (!can('reports') && !can('home')) return '';
+    var st = dayStats(todayKey()), paid = st.sales, due = st.unpaid, out = st.expTotal || 0, all = Math.max(1, paid + due + out);
+    var seg = function (v, cls) { return v ? '<i class="' + cls + '" style="flex:' + v + '"></i>' : ''; };
+    return '<div class="erp-today"><div class="erp-tdh"><b>Today</b><span>' + plural(st.count, 'bill', 'bills') + '</span></div>' +
+      '<p class="erp-tdv tnum">' + esc(moneyC(paid)) + ' <small>sold</small></p>' +
+      '<div class="erp-tdbar" aria-hidden="true">' + (paid + due + out ? seg(paid, 'p') + seg(due, 'd') + seg(out, 'o') : '<i class="z" style="flex:1"></i>') + '</div>' +
+      '<ul class="erp-tdl"><li><i class="p"></i>Paid<b class="tnum">' + esc(moneyC(paid)) + '</b></li><li><i class="d"></i>To collect<b class="tnum">' + esc(moneyC(due)) + '</b></li>' +
+      (featOK('expenses') ? '<li><i class="o"></i>Spent<b class="tnum">' + esc(moneyC(out)) + '</b></li>' : '') + '</ul></div>';
+  }
+  function sideMe() {
+    var n = sideWho(), ini = n.split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase() || 'K';
+    return '<button type="button" class="erp-me" data-act="goto" data-arg="msettings" aria-label="' + esc(n + ', ' + sideRole() + '. Open settings') + '" data-tip="' + esc(n) + '">' +
+      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span></button>';
   }
   var SIDE_ICON = {
     burger: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
@@ -298,8 +345,8 @@
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damaged = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
     return '<div class="screen kd kd3 erp">' + banner() + damaged +
-      '<main class="erp-main"><header class="erp-head"><h1 class="erp-h1" tabindex="-1">' + esc(ws === 'home' ? hello + (who ? ', ' + who.split(' ')[0] : '') : name) + '</h1>' +
-      '<p class="erp-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p></header>' +
+      '<main class="erp-main"><header class="erp-head"><p class="erp-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p>' +
+      '<h1 class="erp-h1" tabindex="-1">' + esc(ws === 'home' ? 'Today' : name) + (st.pendingCount ? ' <span class="erp-pill">' + plural(st.pendingCount, 'bill', 'bills') + ' not paid</span>' : '') + '</h1></header>' +
       wsBody(ws, st, prev, counts) + '</main></div>' + navHtml('home');
   }
   SCREENS.home = function () { return dashOn() ? homeWs() : homeClassic(); };

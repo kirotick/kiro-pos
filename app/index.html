@@ -9619,6 +9619,142 @@ html body .rv-list .content, html body .rv-screen .content.rv-wrap > * { min-wid
 html body .rv-list .screen > .content, html body .screen.rv-list > .content { display: block !important; }
 html body .screen.rv-list .rv-rows { max-width: 1100px; }
 html[data-lay="phone"] body .rv-bar, html[data-lay="tablet"] body .rv-bar { bottom: calc(var(--rv-nav, 78px) + env(safe-area-inset-bottom, 0px)); }
+html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; max-width: 1240px !important; }
+
+/* ===== Cream look on computers and tablets (owner 26 Dec 2026, chose option B from a dashboard picture) =====
+   A warm cream panel with rounded corners on a light surround; white cards; near-black for the chosen item and main
+   buttons; orange for counts and highlights. Phones keep their own look. */
+body.kdshell {
+  --cr-out: #E4E0D9; --cr-panel: #F3EFE8; --cr-card: #FFFFFF; --cr-ink: #1F1915; --cr-mute: #7C7268; --cr-line: #E7E0D6;
+  --cr-dark: #221B16; --cr-acc: #E06A26; --cr-acc2: #F4B183; --cr-acc3: #F9E3D2; --cr-ok: #3F8F5A;
+  background: var(--cr-out) !important;
+}
+html[data-kiro-theme="dark"] body.kdshell, html[data-theme="dark"]:not([data-kiro-theme="light"]) body.kdshell {
+  --cr-out: #0E0B09; --cr-panel: #17120F; --cr-card: #221B17; --cr-ink: #F3ECE4; --cr-mute: #A89A8D; --cr-line: #352B24;
+  --cr-dark: #2E241E; --cr-acc: #F08A4B; --cr-acc2: #B8693A; --cr-acc3: #3A2619; --cr-ok: #6FC08A;
+}
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]):not([data-kiro-theme="light"]) body.kdshell {
+  --cr-out: #0E0B09; --cr-panel: #17120F; --cr-card: #221B17; --cr-ink: #F3ECE4; --cr-mute: #A89A8D; --cr-line: #352B24;
+  --cr-dark: #2E241E; --cr-acc: #F08A4B; --cr-acc2: #B8693A; --cr-acc3: #3A2619; --cr-ok: #6FC08A; } }
+
+/* The rounded panel that holds the top bar, the list and the page */
+html body.desk.kdshell #app { background: var(--cr-panel) !important; margin: 12px !important; border-radius: 26px; min-height: calc(calc(100vh / var(--kz, 1)) - 24px); overflow: clip; color: var(--cr-ink);
+  --bg: var(--cr-panel); --surface: var(--cr-panel); }
+html body.kdshell .deskbar { background: var(--cr-panel) !important; box-shadow: none !important; clip-path: none !important; border-bottom: 0 !important; }
+html body.kdshell .deskbar .dnew { background: var(--cr-dark) !important; color: #fff !important; border-radius: 999px !important; }
+html body.kdshell .deskbar :is(.dsearch, .dref, .dbell, button:not(.dnew)) { border-radius: 999px !important; background: var(--cr-card) !important; border-color: var(--cr-line) !important; }
+html body.kdshell .kd-shell.erp-frame { --es-card: var(--cr-panel); --es-ink: var(--cr-ink); --es-mute: var(--cr-mute); --es-line: transparent; --es-soft: rgba(0, 0, 0, .05);
+  --es-red: var(--cr-acc); background: var(--cr-panel) !important; }
+html body.kdshell .kd-shell.erp-frame > .kd-page { background: transparent; }
+
+/* ---------- the left list ---------- */
+html body.kdshell .erp-side { background: var(--cr-panel); padding: 8px 14px 16px; }
+html body.kdshell .erp-side .erp-tog { background: var(--cr-card); border: 1px solid var(--cr-line); }
+html body.kdshell .erp-side .erp-shop { display: none !important; }
+html body.kdshell .erp-hello { margin: 6px 6px 14px; display: flex; flex-direction: column; gap: 4px; }
+html body.kdshell .erp-hello b { font-size: 24px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
+html body.kdshell .erp-hello span { font-size: 13px; color: var(--cr-mute); }
+html body.kdshell .erp-side .erp-gh { margin: 12px 8px 6px; font-size: 12px; font-weight: 600; color: var(--cr-mute); }
+html body.kdshell .erp-side .erp-nav { border-radius: 999px; min-height: 46px; gap: 12px; padding: 0 10px 0 6px; font-weight: 600; }
+html body.kdshell .erp-side .erp-nav svg { box-sizing: content-box; padding: 8px; border-radius: 50%; background: var(--cr-card); color: var(--cr-ink); }
+html body.kdshell .erp-side .erp-nav:hover { background: rgba(0, 0, 0, .05); }
+html body.kdshell .erp-side .erp-nav.on { background: var(--cr-dark) !important; color: #fff; box-shadow: none !important; }
+html body.kdshell .erp-side .erp-nav.on svg { background: rgba(255, 255, 255, .12); color: #fff; }
+html body.kdshell .erp-side .erp-gn { background: var(--cr-acc); }
+html body.kdshell .erp-side .erp-gl { border-top-color: var(--cr-line); }
+/* Today card and person card near the bottom */
+html body.kdshell .erp-side .erp-bot { border-top: 0; margin-top: 18px; padding-top: 0; gap: 10px; }
+html body.kdshell .erp-today { background: var(--cr-card); border-radius: 18px; padding: 14px; display: grid; gap: 8px; }
+html body.kdshell .erp-tdh { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+html body.kdshell .erp-tdh span { color: var(--cr-mute); font-size: 12px; }
+html body.kdshell .erp-tdv { margin: 0; font-size: 26px; font-weight: 700; }
+html body.kdshell .erp-tdv small { font-size: 12px; font-weight: 500; color: var(--cr-mute); }
+html body.kdshell :is(.erp-tdbar, .erp-paybar) { display: flex; gap: 3px; height: 10px; }
+html body.kdshell :is(.erp-tdbar, .erp-paybar) i { border-radius: 4px; min-width: 6px; }
+html body.kdshell .erp-tdbar .p, html body.kdshell .erp-tdl i.p { background: var(--cr-acc); }
+html body.kdshell .erp-tdbar .d, html body.kdshell .erp-tdl i.d { background: repeating-linear-gradient(135deg, var(--cr-acc) 0 3px, var(--cr-acc2) 3px 6px); }
+html body.kdshell .erp-tdbar .o, html body.kdshell .erp-tdl i.o { background: var(--cr-acc2); }
+html body.kdshell .erp-tdbar .z { background: var(--cr-line); }
+html body.kdshell :is(.erp-tdl, .erp-payl) { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; font-size: 12.5px; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li { display: flex; align-items: center; gap: 8px; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+html body.kdshell :is(.erp-tdl, .erp-payl) li b { margin-left: auto; font-weight: 700; }
+html body.kdshell .erp-theme { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+html body.kdshell .erp-theme .erp-small { border-radius: 999px; justify-content: center; }
+html body.kdshell .erp-me { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 18px; background: var(--cr-card); cursor: pointer; position: relative; }
+html body.kdshell .erp-me:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+html body.kdshell .erp-av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--cr-acc3); color: var(--cr-acc); font-weight: 800; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; }
+html body.kdshell .erp-me .erp-nl { display: flex; flex-direction: column; min-width: 0; }
+html body.kdshell .erp-me .erp-nl b { font-size: 14px; } html body.kdshell .erp-me .erp-nl small { font-size: 12px; color: var(--cr-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Folded list: only icons, the person's initials, no welcome and no today card */
+html body.kdshell .erp-side.mini:not(.peek) :is(.erp-hello, .erp-today, .erp-gh) { display: none !important; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-theme { grid-template-columns: 1fr; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-me { padding: 4px; justify-content: center; background: transparent; }
+html body.kdshell .erp-side.mini:not(.peek) .erp-nav { padding: 0; justify-content: center; }
+html body.kdshell .erp-side.mini.peek { width: 260px; background: var(--cr-panel); box-shadow: 12px 0 30px rgba(31, 25, 21, .16); }
+html body.kdshell .kd-shell.erp-frame:not(.erp-mini) { --erp-sw: 260px; }
+
+/* ---------- pages and Home ---------- */
+html body.kdshell .kd-page :is(.card, .erp-card, .erp-num, .stat, .rv-pick, .rv-row, .rv-cal) { background: var(--cr-card); border-color: transparent; border-radius: 20px; box-shadow: none; }
+html body.kdshell .kd-page .topbar h1 { font-size: 30px; }
+html body.kdshell .kd-page .btn-primary { background: var(--cr-dark); border-color: var(--cr-dark); color: #fff; border-radius: 999px; }
+html body.kdshell .kd-page .btn-soft { background: var(--cr-card); border-radius: 999px; }
+html body.kdshell .kd-page .chip.on { background: var(--cr-dark); color: #fff; }
+html body.kdshell .erp .erp-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 18px; }
+html body.kdshell .erp .erp-date { order: -1; font-size: 13px; color: var(--cr-mute); margin: 0; }
+html body.kdshell .erp .erp-h1 { font-size: 34px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+html body.kdshell .erp-pill { font-size: 12.5px; font-weight: 700; letter-spacing: 0; padding: 4px 10px; border-radius: 999px; background: #FBEFC9; color: #7A5A06; }
+html body.kdshell .erp .erp-nums { gap: 14px; }
+html body.kdshell .erp .erp-num { padding: 18px; border: 0 !important; }
+html body.kdshell .erp .erp-num .erp-nl { color: var(--cr-mute); font-weight: 500; }
+html body.kdshell .erp .erp-num .erp-nv { font-size: 32px; font-weight: 600; }
+html body.kdshell .erp .erp-num .erp-tr::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--cr-acc); margin-right: 6px; vertical-align: 1px; }
+html body.kdshell .erp .erp-num.hot { box-shadow: inset 0 3px 0 var(--cr-acc); }
+html body.kdshell .erp-two { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: start; margin-top: 16px; }
+html.tdesk:not(.mn1100) body.kdshell .erp-two { grid-template-columns: minmax(0, 1fr); }
+html body.kdshell .erp-twos { display: grid; gap: 16px; }
+html body.kdshell .erp-twom > .erp-card { margin: 0 !important; }
+html body.kdshell .erp-chh { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html body.kdshell .erp-ct { font-size: 20px; font-weight: 600; margin: 0; }
+html body.kdshell .erp-chip { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: var(--cr-panel); color: var(--cr-mute); }
+html body.kdshell .erp-pay { padding: 20px; display: grid; gap: 14px; }
+html body.kdshell .erp-paybar { height: 14px; }
+html body.kdshell .erp-pay .c1 { background: var(--cr-acc); } html body.kdshell .erp-pay .c2 { background: var(--cr-acc2); }
+html body.kdshell .erp-pay .c3 { background: #9A5B2E; } html body.kdshell .erp-pay .c4 { background: #C9A227; } html body.kdshell .erp-pay .c5 { background: #A39C94; }
+html body.kdshell .erp-payl { font-size: 14px; gap: 8px; }
+/* Dark "Coming up" card */
+html body.kdshell .erp-soon { background: var(--cr-dark) !important; color: #F6EFE8; padding: 20px; display: grid; gap: 12px; }
+html body.kdshell .erp-soon .erp-ct { color: #fff; }
+html body.kdshell .erp-round { all: unset; width: 36px; height: 36px; border-radius: 50%; background: #fff; color: var(--cr-dark); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+html body.kdshell .erp-soons, html body.kdshell .erp-soone { margin: 0; font-size: 13px; color: #CDBFB2; }
+html body.kdshell .erp-soonl { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+html body.kdshell .erp-soonl li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .07); }
+html body.kdshell .erp-st2 { font-weight: 700; color: var(--cr-acc2); min-width: 70px; font-size: 14px; }
+html body.kdshell .erp-sn { display: flex; flex-direction: column; } html body.kdshell .erp-sn small { color: #CDBFB2; font-size: 12px; }
+html body.kdshell .erp-soonb { all: unset; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 999px; background: #fff; color: var(--cr-dark); font-weight: 700; cursor: pointer; }
+html body.kdshell :is(.erp-round, .erp-soonb):focus-visible { outline: 3px solid var(--cr-acc2); outline-offset: 2px; }
+/* Live tables card in the cream look */
+html body.kdshell .erp .erp-tables { padding: 20px; }
+html body.kdshell .erp .erp-tb { background: var(--cr-panel); border: 0; border-radius: 16px; }
+html body.kdshell .erp .erp-tb.run { background: var(--cr-acc3); box-shadow: inset 0 0 0 2px var(--cr-acc); }
+html body.kdshell .erp .erp-tb.billed { background: var(--cr-acc); color: #fff; box-shadow: 0 6px 18px rgba(224, 106, 38, .35); }
+html body.kdshell .erp .erp-tb.billed .erp-tbm { color: #FFE6D5; }
+html body.kdshell .erp .erp-tbk .run i { background: var(--cr-acc2); } html body.kdshell .erp .erp-tbk .billed i { background: var(--cr-acc); }
+html body.kdshell .erp .erp-tbgo { background: var(--cr-panel); border: 0; border-radius: 999px; }
+html body.kdshell .erp .erp-lcs .erp-card { padding: 18px; }
+@media (prefers-reduced-motion: reduce) { html body.kdshell * { transition: none !important; } }
+/* Stronger than older page rules */
+html body.kdshell :is(.kd-shell, .kd-page, .kd-page > .screen, .erp, .erp-main) { background: transparent !important; }
+html body.kdshell .erp-side .erp-nav.on, html body.kdshell .erp-side .erp-nav.on * { color: #fff !important; }
+html body.kdshell .erp-soon, html body.kdshell .erp-soon :is(h3, b, span, li) { color: #F6EFE8 !important; }
+html body.kdshell .erp-soon :is(.erp-soons, .erp-soone, small) { color: #CDBFB2 !important; }
+html body.kdshell .erp-soon .erp-st2 { color: var(--cr-acc2) !important; }
+html body.kdshell .erp-soon :is(.erp-soonb, .erp-round), html body.kdshell .erp-soon :is(.erp-soonb, .erp-round) * { color: #221B16 !important; }
+html body.kdshell .deskbar .btn.dnew { background: var(--cr-dark) !important; border-color: var(--cr-dark) !important; color: #fff !important; border-radius: 999px !important; }
+html body.kdshell .deskbar .dlogo { background: transparent !important; box-shadow: none !important; }
+html body.desk.kdshell #app { width: auto !important; max-width: none !important; box-sizing: border-box; }
+html body.kdshell .kd-shell.erp-frame { max-width: 100% !important; box-sizing: border-box; }
 
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
@@ -26527,6 +26663,29 @@ document.addEventListener('click', function (ev) {
       (can('sell') ? '<button class="erp-small erp-tbgo" data-act="goto" data-arg="tables">Open Tables</button>' : '') + '</div>' +
       '<ul class="erp-tbs">' + tiles + '</ul></section>';
   }
+  // How people paid today: one bar split by method, with the amounts.
+  function wsPayCard(st) {
+    var M = [['cash', 'Cash', 'c1'], ['upi', 'UPI', 'c2'], ['card', 'Card', 'c3'], ['credit', 'Credit (udhar)', 'c4'], ['platform', 'Delivery apps', 'c5']];
+    var tot = M.reduce(function (s, m) { return s + (st.by[m[0]] || 0); }, 0);
+    var rows = M.filter(function (m) { return st.by[m[0]]; });
+    return '<section class="erp-card erp-pay" aria-labelledby="erp-pay-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-pay-t">How people paid</h3><span class="erp-chip">Today</span></div>' +
+      (tot ? '<div class="erp-paybar" aria-hidden="true">' + rows.map(function (m) { return '<i class="' + m[2] + '" style="flex:' + st.by[m[0]] + '"></i>'; }).join('') + '</div>' +
+        '<ul class="erp-payl">' + rows.map(function (m) { return '<li><i class="' + m[2] + '"></i>' + m[1] + '<b class="tnum">' + esc(moneyC(st.by[m[0]])) + '</b></li>'; }).join('') + '</ul>'
+        : '<p class="erp-empty">No payments yet today.</p>') + '</section>';
+  }
+  // Dark card: the next bookings today (and a way to make one).
+  function wsSoonCard() {
+    if (!can('tables') || typeof rvActive !== 'function') return '';
+    var k = todayKey(), now = (function () { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); })();
+    var list = rvActive().filter(function (r) { return r.date === k && rvMin(r.time) >= now - 30; }).sort(function (a, b) { return a.time < b.time ? -1 : 1; }).slice(0, 4);
+    return '<section class="erp-card erp-soon" aria-labelledby="erp-soon-t"><div class="erp-chh"><h3 class="erp-ct" id="erp-soon-t">Coming up</h3>' +
+      '<button class="erp-round" data-act="goto" data-arg="resv" aria-label="Open reservations"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg></button></div>' +
+      '<p class="erp-soons">Table bookings for today</p>' +
+      (list.length ? '<ol class="erp-soonl">' + list.map(function (r) {
+        return '<li><span class="erp-st2 tnum">' + esc(rvTime12(r.time)) + '</span><span class="erp-sn"><b>' + esc(r.name) + '</b><small>' + r.people + ' people · ' + esc(rvTablesWord(r.tableIds)) + '</small></span></li>';
+      }).join('') + '</ol>' : '<p class="erp-soone">No bookings coming up today.</p>') +
+      '<button class="erp-soonb" data-act="resvNew">' + ic('calendar', 16, 2) + 'Make a reservation</button></section>';
+  }
   function wsHomeExtra() { return (S.tables && S.tables.length && can('sell')) ? wsTables() : wsChart(); }
   function wsPresent() {
     var tk = todayKey(), n = 0;
@@ -26553,7 +26712,7 @@ document.addEventListener('click', function (ev) {
         var n = counts[id] || 0;
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
-      extra = wsHomeExtra();
+      extra = '<div class="erp-two"><div class="erp-twom">' + wsHomeExtra() + '</div><aside class="erp-twos" aria-label="More about today">' + wsPayCard(st) + wsSoonCard() + '</aside></div>';
       links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
         wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
         wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
@@ -26636,11 +26795,11 @@ document.addEventListener('click', function (ev) {
     var GO = [['tables', 'Tables', 'grid'], ['resv', 'Reservations', 'calendar'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'], ['bills', 'Bills', 'receipt'],
       ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['msettings', 'Settings', 'gear']];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen, onGo = GO.some(function (g) { return g[0] === here; });
-    var nLive = liveOrders().length;
+    var nLive = liveOrders().length, nResv = typeof rvActive === 'function' ? rvActive().filter(function (r) { return r.date === todayKey(); }).length : 0;
     var go = GO.filter(function (g) { return deskLinkOk(g[0]); }).map(function (g) {
-      var on = g[0] === here, n = g[0] === 'orders' ? nLive : 0;
+      var on = g[0] === here, n = g[0] === 'orders' ? nLive : g[0] === 'resv' ? nResv : 0;
       return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="nav" data-arg="' + g[0] + '"' + (on ? ' aria-current="page"' : '') +
-        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + ' live' : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
+        (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1] + (n ? ', ' + n + (g[0] === 'resv' ? ' today' : ' live') : '')) + '">' + ic(g[2], 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' +
         (n ? '<span class="erp-gn" aria-hidden="true">' + n + '</span>' : '') + '</button></li>';
     }).join('');
     var items = WS.map(function (w) {
@@ -26652,11 +26811,35 @@ document.addEventListener('click', function (ev) {
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Workspaces">' +
       '<div class="erp-top"><button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + togLabel + '" data-tip="' + togLabel + '">' +
       (pinned ? SIDE_ICON.fold : SIDE_ICON.burger) + '</button><p class="erp-shop">' + esc(S.settings.shop.name) + '</p></div>' +
-      '<ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
-      '<div class="erp-bot">' +
-      '<button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
-      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button>' +
+      sideHello() +
+      '<p class="erp-gh">Workspaces</p><ul>' + items + '</ul>' + (go ? '<hr class="erp-gl"><p class="erp-gh">Go to</p><ul>' + go + '</ul>' : '') +
+      '<div class="erp-bot">' + sideToday() +
+      '<div class="erp-theme"><button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
+      '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button></div>' +
+      sideMe() +
       '</div></nav>';
+  }
+  // Cream look (owner 26 Dec 2026): a welcome at the top of the list, today's money near the bottom, the person last.
+  function sideWho() { return UI.user ? UI.user.name : (S.settings.shop.owner || 'Owner'); }
+  function sideRole() { var r = UI.user ? UI.user.role : 'owner'; return (typeof ROLE_LABEL !== 'undefined' && ROLE_LABEL[r]) || 'Owner'; }
+  function sideHello() {
+    var h = shopHour(new Date()), w = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    return '<div class="erp-hello"><b>' + w + ',<br>' + esc(sideWho().split(' ')[0]) + '</b><span>' + esc(S.settings.shop.name) + ' · ' + esc(sideRole()) + '</span></div>';
+  }
+  function sideToday() {
+    if (!can('reports') && !can('home')) return '';
+    var st = dayStats(todayKey()), paid = st.sales, due = st.unpaid, out = st.expTotal || 0, all = Math.max(1, paid + due + out);
+    var seg = function (v, cls) { return v ? '<i class="' + cls + '" style="flex:' + v + '"></i>' : ''; };
+    return '<div class="erp-today"><div class="erp-tdh"><b>Today</b><span>' + plural(st.count, 'bill', 'bills') + '</span></div>' +
+      '<p class="erp-tdv tnum">' + esc(moneyC(paid)) + ' <small>sold</small></p>' +
+      '<div class="erp-tdbar" aria-hidden="true">' + (paid + due + out ? seg(paid, 'p') + seg(due, 'd') + seg(out, 'o') : '<i class="z" style="flex:1"></i>') + '</div>' +
+      '<ul class="erp-tdl"><li><i class="p"></i>Paid<b class="tnum">' + esc(moneyC(paid)) + '</b></li><li><i class="d"></i>To collect<b class="tnum">' + esc(moneyC(due)) + '</b></li>' +
+      (featOK('expenses') ? '<li><i class="o"></i>Spent<b class="tnum">' + esc(moneyC(out)) + '</b></li>' : '') + '</ul></div>';
+  }
+  function sideMe() {
+    var n = sideWho(), ini = n.split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase() || 'K';
+    return '<button type="button" class="erp-me" data-act="goto" data-arg="msettings" aria-label="' + esc(n + ', ' + sideRole() + '. Open settings') + '" data-tip="' + esc(n) + '">' +
+      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span></button>';
   }
   var SIDE_ICON = {
     burger: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
@@ -26744,8 +26927,8 @@ document.addEventListener('click', function (ev) {
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || '');
     var damaged = (UI.damaged && UI.damaged.length) ? '<div class="banner" role="status">' + UI.damaged.length + ' saved ' + (UI.damaged.length === 1 ? 'bill' : 'bills') + ' could not be read. Open Bills to remove them.</div>' : '';
     return '<div class="screen kd kd3 erp">' + banner() + damaged +
-      '<main class="erp-main"><header class="erp-head"><h1 class="erp-h1" tabindex="-1">' + esc(ws === 'home' ? hello + (who ? ', ' + who.split(' ')[0] : '') : name) + '</h1>' +
-      '<p class="erp-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p></header>' +
+      '<main class="erp-main"><header class="erp-head"><p class="erp-date">' + esc(S.settings.shop.name) + ' · ' + esc(fmtDate(new Date().toISOString())) + '</p>' +
+      '<h1 class="erp-h1" tabindex="-1">' + esc(ws === 'home' ? 'Today' : name) + (st.pendingCount ? ' <span class="erp-pill">' + plural(st.pendingCount, 'bill', 'bills') + ' not paid</span>' : '') + '</h1></header>' +
       wsBody(ws, st, prev, counts) + '</main></div>' + navHtml('home');
   }
   SCREENS.home = function () { return dashOn() ? homeWs() : homeClassic(); };

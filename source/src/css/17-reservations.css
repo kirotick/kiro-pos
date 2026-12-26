@@ -76,3 +76,4 @@ html body .rv-list .content, html body .rv-screen .content.rv-wrap > * { min-wid
 html body .rv-list .screen > .content, html body .screen.rv-list > .content { display: block !important; }
 html body .screen.rv-list .rv-rows { max-width: 1100px; }
 html[data-lay="phone"] body .rv-bar, html[data-lay="tablet"] body .rv-bar { bottom: calc(var(--rv-nav, 78px) + env(safe-area-inset-bottom, 0px)); }
+html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 0 !important; width: 100% !important; max-width: 1240px !important; }

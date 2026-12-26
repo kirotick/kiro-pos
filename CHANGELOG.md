@@ -3,6 +3,12 @@
 All notable changes are recorded here. Versions follow semantic versioning.
 
 ## v3.7.0 (2026-12-26)
+- **New look on computers and iPads** (owner's choice B): a warm cream panel with rounded corners, white cards, a
+  near-black chosen item and main buttons, and orange for counts and highlights. Dark mode is a deep brown.
+  - Left list: a welcome ("Good evening, name"), Workspaces and Go to sections with count badges (orders now,
+    bookings today), a Today card (sold, to collect, spent) and the person's card at the bottom.
+  - Home: page title "Today" with a "bills not paid" tag, number cards, live tables, "How people paid" and a dark
+    "Coming up" card with today's bookings and "Make a reservation". Phones keep their look.
 - **Table reservations.** Settings → Kitchen and menu → Reservations (and "Reservations" in the computer's left list).
   - Make a reservation: guest name, phone, date on a calendar, time, number of people, notes, and a table picked from a
     drawing of each floor (tables with their chairs). Several tables can be joined for a big group.
