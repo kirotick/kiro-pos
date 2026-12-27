@@ -28307,7 +28307,7 @@ document.addEventListener('click', function (ev) {
   ACT.billPicSave = function () { var b = UI.billPic; if (b) { saveBlob(b.blob, b.name); toast('Saved as ' + b.name + '.'); } };
   ACT.billPicChat = function () { var b = UI.billPic; if (!b) return; var o = getOrder(b.id); window.open('https://wa.me/' + waNum(b.phone) + '?text=' + encodeURIComponent(o ? billMsg(o) : ''), '_blank', 'noopener'); };
   // "Send on WhatsApp" now asks how: photo, PDF or text.
-  shareWhatsApp = function (o, phone) { openSheet('billSend', { id: o.id, phone: phone || (o.customer && o.customer.phone) || '' }); };
+  shareWhatsApp = function (o, phone) { UI.billWaTwo = false; UI.billWaDirectDone = null; openSheet('billSend', { id: o.id, phone: phone || (o.customer && o.customer.phone) || '' }); };
   // ---------- WhatsApp: the bill picture to the customer's number (owner 27 Dec 2026) ----------
   // "Just one image, direct to the customer's number, with the outlet's fixed message." WhatsApp lets a link open a
   // chat on a number with text only, and a picture can only go through the share sheet (where the chat is picked).
@@ -28322,8 +28322,33 @@ document.addEventListener('click', function (ev) {
     var vars = { shop: shop, outlet: (br && br.name) || shop, bill: o.invoiceNo || '', amount: money(b.total), name: (o.customer && o.customer.name) || '' };
     return waTemplate(waOutletKey(o)).replace(/\{(shop|outlet|bill|amount|name)\}/g, function (m, k) { return vars[k]; }).replace(/[ \t]+/g, ' ').trim();
   }
+  // KIRO Android app (owner 27 Dec 2026): one button. The app's own WaSendActivity (apps/android) gets the picture and
+  // the number and opens WhatsApp on that chat with the picture in it. Unofficial on WhatsApp's side: if WhatsApp
+  // ignores the chat, it shows its own chat picker. The two-step way stays one tap away.
+  function androidApp() { try { return sessionStorage.getItem('kiro-store') === 'android-store'; } catch (e) { return false; } }
+  function billWaDirectUrl(o, phone) {
+    var cv = billCanvas(o, 3), q = 0.86, b64 = '';
+    for (var i = 0; i < 4; i++) { b64 = cv.toDataURL('image/jpeg', q).split(',')[1]; if (b64.length < 900000) break; q -= 0.12; }   // stays under Android's limit
+    return 'intent://bill#Intent;scheme=kirowa;package=com.kirotick.pos;S.phone=' + waNum(phone) + ';S.img=' + encodeURIComponent(b64) + ';end';
+  }
+  ACT.billWaDirect = function (el) {
+    var o = getOrder(el.dataset.arg), a = UI.sheet && UI.sheet.args; if (!o || !a || !a.phone) return;
+    var url; try { url = billWaDirectUrl(o, a.phone); } catch (e) { toast('Could not make the bill picture on this phone.'); return; }
+    persist([auditOp('Bill sent', 'Bill ' + (o.invoiceNo || '') + ' as photo to ' + a.phone + ' (WhatsApp, direct)')]);
+    window.__kiroLastIntent = url;
+    location.href = url;
+    UI.billWaDirectDone = o.id; render();
+  };
+  ACT.billWaTwoStep = function () { UI.billWaTwo = true; render(); };
   SHEETS.billSend = function (a) {
     var o = getOrder(a.id); if (!o) return { title: 'Send bill', body: '<p class="empty">This bill is gone.</p>' };
+    if (a.phone && androidApp() && !UI.billWaTwo) {
+      var done = UI.billWaDirectDone === o.id;
+      return { title: 'Send bill ' + esc(o.invoiceNo || '') + ' on WhatsApp', body: '<div class="bw"><p class="t1 bw-to">To <b>' + esc(fmtPhone(a.phone)) + '</b></p>' +
+        '<button type="button" class="bw-step on' + (done ? ' done' : '') + '" data-act="billWaDirect" data-arg="' + o.id + '"><span class="bw-n" aria-hidden="true">' + ic(done ? 'check' : 'send', 18, 2.6) + '</span>' +
+        '<span><b>' + (done ? 'Sent to WhatsApp' : 'Send bill picture') + '</b><em>WhatsApp opens this customer\u2019s chat with the bill picture. Tap Send there.</em></span></button>' +
+        '<button type="button" class="link" data-act="billWaTwoStep">Chat did not open? Use the 2-step way</button></div>' };
+    }
     var ph = a.phone, opened = UI.billWaOpened === o.id;
     var step = function (n, act, title, sub, primary, done) {
       return '<button type="button" class="bw-step' + (primary ? ' on' : '') + (done ? ' done' : '') + '" data-act="' + act + '" data-arg="' + o.id + '">' +
