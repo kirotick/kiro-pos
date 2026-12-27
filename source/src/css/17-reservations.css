@@ -93,3 +93,18 @@ html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 
 .sl-card .sl-locked { color: #A3241C; }
 .sl-card .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .bp-steps { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
+
+/* WhatsApp bill: two steps (27 Dec 2026) */
+.bw { display: grid; gap: 10px; }
+.bw-to { margin: 0; }
+.bw-msg { padding: 12px 14px; border-radius: 12px 12px 12px 4px; background: #E7F8DF; color: #12261A; font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
+.bw-step { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; border: 1.5px solid var(--line, #DADADF); border-radius: 14px;
+  background: var(--surface, #fff); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.bw-step b { display: block; font-size: 17px; }
+.bw-step em { display: block; font-style: normal; font-size: 14px; color: var(--muted, #5f5f66); margin-top: 2px; }
+.bw-step .bw-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--line, #E5E5EA); font-weight: 800; }
+.bw-step.on { border-color: #128C4A; background: #128C4A; color: #fff; }
+.bw-step.on em { color: rgba(255, 255, 255, .88); }
+.bw-step.on .bw-n { background: #fff; color: #128C4A; }
+.bw-step.done .bw-n { background: #128C4A; color: #fff; }
+.bw-step:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }

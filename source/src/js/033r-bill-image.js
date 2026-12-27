@@ -102,7 +102,7 @@
   function iosApp() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kiroScan); }
   function bigScreen() { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function sendBillFile(o, kind, phone) {
-    var sc = kind === 'pdf' ? 4 : 2, cv;
+    var sc = kind === 'pdf' ? 4 : 3, cv;   // picture 3x: sharp in WhatsApp (it shrinks bigger pictures)
     try { cv = billCanvas(o, sc); sc = billCanvas.lastScale || sc; } catch (e) { toast('Could not make the bill on this device.'); return; }
     var blob = kind === 'pdf' ? billPdfBlob(cv, sc) : dataUrlBlob(cv.toDataURL('image/png'));
     var name = billFileName(o, kind === 'pdf' ? 'pdf' : 'png');
@@ -152,14 +152,42 @@
   ACT.billPicChat = function () { var b = UI.billPic; if (!b) return; var o = getOrder(b.id); window.open('https://wa.me/' + waNum(b.phone) + '?text=' + encodeURIComponent(o ? billMsg(o) : ''), '_blank', 'noopener'); };
   // "Send on WhatsApp" now asks how: photo, PDF or text.
   shareWhatsApp = function (o, phone) { openSheet('billSend', { id: o.id, phone: phone || (o.customer && o.customer.phone) || '' }); };
+  // ---------- WhatsApp: the bill picture to the customer's number (owner 27 Dec 2026) ----------
+  // "Just one image, direct to the customer's number, with the outlet's fixed message." WhatsApp lets a link open a
+  // chat on a number with text only, and a picture can only go through the share sheet (where the chat is picked).
+  // So: 1. Open chat (the outlet's message, on the customer's number; a new number gets a chat this way),
+  //     2. Send bill picture (the share sheet; the customer's chat is now at the top).
+  var WA_DEFAULT = 'Thank you for visiting {shop}! Your bill {bill} for {amount} is below.';
+  function waOutletKey(o) { var b = typeof branchOf === 'function' ? branchOf(o) : null; return (b && b.id) || 'main'; }
+  function waTemplate(key) { var m = S.settings.waMsg || {}; return (m[key] && m[key].trim()) || WA_DEFAULT; }
+  function billWaMsg(o) {
+    var b = o.snapshot || billOf(o), br = typeof branchOf === 'function' ? branchOf(o) : null;
+    var shop = (S.settings.shop || {}).name || '';
+    var vars = { shop: shop, outlet: (br && br.name) || shop, bill: o.invoiceNo || '', amount: money(b.total), name: (o.customer && o.customer.name) || '' };
+    return waTemplate(waOutletKey(o)).replace(/\{(shop|outlet|bill|amount|name)\}/g, function (m, k) { return vars[k]; }).replace(/[ \t]+/g, ' ').trim();
+  }
   SHEETS.billSend = function (a) {
     var o = getOrder(a.id); if (!o) return { title: 'Send bill', body: '<p class="empty">This bill is gone.</p>' };
-    var opt = function (act, icon, t, s) { return '<button type="button" class="bs-opt" data-act="' + act + '" data-arg="' + o.id + '"><span class="bs-ic" aria-hidden="true">' + ic(icon, 22, 2.2) + '</span><span><b>' + t + '</b><em>' + s + '</em></span></button>'; };
-    return { title: 'Send bill ' + esc(o.invoiceNo || ''), body: '<div class="bs-list">' +
-      opt('billSendPdf', 'download', 'As a PDF', 'The bill as a PDF file, same as the printed one, with its QR codes. Best for WhatsApp.') +
-      opt('billSendPng', 'qr', 'As a photo', 'Picture of the bill. Opens straight in the chat.') +
-      opt('billSendText', 'send', 'As a message', 'Plain text in WhatsApp, no QR.') + '</div>' +
-      (a.phone ? '<p class="t2" style="margin:0">To ' + esc(fmtPhone(a.phone)) + '. Your phone asks which app to use.</p>' : '<p class="t2" style="margin:0">Your phone asks which app and which chat to use.</p>') };
+    var ph = a.phone, opened = UI.billWaOpened === o.id;
+    var step = function (n, act, title, sub, primary, done) {
+      return '<button type="button" class="bw-step' + (primary ? ' on' : '') + (done ? ' done' : '') + '" data-act="' + act + '" data-arg="' + o.id + '">' +
+        '<span class="bw-n" aria-hidden="true">' + (done ? ic('check', 18, 3) : n) + '</span><span><b>' + title + '</b><em>' + sub + '</em></span></button>';
+    };
+    var body = '<div class="bw">';
+    if (ph) body += '<p class="t1 bw-to">To <b>' + esc(fmtPhone(ph)) + '</b></p><div class="bw-msg" aria-label="Message">' + esc(billWaMsg(o)) + '</div>' +
+      step(1, 'billWaOpen', 'Open chat', 'WhatsApp opens this number with the message. Tap Send there.', !opened, opened) +
+      step(2, 'billSendPng', 'Send bill picture', 'Pick WhatsApp, then this customer\u2019s chat. It is at the top.', opened, false);
+    else body += '<p class="t2" style="margin:0">No mobile number, so you pick the chat in WhatsApp. To go straight to a number, type it on the bill screen.</p>' +
+      step(1, 'billSendPng', 'Send bill picture', 'Pick WhatsApp, then the chat.', true, false);
+    return { title: 'Send bill ' + esc(o.invoiceNo || '') + ' on WhatsApp', body: body + '</div>' };
+  };
+  ACT.billWaOpen = function (el) {
+    var o = getOrder(el.dataset.arg), a = UI.sheet && UI.sheet.args; if (!o || !a || !a.phone) return;
+    var w = window.open('https://wa.me/' + waNum(a.phone) + '?text=' + encodeURIComponent(billWaMsg(o)), '_blank', 'noopener');
+    UI.billWaOpened = o.id;
+    persist([auditOp('Bill chat opened', 'Bill ' + (o.invoiceNo || '') + ' to ' + a.phone)]);
+    render();
+    if (!w && !iosApp()) toast('Allow pop-ups for KIRO, then tap Open chat again.');
   };
   var shareTextBase = function (o, phone) {
     var text = E.billText(o, o.snapshot || billOf(o), { name: S.settings.shop.name, gstin: S.settings.shop.gstin, footer: S.settings.print.footer });

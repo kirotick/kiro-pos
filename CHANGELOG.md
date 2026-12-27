@@ -2,6 +2,15 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.9.3 (2026-12-27)
+- **WhatsApp bill: the bill picture to the customer's number, with the outlet's message.** Send on WhatsApp is two
+  big steps: 1. Open chat (WhatsApp opens the customer's number with the outlet's message; tap Send), 2. Send bill
+  picture (pick WhatsApp; the customer's chat is at the top). Image only: no PDF or text choices. WhatsApp itself
+  does not let any app open a chat with a picture already in it, so these two taps are the shortest way.
+- **Each outlet's WhatsApp message** is in Bill design. {shop}, {outlet}, {bill}, {amount} and {name} fill in by
+  themselves.
+- The bill picture is drawn at 3x so it stays sharp in WhatsApp.
+
 ## v3.9.2 (2026-12-27)
 - **Bill on WhatsApp as a PDF, done properly.** Send on WhatsApp now offers the PDF first. The PDF is the same bill as
   the printed one (shop, items, GST, total, amount in words, QR codes), drawn at 4x (about 390 dots per inch) at
