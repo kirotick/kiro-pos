@@ -29,9 +29,15 @@ jobs:
         with:
           repository: kirotick/kiro-web
           path: ws/kiro-web
+      - name: Pick the matching QA branch (same name as this branch if it exists, else main)
+        id: pair
+        run: |
+          b="${{ github.head_ref || github.ref_name }}"
+          if git ls-remote --exit-code --heads "https://github.com/kirotick/kiro-qa-testing.git" "$b" >/dev/null 2>&1; then echo "qa=$b" >> "$GITHUB_OUTPUT"; else echo "qa=main" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           repository: kirotick/kiro-qa-testing
+          ref: ${{ steps.pair.outputs.qa }}
           path: ws/kiro-qa-testing
       - name: No two app files declare the same name (a clash once showed "undefined" on bills)
         working-directory: ws/kiro-pos
