@@ -137,6 +137,12 @@
   // Already set up here: link and go on. New device: bring the shop from the online copy. Nothing online yet:
   // owners set the shop up here (as before); staff are told to open KIRO on the owner's device first.
   function siOpenShop(client, d) {
+    // Never mix two shops on one device: a device that holds one shop's data cannot be linked to another shop.
+    var had = kiroLink();
+    if (S.settings && (!had || !had.companyId || had.companyId !== d.company_id)) {
+      client.auth.signOut();
+      return Promise.reject(new Error('This device already has ' + (S.settings.shop.name || 'another shop') + '. Use another phone, or a private browser window, for this login.'));
+    }
     if (S.settings) {
       SI.busy = false; SI.who = ''; SI.msg = '';
       return siSaveLink(client, d).then(function () { return siSignInHere(d); });
@@ -352,4 +358,4 @@
     openSheet('confirm', { title: 'End ' + st.name + '\u2019s login?', text: 'They can no longer sign in on any phone or computer. Their bills and attendance stay.', button: 'End login', danger: true,
       onYes: function () { slAction(st, 'end', 'Login ended.'); } });
   };
-  window.__kiroSignIn = { si: SI, sl: SL, freeSeries: siFreeSeries };
+  window.__kiroSignIn = { si: SI, sl: SL, freeSeries: siFreeSeries, openShop: siOpenShop };
