@@ -70,8 +70,9 @@
       var q = KT.q.toLowerCase(), list = (KT.shops || []).filter(function (s) { return !q || ((s.name || '') + ' ' + (s.owner_email || '') + ' ' + (s.plan_code || '')).toLowerCase().indexOf(q) >= 0; });
       var live = function (s) { return (s.status === 'active' || s.status === 'trial') && s.current_period_end && new Date(s.current_period_end) > new Date(); };
       var who = '<div class="kt-who"><span class="kt-av">' + esc(((KT.me && (KT.me.name || KT.me.email)) || KT.email || 'K').trim().charAt(0).toUpperCase()) + '</span><span class="kt-who-t"><b>' + esc((KT.me && (KT.me.name || KT.me.email)) || KT.email) + '</b><span>' + esc(ktRoleName(KT.me && KT.me.role)) + '</span></span><button type="button" class="kt-out" data-act="ktSignOut">Sign out</button></div>' +
-        (ktCan('team') ? '<div class="kt-tabs" role="tablist"><button type="button" role="tab" aria-selected="' + (KT.tab === 'shops') + '" class="' + (KT.tab === 'shops' ? 'on' : '') + '" data-act="ktTab" data-arg="shops">Shops</button><button type="button" role="tab" aria-selected="' + (KT.tab === 'team') + '" class="' + (KT.tab === 'team' ? 'on' : '') + '" data-act="ktTab" data-arg="team">Team</button></div>' : '');
+        ktTabsHtml();
       if (KT.tab === 'team' && ktCan('team')) body = who + ktTeamHtml();
+      else if (KT.tab === 'demos') body = who + ktDemosHtml();
       else body = who + '<div class="kt-sum"><span><b>' + (KT.shops ? KT.shops.length : '…') + '</b> shops</span><span><b>' + (KT.shops ? KT.shops.filter(live).length : '…') + '</b> active</span></div>' +
         '<label class="search kt-search">' + ic('search', 20, 1.9) + '<span class="sr">Search shops</span><input type="search" id="kt-q" data-in="ktQ" value="' + esc(KT.q) + '" placeholder="' + (ktCan('emails') ? 'Shop name, owner email or plan' : 'Shop name or plan') + '"></label>' +
         (KT.err ? '<p class="err" role="alert">' + esc(KT.err) + '</p>' : '') +
@@ -188,23 +189,128 @@
     return (KT.err ? '<p class="err" role="alert">' + esc(KT.err) + '</p>' : '') +
       (list == null ? '<p class="t2">Loading the team…</p>' : '<div class="zs">' + list.map(function (m) {
         var me = KT.me && m.email && KT.me.email && m.email.toLowerCase() === String(KT.me.email).toLowerCase();
-        return '<button type="button" class="zs-row zs-btn" data-act="ktMember" data-arg="' + esc(m.user_id) + '"><span class="zs-tx"><span class="zs-t">' + esc(m.name || m.email) + (me ? ' (you)' : '') + '</span><span class="zs-s">' +
-          esc(ktRoleName(m.role)) + ' · ' + esc(m.email || '') + ' · ' + (m.last_sign_in_at ? 'last sign-in ' + esc(fmtDate(m.last_sign_in_at)) : 'never signed in') + '</span></span><span class="zs-go">' + ic('chevron', 18, 2.2) + '</span></button>';
+        return '<button type="button" class="zs-row zs-btn" data-act="ktMember" data-arg="' + esc(m.user_id) + '"><span class="zs-tx"><span class="zs-t">' + esc(m.name || m.username || m.email) + (me ? ' (you)' : '') + '</span><span class="zs-s">' +
+          esc(ktRoleName(m.role)) + ' · ' + esc(m.username ? 'username ' + m.username : (m.email || '')) + ' · ' + (m.last_sign_in_at ? 'last sign-in ' + esc(fmtDate(m.last_sign_in_at)) : 'never signed in') + '</span></span><span class="zs-go">' + ic('chevron', 18, 2.2) + '</span></button>';
       }).join('') + '</div>') +
-      '<form class="form kt-card kt-add" data-submit="ktAddMember" novalidate><h3 class="km-h" style="margin:0">Add a company login</h3>' +
-      '<p class="t2" style="margin:0">They first make their own login: KIRO team → "New to the KIRO team? Create your login". Then add their email here.</p>' +
+      '<form class="form kt-card kt-add" data-submit="ktMakeLogin" novalidate><h3 class="km-h" style="margin:0">Make a team login</h3>' +
+      '<p class="t2" style="margin:0">KIRO makes a password and shows it once. They sign in at www.kirobill.com/admin/, choose their own password, then set up the authenticator app.</p>' +
+      field('kt-tuser', 'Username', '<input class="input" id="kt-tuser" maxlength="30" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="like ravi.sales">') +
       field('kt-tname', 'Name', '<input class="input" id="kt-tname" maxlength="60" autocomplete="off">') +
-      field('kt-temail', 'Their work email', '<input class="input" id="kt-temail" type="email" autocomplete="off">') +
       field('kt-trole', 'Role', sel) +
-      '<p class="t2 kt-rolehelp" style="margin:0">Founder: everything, including this Team list. CEO: everything except Team. CMO and Other team member: shops and growth numbers only, no money, no owners’ emails, no plan changes.</p>' +
-      '<span class="err" id="kt-terr" role="alert"></span><button class="btn btn-primary block" type="submit">Add to the team</button></form>';
+      '<p class="t2 kt-rolehelp" style="margin:0">Founder: everything, including this Team list. CEO: everything except Team. CMO and Other team member: shops and growth numbers only, no money, no owners\u2019 emails, no plan changes.</p>' +
+      '<span class="err" id="kt-terr" role="alert"></span><button class="btn btn-primary block" type="submit"' + (KT.busy ? ' disabled' : '') + '>' + (KT.busy ? 'Making…' : 'Make login') + '</button></form>';
   }
+  function ktTabsHtml() {
+    var tab = function (k, t) { return '<button type="button" role="tab" aria-selected="' + (KT.tab === k) + '" class="' + (KT.tab === k ? 'on' : '') + '" data-act="ktTab" data-arg="' + k + '">' + t + '</button>'; };
+    return '<div class="kt-tabs" role="tablist">' + tab('shops', 'Shops') + tab('demos', 'Demos') + (ktCan('team') ? tab('team', 'Team') : '') + '</div>';
+  }
+  // ---------- hand-out logins from the app (owner 28 Dec 2026): the same server function as the portal ("team") ----------
+  function ktFn(body) {
+    return ktClient().then(function (sb) { return sb.functions.invoke('team', { body: body }); }).then(function (r) {
+      if (!r.error) return r.data;
+      var ctx = r.error.context;
+      return (ctx && ctx.json ? ctx.json().catch(function () { return {}; }) : Promise.resolve({})).then(function (j) { throw new Error((j && j.error) || 'Could not reach the server. Try again.'); });
+    });
+  }
+  var KT_DEMO_HOW = 'Open www.kirobill.com/app on a phone, tablet or computer that does not have a KIRO shop (or in a private browser window), tap Sign in, then type this username and password. It is a practice shop: no real money.';
+  var KT_TEAM_HOW = 'Sign in at www.kirobill.com/admin/ with this username and password. You will choose your own password, then set up the authenticator app.';
+  function ktShowPw(title, user, pass, how) { openSheet('ktPw', { title: title, user: user, pass: pass, how: how }); }
+  SHEETS.ktPw = function (a) {
+    var msg = a.title + '\nUsername: ' + a.user + '\nPassword: ' + a.pass + '\n' + a.how;
+    return { title: esc(a.title), body: '<div class="form"><p style="margin:0">Shown only now. Send it to them privately.</p>' +
+      '<dl class="sl-show"><dt>Username</dt><dd>' + esc(a.user) + '</dd><dt>Password</dt><dd class="sl-code" style="font-size:22px">' + esc(a.pass) + '</dd></dl>' +
+      '<p class="t2" style="margin:0">' + esc(a.how) + '</p>' +
+      '<a class="btn block" href="https://wa.me/?text=' + encodeURIComponent(msg) + '" target="_blank" rel="noopener">' + ic('send', 18, 2.2) + ' Send on WhatsApp</a>' +
+      '<button type="button" class="btn block" data-act="ktPwCopy">Copy</button><button type="button" class="btn btn-primary block" data-act="closeSheet">Done</button></div>' };
+  };
+  ACT.ktPwCopy = function () {
+    var a = UI.sheet && UI.sheet.args; if (!a || !navigator.clipboard) return toast('Copy is not available here. Write them down.');
+    navigator.clipboard.writeText(a.title + '\nUsername: ' + a.user + '\nPassword: ' + a.pass + '\n' + a.how).then(function () { toast('Copied.'); }, function () { toast('Could not copy. Write them down.'); });
+  };
+  SUB.ktMakeLogin = function (form) {
+    var u = form.querySelector('#kt-tuser').value.trim().toLowerCase(), name = form.querySelector('#kt-tname').value.trim(), role = form.querySelector('#kt-trole').value;
+    var bad = function (t) { var x = form.querySelector('#kt-terr'); if (x) x.textContent = t; };
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(u)) return bad('Username: 3 to 30 small letters or numbers (dot, dash and underscore allowed).');
+    if (!name) return bad('Type their name.');
+    if (!role) return bad('Choose a role.');
+    bad(''); if (KT.busy) return; KT.busy = true; render();
+    ktFn({ action: 'team_login', username: u, name: name, role: role }).then(function (d) {
+      KT.busy = false; KT.team = null; render(); ktTeamLoad();
+      ktShowPw(name + ' (' + ktRoleName(role) + ')', d.username, d.password, KT_TEAM_HOW);
+    }).catch(function (e) { KT.busy = false; render(); var x = document.getElementById('kt-terr'); if (x) x.textContent = e.message; });
+  };
+  ACT.ktTeamReset = function (el) {
+    var id = el.dataset.arg, m = (KT.team || []).filter(function (x) { return x.user_id === id; })[0]; if (!m) return;
+    openSheet('confirm', { title: 'New password for ' + (m.name || m.username) + '?', text: 'Their old password stops working at once.', button: 'Make new password', onYes: function () {
+      ktFn({ action: 'team_reset', user_id: id }).then(function (d) { ktShowPw('New password for ' + (m.name || d.username), d.username, d.password, KT_TEAM_HOW); })
+        .catch(function (e) { toast(e.message); });
+    } });
+  };
+  // ---------- Demos tab ----------
+  var KT_TYPES = [['restaurant', 'Restaurant'], ['cafe', 'Caf\u00e9'], ['qsr', 'Quick service'], ['bakery', 'Bakery'], ['bar', 'Bar'], ['cloud_kitchen', 'Cloud kitchen'], ['food_truck', 'Food truck'], ['other', 'Other']];
+  function ktDemosHtml() {
+    if (KT.demos == null && !KT.demoLoading) setTimeout(ktDemosLoad, 0);
+    var list = KT.demos;
+    var sel = function (id, opts, on) { return '<select class="input" id="' + id + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(on) ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>'; };
+    return (KT.err ? '<p class="err" role="alert">' + esc(KT.err) + '</p>' : '') +
+      '<form class="form kt-card kt-add" data-submit="ktMakeDemo" novalidate><h3 class="km-h" style="margin:0">Make a demo login</h3>' +
+      '<p class="t2" style="margin:0">A practice shop with a sample menu. No real money. It ends by itself.</p>' +
+      field('kt-dshop', 'Shop name (optional)', '<input class="input" id="kt-dshop" maxlength="80" autocomplete="off">') +
+      field('kt-dtype', 'Type of business', sel('kt-dtype', KT_TYPES, 'restaurant')) +
+      field('kt-ddays', 'How long', sel('kt-ddays', [[1, '1 day'], [3, '3 days'], [7, '7 days'], [14, '14 days']], 7)) +
+      field('kt-dnote', 'For whom (optional)', '<input class="input" id="kt-dnote" maxlength="200" autocomplete="off">') +
+      '<span class="err" id="kt-derr" role="alert"></span><button class="btn btn-primary block" type="submit"' + (KT.busy ? ' disabled' : '') + '>' + (KT.busy ? 'Making…' : 'Make demo login') + '</button></form>' +
+      '<h3 class="km-h">Demos</h3>' +
+      (list == null ? '<p class="t2">Loading demos…</p>' : list.length ? '<div class="zs">' + list.map(function (x) {
+        return '<button type="button" class="zs-row zs-btn" data-act="ktDemo" data-arg="' + esc(x.company_id) + '"><span class="zs-tx"><span class="zs-t">' + esc(x.username) + '</span><span class="zs-s">' +
+          esc([x.shop_name, x.note].filter(Boolean).join(' \u00b7 ')) + (x.ended ? ' \u00b7 ended' : ' \u00b7 till ' + esc(fmtDate(x.expires_at))) + ' \u00b7 ' + (x.last_seen_at ? 'used ' + esc(fmtDate(x.last_seen_at)) : 'not used yet') + '</span></span>' +
+          '<span class="kt-pill ' + (x.ended ? 'off' : 'on') + '">' + (x.ended ? 'Ended' : 'Live') + '</span><span class="zs-go">' + ic('chevron', 18, 2) + '</span></button>';
+      }).join('') + '</div>' : '<p class="t2">No demos yet.</p>');
+  }
+  function ktDemosLoad() {
+    KT.demoLoading = true;
+    ktClient().then(function (sb) { return sb.rpc('admin_demos'); }).then(function (r) {
+      if (r.error) throw r.error; KT.demoLoading = false; ktSet({ demos: r.data || [] });
+    }).catch(function (e) { KT.demoLoading = false; ktSet({ demos: [], err: ktErr(e) }); });
+  }
+  SUB.ktMakeDemo = function (form) {
+    if (KT.busy) return;
+    var body = { action: 'demo_create', shop: form.querySelector('#kt-dshop').value.trim(), country: 'IN', type: form.querySelector('#kt-dtype').value,
+      days: +form.querySelector('#kt-ddays').value, note: form.querySelector('#kt-dnote').value.trim() };
+    KT.busy = true; render();
+    ktFn(body).then(function (d) {
+      KT.busy = false; KT.demos = null; render(); ktDemosLoad();
+      ktShowPw('KIRO demo, until ' + fmtDate(d.expires_at), d.username, d.password, KT_DEMO_HOW);
+    }).catch(function (e) { KT.busy = false; render(); var x = document.getElementById('kt-derr'); if (x) x.textContent = e.message; });
+  };
+  ACT.ktDemo = function (el) { openSheet('ktDemo', { id: el.dataset.arg }); };
+  SHEETS.ktDemo = function (a) {
+    var x = (KT.demos || []).filter(function (d) { return d.company_id === a.id; })[0];
+    if (!x) return { title: 'Demo', body: '<p style="margin:0">This demo is gone.</p>' };
+    return { title: esc(x.username), body: '<div class="form"><p style="margin:0">' + esc(x.shop_name || '') + (x.shop_no ? ' \u00b7 ' + esc(x.shop_no) : '') + '</p>' +
+      (x.note ? '<p class="t2" style="margin:0">' + esc(x.note) + '</p>' : '') +
+      '<p class="t2" style="margin:0">' + (x.ended ? 'Ended.' : 'Works till ' + esc(fmtDate(x.expires_at)) + '.') + ' ' + (x.last_seen_at ? 'Last used ' + esc(fmtDate(x.last_seen_at)) + '.' : 'Not used yet.') + '</p>' +
+      (x.ended ? '' : '<button type="button" class="btn btn-primary block" data-act="ktDemoReset" data-arg="' + esc(x.company_id) + '">New password</button>' +
+        '<button type="button" class="btn btn-danger-outline block" data-act="ktDemoEnd" data-arg="' + esc(x.company_id) + '">End now</button>') + '</div>' };
+  };
+  ACT.ktDemoReset = function (el) {
+    var id = el.dataset.arg; closeSheet(true);
+    ktFn({ action: 'demo_reset', company_id: id }).then(function (d) { ktShowPw('KIRO demo, new password', d.username, d.password, KT_DEMO_HOW); }).catch(function (e) { toast(e.message); });
+  };
+  ACT.ktDemoEnd = function (el) {
+    var id = el.dataset.arg, x = (KT.demos || []).filter(function (d) { return d.company_id === id; })[0] || {};
+    openSheet('confirm', { title: 'End the demo ' + (x.username || '') + ' now?', text: 'It stops working at once.', button: 'End now', danger: true, onYes: function () {
+      ktClient().then(function (sb) { return sb.rpc('admin_end_demo', { p_company: id }); }).then(function (r) {
+        if (r.error) throw r.error; toast('Demo ' + (x.username || '') + ' ended.'); KT.demos = null; render(); ktDemosLoad();
+      }).catch(function (e) { toast(ktErr(e)); });
+    } });
+  };
   function ktTeamLoad() {
     ktClient().then(function (sb) { return sb.rpc('admin_team'); }).then(function (r) {
       if (r.error) throw r.error; ktSet({ team: r.data || [], err: '' });
     }).catch(function (e) { ktSet({ team: [], err: ktErr(e) }); });
   }
-  ACT.ktTab = function (el) { KT.tab = el.dataset.arg; KT.err = ''; render(); if (KT.tab === 'team' && KT.team == null) ktTeamLoad(); };
+  ACT.ktTab = function (el) { KT.tab = el.dataset.arg; KT.err = ''; render(); if (KT.tab === 'team' && KT.team == null) ktTeamLoad(); if (KT.tab === 'demos' && KT.demos == null && !KT.demoLoading) ktDemosLoad(); };
   function ktTeamErr(e) {
     var m = String((e && e.message) || e || '');
     if (/not_found/.test(m)) return 'No KIRO login with this email yet. Ask them to create their login first.';
@@ -229,10 +335,11 @@
   SHEETS.ktMember = function (a) {
     var m = (KT.team || []).filter(function (x) { return x.user_id === a.id; })[0];
     if (!m) return { title: 'Team', body: '<p style="margin:0">This person is not in the team any more.</p>' };
-    return { title: esc(m.name || m.email), body: '<form class="form" data-submit="ktRole" data-email="' + esc(m.email) + '" data-name="' + esc(m.name || '') + '" novalidate>' +
-      '<p class="t2" style="margin:0">' + esc(m.email) + '</p>' +
+    return { title: esc(m.name || m.username || m.email), body: '<form class="form" data-submit="ktRole" data-email="' + esc(m.email) + '" data-name="' + esc(m.name || '') + '" novalidate>' +
+      (m.username ? '' : '<p class="t2" style="margin:0">' + esc(m.email) + '</p>') +
       field('kt-mrole', 'Role', '<select class="input" id="kt-mrole">' + KT_ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === m.role ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>') +
       '<span class="err" id="sheet-err" role="alert"></span><button class="btn btn-primary block" type="submit">Save role</button>' +
+      (m.username ? '<p class="t2" style="margin:0">Username: <b>' + esc(m.username) + '</b></p><button type="button" class="btn btn-outline block" data-act="ktTeamReset" data-arg="' + esc(m.user_id) + '">New password</button>' : '') +
       '<button type="button" class="btn btn-danger-outline block kt-remove" data-act="ktRemove" data-arg="' + esc(m.user_id) + '">Remove from the team</button></form>' };
   };
   SUB.ktRole = function (form) {
