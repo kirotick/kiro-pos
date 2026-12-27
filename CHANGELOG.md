@@ -2,6 +2,19 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.9.0 (2026-12-27)
+- **One Sign in screen.** The first screen is only Sign in: staff type their username and 6-digit passcode, owners
+  their email and password, demos their demo username and password. Forgot password (owners) emails an 8-digit code
+  and sets a new password in the app. New shop? See plans opens the plans page. Scan KIRO QR and the owner code
+  login are no longer on the first screen (a QR opened with the phone camera still works).
+- **Staff logins.** On a person's page, the owner (or a manager, for cashiers, captains and kitchen) taps Make login:
+  KIRO makes a username (ravi12) and a 6-digit passcode, shown once, with Send on WhatsApp and Copy. New passcode,
+  Unlock (after 5 wrong passcodes the login locks for 15 minutes) and End login are on the same card.
+- **A new phone or computer gets the shop.** Signing in on a new device brings the shop from the online copy (menu,
+  tables, bills, counters) and gives the device its own bill series, so bill numbers never repeat.
+- **Sync fix.** v3.8.0's sync waited for a sign-in that live devices do not use, so it never ran. It now uses the
+  device's own sign-in and shop link.
+
 ## v3.8.2 (2026-12-27)
 - **Sign-in codes are 8 digits.** The email and SMS codes are 8 digits, but the owner login and the cloud sign-in
   boxes took only 6 and sent the code after the 6th digit, so the right code always failed. The boxes now take the

@@ -21,7 +21,9 @@ with sync_playwright() as p:
     return ctx,pg,errs
   # 1. mobile: wrong inputs, wrong code, wrong licences, then the right licence
   ctx,pg,errs=page('http://127.0.0.1:5196/')
-  pg.locator('[data-act="welcomeHave"]').first.click(); pg.wait_for_timeout(400)
+  # 27 Dec 2026: the first screen is Sign in only; the owner code login opens from KIRO's #login link.
+  ok('first screen has no "I already have an account"', pg.locator('[data-act="welcomeHave"]').count()==0)
+  pg.evaluate('window.__kiro.ACT.welcomeHave()'); pg.wait_for_timeout(400)
   t=body(pg)
   ok('step 1 of 3 on the first screen', 'Step 1 of 3' in body(pg))
   ok('"I already have an account" opens Owner login', 'Owner login' in t and pg.locator('#own-phone').count()==1, t[:300])
@@ -102,10 +104,10 @@ with sync_playwright() as p:
   pg.screenshot(path='/tmp/owner-nophone.png')
   ok('no page errors (no phone provider)', not errs, errs); ctx.close()
 
-  # 4. QR join still works and is unchanged
+  # 4. The first screen is Sign in only (27 Dec 2026); the QR still works from the phone camera (tests/qr_join)
   ctx,pg,errs=page('http://127.0.0.1:5196/')
   t=body(pg)
-  ok('welcome still offers Scan KIRO QR', 'Scan KIRO QR' in t)
+  ok('welcome is the Sign in box', pg.locator('form[data-submit=siLogin]').count()==1 and 'Scan KIRO QR' not in t)
   ok('no page errors (welcome)', not errs, errs); ctx.close()
 
   # 5. wide screen (computer)
