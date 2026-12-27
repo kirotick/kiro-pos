@@ -18,9 +18,15 @@
   // records, and a 4-digit PIN check value is quick to break. The staff list (with PINs) stays on each device too.
   var SY_LOCAL_SETTINGS = ['device', 'theme', 'print', 'pin'];
   var SY_LOCAL_LISTS = ['staff', 'channels'];   // channels: delivery-platform links can carry private tokens
-  function syCompany() { return UI.cloud && UI.cloud.company && UI.cloud.company.id || null; }
+  // The shop this device syncs with: the cloud sign-in's shop, or (on every live device) the shop this device was
+  // linked to by sign-in, owner code or KIRO QR (kiro-link). Fixed 27 Dec 2026: v3.8.0 waited for the cloud sign-in,
+  // which live builds do not use, so devices never synced.
+  function syLinked() { var l = typeof kiroLink === 'function' ? kiroLink() : null; return l && /^[0-9a-f-]{36}$/i.test(l.companyId || '') ? l : null; }
+  function syCompany() { return (UI.cloudUser && UI.cloud && UI.cloud.company && UI.cloud.company.id) || (syLinked() && syLinked().companyId) || null; }
   function syOn() {
-    return !!(CLOUD_OK || SY.client) && !!UI.cloudUser && !!syCompany() && typeof planActive === 'function' && planActive(UI.cloud) && !!DB.db && !!S.settings;
+    if (!DB.db || !S.settings || !syCompany()) return false;
+    if (UI.cloudUser && UI.cloud && UI.cloud.company) return !!(CLOUD_OK || SY.client) && typeof planActive === 'function' && planActive(UI.cloud);
+    return !!syLinked();            // the server refuses changes from a shop whose plan has ended
   }
   function syHash(x) {
     var s = JSON.stringify(x === undefined ? null : x), h = 5381;
@@ -115,7 +121,7 @@
   }
   function syGetClient() {
     if (SY.client) return Promise.resolve(SY.client);
-    return cloudClient();
+    return UI.cloudUser && CLOUD_OK ? cloudClient() : ownClient();   // ownClient: this device's own sign-in (kiro-device-auth)
   }
   function syRpc(name, args) {
     return syGetClient().then(function (c) { return c.rpc(name, args); }).then(function (r) {

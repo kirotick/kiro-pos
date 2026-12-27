@@ -21,9 +21,10 @@ with sync_playwright() as p:
   # 1. welcome
   ctx,pg,errs=page('http://127.0.0.1:5197/')
   t=pg.locator('body').inner_text()
-  ok('welcome shows Scan KIRO QR', 'Scan KIRO QR' in t, t[:300])
+  # 27 Dec 2026: the first screen is Sign in only. A KIRO QR still works when opened from the phone's camera.
+  ok('welcome is Sign in, without Scan KIRO QR', 'Sign in' in t and pg.locator('[data-act="welcomeNew"]').count()==0, t[:300])
   ok('welcome has no "Create a new business"', 'Create a new business' not in t)
-  pg.locator('[data-act="welcomeNew"]').first.click(); pg.wait_for_timeout(500)
+  pg.evaluate('window.__kiro.ACT.welcomeNew()'); pg.wait_for_timeout(500)
   t=pg.locator('body').inner_text()
   ok('without a QR, the button opens the scan screen, not setup', 'Scan KIRO QR' in t and pg.locator('#setup-name').count()==0, t[:200])
   ok('scan screen tells phones to use the Camera app', 'Camera' in t)
