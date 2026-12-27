@@ -11,7 +11,11 @@
     host.innerHTML = receiptHtml(o, false);
     document.body.appendChild(host);
     try {
-      var box = host.getBoundingClientRect(), sc = scale || 2;   // PDF: 3 (sharp when zoomed); photo: 2
+      // PDF: 4x (about 390 dots per inch at bill size: crisp on screen and on paper); photo: 2x. A very long bill
+      // steps down so the picture stays within what every phone can draw (16 million pixels, 32,000 pixels tall).
+      var box = host.getBoundingClientRect(), sc = scale || 2;
+      while (sc > 2 && (box.width * sc * box.height * sc > 16e6 || box.height * sc > 32000)) sc--;
+      billCanvas.lastScale = sc;
       var cv = document.createElement('canvas');
       cv.width = Math.ceil(box.width * sc); cv.height = Math.ceil(box.height * sc);
       var ctx = cv.getContext('2d');
@@ -66,7 +70,7 @@
   }
   // A one-page PDF holding the bill picture (JPEG inside the PDF), page size = bill size.
   function billPdfBlob(cv, scale) {
-    var jpg = atob(cv.toDataURL('image/jpeg', 0.93).split(',')[1]), sc = scale || 2;
+    var jpg = atob(cv.toDataURL('image/jpeg', 1).split(',')[1]), sc = scale || 2;   // top quality: no blur around letters
     var w = cv.width / sc * 0.75, h = cv.height / sc * 0.75;  // CSS px → PDF points (page = bill size, about 10 cm wide)
     var objs = [], out = '%PDF-1.4\n', offs = [];
     objs.push('<< /Type /Catalog /Pages 2 0 R >>');
@@ -98,8 +102,8 @@
   function iosApp() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kiroScan); }
   function bigScreen() { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function sendBillFile(o, kind, phone) {
-    var sc = kind === 'pdf' ? 3 : 2, cv;
-    try { cv = billCanvas(o, sc); } catch (e) { toast('Could not make the bill on this device.'); return; }
+    var sc = kind === 'pdf' ? 4 : 2, cv;
+    try { cv = billCanvas(o, sc); sc = billCanvas.lastScale || sc; } catch (e) { toast('Could not make the bill on this device.'); return; }
     var blob = kind === 'pdf' ? billPdfBlob(cv, sc) : dataUrlBlob(cv.toDataURL('image/png'));
     var name = billFileName(o, kind === 'pdf' ? 'pdf' : 'png');
     var file = null; try { file = new File([blob], name, { type: blob.type }); } catch (e) {}

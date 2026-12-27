@@ -4,7 +4,10 @@ All notable changes are recorded here. Versions follow semantic versioning.
 
 ## v3.9.2 (2026-12-27)
 - **Bill on WhatsApp as a PDF, done properly.** Send on WhatsApp now offers the PDF first. The PDF is the same bill as
-  the printed one (shop, items, GST, total, amount in words, QR codes), drawn 1.5 times sharper than before.
+  the printed one (shop, items, GST, total, amount in words, QR codes), drawn at 4x (about 390 dots per inch) at
+  top quality, so it stays sharp when zoomed or printed. Very long bills step down so every phone can make them.
+- **Clearer paper bills (thermal printers):** every mark pure black, small lines 11.5 px and upright (no faint
+  italics), prices and amounts bold, colours printed exactly.
   - KIRO iPhone app: the iPhone share sheet opens with the PDF; pick WhatsApp and the chat.
   - Android app, phone browsers and computers that can share files: the share sheet opens with the PDF.
   - Other computers: the PDF is saved, and Open chat goes to the customer's WhatsApp, with the 3 steps to attach it.

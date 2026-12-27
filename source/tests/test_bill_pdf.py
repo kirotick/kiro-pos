@@ -47,7 +47,7 @@ with sync_playwright() as p:
     inv = J(pg, f"{K}.S.orders.find(o=>o.id==='{oid}').invoiceNo")
     check('the file is named after the shop and the bill number', f['name'] == 'Srujan-Cafe-Bill-' + re.sub(r'[^\w-]+', '-', inv) + '.pdf', f['name'])
     check('only the file is shared (WhatsApp on iPhone drops a file sent with text)', not f['text'])
-    check('the PDF is sharp: drawn at 3x (about 1,100 pixels wide)', int(f['w']) >= 1000, f['w'])
+    check('the PDF is sharp: drawn at 4x (about 1,500 pixels wide)', int(f['w']) >= 1400, f['w'])
     box = [float(x) for x in f['box'].split()]
     check('page is the bill\'s size, about 10 cm wide', 270 <= box[2] <= 300 and box[3] > box[2], box)
     check('after sending, the send window closes', J(pg, f"{K}.UI.sheet") is None, J(pg, f"{K}.UI.sheet"))
@@ -95,6 +95,35 @@ with sync_playwright() as p:
     make_bill(pg, None)
     pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(800)
     check('phone without file sharing: shows the bill picture with press and hold', pg.locator('.bp-img').count() == 1 and 'Press and hold' in pg.inner_text('body'))
-    check('no errors (phone browser)', not errs, errs[:2]); ctx.close()
+    check('no errors (phone browser)', not errs, errs[:2])
+    # ---------- a very long bill still makes a PDF (steps down from 4x to stay within phone limits) ----------
+    J(pg, f"{K}.UI.sheet=null;0")
+    J(pg, f"""(()=>{{const o={K}.S.orders.filter(x=>x.invoiceNo).slice(-1)[0];const l=o.lines[0],sl=o.snapshot&&o.snapshot.lines&&o.snapshot.lines[0];for(let i=0;i<150;i++){{o.lines.push(Object.assign({{}},l,{{id:'L'+i,name:'Long dish name number '+i}}));if(sl)o.snapshot.lines.push(Object.assign({{}},sl,{{id:'L'+i,name:'Long dish name number '+i}}))}}{K}.UI.orderId=o.id;{K}.go('paid')}})()"""); pg.wait_for_timeout(300)
+    J(pg, "navigator.canShare=function(){return true};navigator.share=function(d){window.__shared=d;return Promise.resolve()}")
+    J(pg, "document.querySelector('form[data-submit=whatsapp]').requestSubmit()"); pg.wait_for_timeout(400)
+    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(2500)
+    f = J(pg, READ)
+    check('a 150-line bill still becomes a PDF (no blank or failed file)', f['type'] == 'application/pdf' and f['size'] > 50000, f)
+    check('no errors (long bill)', not errs, errs[:2]); ctx.close()
+    # ---------- paper print: pure black, readable small lines, bold amounts ----------
+    ctx, pg, errs = page(br, {'width': 1440, 'height': 900}, NOSHARE, False)
+    oid = make_bill(pg, None)
+    J(pg, f"{K}.UI.sheet=null;{K}.UI.orderId='{oid}';{K}.ACT.printBill({{dataset:{{arg:'{oid}'}},getAttribute:function(){{return '{oid}'}}}})"); pg.wait_for_timeout(600)
+    pg.emulate_media(media='print'); pg.wait_for_timeout(200)
+    st = J(pg, """(()=>{const a=document.getElementById('print-area');if(!a||!a.innerHTML.trim())return null;
+      const els=[...a.querySelectorAll('*')].filter(e=>e.childNodes.length&&[...e.childNodes].some(n=>n.nodeType===3&&n.nodeValue.trim()));
+      const grey=els.filter(e=>{const c=getComputedStyle(e).color;return c!=='rgb(0, 0, 0)'}).map(e=>e.className+':'+getComputedStyle(e).color);
+      const sm=[...a.querySelectorAll('.r-small,.r-words')].map(e=>[parseFloat(getComputedStyle(e).fontSize),getComputedStyle(e).fontStyle]);
+      const amt=[...a.querySelectorAll('.r-it:not(.r-ith) > span:last-child')].map(e=>getComputedStyle(e).fontWeight);
+      const thin=els.filter(e=>parseFloat(getComputedStyle(e).fontSize)<11).map(e=>e.className);
+      return {grey,sm,amt,thin,adj:getComputedStyle(a).printColorAdjust||getComputedStyle(a).webkitPrintColorAdjust}})()""")
+    check('paper: there is a bill to print', st is not None and J(pg, "!!document.querySelector('#print-area .r-total')"), J(pg, "document.getElementById('print-area').innerText.slice(0,80)"))
+    if st:
+        check('paper: every word is pure black (nothing grey)', not st['grey'], st['grey'][:5])
+        check('paper: small lines are 11.5 px and upright (no faint italics)', st['sm'] and all(x[0] >= 11.5 and x[1] == 'normal' for x in st['sm']), st['sm'])
+        check('paper: item amounts print bold', st['amt'] and all(int(w) >= 700 for w in st['amt']), st['amt'])
+        check('paper: no text smaller than 11 px except the add-on notes', all('r-add' in c for c in st['thin']), st['thin'][:5])
+        check('paper: colours print exactly', st['adj'] == 'exact', st['adj'])
+    check('no errors (print)', not errs, errs[:2]); ctx.close()
     br.close()
 print(f'\n{ok} passed, {bad} failed'); sys.exit(1 if bad else 0)
