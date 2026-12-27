@@ -108,3 +108,4 @@ html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 
 .bw-step.on .bw-n { background: #fff; color: #128C4A; }
 .bw-step.done .bw-n { background: #128C4A; color: #fff; }
 .bw-step:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+.bw-bill { max-height: 42vh; overflow: auto; font-size: 14px; }

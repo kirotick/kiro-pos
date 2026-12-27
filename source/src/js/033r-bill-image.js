@@ -157,7 +157,7 @@
   // chat on a number with text only, and a picture can only go through the share sheet (where the chat is picked).
   // So: 1. Open chat (the outlet's message, on the customer's number; a new number gets a chat this way),
   //     2. Send bill picture (the share sheet; the customer's chat is now at the top).
-  var WA_DEFAULT = 'Thank you for visiting {shop}! Your bill {bill} for {amount} is below.';
+  var WA_DEFAULT = 'Thank you for visiting {shop}! See you again.';
   function waOutletKey(o) { var b = typeof branchOf === 'function' ? branchOf(o) : null; return (b && b.id) || 'main'; }
   function waTemplate(key) { var m = S.settings.waMsg || {}; return (m[key] && m[key].trim()) || WA_DEFAULT; }
   function billWaMsg(o) {
@@ -166,26 +166,56 @@
     var vars = { shop: shop, outlet: (br && br.name) || shop, bill: o.invoiceNo || '', amount: money(b.total), name: (o.customer && o.customer.name) || '' };
     return waTemplate(waOutletKey(o)).replace(/\{(shop|outlet|bill|amount|name)\}/g, function (m, k) { return vars[k]; }).replace(/[ \t]+/g, ' ').trim();
   }
+  // The whole bill as one WhatsApp message (owner 27 Dec 2026: "both in one chat, any format, a thank-you note below").
+  // WhatsApp lets a link open the customer's number with text in it, so this goes straight to their chat; the
+  // cashier taps Send. *Stars* are WhatsApp bold. The outlet's note is at the bottom.
+  function billWaText(o) {
+    var b = o.snapshot || billOf(o), sh = S.settings.shop || {}, br = typeof branchOf === 'function' ? branchOf(o) : null;
+    var at = o.billedAt || o.invoiceAt || o.updatedAt || o.createdAt, line = '\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014\u2014', out = [];
+    out.push('*' + (sh.name || 'Bill') + '*');
+    if (br && multiBranch && multiBranch() && br.name && br.name !== sh.name) out.push(br.name);
+    if (sh.address) out.push(String(sh.address).replace(/\s+/g, ' '));
+    if (sh.gstin) out.push('GSTIN ' + sh.gstin);
+    out.push(line);
+    out.push('*' + (b.docType === 'bill_of_supply' ? 'Bill of supply' : (sh.gstin ? 'Tax invoice' : 'Bill')) + ' ' + (o.invoiceNo || '') + '*');
+    if (at) out.push(fmtDate(at) + ', ' + tFmt.format(new Date(at)));
+    var kind = [o.token ? 'Token ' + o.token : '', o.type === 'dine_in' && o.tableId ? ((S.tables || []).filter(function (t) { return t.id === o.tableId; })[0] || {}).name || '' : o.type === 'takeaway' ? 'Takeaway' : o.type === 'delivery' ? 'Delivery' : ''].filter(Boolean).join(' \u00b7 ');
+    if (kind) out.push(kind);
+    out.push('');
+    var live = (o.lines || []).filter(function (l) { return !l.cancelled; });
+    live.forEach(function (l, i) {
+      var name = l.name + (l.variant ? ' (' + l.variant + ')' : '');
+      out.push(E.qtyLabel(l) + ' \u00d7 ' + name + '  ' + money(b.lines[i] ? b.lines[i].gross : 0));
+    });
+    out.push(line);
+    out.push('Items  ' + money(b.subtotal));
+    if (b.discount) out.push('Discount  \u2212' + money(b.discount));
+    if (b.largeBill && b.largeBill.paise) out.push('Convenience fee ' + E.percentLabel(b.largeBill.bp) + '  ' + money(b.largeBill.taxable != null ? b.largeBill.taxable : b.largeBill.paise));
+    if (b.serviceCharge && b.serviceCharge.taxable) out.push('Service charge  ' + money(b.serviceCharge.taxable));
+    (b.taxRows || []).forEach(function (t) { out.push(t.code + ' ' + E.percentLabel(t.bp) + '  ' + money(t.paise)); });
+    if (b.roundOff) out.push('Round off  ' + (b.roundOff > 0 ? '+' : '\u2212') + money(Math.abs(b.roundOff)));
+    out.push('*Total  ' + money(b.total) + '*');
+    var pays = (o.payments || []).filter(function (p) { return p.paise > 0; }).map(function (p) { return (METHOD_LABEL[p.method] || p.method) + ' ' + money(p.paise); });
+    if (pays.length) out.push('Paid: ' + pays.join(' + '));
+    out.push(line);
+    out.push(billWaMsg(o));
+    return out.join('\n');
+  }
   SHEETS.billSend = function (a) {
     var o = getOrder(a.id); if (!o) return { title: 'Send bill', body: '<p class="empty">This bill is gone.</p>' };
-    var ph = a.phone, opened = UI.billWaOpened === o.id;
-    var step = function (n, act, title, sub, primary, done) {
-      return '<button type="button" class="bw-step' + (primary ? ' on' : '') + (done ? ' done' : '') + '" data-act="' + act + '" data-arg="' + o.id + '">' +
-        '<span class="bw-n" aria-hidden="true">' + (done ? ic('check', 18, 3) : n) + '</span><span><b>' + title + '</b><em>' + sub + '</em></span></button>';
-    };
-    var body = '<div class="bw">';
-    if (ph) body += '<p class="t1 bw-to">To <b>' + esc(fmtPhone(ph)) + '</b></p><div class="bw-msg" aria-label="Message">' + esc(billWaMsg(o)) + '</div>' +
-      step(1, 'billWaOpen', 'Open chat', 'WhatsApp opens this number with the message. Tap Send there.', !opened, opened) +
-      step(2, 'billSendPng', 'Send bill picture', 'Pick WhatsApp, then this customer\u2019s chat. It is at the top.', opened, false);
-    else body += '<p class="t2" style="margin:0">No mobile number, so you pick the chat in WhatsApp. To go straight to a number, type it on the bill screen.</p>' +
-      step(1, 'billSendPng', 'Send bill picture', 'Pick WhatsApp, then the chat.', true, false);
+    var ph = a.phone, sent = UI.billWaOpened === o.id;
+    var body = '<div class="bw">' + (ph ? '<p class="t1 bw-to">To <b>' + esc(fmtPhone(ph)) + '</b></p>' : '<p class="t2" style="margin:0">No mobile number: WhatsApp asks which chat. To go straight to the customer, type their number on the bill screen.</p>') +
+      '<div class="bw-msg bw-bill" aria-label="The message">' + esc(billWaText(o)).replace(/\*([^*\n]+)\*/g, '<b>$1</b>') + '</div>' +
+      '<button type="button" class="bw-step on' + (sent ? ' done' : '') + '" data-act="billWaOpen" data-arg="' + o.id + '"><span class="bw-n" aria-hidden="true">' + ic(sent ? 'check' : 'send', 18, 2.6) + '</span>' +
+      '<span><b>' + (sent ? 'Opened in WhatsApp' : 'Send bill on WhatsApp') + '</b><em>' + (ph ? 'Opens this customer\u2019s chat with the bill and your note. Tap Send there.' : 'Pick the chat, then tap Send.') + '</em></span></button>' +
+      '<button type="button" class="btn btn-outline block" data-act="billSendPng" data-arg="' + o.id + '">' + ic('qr', 18, 2.2) + ' Also send the bill picture (optional)</button>';
     return { title: 'Send bill ' + esc(o.invoiceNo || '') + ' on WhatsApp', body: body + '</div>' };
   };
   ACT.billWaOpen = function (el) {
-    var o = getOrder(el.dataset.arg), a = UI.sheet && UI.sheet.args; if (!o || !a || !a.phone) return;
-    var w = window.open('https://wa.me/' + waNum(a.phone) + '?text=' + encodeURIComponent(billWaMsg(o)), '_blank', 'noopener');
+    var o = getOrder(el.dataset.arg), a = UI.sheet && UI.sheet.args; if (!o || !a) return;
+    var w = window.open('https://wa.me/' + (a.phone ? waNum(a.phone) : '') + '?text=' + encodeURIComponent(billWaText(o)), '_blank', 'noopener');
     UI.billWaOpened = o.id;
-    persist([auditOp('Bill chat opened', 'Bill ' + (o.invoiceNo || '') + ' to ' + a.phone)]);
+    persist([auditOp('Bill sent', 'Bill ' + (o.invoiceNo || '') + ' on WhatsApp' + (a.phone ? ' to ' + a.phone : ''))]);
     render();
     if (!w && !iosApp()) toast('Allow pop-ups for KIRO, then tap Open chat again.');
   };

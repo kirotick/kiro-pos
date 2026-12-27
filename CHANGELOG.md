@@ -2,6 +2,13 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.9.4 (2026-12-27)
+- **The whole bill in one WhatsApp message, straight to the customer's chat.** One tap on Send bill on WhatsApp opens
+  the customer's own chat with the full bill (shop, GSTIN, bill number, date, items, GST, bold total, how it was paid)
+  and the outlet's thank-you note at the bottom; the cashier taps Send. The bill picture is an optional extra button.
+  No number typed: WhatsApp opens with the bill and asks which chat.
+- Each outlet's note (Bill design > WhatsApp message) now defaults to: Thank you for visiting {shop}! See you again.
+
 ## v3.9.3 (2026-12-27)
 - **WhatsApp bill: the bill picture to the customer's number, with the outlet's message.** Send on WhatsApp is two
   big steps: 1. Open chat (WhatsApp opens the customer's number with the outlet's message; tap Send), 2. Send bill

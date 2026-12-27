@@ -43,21 +43,23 @@ with sync_playwright() as p:
     oid = make_bill(pg, '9876543210')
     inv = J(pg, f"{K}.S.orders.find(o=>o.id==='{oid}').invoiceNo"); tot = J(pg, f"{K}.money(({K}.S.orders.find(o=>o.id==='{oid}').snapshot||{{}}).total||0)") if J(pg, f"typeof {K}.money") == 'function' else None
     body = pg.inner_text('.bw')
-    check('WhatsApp: two steps, image only (no PDF or text choices)', pg.locator('.bw-step').count() == 2 and pg.locator('[data-act=billSendPdf], [data-act=billSendText]').count() == 0)
-    check('WhatsApp: shows the customer number and the message', '98765 43210' in body.replace('+91 ', '') or '9876543210' in body.replace(' ', ''), body[:120])
-    msg = pg.inner_text('.bw-msg')
-    check('the default message names the shop, bill and amount', 'Srujan Cafe' in msg and inv in msg and '\u20b9' in msg, msg)
-    check('step 1 Open chat is the one to tap first', 'on' in pg.locator('.bw-step').nth(0).get_attribute('class'))
+    check('WhatsApp: one Send bill button, picture is optional, no PDF or text choices', pg.locator('[data-act=billWaOpen]').count() == 1 and pg.locator('[data-act=billSendPng]').count() == 1 and pg.locator('[data-act=billSendPdf], [data-act=billSendText]').count() == 0)
+    check('WhatsApp: shows the customer number', '9876543210' in body.replace(' ', ''), body[:120])
+    msg = pg.inner_text('.bw-bill')
+    check('the message is the whole bill: shop, bill number, items, GST, total', all(x in msg for x in ('Srujan Cafe', inv, 'CGST', 'SGST', 'Total')) and msg.count('\u00d7') >= 1, msg[:300])
+    check('the outlet\'s thank-you note is at the bottom', msg.strip().endswith('Thank you for visiting Srujan Cafe! See you again.'), msg[-120:])
     pg.locator('[data-act=billWaOpen]').click(); pg.wait_for_timeout(300)
     url = J(pg, 'window.__opened') or ''
     from urllib.parse import unquote
-    check('Open chat goes straight to the customer\'s number with the message', url.startswith('https://wa.me/919876543210?text=') and unquote(url.split('text=')[1]) == msg, url[:90])
-    check('then step 2 Send bill picture is the one to tap, step 1 ticked', 'on' in pg.locator('.bw-step').nth(1).get_attribute('class') and 'done' in pg.locator('.bw-step').nth(0).get_attribute('class'))
+    sent = unquote(url.split('text=')[1]) if 'text=' in url else ''
+    check('one tap opens the customer\'s own chat with the bill and the note in one message', url.startswith('https://wa.me/919876543210?text=') and 'Total' in sent and sent.strip().endswith('See you again.'), url[:90])
+    check('the total is bold in WhatsApp', '*Total' in sent)
+    check('the button then shows it was opened', 'Opened in WhatsApp' in pg.inner_text('.bw'))
     pg.locator('[data-act=billSendPng]').click(); pg.wait_for_timeout(1500)
     fp = J(pg, "(async()=>{const f=window.__shared.files[0];const bm=await createImageBitmap(f);return {type:f.type,w:bm.width,text:!!window.__shared.text}})()")
     check('Send bill picture shares the bill image only', fp['type'] == 'image/png' and not fp['text'], fp)
     check('the picture is sharp: 3x (about 1,100 pixels wide)', fp['w'] >= 1100, fp['w'])
-    check('the activity log has the chat and the picture', J(pg, f"{K}.S.audit.some(a=>a.action==='Bill chat opened')&&{K}.S.audit.some(a=>a.action==='Bill sent'&&/as photo/.test(a.detail))"))
+    check('the activity log has the WhatsApp bill and the picture', J(pg, f"{K}.S.audit.some(a=>a.action==='Bill sent'&&/on WhatsApp to 9876543210/.test(a.detail))&&{K}.S.audit.some(a=>a.action==='Bill sent'&&/as photo/.test(a.detail))"))
     # the outlet's own message, from Bill design
     J(pg, f"{K}.UI.sheet=null;{K}.go('billDesign')"); pg.wait_for_timeout(300)
     check('Bill design has the WhatsApp message box', pg.locator('#wa-msg').count() == 1)
@@ -65,8 +67,8 @@ with sync_playwright() as p:
     check('the message is saved for this outlet', J(pg, f"JSON.stringify({K}.S.settings.waMsg)").find('thanks from {outlet}') >= 0)
     J(pg, f"{K}.UI.orderId='{oid}';{K}.go('paid')"); pg.wait_for_timeout(300)
     pg.locator('form[data-submit=whatsapp] button[type=submit]').click(); pg.wait_for_timeout(300)
-    msg2 = pg.inner_text('.bw-msg')
-    check('bills now use the outlet\'s message, filled in', msg2.startswith('Hi') and 'thanks from Srujan Cafe' in msg2 and inv in msg2 and '{' not in msg2, msg2)
+    msg2 = pg.inner_text('.bw-bill').strip().split('\n')[-1]
+    check('bills now end with the outlet\'s note, filled in', msg2.startswith('Hi') and 'thanks from Srujan Cafe' in msg2 and inv in msg2 and '{' not in msg2, msg2)
     J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:'{oid}'}}}})"); pg.wait_for_timeout(1500)
     f = J(pg, READ)
     check('the share sheet gets a PDF file', f['type'] == 'application/pdf' and f['head'].startswith('%PDF-1.4') and f['tail'].strip().endswith('%%EOF'), f)
@@ -83,7 +85,9 @@ with sync_playwright() as p:
     check('closing the share sheet: no error, the send window stays to try again', not errs and J(pg, f"{K}.UI.sheet && {K}.UI.sheet.name") == 'billSend', (errs[:1], J(pg, f"{K}.UI.sheet")))
     # no number: just the picture, pick the chat
     J(pg, "window.__shareMode='ok'"); J(pg, f"(()=>{{const o={K}.S.orders.find(x=>x.id==='{oid}');o.customer.phone='';{K}.UI.sheet=null;{K}.UI.orderId=o.id;{K}.go('paid')}})()"); pg.wait_for_timeout(300); J(pg, "document.getElementById('wa-phone').value='';document.querySelector('form[data-submit=whatsapp]').requestSubmit()"); pg.wait_for_timeout(400)
-    check('no number: one step, Send bill picture', pg.locator('.bw-step').count() == 1 and pg.locator('[data-act=billSendPng]').count() == 1 and pg.locator('[data-act=billWaOpen]').count() == 0)
+    check('no number: Send bill still there, WhatsApp asks for the chat', pg.locator('[data-act=billWaOpen]').count() == 1 and 'asks which chat' in pg.inner_text('.bw'))
+    J(pg, "window.open=function(u){window.__opened=u;return {}}"); pg.locator('[data-act=billWaOpen]').click(); pg.wait_for_timeout(300)
+    check('no number: opens WhatsApp with the bill, you pick the chat', (J(pg, 'window.__opened') or '').startswith('https://wa.me/?text='))
     check('no errors (phone)', not errs, errs[:2]); ctx.close()
 
     # ---------- KIRO iPhone app: the file goes to the app, which opens the iPhone share sheet ----------
