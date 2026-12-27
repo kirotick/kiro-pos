@@ -2,6 +2,14 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.9.2 (2026-12-27)
+- **Bill on WhatsApp as a PDF, done properly.** Send on WhatsApp now offers the PDF first. The PDF is the same bill as
+  the printed one (shop, items, GST, total, amount in words, QR codes), drawn 1.5 times sharper than before.
+  - KIRO iPhone app: the iPhone share sheet opens with the PDF; pick WhatsApp and the chat.
+  - Android app, phone browsers and computers that can share files: the share sheet opens with the PDF.
+  - Other computers: the PDF is saved, and Open chat goes to the customer's WhatsApp, with the 3 steps to attach it.
+  - Fixed: after sending, the send window now closes; closing the share sheet no longer causes an error.
+
 ## v3.9.1 (2026-12-27)
 - **One device, one shop.** A phone or computer that already has a shop can no longer be signed in to another shop
   (for example a demo), so two shops' data never mix. It says to use another phone or a private browser window.

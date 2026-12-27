@@ -1,0 +1,100 @@
+# Send the bill on WhatsApp as a PDF (owner 27 Dec 2026: "for WhatsApp we need the bill as a PDF, make that properly").
+# Run: python3 tests/test_bill_pdf.py /abs/path/app/index.html
+import sys, re, base64
+from playwright.sync_api import sync_playwright
+import os as _o; sys.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
+F = 'file://' + sys.argv[1]; K = 'window.__kiro'; ok = bad = 0
+def check(n, c, x=''):
+    global ok, bad
+    if c: ok += 1; print('PASS', n)
+    else: bad += 1; print('FAIL', n, x)
+def J(pg, c): return pg.evaluate(c)
+SHARE = """window.__shared=null;window.__shareMode='ok';
+navigator.canShare=function(d){return !!(d&&d.files&&d.files.length)};
+navigator.share=function(d){if(window.__shareMode==='cancel')return Promise.reject(Object.assign(new Error('x'),{name:'AbortError'}));
+  if(window.__shareMode==='fail')return Promise.reject(Object.assign(new Error('x'),{name:'NotAllowedError'}));window.__shared=d;return Promise.resolve()};"""
+NOSHARE = "navigator.canShare=undefined;navigator.share=undefined;"
+IOSAPP = "window.webkit={messageHandlers:{kiroScan:{postMessage:function(){}}}};"
+READ = """(async()=>{const f=window.__shared.files[0];const b=new Uint8Array(await f.arrayBuffer());let s='';for(let i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return {name:f.name,type:f.type,size:b.length,head:s.slice(0,8),tail:s.slice(-6),w:(/\\/Width (\\d+)/.exec(s)||[])[1],box:(/\\/MediaBox \\[([^\\]]+)\\]/.exec(s)||[])[1],
+  text:!!window.__shared.text}})()"""
+def make_bill(pg, phone=None):
+    J(pg, f"window.print=()=>0;{K}.S.settings.reviewFirst=false;0")
+    J(pg, f"{K}.ACT.newBill()"); pg.wait_for_timeout(250)
+    J(pg, "document.querySelector('[data-act=addItem]').click()"); pg.wait_for_timeout(150)
+    J(pg, f"{K}.ACT.savePrint()"); pg.wait_for_timeout(400)
+    oid = J(pg, f"{K}.S.orders.filter(o=>o.invoiceNo).sort((a,b)=>a.createdAt<b.createdAt?1:-1)[0].id")
+    J(pg, f"{K}.UI.orderId='{oid}';{K}.go('paid')"); pg.wait_for_timeout(300)
+    if phone: pg.fill('#wa-phone', phone)
+    pg.locator('form[data-submit=whatsapp] button[type=submit]').click(); pg.wait_for_timeout(300)
+    return oid
+def page(br, vp, init, touch):
+    ctx = br.new_context(viewport=vp, has_touch=touch, is_mobile=touch, accept_downloads=True); pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.add_init_script(init)
+    link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700); setup_shop(pg, 'Srujan Cafe')
+    return ctx, pg, errs
+
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    # ---------- phone that can share files (Android app, phone browsers) ----------
+    ctx, pg, errs = page(br, {'width': 390, 'height': 844}, SHARE, True)
+    oid = make_bill(pg, '9876543210')
+    check('WhatsApp asks how to send, PDF first and marked best for WhatsApp', pg.locator('.bs-opt').first.get_attribute('data-act') == 'billSendPdf' and 'Best for WhatsApp' in pg.locator('.bs-opt').first.inner_text())
+    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(1500)
+    f = J(pg, READ)
+    check('the share sheet gets a PDF file', f['type'] == 'application/pdf' and f['head'].startswith('%PDF-1.4') and f['tail'].strip().endswith('%%EOF'), f)
+    inv = J(pg, f"{K}.S.orders.find(o=>o.id==='{oid}').invoiceNo")
+    check('the file is named after the shop and the bill number', f['name'] == 'Srujan-Cafe-Bill-' + re.sub(r'[^\w-]+', '-', inv) + '.pdf', f['name'])
+    check('only the file is shared (WhatsApp on iPhone drops a file sent with text)', not f['text'])
+    check('the PDF is sharp: drawn at 3x (about 1,100 pixels wide)', int(f['w']) >= 1000, f['w'])
+    box = [float(x) for x in f['box'].split()]
+    check('page is the bill\'s size, about 10 cm wide', 270 <= box[2] <= 300 and box[3] > box[2], box)
+    check('after sending, the send window closes', J(pg, f"{K}.UI.sheet") is None, J(pg, f"{K}.UI.sheet"))
+    check('the activity log says the bill was sent as a PDF', J(pg, f"{K}.S.audit.some(a=>a.action==='Bill sent'&&/as PDF to 9876543210/.test(a.detail||''))"))
+    # cancelling the share sheet is fine
+    J(pg, "window.__shareMode='cancel'"); pg.locator('form[data-submit=whatsapp] button[type=submit]').click(); pg.wait_for_timeout(300)
+    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(1200)
+    check('closing the share sheet: no error, the send window stays to try again', not errs and J(pg, f"{K}.UI.sheet && {K}.UI.sheet.name") == 'billSend', (errs[:1], J(pg, f"{K}.UI.sheet")))
+    # photo still works
+    J(pg, "window.__shareMode='ok'"); pg.locator('[data-act=billSendPng]').click(); pg.wait_for_timeout(1200)
+    check('As a photo still sends a PNG', J(pg, "window.__shared.files[0].type") == 'image/png')
+    check('no errors (phone)', not errs, errs[:2]); ctx.close()
+
+    # ---------- KIRO iPhone app: the file goes to the app, which opens the iPhone share sheet ----------
+    ctx, pg, errs = page(br, {'width': 390, 'height': 844}, IOSAPP + NOSHARE, True)
+    make_bill(pg, '9876543210')
+    with pg.expect_download() as d:
+        pg.locator('[data-act=billSendPdf]').click()
+    dl = d.value
+    path = dl.path(); data = open(path, 'rb').read()
+    check('iPhone app: the PDF is handed to the app (it opens the share sheet)', dl.suggested_filename.endswith('.pdf') and data[:8] == b'%PDF-1.4', dl.suggested_filename)
+    pg.wait_for_timeout(300)
+    check('iPhone app: says to pick WhatsApp', 'Pick WhatsApp' in pg.inner_text('body'))
+    check('no errors (iPhone app)', not errs, errs[:2]); ctx.close()
+
+    # ---------- computer that cannot share files ----------
+    ctx, pg, errs = page(br, {'width': 1440, 'height': 900}, NOSHARE, False)
+    make_bill(pg, '9876543210')
+    with pg.expect_download() as d:
+        pg.locator('[data-act=billSendPdf]').click()
+    dl = d.value; data = open(dl.path(), 'rb').read()
+    pg.wait_for_timeout(300)
+    check('computer: the PDF is saved', dl.suggested_filename.endswith('.pdf') and data[:8] == b'%PDF-1.4')
+    body = pg.inner_text('body')
+    check('computer: plain steps to attach it in WhatsApp', 'Saved as' in body and 'Attach' in body and 'Document' in body and dl.suggested_filename in body, body[-400:])
+    check('computer: no "press and hold" (that is for phones)', 'Press and hold' not in body)
+    J(pg, "window.open=function(u){window.__opened=u;return {}}")
+    pg.locator('[data-act=billPicChat]').click(); pg.wait_for_timeout(200)
+    url = J(pg, 'window.__opened') or ''
+    check('computer: Open chat goes to the customer\'s WhatsApp chat', 'wa.me/919876543210' in url or 'phone=919876543210' in url, url)
+    check('no errors (computer)', not errs, errs[:2]); ctx.close()
+
+    # ---------- phone browser that cannot share files: the picture, press and hold ----------
+    ctx, pg, errs = page(br, {'width': 390, 'height': 844}, NOSHARE, True)
+    make_bill(pg, None)
+    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(800)
+    check('phone without file sharing: shows the bill picture with press and hold', pg.locator('.bp-img').count() == 1 and 'Press and hold' in pg.inner_text('body'))
+    check('no errors (phone browser)', not errs, errs[:2]); ctx.close()
+    br.close()
+print(f'\n{ok} passed, {bad} failed'); sys.exit(1 if bad else 0)
