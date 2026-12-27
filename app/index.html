@@ -9829,6 +9829,11 @@ html body .erp-side .erp-gl { margin: 10px 8px 0; border: 0; border-top: 1px sol
 html body .erp-side.mini:not(.peek) .erp-gl { margin: 8px 10px 4px; }
 html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, html body .erp-side.peek .erp-tog svg { color: #fff !important; }
 
+/* ---------- Billing on narrow computer layouts (iPad upright, 768-899 px), 27 Dec 2026 ----------
+   The bill panel kept its 380 px and the page kept 404 px for it, so dishes had ~220 px and the Customer button
+   slid under the panel. Below 900 px the panel is 300 px and the page keeps only what it needs. */html:where(.mx899) body.desk[data-chrome="bar"] .actionbar { width: 300px !important; max-width: 300px !important; right: 12px !important; }html:where(.mx899) body.desk[data-chrome="bar"] .screen { padding-right: 316px !important; }
+
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
