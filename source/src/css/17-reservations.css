@@ -92,3 +92,4 @@ html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 
 .sl-show .sl-code { font-size: 30px; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
 .sl-card .sl-locked { color: #A3241C; }
 .sl-card .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.bp-steps { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }

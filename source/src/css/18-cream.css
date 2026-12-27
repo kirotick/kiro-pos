@@ -199,3 +199,17 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
   html body.desk[data-chrome="bar"] .actionbar { width: 300px !important; max-width: 300px !important; right: 12px !important; }
   html body.desk[data-chrome="bar"] .screen { padding-right: 316px !important; }
 }
+
+/* ---------- Bill clarity on paper and in the PDF (owner 27 Dec 2026: "perfect clarity, 1000% proper print") ----------
+   Thermal printers print fine lines and thin italics faintly. On the bill: every mark pure black, nothing grey or
+   see-through, small lines 11.5 px upright, prices and amounts bold. The same sizes are used for the PDF/photo. */
+@media print {
+  #print-area { -webkit-print-color-adjust: exact; print-color-adjust: exact; text-rendering: geometricPrecision; }
+  #print-area, #print-area * { color: #000000 !important; opacity: 1 !important; text-shadow: none !important; filter: none !important; }
+  #print-area .r-small, #print-area .r-words { font-size: 11.5px !important; font-style: normal !important; }
+  #print-area .r-it > span:nth-child(n+2), #print-area .r-row > span:last-child { font-weight: 700; }
+  #print-area .r-hr { border-top-color: #000000 !important; }
+}
+.bill-img-host .r-small, .bill-img-host .r-words { font-size: 11.5px !important; font-style: normal !important; }
+.bill-img-host .r-it > span:nth-child(n+2), .bill-img-host .r-row > span:last-child { font-weight: 700; }
+.bill-img-host, .bill-img-host * { color: #000000 !important; }

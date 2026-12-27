@@ -3,7 +3,7 @@
   // and the QR codes drawn as real squares. Same bill as paper: shop, items, GST, total, words, pay QR or shop QR, tip QR.
   // Sending: the phone's share sheet (WhatsApp, Gmail…) with the file attached. Where a browser cannot share files,
   // the file is saved and WhatsApp opens on the customer's chat so it can be attached.
-  function billCanvas(o) {
+  function billCanvas(o, scale) {
     var host = document.createElement('div');
     host.className = 'bill-img-host';
     host.setAttribute('aria-hidden', 'true');
@@ -11,7 +11,11 @@
     host.innerHTML = receiptHtml(o, false);
     document.body.appendChild(host);
     try {
-      var box = host.getBoundingClientRect(), sc = 2;
+      // PDF: 4x (about 390 dots per inch at bill size: crisp on screen and on paper); photo: 2x. A very long bill
+      // steps down so the picture stays within what every phone can draw (16 million pixels, 32,000 pixels tall).
+      var box = host.getBoundingClientRect(), sc = scale || 2;
+      while (sc > 2 && (box.width * sc * box.height * sc > 16e6 || box.height * sc > 32000)) sc--;
+      billCanvas.lastScale = sc;
       var cv = document.createElement('canvas');
       cv.width = Math.ceil(box.width * sc); cv.height = Math.ceil(box.height * sc);
       var ctx = cv.getContext('2d');
@@ -65,9 +69,9 @@
     return new Blob([a], { type: mime });
   }
   // A one-page PDF holding the bill picture (JPEG inside the PDF), page size = bill size.
-  function billPdfBlob(cv) {
-    var jpg = atob(cv.toDataURL('image/jpeg', 0.92).split(',')[1]);
-    var w = cv.width / 2 * 0.75, h = cv.height / 2 * 0.75;  // CSS px → PDF points
+  function billPdfBlob(cv, scale) {
+    var jpg = atob(cv.toDataURL('image/jpeg', 1).split(',')[1]), sc = scale || 2;   // top quality: no blur around letters
+    var w = cv.width / sc * 0.75, h = cv.height / sc * 0.75;  // CSS px → PDF points (page = bill size, about 10 cm wide)
     var objs = [], out = '%PDF-1.4\n', offs = [];
     objs.push('<< /Type /Catalog /Pages 2 0 R >>');
     objs.push('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
@@ -90,24 +94,54 @@
   }
   // Text of the message that goes with the file.
   function billMsg(o) { var b = o.snapshot || billOf(o); return 'Bill ' + (o.invoiceNo || '') + ' from ' + ((S.settings.shop || {}).name || '') + ' · ' + money(b.total) + '. Thank you!'; }
+  // Where the file goes (owner 27 Dec 2026: "for WhatsApp we need the bill as a PDF, make that properly"):
+  //   - KIRO iPhone app: the file is handed to the app, which opens the iPhone share sheet with it (pick WhatsApp);
+  //   - phones and computers that can share files (Android app, Chrome, Safari, Windows): the share sheet with the file;
+  //   - computers that cannot: the PDF is saved and WhatsApp opens on the customer's chat, with how to attach it;
+  //   - anything else: the bill picture with Save and Open chat (as before).
+  function iosApp() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kiroScan); }
+  function bigScreen() { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function sendBillFile(o, kind, phone) {
-    var cv;
-    try { cv = billCanvas(o); } catch (e) { toast('Could not make the bill picture on this device.'); return; }
-    var blob = kind === 'pdf' ? billPdfBlob(cv) : dataUrlBlob(cv.toDataURL('image/png'));
+    var sc = kind === 'pdf' ? 4 : 2, cv;
+    try { cv = billCanvas(o, sc); sc = billCanvas.lastScale || sc; } catch (e) { toast('Could not make the bill on this device.'); return; }
+    var blob = kind === 'pdf' ? billPdfBlob(cv, sc) : dataUrlBlob(cv.toDataURL('image/png'));
     var name = billFileName(o, kind === 'pdf' ? 'pdf' : 'png');
     var file = null; try { file = new File([blob], name, { type: blob.type }); } catch (e) {}
     persist([auditOp('Bill sent', 'Bill ' + (o.invoiceNo || '') + ' as ' + (kind === 'pdf' ? 'PDF' : 'photo') + (phone ? ' to ' + phone : ''))]);
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file] })   // file only: WhatsApp on iPhone drops the file when text is sent with it.then(function () { closeSheet(true); }).catch(function () {});
+    if (iosApp()) {
+      closeSheet(true); saveBlob(blob, name);
+      toast('Pick WhatsApp, then the customer\u2019s chat.');
       return;
     }
-    // No file sharing here (for example inside a preview window): show the bill picture itself.
-    // On iPhone and Android: press and hold the picture → Share → WhatsApp. (owner 19 Dec 2026)
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      // File only: WhatsApp on iPhone drops the file when text is sent with it.
+      navigator.share({ files: [file] }).then(function () { closeSheet(true); }, function (e) {
+        if (e && e.name === 'AbortError') return;            // they closed the share sheet: nothing to do
+        billFallback(o, kind, phone, cv, blob, name);
+      });
+      return;
+    }
+    billFallback(o, kind, phone, cv, blob, name);
+  }
+  function billFallback(o, kind, phone, cv, blob, name) {
+    if (bigScreen()) {
+      // Computer: save the file, then open the chat (WhatsApp app or WhatsApp Web) to attach it.
+      saveBlob(blob, name);
+      UI.billPic = { url: '', blob: blob, name: name, phone: phone || '', kind: kind, id: o.id, desk: true };
+      openSheet('billPic', {});
+      return;
+    }
+    // Phone browser that cannot share files: show the bill picture. Press and hold → Share → WhatsApp. (owner 19 Dec 2026)
     UI.billPic = { url: kind === 'pdf' ? cv.toDataURL('image/png') : URL.createObjectURL(blob), blob: blob, name: name, phone: phone || '', kind: kind, id: o.id };
     openSheet('billPic', {});
   }
   SHEETS.billPic = function () {
     var b = UI.billPic || {};
+    if (b.desk) return { title: 'Bill saved as ' + (b.kind === 'pdf' ? 'PDF' : 'a picture'), body:
+      '<p class="t1" style="margin:0">Saved as <b>' + esc(b.name) + '</b> in your Downloads.</p>' +
+      '<ol class="bp-steps"><li>Click <b>Open chat</b>' + (b.phone ? ' (' + esc(fmtPhone(b.phone)) + ')' : '') + '.</li><li>In WhatsApp, click <b>+</b> (Attach), then <b>Document</b>.</li><li>Pick <b>' + esc(b.name) + '</b> and send.</li></ol>' +
+      '<div class="btnrow"><button type="button" class="btn btn-outline flex1" data-act="billPicSave">' + ic('download', 18, 2.2) + 'Save again</button>' +
+      '<button type="button" class="btn btn-primary flex1" data-act="billPicChat">' + ic('send', 18, 2.2) + 'Open chat</button></div>' };
     return { title: 'Bill ready to send', body: '<div class="bp-wrap"><img class="bp-img" src="' + esc(b.url || '') + '" alt="Bill picture"></div>' +
       '<p class="t1" style="margin:0">Press and hold the picture, then tap <b>Share</b> and pick <b>WhatsApp</b>.</p>' +
       '<p class="t2" style="margin:0">This window cannot attach files by itself. In the installed KIRO app the bill attaches straight away.</p>' +
@@ -122,8 +156,8 @@
     var o = getOrder(a.id); if (!o) return { title: 'Send bill', body: '<p class="empty">This bill is gone.</p>' };
     var opt = function (act, icon, t, s) { return '<button type="button" class="bs-opt" data-act="' + act + '" data-arg="' + o.id + '"><span class="bs-ic" aria-hidden="true">' + ic(icon, 22, 2.2) + '</span><span><b>' + t + '</b><em>' + s + '</em></span></button>'; };
     return { title: 'Send bill ' + esc(o.invoiceNo || ''), body: '<div class="bs-list">' +
-      opt('billSendPng', 'qr', 'As a photo', 'Picture of the bill with its QR codes. Best for WhatsApp.') +
-      opt('billSendPdf', 'download', 'As a PDF', 'Same bill as a PDF file, for email or records.') +
+      opt('billSendPdf', 'download', 'As a PDF', 'The bill as a PDF file, same as the printed one, with its QR codes. Best for WhatsApp.') +
+      opt('billSendPng', 'qr', 'As a photo', 'Picture of the bill. Opens straight in the chat.') +
       opt('billSendText', 'send', 'As a message', 'Plain text in WhatsApp, no QR.') + '</div>' +
       (a.phone ? '<p class="t2" style="margin:0">To ' + esc(fmtPhone(a.phone)) + '. Your phone asks which app to use.</p>' : '<p class="t2" style="margin:0">Your phone asks which app and which chat to use.</p>') };
   };
