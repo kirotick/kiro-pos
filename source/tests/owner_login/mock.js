@@ -11,7 +11,7 @@
           if (a.phone && noPhone) return Promise.resolve({ data: {}, error: { message: 'Unsupported phone provider' } });
           return Promise.resolve({ data: {}, error: null }); },
         verifyOtp: function (a) { calls.push(['verify', a]);
-          if (a.token !== '123456') return Promise.resolve({ data: {}, error: { message: 'Token has expired or is invalid' } });
+          if (a.token !== '12345678') return Promise.resolve({ data: {}, error: { message: 'Token has expired or is invalid' } });
           session = { user: { id: 'u1' } }; return Promise.resolve({ data: { session: session }, error: null }); },
         signOut: function () { calls.push(['signout']); session = null; return Promise.resolve({ error: null }); },
         signInAnonymously: function () { calls.push(['anon']); session = { user: { id: 'anon1' } }; return Promise.resolve({ data: { session: session }, error: null }); }
