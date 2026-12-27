@@ -166,3 +166,15 @@ html body.desk .fp-on .ttile.fp.run .fp-top { box-shadow: inset 0 0 0 2px var(--
 html body.desk .fp-on .lg-items span:nth-child(1) i { background: var(--cr-card, #fff) !important; border: 1.5px solid #CFC6BB !important; }
 html body.desk .fp-on .lg-items span:nth-child(2) i { background: var(--cr-acc2, #F4B183) !important; border-color: var(--cr-acc2, #F4B183) !important; }
 html body.desk .fp-on .lg-items span:nth-child(3) i { background: var(--cr-acc, #E06A26) !important; border-color: var(--cr-acc, #E06A26) !important; }
+
+/* ---------- Cloud sync status in the top bar (27 Dec 2026) ---------- */
+.erp-sync { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 40px; padding: 0 14px; border: 1px solid var(--line, #E4DED6); border-radius: 999px;
+  background: var(--cr-card, #fff); color: var(--cr-ink, #1F1915); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.erp-sync:hover { border-color: #CFC6BB; }
+.erp-sync:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+.erp-sync i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #1E8E3E; }
+.erp-sync.busy i { background: #C77700; }
+.erp-sync.off i { background: #8A8079; }
+.erp-sync.err i { background: #C5221F; }
+.erp-sync.err { color: #A3241C; border-color: #F1C4C0; }
+@media (max-width: 1100px) { .erp-sync span { display: none; } .erp-sync { padding: 0 13px; } }

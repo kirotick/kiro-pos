@@ -2,6 +2,19 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.8.0 (2026-12-27)
+- **Cloud sync between the shop's devices.** Every save still goes to the device first, so billing never waits for
+  the internet. When the device is signed in to the shop and online, changes go to the shop's online database and
+  changes from the shop's other devices come in, about every 20 seconds and right after each save.
+  - Bills, menu, tables, bookings, expenses, stock and the activity log sync. Bill and KOT counters merge (highest
+    number wins); each device keeps its own bill series. If two devices share a series, the repeated bill is not
+    saved online and the screen says how to fix it.
+  - Two edits to one bill: the newer one wins. Two edits to one dish or table: the last device to send wins.
+  - Nothing is pulled in while a bill is open or someone is typing; it comes in right after.
+  - Kept on each device only: its name, bill series, printer, theme, PINs, the staff list and delivery-platform links.
+  - What is waiting to be sent survives closing the app or a power cut.
+  - Computers and tablets: a status in the top bar (Synced, Sending, Offline, Not synced). Click it to sync now.
+
 ## v3.7.0 (2026-12-26)
 - **Tables as a floor plan on computers and iPads**: each table seen from above with one chair per seat, tables for six
   or more drawn long, free tables white, eating tables light orange with the amount and minutes, bill printed in strong
