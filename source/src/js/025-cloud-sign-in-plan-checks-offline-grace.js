@@ -1,6 +1,10 @@
   // ---------- cloud sign-in, plan checks, offline grace ----------
   var CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   var CLOUD_OK = !!(CLOUD.url && CLOUD.anonKey);
+  // Sign-in and reset codes sent by email or SMS. The online database sends 8 digits (Supabase: Authentication >
+  // Email > OTP length). Codes of 6 to 10 digits are still accepted, so a change there never locks anyone out.
+  var KIRO_CODE_LEN = 8;
+  function kiroCodeOk(c) { return /^\d{6,10}$/.test(String(c || '')); }
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var CLOUD_SCREENS = ['cloudSignin', 'cloudShop', 'locked', 'plan'];
   var sb = null;
@@ -85,12 +89,12 @@
     var step;
     if (CU.step === 'phone') {
       step = (m
-        ? field('cl-email', 'Email address', '<input class="input" id="cl-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="' + esc(CU.email) + '">', 'We send a 6-digit code to this email.')
-        : field('cl-phone', 'Mobile number', '<div class="prefix"><span class="pre">+91</span><input class="input" id="cl-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="' + esc(CU.phone) + '"></div>', 'We send a 6-digit code by SMS.')) +
+        ? field('cl-email', 'Email address', '<input class="input" id="cl-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" value="' + esc(CU.email) + '">', 'We send a code to this email.')
+        : field('cl-phone', 'Mobile number', '<div class="prefix"><span class="pre">+91</span><input class="input" id="cl-phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" value="' + esc(CU.phone) + '"></div>', 'We send a code by SMS.')) +
         '<button class="btn btn-primary block" type="submit"' + (CU.busy ? ' disabled' : '') + '>Send code</button>';
     } else {
       step = '<p class="t2" style="margin:0">Code sent to ' + esc(m ? CU.email : '+91 ' + CU.phone) + '.</p>' +
-        field('cl-otp', '6-digit code', '<input class="input" id="cl-otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code">') +
+        field('cl-otp', KIRO_CODE_LEN + '-digit code', '<input class="input" id="cl-otp" inputmode="numeric" maxlength="10" autocomplete="one-time-code">') +
         '<button class="btn btn-primary block" type="submit"' + (CU.busy ? ' disabled' : '') + '>Sign in</button>' +
         '<button type="button" class="link" data-act="cloudChange">Use another ' + (m ? 'email' : 'number') + '</button>';
     }
@@ -134,7 +138,7 @@
     }
     var code = form.querySelector('#cl-otp').value.trim();
     showErr('cl-otp', '');
-    if (!/^\d{6}$/.test(code)) return showErr('cl-otp', 'Type the 6 digit code.');
+    if (!kiroCodeOk(code)) return showErr('cl-otp', 'Type the ' + KIRO_CODE_LEN + '-digit code from the message.');
     var check = m ? { email: CU.email, token: code, type: 'email' } : { phone: '+91' + CU.phone, token: code, type: 'sms' };
     CU.busy = true; render();
     cloudClient().then(function (client) {
