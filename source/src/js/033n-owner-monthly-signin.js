@@ -147,6 +147,8 @@
     if (UI.pwWait && Date.now() < UI.pwWait) return say('Too many wrong tries. Wait ' + Math.ceil((UI.pwWait - Date.now()) / 1000) + ' seconds.');
     if (!id) return say('Type your email or mobile number.');
     if (!pw) return say('Type your password.');
+    // A demo username here (owner report 27 Dec 2026): this device already holds a real shop, so a demo cannot open on it.
+    if (/^demo\d{3,8}$/i.test(id.replace(/\s+/g, ''))) return say('That is a demo login. This phone has your shop, so open the demo on another phone, or in a private browser window at www.kirobill.com/app, and tap Sign in.');
     var em = id.toLowerCase(), mob = id.indexOf('@') < 0 ? normMobile(id) : '';
     var shopEmail = String(S.settings.shop.email || '').toLowerCase();
     var list = owners().filter(function (x) { return x.pwHash; });

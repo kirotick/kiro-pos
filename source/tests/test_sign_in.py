@@ -193,6 +193,17 @@ with sync_playwright() as p:
         check(t + ' a cashier does not see the login card', pg.locator('.sl-card').count() == 0)
         J(pg, f"{K}.UI.user={{id:'own',name:'Owner',role:'owner'}};{K}.S.staff.push({{id:'own2',name:'Co Owner',role:'owner'}});{K}.UI.personId='own2';{K}.go('person')"); pg.wait_for_timeout(300)
         check(t + ' no staff login for an owner (owners use email)', pg.locator('.sl-card').count() == 0)
+        # ---------- a device with a shop never joins another shop (owner report 27 Dec 2026) ----------
+        r = J(pg, f"""(async()=>{{const c=window.supabase.createClient();try{{await window.__kiroSignIn.openShop(c,{{company_id:'bbbbbbbb-0000-0000-0000-000000000009',shop_no:'KR-IN-00009',role:'owner',name:'Demo owner',staff_id:null}});return 'opened'}}catch(e){{return e.message}}}})()""")
+        check(t + ' MUST REFUSE: a demo (another shop) on a device that has a shop', 'already has' in r and 'private browser window' in r, r)
+        check(t + ' the device keeps its own shop link', J(pg, "JSON.parse(localStorage.getItem('kiro-link')).companyId") == CO)
+        check(t + ' and signs the other login out', bool(calls(pg, 'signOut')))
+        # the monthly owner check explains a demo username instead of saying wrong
+        J(pg, f"{K}.UI.user=null;{K}.UI.signinWho='owner';{K}.UI.ownerPwForce=true;{K}.go('signin')"); pg.wait_for_timeout(300)
+        if pg.locator('#ow-id').count():
+            pg.fill('#ow-id', 'demo5481'); pg.fill('#ow-pass', 'NT9X-FAGK-K6H3'); pg.locator('form[data-submit=ownerSignIn] [type=submit]').click(); pg.wait_for_timeout(300)
+        msg = pg.inner_text('#pw-err') if pg.locator('#pw-err').count() else ''
+        check(t + ' owner check: a demo username says where to open the demo', 'demo login' in msg and 'private browser window' in msg, msg or pg.inner_text('body')[:200])
         check(t + ' no errors', not errs, errs[:2])
         ctx.close()
     br.close()

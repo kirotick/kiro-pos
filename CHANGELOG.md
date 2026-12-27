@@ -2,6 +2,11 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.9.1 (2026-12-27)
+- **One device, one shop.** A phone or computer that already has a shop can no longer be signed in to another shop
+  (for example a demo), so two shops' data never mix. It says to use another phone or a private browser window.
+- **Owner monthly check:** typing a demo username there now explains where to open the demo, instead of "wrong".
+
 ## v3.9.0 (2026-12-27)
 - **One Sign in screen.** The first screen is only Sign in: staff type their username and 6-digit passcode, owners
   their email and password, demos their demo username and password. Forgot password (owners) emails an 8-digit code

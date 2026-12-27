@@ -27242,6 +27242,8 @@ document.addEventListener('click', function (ev) {
     if (UI.pwWait && Date.now() < UI.pwWait) return say('Too many wrong tries. Wait ' + Math.ceil((UI.pwWait - Date.now()) / 1000) + ' seconds.');
     if (!id) return say('Type your email or mobile number.');
     if (!pw) return say('Type your password.');
+    // A demo username here (owner report 27 Dec 2026): this device already holds a real shop, so a demo cannot open on it.
+    if (/^demo\d{3,8}$/i.test(id.replace(/\s+/g, ''))) return say('That is a demo login. This phone has your shop, so open the demo on another phone, or in a private browser window at www.kirobill.com/app, and tap Sign in.');
     var em = id.toLowerCase(), mob = id.indexOf('@') < 0 ? normMobile(id) : '';
     var shopEmail = String(S.settings.shop.email || '').toLowerCase();
     var list = owners().filter(function (x) { return x.pwHash; });
@@ -31973,6 +31975,12 @@ document.addEventListener('click', function (ev) {
   // Already set up here: link and go on. New device: bring the shop from the online copy. Nothing online yet:
   // owners set the shop up here (as before); staff are told to open KIRO on the owner's device first.
   function siOpenShop(client, d) {
+    // Never mix two shops on one device: a device that holds one shop's data cannot be linked to another shop.
+    var had = kiroLink();
+    if (S.settings && (!had || !had.companyId || had.companyId !== d.company_id)) {
+      client.auth.signOut();
+      return Promise.reject(new Error('This device already has ' + (S.settings.shop.name || 'another shop') + '. Use another phone, or a private browser window, for this login.'));
+    }
     if (S.settings) {
       SI.busy = false; SI.who = ''; SI.msg = '';
       return siSaveLink(client, d).then(function () { return siSignInHere(d); });
@@ -32188,7 +32196,7 @@ document.addEventListener('click', function (ev) {
     openSheet('confirm', { title: 'End ' + st.name + '\u2019s login?', text: 'They can no longer sign in on any phone or computer. Their bills and attendance stay.', button: 'End login', danger: true,
       onYes: function () { slAction(st, 'end', 'Login ended.'); } });
   };
-  window.__kiroSignIn = { si: SI, sl: SL, freeSeries: siFreeSeries };
+  window.__kiroSignIn = { si: SI, sl: SL, freeSeries: siFreeSeries, openShop: siOpenShop };
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {
