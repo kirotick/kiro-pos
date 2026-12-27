@@ -1,0 +1,203 @@
+# Cloud sync between two devices of one shop (roadmap P0-1, 27 Dec 2026).
+# Run: python3 tests/test_cloud_sync.py /abs/path/app/index.html
+# The two "devices" are two separate browsers (own storage each). They share a test server written here that follows
+# the same rules as the real one (pos_push / pos_pull in kiro-database 0024; those rules have their own SQL tests).
+import sys, json, copy
+from playwright.sync_api import sync_playwright
+import os as _o; sys.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); from kiro_setup import link_as_owner, setup_shop
+F = 'file://' + sys.argv[1]; K = 'window.__kiro'; Y = 'window.__kiroSync'; ok = bad = 0
+def check(n, c, x=''):
+    global ok, bad
+    if c: ok += 1; print('PASS', n)
+    else: bad += 1; print('FAIL', n, x)
+def J(pg, c): return pg.evaluate(c)
+
+class Server:
+    def __init__(self): self.rec = {}; self.clock = 0; self.calls = 0; self.down = False
+    def tick(self):  # one second per change, same text form as the browser's toISOString
+        self.clock += 1; m, sec = divmod(self.clock, 60); h, m = divmod(m, 60); return '2026-12-27T%02d:%02d:%02d.000Z' % (h, m, sec)
+    def merge(self, a, b):
+        out = copy.deepcopy(a or {})
+        for g, bv in (b or {}).items():
+            if isinstance(bv, dict):
+                o = out.setdefault(g, {})
+                for k, v in bv.items():
+                    if isinstance(v, (int, float)) and not (isinstance(o.get(k), (int, float)) and o[k] >= v): o[k] = v
+            elif g not in out: out[g] = bv
+        return out
+    def push(self, changes):
+        ap, co, rf = [], [], []
+        for c in changes:
+            kind, i, data, dl, base = c['kind'], c['id'], c.get('data') or {}, bool(c.get('deleted')), int(c.get('base_version') or 0)
+            r = self.rec.get((kind, i))
+            if r is None:
+                if base: co.append({'kind': kind, 'id': i, 'server_version': None}); continue
+                if kind == 'order' and data.get('invoiceNo') and any(x['kind'] == 'order' and x['data'].get('invoiceNo') == data['invoiceNo'] for x in self.rec.values()):
+                    rf.append({'kind': kind, 'id': i, 'reason': 'bill_number_taken', 'invoice_no': data['invoiceNo']}); continue
+                self.rec[(kind, i)] = {'kind': kind, 'id': i, 'data': data, 'version': 1, 'deleted': dl, 'at': self.tick()}
+                ap.append({'kind': kind, 'id': i, 'version': 1}); continue
+            if kind == 'counters': data = self.merge(r['data'], data); dl = False
+            elif r['version'] != base:
+                co.append({'kind': kind, 'id': i, 'server_version': r['version'], 'server_data': r['data'], 'server_deleted': r['deleted']}); continue
+            if kind == 'order' and r['data'].get('invoiceNo') and (dl or data.get('invoiceNo') != r['data']['invoiceNo']):
+                rf.append({'kind': kind, 'id': i, 'reason': 'bill_number_locked'}); continue
+            if kind == 'audit': rf.append({'kind': kind, 'id': i, 'reason': 'audit_is_append_only'}); continue
+            if kind == 'counters' and data == r['data']:
+                ap.append({'kind': kind, 'id': i, 'version': r['version'], 'data': r['data']}); continue
+            r.update(data=data, deleted=dl, version=r['version'] + 1, at=self.tick())
+            a = {'kind': kind, 'id': i, 'version': r['version']}
+            if kind == 'counters': a['data'] = data
+            ap.append(a)
+        return {'applied': ap, 'conflicts': co, 'refused': rf}
+    def pull(self, since, lim):
+        rows = sorted([r for r in self.rec.values() if since is None or r['at'] > since], key=lambda r: r['at'])
+        if not rows: return {'rows': [], 'next': since, 'more': False}
+        last = rows[:lim][-1]['at']; page = [r for r in rows if r['at'] <= last]
+        return {'rows': copy.deepcopy(page), 'next': last, 'more': any(r['at'] > last for r in rows)}
+    def rpc(self, name, a):
+        self.calls += 1
+        if self.down: return {'error': {'message': 'Failed to fetch'}}
+        if name == 'pos_push': return {'data': self.push(a['p_changes'])}
+        if name == 'pos_pull': return {'data': self.pull(a.get('p_since'), a.get('p_limit', 500))}
+        return {'error': {'message': 'unknown ' + name}}
+
+SV = Server()
+CLOUD = "{plan:'pro',status:'active',end:new Date(Date.now()+864e5*300).toISOString(),role:'owner',company:{id:'co-1',name:'Srujan Cafe'}}"
+def device(br, shop, series, name, vp={'width': 1440, 'height': 900}):
+    ctx = br.new_context(viewport=vp, timezone_id='Asia/Kolkata'); pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    ctx.expose_function('kiroFakeRpc', lambda n, a: SV.rpc(n, a))
+    link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700); setup_shop(pg, shop)
+    J(pg, f"window.print=()=>0;{K}.S.settings.reviewFirst=false;{K}.S.settings.device={{name:'{name}',series:'{series}'}};0")
+    return ctx, pg, errs
+def connect(pg):
+    J(pg, f"{Y}.use({{rpc:(n,a)=>window.kiroFakeRpc(n,JSON.parse(JSON.stringify(a)))}});{K}.UI.cloudUser=true;{K}.UI.cloud={CLOUD};0")
+def sync(pg, n=2):
+    for _ in range(n): J(pg, f"{Y}.run()"); pg.wait_for_timeout(250)
+def bill(pg, table_i=0, print_bill=True):
+    J(pg, f"{K}.ACT.newBill()"); pg.wait_for_timeout(250)
+    J(pg, f"(()=>{{const o={K}.S.orders.find(x=>x.id==={K}.UI.orderId);o.type='dine_in';o.tableId={K}.S.tables[{table_i}].id;{K}.go('order')}})()"); pg.wait_for_timeout(250)
+    J(pg, "document.querySelector('[data-act=addItem]').click()"); pg.wait_for_timeout(150)
+    J(pg, f"{K}.ACT.kotSave()"); pg.wait_for_timeout(300)
+    oid = J(pg, f"{K}.S.orders.filter(x=>x.kots&&x.kots.length).sort((a,b)=>a.createdAt<b.createdAt?1:-1)[0].id")
+    if print_bill: J(pg, f"{K}.UI.orderId='{oid}';{K}.ACT.savePrint()"); pg.wait_for_timeout(400)
+    J(pg, f"{K}.go('home')"); pg.wait_for_timeout(200)
+    return oid
+def order(pg, oid): return J(pg, f"{K}.S.orders.find(x=>x.id==='{oid}')||null")
+
+with sync_playwright() as p:
+    br = p.chromium.launch()
+    c1, d1, e1 = device(br, 'Srujan Cafe', 'A1', 'Counter 1')
+    c2, d2, e2 = device(br, 'New device', 'B1', 'Counter 2')
+
+    # ---------- the first device sends the shop ----------
+    connect(d1); sync(d1, 3)
+    check('first device sends the menu', sum(1 for (k, i) in SV.rec if k == 'items') == J(d1, f"{K}.S.items.length") > 0)
+    check('first device sends the tables', sum(1 for (k, i) in SV.rec if k == 'tables') == J(d1, f"{K}.S.tables.length"))
+    check('settings are sent without this device\'s name, series, printer and theme',
+          ('settings', '_') in SV.rec and not any(x in SV.rec[('settings', '_')]['data']['v'] for x in ('device', 'print', 'theme')))
+    check('PINs are never sent', 'pin' not in SV.rec[('settings', '_')]['data']['v'] and 'hash' not in json.dumps(SV.rec[('settings', '_')]['data']))
+    check('the staff list (with PINs) and platform links are never sent', not any(k in ('staff', 'channels') for (k, i) in SV.rec))
+    check('the activity log is sent', any(k == 'audit' for (k, i) in SV.rec))
+    check('nothing left waiting', J(d1, f"{Y}.waiting()") == 0, J(d1, f"{Y}.waiting()"))
+    sync(d1, 1)
+    check('a quiet sync sends nothing again', not any(k == 'items' and r['version'] > 1 for (k, i), r in SV.rec.items()))
+
+    # ---------- the second device joins ----------
+    connect(d2); sync(d2, 3)
+    check('second device gets the shop name from the shop, not its own', J(d2, f"{K}.S.settings.shop.name") == 'Srujan Cafe', J(d2, f"{K}.S.settings.shop.name"))
+    check('second device keeps its own counter name and bill series', J(d2, f"{K}.S.settings.device.series") == 'B1' and J(d2, f"{K}.S.settings.device.name") == 'Counter 2')
+    check('second device keeps its own PIN', J(d2, f"!!({K}.S.settings.pin&&{K}.S.settings.pin.salt)"))
+    check('second device has the same menu', sorted(J(d2, f"{K}.S.items.map(i=>i.id)")) == sorted(J(d1, f"{K}.S.items.map(i=>i.id)")))
+
+    # ---------- bills move between devices ----------
+    o1 = bill(d1, 0); sync(d1); sync(d2)
+    a = order(d1, o1); b = order(d2, o1)
+    check('a bill made on device 1 appears on device 2', b is not None and b['invoiceNo'] == a['invoiceNo'] and b['status'] == 'billed', b and b.get('status'))
+    ids1 = set(J(d1, f"{K}.S.audit.map(e=>e.id)")); ids2 = set(J(d2, f"{K}.S.audit.map(e=>e.id)"))
+    check('device 1\'s activity log came too', ids1 <= ids2, len(ids1 - ids2))
+    o2 = bill(d2, 1); sync(d2); sync(d1)
+    check('a bill made on device 2 appears on device 1 with its own series', (order(d1, o2) or {}).get('invoiceNo', '').startswith('B1'), (order(d1, o2) or {}).get('invoiceNo'))
+    check('both devices know both bill counters', all(J(d, f"Object.keys({K}.S.counters.invoice).some(k=>k.startsWith('A1'))&&Object.keys({K}.S.counters.invoice).some(k=>k.startsWith('B1'))") for d in (d1, d2)))
+    o3 = bill(d1, 2); sync(d1); sync(d2)
+    a3 = order(d1, o3)['invoiceNo']
+    check('the next bill on device 1 keeps counting (no repeat)', a3 != order(d1, o1)['invoiceNo'] and a3.startswith('A1'), a3)
+    # Paying the bill on device 2 shows as paid on device 1.
+    J(d2, f"(()=>{{const o={K}.S.orders.find(x=>x.id==='{o1}');o.status='paid';o.payments.push({{method:'cash',paise:100,at:new Date().toISOString()}});o.updatedAt=new Date().toISOString()}})()")
+    J(d2, f"window.__kiroStore.persist([{{store:'orders',value:{K}.S.orders.find(x=>x.id==='{o1}')}}])"); d2.wait_for_timeout(200)
+    sync(d2); sync(d1)
+    check('a payment on device 2 shows on device 1', (order(d1, o1) or {}).get('status') == 'paid', (order(d1, o1) or {}).get('status'))
+
+    # ---------- menu and tables ----------
+    J(d1, f"(()=>{{const i={K}.S.items[0];i.pricePaise=99900;window.__kiroStore.persist([{{store:'kv',key:'items',value:{K}.S.items}}])}})()"); d1.wait_for_timeout(200)
+    sync(d1); sync(d2)
+    check('a price change on device 1 reaches device 2', J(d2, f"{K}.S.items[0].pricePaise") == 99900 or J(d2, f"{K}.S.items.find(i=>i.id==='{J(d1, K + '.S.items[0].id')}').pricePaise") == 99900)
+    gone = J(d1, f"{K}.S.tables[{J(d1, K + '.S.tables.length')}-1].id")
+    J(d1, f"{K}.S.tables=({K}.S.tables).filter(t=>t.id!=='{gone}');window.__kiroStore.persist([{{store:'kv',key:'tables',value:{K}.S.tables}}])"); d1.wait_for_timeout(200)
+    sync(d1); sync(d2)
+    check('a table removed on device 1 is removed on device 2', not J(d2, f"{K}.S.tables.some(t=>t.id==='{gone}')"))
+    check('the removed table is kept on the server as deleted', SV.rec[('tables', gone)]['deleted'])
+    # Both change the same dish before syncing: the last device to send wins, and both end the same.
+    iid = J(d1, f"{K}.S.items[1].id")
+    for d, price in ((d1, 11100), (d2, 22200)):
+        J(d, f"(()=>{{const i={K}.S.items.find(x=>x.id==='{iid}');i.pricePaise={price};window.__kiroStore.persist([{{store:'kv',key:'items',value:{K}.S.items}}])}})()"); d.wait_for_timeout(150)
+    sync(d1); sync(d2); sync(d1)
+    pr = [J(d, f"{K}.S.items.find(x=>x.id==='{iid}').pricePaise") for d in (d1, d2)]
+    check('both edit one dish: both devices end with the same price', pr[0] == pr[1] == 22200, pr)
+    # A booking made on device 2 shows on device 1.
+    J(d2, f"{K}.S.reservations.push({{id:'rv-sync',at:'',by:'S',branchId:null,name:'Ravi',phone:'9876543210',date:'2026-12-28',time:'20:30',people:2,tableIds:[{K}.S.tables[0].id],notes:'',status:'booked'}});window.__kiroStore.persist([{{store:'kv',key:'reservations',value:{K}.S.reservations}}])"); d2.wait_for_timeout(200)
+    sync(d2); sync(d1)
+    check('a booking on device 2 shows on device 1', J(d1, f"{K}.S.reservations.some(r=>r.id==='rv-sync')"))
+
+    # ---------- an open bill is never changed under the cashier ----------
+    o4 = bill(d1, 3, print_bill=False); sync(d1); sync(d2)
+    J(d2, f"{K}.UI.orderId='{o4}';{K}.go('order')"); d2.wait_for_timeout(200)
+    J(d1, f"(()=>{{const o={K}.S.orders.find(x=>x.id==='{o4}');o.note='from device 1';o.updatedAt=new Date().toISOString();window.__kiroStore.persist([{{store:'orders',value:o}}])}})()"); d1.wait_for_timeout(200)
+    sync(d1); sync(d2)
+    check('while a bill is open on device 2 nothing is pulled in', (order(d2, o4) or {}).get('note') != 'from device 1')
+    J(d2, f"{K}.go('home')"); d2.wait_for_timeout(200); sync(d2)
+    check('once the bill is closed the change comes in', (order(d2, o4) or {}).get('note') == 'from device 1')
+
+    # ---------- offline ----------
+    c2.set_offline(True); d2.wait_for_timeout(200)
+    calls = SV.calls; o5 = bill(d2, 4); sync(d2)
+    check('offline: bills still work', (order(d2, o5) or {}).get('invoiceNo', '').startswith('B1'))
+    check('offline: nothing is sent', SV.calls == calls)
+    check('offline: the waiting changes are counted', J(d2, f"{Y}.waiting()") > 0 and J(d2, f"{Y}.line().t").startswith('Offline'), J(d2, f"{Y}.line()"))
+    J(d2, f"{K}.go('home')"); d2.wait_for_timeout(200)
+    check('offline: shows "Offline" in the top bar', 'Offline' in (d2.locator('#erp-sync').inner_text() if d2.locator('#erp-sync').count() else ''), J(d2, f"{Y}.line()"))
+    # The waiting changes survive closing the app.
+    w = J(d2, f"{Y}.waiting()"); d2.wait_for_timeout(600)
+    d2.reload(); d2.wait_for_timeout(1500); connect(d2)
+    J(d2, f"window.print=()=>0;{K}.UI.user={{id:'owner',name:'S',role:'owner'}};{K}.go('home')"); d2.wait_for_timeout(300)
+    c2.set_offline(False); sync(d2, 3)
+    check('after closing the app offline, the waiting bill is sent when back online', ('order', o5) in SV.rec, w)
+    sync(d1)
+    check('and reaches device 1', order(d1, o5) is not None)
+    # Server down: nothing lost, tries again.
+    SV.down = True; o6 = bill(d1, 5); sync(d1)
+    check('server not reachable: shows Not synced', J(d1, f"{Y}.line().t").startswith('Not synced'), J(d1, f"{Y}.line()"))
+    SV.down = False; sync(d1, 2)
+    check('server back: the bill is sent', ('order', o6) in SV.rec and J(d1, f"{Y}.line().t").startswith('Synced'), J(d1, f"{Y}.line()"))
+
+    # ---------- two devices with the same bill series ----------
+    J(d2, f"{K}.S.settings.device.series='A1';0")
+    J(d2, f"(()=>{{const c={K}.S.counters.invoice;Object.keys(c).forEach(k=>{{if(k.startsWith('A1'))c[k]=0}})}})()")
+    o7 = bill(d2, 6); sync(d2)
+    check('same series on two devices: the repeated bill number is refused online', ('order', o7) not in SV.rec)
+    check('and the screen explains how to fix it', 'own bill series' in J(d2, "document.body.innerText"))
+    check('the refused bill is still safe on the device', order(d2, o7) is not None)
+    check('it is not sent again and again', J(d2, f"{Y}.waiting()") == 0, J(d2, f"{Y}.waiting()"))
+
+    # ---------- the status line on a computer ----------
+    J(d1, f"{K}.go('home')"); d1.wait_for_timeout(200)
+    chip = d1.locator('#erp-sync')
+    d1.screenshot(path='/tmp/aud/sync1.png')
+    check('computer: sync status shows in the top bar', chip.count() == 1 and 'Synced' in chip.inner_text(), (chip.count(), chip.count() and chip.inner_text(), J(d1, f"{Y}.line()")))
+    J(d1, "document.querySelector('#erp-sync').click()"); d1.wait_for_timeout(500)
+    check('clicking it syncs now and says so', 'synced' in J(d1, "document.body.innerText").lower())
+    check('not signed in to the shop: no sync and no status', J(d1, f"{K}.UI.cloudUser=false;{Y}.line()") is None)
+    J(d1, f"{K}.UI.cloudUser=true;0")
+    check('no errors on device 1', not e1, e1[:3]); check('no errors on device 2', not e2, e2[:3])
+    br.close()
+print(f'\n{ok} passed, {bad} failed'); sys.exit(1 if bad else 0)
