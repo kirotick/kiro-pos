@@ -50,7 +50,11 @@ with sync_playwright() as p:
         check(t + ' To collect shows the 1 printed, unpaid bill and its amount', fmt(owed) in nums[2] and '1 bill' in nums[2], (fmt(owed), nums[2]))
         check(t + ' Average bill = sales / 3', fmt(paid // 3) in nums[3] or fmt(round(paid / 3)) in nums[3], (fmt(paid // 3), nums[3]))
         side = pg.locator('.erp-nav .erp-nl').all_inner_texts()
-        check(t + ' side panel has the work groups', side[:6] == ['Home', 'Selling', 'Stock', 'Accounting', 'People', 'Setup'], side)
+        # Owner 27 Dec 2026: one list in plain sections (Operations, Accounts, Team & shop), each page once, no welcome.
+        check(t + ' side panel has the sections', side == ['Home', 'Tables', 'Reservations', 'Orders', 'Kitchen', 'Bills', 'Stock', 'Money overview', 'Accounts', 'Reports', 'Staff & attendance', 'Settings'], side)
+        check(t + ' section names are plain words', J(pg, "[...document.querySelectorAll('#erp-side .erp-gh')].map(e=>e.textContent).join(',')") == 'Operations,Accounts,Team & shop')
+        check(t + ' no welcome in the list', pg.locator('#erp-side .erp-hello').count() == 0 and 'Good morning' not in pg.inner_text('#erp-side'))
+        check(t + ' the sidebar button says what it does', J(pg, "document.querySelector('.erp-tog').getAttribute('aria-label')") in ('Show sidebar', 'Hide sidebar', 'Keep sidebar open'))
         over = J(pg, "[...document.querySelectorAll('.erp *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1}).length")
         check(t + ' nothing spills off the side', over == 0, over)
         check(t + ' no script errors', not errs, errs)

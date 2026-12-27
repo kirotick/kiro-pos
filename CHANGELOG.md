@@ -2,6 +2,14 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.8.1 (2026-12-27)
+- **Sidebar on computers and tablets, easier to understand.** One list in plain sections: Home; Operations (Tables,
+  Reservations, Orders, Kitchen, Bills, Stock); Accounts (Money overview, Accounts, Reports); Team & shop
+  (Staff & attendance, Settings). Each page is in the list once. The Selling and Setup overviews stay on Home under
+  All screens.
+- The welcome ("Good morning, name") is no longer at the top of the sidebar.
+- The sidebar button says what it does, in words: Show sidebar, Keep sidebar open, Hide sidebar, Close sidebar.
+
 ## v3.8.0 (2026-12-27)
 - **Cloud sync between the shop's devices.** Every save still goes to the device first, so billing never waits for
   the internet. When the device is signed in to the shop and online, changes go to the shop's online database and
