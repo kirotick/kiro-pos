@@ -213,3 +213,10 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
 .bill-img-host .r-small, .bill-img-host .r-words { font-size: 11.5px !important; font-style: normal !important; }
 .bill-img-host .r-it > span:nth-child(n+2), .bill-img-host .r-row > span:last-child { font-weight: 700; }
 .bill-img-host, .bill-img-host * { color: #000000 !important; }
+
+/* KIRO team: demo status pills (28 Dec 2026) */
+.kt-pill { flex: none; font-size: 13px; font-weight: 700; padding: 4px 12px; border-radius: 999px; margin-right: 6px; }
+.kt-pill.on { background: rgba(30, 142, 62, .16); color: #1E8E3E; }
+.kt-pill.off { background: rgba(127, 127, 127, .16); color: #8A8A8E; }
+.kt-tabs { display: flex; }
+.kt-tabs > button { flex: 1; }
