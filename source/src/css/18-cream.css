@@ -178,3 +178,16 @@ html body.desk .fp-on .lg-items span:nth-child(3) i { background: var(--cr-acc, 
 .erp-sync.err i { background: #C5221F; }
 .erp-sync.err { color: #A3241C; border-color: #F1C4C0; }
 @media (max-width: 1100px) { .erp-sync span { display: none; } .erp-sync { padding: 0 13px; } }
+
+/* ---------- Menu button with words, sections (owner 27 Dec 2026) ---------- */
+html body .erp-side .erp-top { margin: 0 0 6px; }
+html body .erp-side .erp-tog { width: auto !important; min-width: 44px; height: 44px; padding: 0 14px 0 12px; gap: 10px; justify-content: flex-start; font: inherit; font-size: 14px; font-weight: 600; flex: 1; }
+html body .erp-side .erp-tog svg { flex: none; }
+html body .erp-side .erp-tl { white-space: nowrap; }
+html body .erp-side.mini:not(.peek) .erp-tog { flex: none; width: 44px !important; padding: 0; justify-content: center; }
+html body .erp-side.mini:not(.peek) .erp-tl { display: none; }
+html body .erp-side.peek .erp-tog { background: var(--cr-dark, #221B16) !important; color: #fff !important; border-color: transparent !important; }
+html body .erp-side .erp-gh { margin: 10px 10px 4px; }
+html body .erp-side .erp-gl { margin: 10px 8px 0; border: 0; border-top: 1px solid var(--cr-line, rgba(0,0,0,.08)); }
+html body .erp-side.mini:not(.peek) .erp-gl { margin: 8px 10px 4px; }
+html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, html body .erp-side.peek .erp-tog svg { color: #fff !important; }
