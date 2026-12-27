@@ -150,5 +150,26 @@ with sync_playwright() as p:
         check('paper: no text smaller than 11 px except the add-on notes', all('r-add' in c for c in st['thin']), st['thin'][:5])
         check('paper: colours print exactly', st['adj'] == 'exact', st['adj'])
     check('no errors (print)', not errs, errs[:2]); ctx.close()
+    # ---------- KIRO Android app: one button, WhatsApp opens the customer's chat with the picture ----------
+    ctx, pg, errs = page(br, {'width': 390, 'height': 844}, "sessionStorage.setItem('kiro-store','android-store');" + SHARE, True)
+    oid = make_bill(pg, '9876543210')
+    check('Android app: one button, Send bill picture', pg.locator('[data-act=billWaDirect]').count() == 1 and pg.locator('[data-act=billWaOpen]').count() == 0)
+    J(pg, "window.__nav=null")
+    pg.locator('[data-act=billWaDirect]').click(); pg.wait_for_timeout(800)
+    u = J(pg, 'window.__kiroLastIntent') or ''
+    import urllib.parse as up
+    m = re.match(r'^intent://bill#Intent;scheme=kirowa;package=com\.kirotick\.pos;S\.phone=(\d+);S\.img=([^;]+);end$', u)
+    check('Android app: hands the app the number and the picture (kirowa://bill)', bool(m), u[:120])
+    if m:
+        jpg = base64.b64decode(up.unquote(m.group(2)))
+        check('Android app: the number has the country code (what the app accepts: 10-15 digits)', m.group(1) == '919876543210')
+        check('Android app: the picture is a JPEG the app accepts (under 1.5 MB)', jpg[:2] == b'\xff\xd8' and len(jpg) < 1500000, len(jpg))
+        w = J(pg, "(async()=>{const b=await (await fetch('data:image/jpeg;base64,'+decodeURIComponent(window.__kiroLastIntent.split('S.img=')[1].split(';end')[0]))).blob();return (await createImageBitmap(b)).width})()")
+        check('Android app: the picture is sharp (3x)', w >= 1100, w)
+    check('Android app: logged as sent', J(pg, f"{K}.S.audit.some(a=>a.action==='Bill sent'&&/WhatsApp, direct/.test(a.detail))"))
+    check('Android app: button shows it went to WhatsApp', 'Sent to WhatsApp' in pg.inner_text('.bw'))
+    pg.locator('[data-act=billWaTwoStep]').click(); pg.wait_for_timeout(200)
+    check('Android app: the 2-step way is one tap away', pg.locator('[data-act=billWaOpen]').count() == 1)
+    check('no errors (Android app)', not errs, errs[:2]); ctx.close()
     br.close()
 print(f'\n{ok} passed, {bad} failed'); sys.exit(1 if bad else 0)

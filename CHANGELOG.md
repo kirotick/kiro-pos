@@ -2,6 +2,13 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.9.4 (2026-12-27)
+- **Android app: one button sends the bill picture to the customer's chat.** With a number typed, Send on WhatsApp is
+  one button, Send bill picture: WhatsApp opens that customer's chat with the bill picture in it; the cashier taps
+  Send. Uses WhatsApp's chat hint, which is not an official WhatsApp feature: if WhatsApp ignores it, WhatsApp shows
+  its chat picker instead. "Chat did not open? Use the 2-step way" is right under the button.
+  Needs the new Android app (this release). iPhone and computers keep the 2 steps (Apple and browsers do not allow it).
+
 ## v3.9.3 (2026-12-27)
 - **WhatsApp bill: the bill picture to the customer's number, with the outlet's message.** Send on WhatsApp is two
   big steps: 1. Open chat (WhatsApp opens the customer's number with the outlet's message; tap Send), 2. Send bill

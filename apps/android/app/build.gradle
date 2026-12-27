@@ -47,4 +47,6 @@ android {
 dependencies {
     // Google's official helper for Trusted Web Activities (github.com/GoogleChrome/android-browser-helper).
     implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+    // FileProvider for the bill picture sent to WhatsApp (WaSendActivity). Already inside the app through the helper.
+    implementation 'androidx.core:core:1.13.1'
 }
