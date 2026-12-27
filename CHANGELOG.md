@@ -12,6 +12,8 @@ All notable changes are recorded here. Versions follow semantic versioning.
   Unlock (after 5 wrong passcodes the login locks for 15 minutes) and End login are on the same card.
 - **A new phone or computer gets the shop.** Signing in on a new device brings the shop from the online copy (menu,
   tables, bills, counters) and gives the device its own bill series, so bill numbers never repeat.
+- **Billing on an upright iPad (768-899 px wide):** the bill panel is 300 px instead of 380 px, so the dishes, the
+  Customer button and Dine-in/Takeaway have room and nothing overlaps.
 - **Sync fix.** v3.8.0's sync waited for a sign-in that live devices do not use, so it never ran. It now uses the
   device's own sign-in and shop link.
 
