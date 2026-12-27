@@ -39,12 +39,37 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     # ---------- phone that can share files (Android app, phone browsers) ----------
     ctx, pg, errs = page(br, {'width': 390, 'height': 844}, SHARE, True)
+    J(pg, "window.open=function(u){window.__opened=u;return {}}")
     oid = make_bill(pg, '9876543210')
-    check('WhatsApp asks how to send, PDF first and marked best for WhatsApp', pg.locator('.bs-opt').first.get_attribute('data-act') == 'billSendPdf' and 'Best for WhatsApp' in pg.locator('.bs-opt').first.inner_text())
-    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(1500)
+    inv = J(pg, f"{K}.S.orders.find(o=>o.id==='{oid}').invoiceNo"); tot = J(pg, f"{K}.money(({K}.S.orders.find(o=>o.id==='{oid}').snapshot||{{}}).total||0)") if J(pg, f"typeof {K}.money") == 'function' else None
+    body = pg.inner_text('.bw')
+    check('WhatsApp: two steps, image only (no PDF or text choices)', pg.locator('.bw-step').count() == 2 and pg.locator('[data-act=billSendPdf], [data-act=billSendText]').count() == 0)
+    check('WhatsApp: shows the customer number and the message', '98765 43210' in body.replace('+91 ', '') or '9876543210' in body.replace(' ', ''), body[:120])
+    msg = pg.inner_text('.bw-msg')
+    check('the default message names the shop, bill and amount', 'Srujan Cafe' in msg and inv in msg and '\u20b9' in msg, msg)
+    check('step 1 Open chat is the one to tap first', 'on' in pg.locator('.bw-step').nth(0).get_attribute('class'))
+    pg.locator('[data-act=billWaOpen]').click(); pg.wait_for_timeout(300)
+    url = J(pg, 'window.__opened') or ''
+    from urllib.parse import unquote
+    check('Open chat goes straight to the customer\'s number with the message', url.startswith('https://wa.me/919876543210?text=') and unquote(url.split('text=')[1]) == msg, url[:90])
+    check('then step 2 Send bill picture is the one to tap, step 1 ticked', 'on' in pg.locator('.bw-step').nth(1).get_attribute('class') and 'done' in pg.locator('.bw-step').nth(0).get_attribute('class'))
+    pg.locator('[data-act=billSendPng]').click(); pg.wait_for_timeout(1500)
+    fp = J(pg, "(async()=>{const f=window.__shared.files[0];const bm=await createImageBitmap(f);return {type:f.type,w:bm.width,text:!!window.__shared.text}})()")
+    check('Send bill picture shares the bill image only', fp['type'] == 'image/png' and not fp['text'], fp)
+    check('the picture is sharp: 3x (about 1,100 pixels wide)', fp['w'] >= 1100, fp['w'])
+    check('the activity log has the chat and the picture', J(pg, f"{K}.S.audit.some(a=>a.action==='Bill chat opened')&&{K}.S.audit.some(a=>a.action==='Bill sent'&&/as photo/.test(a.detail))"))
+    # the outlet's own message, from Bill design
+    J(pg, f"{K}.UI.sheet=null;{K}.go('billDesign')"); pg.wait_for_timeout(300)
+    check('Bill design has the WhatsApp message box', pg.locator('#wa-msg').count() == 1)
+    pg.fill('#wa-msg', 'Hi {name}, thanks from {outlet}! Bill {bill}: {amount}'); pg.wait_for_timeout(900)
+    check('the message is saved for this outlet', J(pg, f"JSON.stringify({K}.S.settings.waMsg)").find('thanks from {outlet}') >= 0)
+    J(pg, f"{K}.UI.orderId='{oid}';{K}.go('paid')"); pg.wait_for_timeout(300)
+    pg.locator('form[data-submit=whatsapp] button[type=submit]').click(); pg.wait_for_timeout(300)
+    msg2 = pg.inner_text('.bw-msg')
+    check('bills now use the outlet\'s message, filled in', msg2.startswith('Hi') and 'thanks from Srujan Cafe' in msg2 and inv in msg2 and '{' not in msg2, msg2)
+    J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:'{oid}'}}}})"); pg.wait_for_timeout(1500)
     f = J(pg, READ)
     check('the share sheet gets a PDF file', f['type'] == 'application/pdf' and f['head'].startswith('%PDF-1.4') and f['tail'].strip().endswith('%%EOF'), f)
-    inv = J(pg, f"{K}.S.orders.find(o=>o.id==='{oid}').invoiceNo")
     check('the file is named after the shop and the bill number', f['name'] == 'Srujan-Cafe-Bill-' + re.sub(r'[^\w-]+', '-', inv) + '.pdf', f['name'])
     check('only the file is shared (WhatsApp on iPhone drops a file sent with text)', not f['text'])
     check('the PDF is sharp: drawn at 4x (about 1,500 pixels wide)', int(f['w']) >= 1400, f['w'])
@@ -54,18 +79,18 @@ with sync_playwright() as p:
     check('the activity log says the bill was sent as a PDF', J(pg, f"{K}.S.audit.some(a=>a.action==='Bill sent'&&/as PDF to 9876543210/.test(a.detail||''))"))
     # cancelling the share sheet is fine
     J(pg, "window.__shareMode='cancel'"); pg.locator('form[data-submit=whatsapp] button[type=submit]').click(); pg.wait_for_timeout(300)
-    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(1200)
+    J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:{K}.UI.sheet.args.id}}}})"); pg.wait_for_timeout(1200)
     check('closing the share sheet: no error, the send window stays to try again', not errs and J(pg, f"{K}.UI.sheet && {K}.UI.sheet.name") == 'billSend', (errs[:1], J(pg, f"{K}.UI.sheet")))
-    # photo still works
-    J(pg, "window.__shareMode='ok'"); pg.locator('[data-act=billSendPng]').click(); pg.wait_for_timeout(1200)
-    check('As a photo still sends a PNG', J(pg, "window.__shared.files[0].type") == 'image/png')
+    # no number: just the picture, pick the chat
+    J(pg, "window.__shareMode='ok'"); J(pg, f"(()=>{{const o={K}.S.orders.find(x=>x.id==='{oid}');o.customer.phone='';{K}.UI.sheet=null;{K}.UI.orderId=o.id;{K}.go('paid')}})()"); pg.wait_for_timeout(300); J(pg, "document.getElementById('wa-phone').value='';document.querySelector('form[data-submit=whatsapp]').requestSubmit()"); pg.wait_for_timeout(400)
+    check('no number: one step, Send bill picture', pg.locator('.bw-step').count() == 1 and pg.locator('[data-act=billSendPng]').count() == 1 and pg.locator('[data-act=billWaOpen]').count() == 0)
     check('no errors (phone)', not errs, errs[:2]); ctx.close()
 
     # ---------- KIRO iPhone app: the file goes to the app, which opens the iPhone share sheet ----------
     ctx, pg, errs = page(br, {'width': 390, 'height': 844}, IOSAPP + NOSHARE, True)
     make_bill(pg, '9876543210')
     with pg.expect_download() as d:
-        pg.locator('[data-act=billSendPdf]').click()
+        J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:{K}.UI.sheet.args.id}}}})")
     dl = d.value
     path = dl.path(); data = open(path, 'rb').read()
     check('iPhone app: the PDF is handed to the app (it opens the share sheet)', dl.suggested_filename.endswith('.pdf') and data[:8] == b'%PDF-1.4', dl.suggested_filename)
@@ -77,7 +102,7 @@ with sync_playwright() as p:
     ctx, pg, errs = page(br, {'width': 1440, 'height': 900}, NOSHARE, False)
     make_bill(pg, '9876543210')
     with pg.expect_download() as d:
-        pg.locator('[data-act=billSendPdf]').click()
+        J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:{K}.UI.sheet.args.id}}}})")
     dl = d.value; data = open(dl.path(), 'rb').read()
     pg.wait_for_timeout(300)
     check('computer: the PDF is saved', dl.suggested_filename.endswith('.pdf') and data[:8] == b'%PDF-1.4')
@@ -93,7 +118,7 @@ with sync_playwright() as p:
     # ---------- phone browser that cannot share files: the picture, press and hold ----------
     ctx, pg, errs = page(br, {'width': 390, 'height': 844}, NOSHARE, True)
     make_bill(pg, None)
-    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(800)
+    J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:{K}.UI.sheet.args.id}}}})"); pg.wait_for_timeout(800)
     check('phone without file sharing: shows the bill picture with press and hold', pg.locator('.bp-img').count() == 1 and 'Press and hold' in pg.inner_text('body'))
     check('no errors (phone browser)', not errs, errs[:2])
     # ---------- a very long bill still makes a PDF (steps down from 4x to stay within phone limits) ----------
@@ -101,7 +126,7 @@ with sync_playwright() as p:
     J(pg, f"""(()=>{{const o={K}.S.orders.filter(x=>x.invoiceNo).slice(-1)[0];const l=o.lines[0],sl=o.snapshot&&o.snapshot.lines&&o.snapshot.lines[0];for(let i=0;i<150;i++){{o.lines.push(Object.assign({{}},l,{{id:'L'+i,name:'Long dish name number '+i}}));if(sl)o.snapshot.lines.push(Object.assign({{}},sl,{{id:'L'+i,name:'Long dish name number '+i}}))}}{K}.UI.orderId=o.id;{K}.go('paid')}})()"""); pg.wait_for_timeout(300)
     J(pg, "navigator.canShare=function(){return true};navigator.share=function(d){window.__shared=d;return Promise.resolve()}")
     J(pg, "document.querySelector('form[data-submit=whatsapp]').requestSubmit()"); pg.wait_for_timeout(400)
-    pg.locator('[data-act=billSendPdf]').click(); pg.wait_for_timeout(2500)
+    J(pg, f"{K}.ACT.billSendPdf({{dataset:{{arg:{K}.UI.sheet.args.id}}}})"); pg.wait_for_timeout(2500)
     f = J(pg, READ)
     check('a 150-line bill still becomes a PDF (no blank or failed file)', f['type'] == 'application/pdf' and f['size'] > 50000, f)
     check('no errors (long bill)', not errs, errs[:2]); ctx.close()

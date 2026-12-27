@@ -9637,6 +9637,21 @@ html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 
 .sl-card .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .bp-steps { margin: 4px 0 6px; padding-left: 22px; display: grid; gap: 6px; font-size: 15px; }
 
+/* WhatsApp bill: two steps (27 Dec 2026) */
+.bw { display: grid; gap: 10px; }
+.bw-to { margin: 0; }
+.bw-msg { padding: 12px 14px; border-radius: 12px 12px 12px 4px; background: #E7F8DF; color: #12261A; font-size: 15px; line-height: 1.4; white-space: pre-wrap; }
+.bw-step { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 14px; border: 1.5px solid var(--line, #DADADF); border-radius: 14px;
+  background: var(--surface, #fff); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.bw-step b { display: block; font-size: 17px; }
+.bw-step em { display: block; font-style: normal; font-size: 14px; color: var(--muted, #5f5f66); margin-top: 2px; }
+.bw-step .bw-n { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--line, #E5E5EA); font-weight: 800; }
+.bw-step.on { border-color: #128C4A; background: #128C4A; color: #fff; }
+.bw-step.on em { color: rgba(255, 255, 255, .88); }
+.bw-step.on .bw-n { background: #fff; color: #128C4A; }
+.bw-step.done .bw-n { background: #128C4A; color: #fff; }
+.bw-step:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+
 /* ===== Cream look on computers and tablets (owner 26 Dec 2026, chose option B from a dashboard picture) =====
    A warm cream panel with rounded corners on a light surround; white cards; near-black for the chosen item and main
    buttons; orange for counts and highlights. Phones keep their own look. */
@@ -28243,7 +28258,7 @@ document.addEventListener('click', function (ev) {
   function iosApp() { return !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.kiroScan); }
   function bigScreen() { return !(window.matchMedia && matchMedia('(pointer: coarse)').matches); }
   function sendBillFile(o, kind, phone) {
-    var sc = kind === 'pdf' ? 4 : 2, cv;
+    var sc = kind === 'pdf' ? 4 : 3, cv;   // picture 3x: sharp in WhatsApp (it shrinks bigger pictures)
     try { cv = billCanvas(o, sc); sc = billCanvas.lastScale || sc; } catch (e) { toast('Could not make the bill on this device.'); return; }
     var blob = kind === 'pdf' ? billPdfBlob(cv, sc) : dataUrlBlob(cv.toDataURL('image/png'));
     var name = billFileName(o, kind === 'pdf' ? 'pdf' : 'png');
@@ -28293,14 +28308,42 @@ document.addEventListener('click', function (ev) {
   ACT.billPicChat = function () { var b = UI.billPic; if (!b) return; var o = getOrder(b.id); window.open('https://wa.me/' + waNum(b.phone) + '?text=' + encodeURIComponent(o ? billMsg(o) : ''), '_blank', 'noopener'); };
   // "Send on WhatsApp" now asks how: photo, PDF or text.
   shareWhatsApp = function (o, phone) { openSheet('billSend', { id: o.id, phone: phone || (o.customer && o.customer.phone) || '' }); };
+  // ---------- WhatsApp: the bill picture to the customer's number (owner 27 Dec 2026) ----------
+  // "Just one image, direct to the customer's number, with the outlet's fixed message." WhatsApp lets a link open a
+  // chat on a number with text only, and a picture can only go through the share sheet (where the chat is picked).
+  // So: 1. Open chat (the outlet's message, on the customer's number; a new number gets a chat this way),
+  //     2. Send bill picture (the share sheet; the customer's chat is now at the top).
+  var WA_DEFAULT = 'Thank you for visiting {shop}! Your bill {bill} for {amount} is below.';
+  function waOutletKey(o) { var b = typeof branchOf === 'function' ? branchOf(o) : null; return (b && b.id) || 'main'; }
+  function waTemplate(key) { var m = S.settings.waMsg || {}; return (m[key] && m[key].trim()) || WA_DEFAULT; }
+  function billWaMsg(o) {
+    var b = o.snapshot || billOf(o), br = typeof branchOf === 'function' ? branchOf(o) : null;
+    var shop = (S.settings.shop || {}).name || '';
+    var vars = { shop: shop, outlet: (br && br.name) || shop, bill: o.invoiceNo || '', amount: money(b.total), name: (o.customer && o.customer.name) || '' };
+    return waTemplate(waOutletKey(o)).replace(/\{(shop|outlet|bill|amount|name)\}/g, function (m, k) { return vars[k]; }).replace(/[ \t]+/g, ' ').trim();
+  }
   SHEETS.billSend = function (a) {
     var o = getOrder(a.id); if (!o) return { title: 'Send bill', body: '<p class="empty">This bill is gone.</p>' };
-    var opt = function (act, icon, t, s) { return '<button type="button" class="bs-opt" data-act="' + act + '" data-arg="' + o.id + '"><span class="bs-ic" aria-hidden="true">' + ic(icon, 22, 2.2) + '</span><span><b>' + t + '</b><em>' + s + '</em></span></button>'; };
-    return { title: 'Send bill ' + esc(o.invoiceNo || ''), body: '<div class="bs-list">' +
-      opt('billSendPdf', 'download', 'As a PDF', 'The bill as a PDF file, same as the printed one, with its QR codes. Best for WhatsApp.') +
-      opt('billSendPng', 'qr', 'As a photo', 'Picture of the bill. Opens straight in the chat.') +
-      opt('billSendText', 'send', 'As a message', 'Plain text in WhatsApp, no QR.') + '</div>' +
-      (a.phone ? '<p class="t2" style="margin:0">To ' + esc(fmtPhone(a.phone)) + '. Your phone asks which app to use.</p>' : '<p class="t2" style="margin:0">Your phone asks which app and which chat to use.</p>') };
+    var ph = a.phone, opened = UI.billWaOpened === o.id;
+    var step = function (n, act, title, sub, primary, done) {
+      return '<button type="button" class="bw-step' + (primary ? ' on' : '') + (done ? ' done' : '') + '" data-act="' + act + '" data-arg="' + o.id + '">' +
+        '<span class="bw-n" aria-hidden="true">' + (done ? ic('check', 18, 3) : n) + '</span><span><b>' + title + '</b><em>' + sub + '</em></span></button>';
+    };
+    var body = '<div class="bw">';
+    if (ph) body += '<p class="t1 bw-to">To <b>' + esc(fmtPhone(ph)) + '</b></p><div class="bw-msg" aria-label="Message">' + esc(billWaMsg(o)) + '</div>' +
+      step(1, 'billWaOpen', 'Open chat', 'WhatsApp opens this number with the message. Tap Send there.', !opened, opened) +
+      step(2, 'billSendPng', 'Send bill picture', 'Pick WhatsApp, then this customer\u2019s chat. It is at the top.', opened, false);
+    else body += '<p class="t2" style="margin:0">No mobile number, so you pick the chat in WhatsApp. To go straight to a number, type it on the bill screen.</p>' +
+      step(1, 'billSendPng', 'Send bill picture', 'Pick WhatsApp, then the chat.', true, false);
+    return { title: 'Send bill ' + esc(o.invoiceNo || '') + ' on WhatsApp', body: body + '</div>' };
+  };
+  ACT.billWaOpen = function (el) {
+    var o = getOrder(el.dataset.arg), a = UI.sheet && UI.sheet.args; if (!o || !a || !a.phone) return;
+    var w = window.open('https://wa.me/' + waNum(a.phone) + '?text=' + encodeURIComponent(billWaMsg(o)), '_blank', 'noopener');
+    UI.billWaOpened = o.id;
+    persist([auditOp('Bill chat opened', 'Bill ' + (o.invoiceNo || '') + ' to ' + a.phone)]);
+    render();
+    if (!w && !iosApp()) toast('Allow pop-ups for KIRO, then tap Open chat again.');
   };
   var shareTextBase = function (o, phone) {
     var text = E.billText(o, o.snapshot || billOf(o), { name: S.settings.shop.name, gstin: S.settings.shop.gstin, footer: S.settings.print.footer });
@@ -32246,6 +32289,25 @@ document.addEventListener('click', function (ev) {
       onYes: function () { slAction(st, 'end', 'Login ended.'); } });
   };
   window.__kiroSignIn = { si: SI, sl: SL, freeSeries: siFreeSeries, openShop: siOpenShop };
+
+  // ---------- Bill design: each outlet's WhatsApp message (owner 27 Dec 2026) ----------
+  // Loads after 033x (Bill design) so it adds to the finished screen. The message itself is used in 033r (billWaMsg).
+  var billDesignWa = SCREENS.billDesign;
+  SCREENS.billDesign = function () {
+    var h = billDesignWa();
+    if (!can('settings')) return h;
+    var br = typeof curBranch === 'function' ? curBranch() : null, key = (br && br.id) || 'main', cur = (S.settings.waMsg || {})[key] || '';
+    var f = sgHead('WhatsApp message' + (typeof multiBranch === 'function' && multiBranch() && br ? ' \u00b7 ' + esc(br.name) : '')) +
+      '<div class="field bd-tf"><label for="wa-msg">Sent with every bill on WhatsApp</label><textarea class="input" id="wa-msg" rows="3" maxlength="300" data-wamsg="' + esc(key) + '" placeholder="' + esc(WA_DEFAULT) + '">' + esc(cur) + '</textarea>' +
+      '<span class="zs-f">Words in curly brackets fill in by themselves: {shop}, {outlet}, {bill}, {amount}, {name}. Empty = the message shown in grey.</span></div>';
+    return h.replace('<p class="zs-f">The thank-you line is in Business details.', f + '<p class="zs-f">The thank-you line is in Business details.');
+  };
+  var waMsgT = null;
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.dataset || !t.dataset.wamsg || !can('settings')) return;
+    var m = S.settings.waMsg = S.settings.waMsg || {}; m[t.dataset.wamsg] = t.value.slice(0, 300);
+    clearTimeout(waMsgT); waMsgT = setTimeout(function () { persist([kvOp('settings'), auditOp('WhatsApp bill message changed', (m[t.dataset.wamsg] || '').slice(0, 80))]); }, 600);
+  });
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {
