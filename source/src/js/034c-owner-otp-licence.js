@@ -1,6 +1,6 @@
   // ---------- Owner login: mobile or email OTP + licence number (owner decisions 25 Dec 2026) ----------
   // Only the shop OWNER logs in this way, before paying for a plan. Other devices and staff keep the QR and the PIN.
-  // 1. Mobile number or email -> Supabase sends a 6-digit code (OTP).
+  // 1. Mobile number or email -> Supabase sends an 8-digit code (OTP, see KIRO_CODE_LEN).
   // 2. The code signs them in with a real login (not an anonymous QR device).
   // 3. A login already linked to a shop opens it at once (second phone). Otherwise the owner types the licence number
   //    KIRO gave them; claim_licence (kiro-database 0019) checks it belongs to the mobile or email KIRO typed for them,
@@ -85,8 +85,8 @@
       var left = resendLeft();
       body = stepHead(2, 'Type the code') +
         '<form class="form" data-submit="ownCode" novalidate>' + err +
-        '<p class="t2" style="margin:0">' + (m ? 'We emailed' : 'We sent an SMS with') + ' a 6-digit code to <b>' + esc(m ? OWN.email : '+91 ' + OWN.phone) + '</b>.</p>' +
-        field('own-code', '6-digit code', '<input class="input own-big own-code" id="own-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" enterkeyhint="go">') +
+        '<p class="t2" style="margin:0">' + (m ? 'We emailed' : 'We sent an SMS with') + ' an ' + KIRO_CODE_LEN + '-digit code to <b>' + esc(m ? OWN.email : '+91 ' + OWN.phone) + '</b>.</p>' +
+        field('own-code', KIRO_CODE_LEN + '-digit code', '<input class="input own-big own-code" id="own-code" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" enterkeyhint="go">') +
         '<button class="btn btn-primary block" type="submit">Log in</button></form>' +
         '<div class="own-row"><button type="button" class="link" id="own-resend" data-act="ownResend"' + (left > 0 ? ' disabled' : '') + '>' + (left > 0 ? 'Resend code in ' + left + 's' : 'Resend code') + '</button>' +
         '<button type="button" class="link" data-act="ownChange">Change ' + (m ? 'email' : 'number') + '</button></div>';
@@ -105,12 +105,12 @@
       '<div class="auth-head"><h1 tabindex="-1">Owner login</h1><p class="t2">For shop owners. Staff and extra devices: use <b>Scan KIRO QR</b>.</p></div>' +
       body + (OWN.busy ? '' : '<button type="button" class="link" data-act="ownBack">Back</button>') + '</section></div></div>';
   };
-  // As they type: the code submits itself at 6 digits; the licence formats itself.
+  // As they type: the code submits itself when it is complete (8 digits, KIRO_CODE_LEN); the licence formats itself.
   document.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'own-code') {
-      var d = t.value.replace(/\D/g, '').slice(0, 6); if (d !== t.value) t.value = d;
-      if (d.length === 6 && !OWN.busy && t.form && t.form.requestSubmit) t.form.requestSubmit();
+      var d = t.value.replace(/\D/g, '').slice(0, 10); if (d !== t.value) t.value = d;
+      if (d.length === KIRO_CODE_LEN && !OWN.busy && t.form && t.form.requestSubmit) t.form.requestSubmit();
     } else if (t.id === 'own-lic') {
       var f = licFormat(t.value); if (f !== t.value) t.value = f; OWN.lic = f;
     }
@@ -166,7 +166,7 @@
     if (OWN.busy) return;
     var code = form.querySelector('#own-code').value.replace(/\D/g, '');
     showErr('own-code', '');
-    if (!/^\d{6}$/.test(code)) return showErr('own-code', 'Type the 6-digit code.');
+    if (!kiroCodeOk(code)) return showErr('own-code', 'Type the ' + KIRO_CODE_LEN + '-digit code from the message.');
     var m = OWN.method === 'email';
     var check = m ? { email: OWN.email, token: code, type: 'email' } : { phone: '+91' + OWN.phone, token: code, type: 'sms' };
     OWN.busy = true; OWN.msg = ''; render();

@@ -2,6 +2,11 @@
 
 All notable changes are recorded here. Versions follow semantic versioning.
 
+## v3.8.2 (2026-12-27)
+- **Sign-in codes are 8 digits.** The email and SMS codes are 8 digits, but the owner login and the cloud sign-in
+  boxes took only 6 and sent the code after the 6th digit, so the right code always failed. The boxes now take the
+  whole code, send it after the 8th digit, and still accept 6 to 10 digits.
+
 ## v3.8.1 (2026-12-27)
 - **Sidebar on computers and tablets, easier to understand.** One list in plain sections: Home; Operations (Tables,
   Reservations, Orders, Kitchen, Bills, Stock); Accounts (Money overview, Accounts, Reports); Team & shop
