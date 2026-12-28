@@ -171,8 +171,11 @@
     var me = d.staff_id ? staffById(d.staff_id) : null;
     if (!me && d.role === 'owner') me = (S.staff || []).filter(function (x) { return x.role === 'owner'; })[0] || null;
     UI.user = me ? { id: me.id, name: me.name, role: me.role } : { id: d.staff_id || 'owner', name: d.name || (S.settings.shop.owner || 'Owner'), role: d.role };
+    UI.siOnline = false; SI.step = 'form';
     toast('Signed in to ' + S.settings.shop.name + '.');
     go(homeFor());
+    // No PIN on this device yet (the shop came from online): ask for one, so next time a PIN is enough (owner report 28 Dec 2026).
+    if (me && !me.hash && SHEETS.quickPin) setTimeout(function () { openSheet('quickPin', { id: me.id }); }, 400);
     if (window.__kiroSync) setTimeout(function () { window.__kiroSync.run(); }, 1500);
   }
   function siPullAll(client, company) {
@@ -358,4 +361,28 @@
     openSheet('confirm', { title: 'End ' + st.name + '\u2019s login?', text: 'They can no longer sign in on any phone or computer. Their bills and attendance stay.', button: 'End login', danger: true,
       onYes: function () { slAction(st, 'end', 'Login ended.'); } });
   };
+
+  // ---------- the sign-in screen on a device that already has the shop (owner report 28 Dec 2026) ----------
+  // A shop that came to this device by signing in online has nobody with a PIN or password on the device yet, and staff
+  // logins (username + passcode) are not on the device at all. So: when nobody here can sign in with a PIN or a password,
+  // the online Sign in box is shown; otherwise the usual screen gets a link to it.
+  function siLocalPeople() { return (S.staff || []).filter(function (x) { return x.role !== 'member' && (x.hash || x.pwHash); }).length; }
+  var signinLocal = SCREENS.signin;
+  SCREENS.signin = function () {
+    var none = !siLocalPeople();
+    if (none || UI.siOnline) {
+      setTop('brand');
+      var back = none ? '' : '<button type="button" class="link si-local" data-act="siLocal">' + ic('back', 18, 2.2) + 'Back to names and PIN</button>';
+      var card = siCard().replace('</section>', back + '</section>')
+        .replace('<p class="t2">Staff: your username and passcode. Owners: your email and password.</p>',
+          '<p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your email and password.</p>');
+      return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
+    }
+    var h = signinLocal();
+    var link = '<button type="button" class="link si-online" data-act="siOnline">' + ic('lock', 18, 2.2) + 'Sign in with username or email</button>';
+    var i = h.lastIndexOf('</section>');
+    return i < 0 ? h : h.slice(0, i) + link + h.slice(i);
+  };
+  ACT.siOnline = function () { UI.siOnline = true; SI.step = 'form'; SI.msg = ''; SI.note = ''; render(); var e = document.getElementById('si-who'); if (e) e.focus(); };
+  ACT.siLocal = function () { UI.siOnline = false; SI.msg = ''; render(); };
   window.__kiroSignIn = { si: SI, sl: SL, freeSeries: siFreeSeries, openShop: siOpenShop };
