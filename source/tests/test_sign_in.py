@@ -81,9 +81,10 @@ with sync_playwright() as p:
         t = f'[{tag}]'
         ctx, pg, errs = fresh(br, vp, shop)
         # ---------- the first screen ----------
-        check(t + ' first screen is Sign in', pg.locator('form[data-submit=siLogin]').count() == 1 and 'Sign in' in pg.inner_text('.si-card h1'))
+        check(t + ' first screen is Log into KIRO', pg.locator('form[data-submit=siLogin]').count() == 1 and 'Log into KIRO' in pg.inner_text('.si-card h1'))
         check(t + ' no Scan KIRO QR, no "I already have an account", no separate demo button', all(pg.locator(f'[data-act={a}]').count() == 0 for a in ('welcomeNew', 'welcomeHave', 'demoOpen')))
-        check(t + ' New shop? See plans links to the plans page', pg.get_attribute('.si-new a', 'href') == 'https://www.kirobill.com/pricing.html' and pg.get_attribute('.si-new a', 'target') == '_blank')
+        check(t + ' Create new account is under the log-in box (owner 28 Dec 2026)', pg.locator('.si-or [data-act=siCreateOpen]').count() == 1 and pg.locator('.si-new').count() == 0)
+        check(t + ' one box for mobile number, username or email', pg.get_attribute('#si-who', 'placeholder') == 'Mobile number, username or email')
         check(t + ' Forgot password is there', pg.locator('[data-act=siForgotOpen]').count() == 1)
         check(t + ' help and KIRO team stay', pg.locator('[data-act=ktOpen]').count() == 1)
         # ---------- mistakes ----------
@@ -157,7 +158,7 @@ with sync_playwright() as p:
         # ---------- a login with no shop ----------
         ctx, pg, errs = fresh(br, vp, [], None)
         sign_in(pg, 'new@cafe.in', 'Right-pass9')
-        check(t + ' a login with no shop: says to see plans, and signs out', 'See plans' in err(pg) and calls(pg, 'signOut'))
+        check(t + ' a login with no shop: says Create new account, and signs out', 'Create new account' in err(pg) and calls(pg, 'signOut'))
         ctx.close()
 
         # ---------- forgot password ----------

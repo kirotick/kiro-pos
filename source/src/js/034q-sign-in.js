@@ -21,10 +21,13 @@
     var b = h.indexOf('</section>', a); if (b < 0) return h;
     return h.slice(0, a) + siCard() + h.slice(b + 10);
   };
-  function siEye(id) {
-    return '<span class="pw-wrap"><input class="input" id="' + id + '" type="password" autocomplete="current-password" maxlength="64" autocapitalize="off" spellcheck="false">' +
+  function siEye(id, ac, ph) {
+    return '<span class="pw-wrap"><input class="input" id="' + id + '" type="password" autocomplete="' + (ac || 'current-password') + '" maxlength="64" autocapitalize="off" spellcheck="false"' + (ph ? ' placeholder="' + ph + '"' : '') + '>' +
       '<button type="button" class="pw-eye" data-act="pwEye" data-arg="' + id + '" aria-label="Show password" aria-pressed="false">' + ic('eye', 20, 2) + '</button></span>';
   }
+  function siIn(id, label, input) { return '<label class="si-f" for="' + id + '"><span class="sr-only">' + label + '</span>' + input + '</label>'; }
+  var SI_QUOTE = { base_paise: 1499900, gst_paise: 269982, total_paise: 1769882 };   // same as kiro_plan_quote() on the server
+  function siRs(p) { return '\u20b9' + (Number(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function siCard() {
     var err = '<span class="err" id="si-err" role="alert">' + esc(SI.msg) + '</span>', note = SI.note ? '<p class="t2 si-note" role="status">' + esc(SI.note) + '</p>' : '';
     var body;
@@ -49,21 +52,53 @@
       var l = kiroLink() || {};
       body = '<div class="auth-head"><h1 tabindex="-1">Finish setting up</h1><p class="t2">This device is linked to <b>' + esc(l.shopName || 'your shop') + '</b>' + (l.shopNo ? ' (' + esc(l.shopNo) + ')' : '') + '.</p></div>' +
         '<div class="wc-main"><button type="button" class="wc-go" data-act="welcomeNew"><span class="wc-go-tx"><b>Set up my shop</b><span>Name, menu and tables. Takes 2 minutes.</span></span><span class="wc-go-ar" aria-hidden="true">' + ic('chevron', 20, 2.4) + '</span></button></div>';
+    } else if (SI.step === 'create' || SI.step === 'shop') {
+      var nw = SI.nw || {}, full = SI.step === 'create';
+      var types = [['restaurant', 'Restaurant'], ['cafe', 'Caf\u00e9'], ['qsr', 'Quick service'], ['bakery', 'Bakery'], ['bar', 'Bar'], ['cloud_kitchen', 'Cloud kitchen'], ['food_truck', 'Food truck'], ['other', 'Other']];
+      body = '<div class="auth-head"><h1 tabindex="-1">' + (full ? 'Create new account' : 'Your shop') + '</h1><p class="t2">' + (full ? 'For shop owners. Next you see the plan and pay; your shop opens after payment.' : 'Tell us about your shop. Next you see the plan and pay.') + '</p></div>' +
+        '<form class="form si-ig" data-submit="' + (full ? 'siCreate' : 'siShop') + '" novalidate>' +
+        siIn('nw-name', 'Your name', '<input class="input" id="nw-name" maxlength="40" autocomplete="name" placeholder="Your name" value="' + esc(nw.owner_name || '') + '">') +
+        siIn('nw-shop', 'Shop name', '<input class="input" id="nw-shop" maxlength="80" autocomplete="organization" placeholder="Shop name" value="' + esc(nw.shop_name || '') + '">') +
+        siIn('nw-type', 'Type of business', '<select class="input" id="nw-type">' + types.map(function (t) { return '<option value="' + t[0] + '"' + (t[0] === (nw.outlet_type || 'restaurant') ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select>') +
+        siIn('nw-mobile', 'Mobile number', '<input class="input" id="nw-mobile" inputmode="tel" maxlength="16" autocomplete="tel" placeholder="Mobile number" value="' + esc(nw.mobile || '') + '">') +
+        (full ? siIn('nw-email', 'Email', '<input class="input" id="nw-email" type="email" inputmode="email" maxlength="120" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email" value="' + esc(nw.email || '') + '">') +
+          siIn('nw-pass', 'Password (8 or more letters and numbers)', siEye('nw-pass', 'new-password', 'Password')) : '') +
+        err + '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Please wait…' : 'Next') + '</button>' +
+        '<button type="button" class="link" data-act="siBack">' + (full ? 'I already have an account. Log in' : 'Log out') + '</button></form>';
+    } else if (SI.step === 'confirm') {
+      body = '<div class="auth-head"><h1 tabindex="-1">Confirm your email</h1><p class="t2">We emailed an ' + KIRO_CODE_LEN + '-digit code to <b>' + esc((SI.nw || {}).email || '') + '</b>.</p></div>' +
+        '<form class="form si-ig" data-submit="siConfirm" novalidate>' +
+        siIn('si-code', 'Code from the email', '<input class="input" id="si-code" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="one-time-code" placeholder="' + KIRO_CODE_LEN + '-digit code" value="' + esc(SI.code || '') + '">') +
+        err + note + '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Checking…' : 'Confirm') + '</button>' +
+        '<button type="button" class="link" data-act="siResendSignup"' + (SI.busy ? ' disabled' : '') + '>Send a new code</button>' +
+        '<button type="button" class="link" data-act="siBack">Back to log in</button></form>';
+    } else if (SI.step === 'plan') {
+      var q = SI.quote || SI_QUOTE;
+      body = '<div class="auth-head"><h1 tabindex="-1">Your KIRO plan</h1><p class="t2">' + esc(SI.shopName || 'Your shop') + (SI.shopNo ? ' \u00b7 ' + esc(SI.shopNo) : '') + '</p></div>' +
+        '<div class="si-plan"><p class="si-plan-n">KIRO yearly plan, 1 outlet</p>' +
+        '<p class="si-plan-p">' + siRs(q.base_paise) + ' <small>a year</small></p>' +
+        '<ul class="si-plan-f"><li>Billing, KOT, tables and QR ordering</li><li>Stock, staff, reports and GST</li><li>Every feature, unlimited logins</li></ul>' +
+        '<dl class="si-plan-t"><dt>Plan</dt><dd>' + siRs(q.base_paise) + '</dd><dt>GST 18%</dt><dd>' + siRs(q.gst_paise) + '</dd><dt class="si-tot">To pay</dt><dd class="si-tot">' + siRs(q.total_paise) + '</dd></dl></div>' +
+        '<div class="form si-ig">' + err + note +
+        '<button type="button" class="btn btn-primary block si-go" data-act="siPay"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'pay' ? 'Opening Razorpay…' : 'Pay ' + siRs(q.total_paise) + ' with Razorpay') + '</button>' +
+        (SI.payStarted ? '<button type="button" class="btn btn-soft block" data-act="siPaid"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'check' ? 'Checking…' : 'I have paid') + '</button>' : '') +
+        '<p class="t2 si-plan-x">Your shop opens as soon as Razorpay confirms the payment. UPI, cards and net banking.</p>' +
+        '<button type="button" class="link" data-act="siLogout">Log out</button></div>';
     } else {
-      body = '<div class="auth-head"><h1 tabindex="-1">Sign in</h1><p class="t2">Staff: your username and passcode. Owners: your email and password.</p></div>' +
-        '<form class="form" data-submit="siLogin" novalidate>' +
-        field('si-who', 'Username or email', '<input class="input" id="si-who" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="ravi12 or you@shop.com" value="' + esc(SI.who) + '">') +
-        field('si-pass', 'Password or passcode', siEye('si-pass')) +
-        err + note + '<button class="btn btn-primary block" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Signing in…' : 'Sign in') + '</button>' +
+      body = '<div class="auth-head si-ig-head"><h1 tabindex="-1">Log into KIRO</h1></div>' +
+        '<form class="form si-ig" data-submit="siLogin" novalidate>' +
+        siIn('si-who', 'Mobile number, username or email', '<input class="input" id="si-who" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="Mobile number, username or email" value="' + esc(SI.who) + '">') +
+        siIn('si-pass', 'Password', siEye('si-pass', 'current-password', 'Password')) +
+        err + note + '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Logging in…' : 'Log in') + '</button>' +
         '<button type="button" class="link si-forgot" data-act="siForgotOpen">Forgot password?</button></form>' +
-        '<p class="si-new">New shop? <a href="' + SI_PLANS + '" target="_blank" rel="noopener">See plans</a></p>';
+        (S.settings ? '' : '<div class="si-or"><button type="button" class="btn block si-create" data-act="siCreateOpen">Create new account</button></div>');
     }
-    return '<section class="auth-form wc-form si-card">' + body + '</section>';
+    return '<section class="auth-form wc-form si-card" id="si-card">' + body + '</section>';
   }
   ACT.siForgotOpen = function () {
     var w = document.getElementById('si-who'); if (w) SI.who = w.value.trim();   // what is typed now, not only what was sent
     SI.step = 'forgot'; SI.msg = ''; SI.note = ''; if (/@/.test(SI.who)) SI.email = SI.who.toLowerCase(); render(); var e = document.getElementById('si-email'); if (e) e.focus(); };
-  ACT.siBack = function () { SI.step = 'form'; SI.msg = ''; SI.note = ''; render(); };
+  ACT.siBack = function () { if (SI.step === 'shop') return ACT.siLogout(); SI.step = 'form'; SI.msg = ''; SI.note = ''; render(); };
 
   // ---------- sign in ----------
   SUB.siLogin = function (form) {
@@ -71,14 +106,19 @@
     SI.who = form.querySelector('#si-who').value.trim();
     var who = SI.who.toLowerCase(), pw = form.querySelector('#si-pass').value;
     SI.note = '';
-    if (!who) return siFail('Type your username or email.');
+    if (!who) return siFail('Type your mobile number, username or email.');
     if (!pw) return siFail('Type your password or passcode.');
     if (/@/.test(who)) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who)) return siFail('Type a valid email, like you@shop.com.');
       return siOwner(who, pw);
     }
+    var mob = who.replace(/[\s\-()]/g, '').replace(/^(\+91|0091|91(?=[6-9]\d{9}$)|0(?=[6-9]\d{9}$))/, '');
+    if (/^[0-9+]+$/.test(who.replace(/[\s\-()]/g, ''))) {
+      if (!/^[6-9][0-9]{9}$/.test(mob)) return siFail('Type your 10-digit mobile number.');
+      return siMobile(mob, pw);
+    }
     if (typeof demoUser === 'function' && demoUser(who)) return siDemo(demoUser(who), pw.trim().toUpperCase());
-    if (!SI_USER.test(who.replace(/\s+/g, ''))) return siFail('A username looks like ravi12. Owners: type your email.');
+    if (!SI_USER.test(who.replace(/\s+/g, ''))) return siFail('A username looks like ravi12. Owners: type your mobile number or email.');
     var pc = pw.replace(/\s/g, '');
     if (!/^[0-9]{6}$/.test(pc)) return siFail('The staff passcode is 6 numbers.');
     return siStaff(who.replace(/\s+/g, ''), pc);
@@ -110,10 +150,150 @@
   function siAfterOwner(client) {
     return client.rpc('my_shop').then(function (r) {
       var d = r && r.data;
-      if (!d || !d.company || !d.company.id) { client.auth.signOut(); throw new Error('This login has no shop yet. Tap See plans to start one, or ask the KIRO team.'); }
-      return siOpenShop(client, { company_id: d.company.id, shop_no: d.company.shop_no, role: d.role || 'owner', name: '', staff_id: null });
+      if (!d || !d.company || !d.company.id) {
+        // A confirmed account with no shop yet (the sign-up stopped before the shop was made): finish it here.
+        return siStatus(client).then(function (st) {
+          if (st) { SI.busy = false; SI.step = 'shop'; SI.msg = ''; SI.nw = SI.nw || {}; render(); return; }
+          client.auth.signOut(); throw new Error('This login has no shop yet. Tap Create new account, or ask the KIRO team.');
+        });
+      }
+      return siStatus(client).then(function (st) {
+        // Made by Create new account and not paid yet: the plan, never the shop (owner decision 28 Dec 2026).
+        if (st && st.company_id && st.status === 'incomplete' && !st.active) return siShowPlan(st);
+        return siOpenShop(client, { company_id: d.company.id, shop_no: d.company.shop_no, role: d.role || 'owner', name: '', staff_id: null });
+      });
     });
   }
+  // signup_status (database 0026); null when the server does not have it yet, so older shops are never blocked.
+  function siStatus(client) { return client.rpc('signup_status').then(function (r) { return r && !r.error && r.data ? r.data : null; }, function () { return null; }); }
+  function siShowPlan(st) {
+    SI.busy = false; SI.step = 'plan'; SI.msg = ''; SI.note = '';
+    SI.quote = st.quote || SI_QUOTE; SI.shopName = st.shop_name || ''; SI.shopNo = st.shop_no || '';
+    render();
+    if (SI.autoCheck) { SI.autoCheck = false; setTimeout(function () { ACT.siPaid(); }, 50); }
+  }
+  // ---------- mobile number + password (server "account": the number finds the account, never shown) ----------
+  function siAccountFn(body, token) {
+    if (window.__kiroAccountFn) return window.__kiroAccountFn(body, token);
+    var h = { 'Content-Type': 'application/json', apikey: KIRO_LIVE.anonKey };
+    if (token) h.Authorization = 'Bearer ' + token;
+    return fetch(KIRO_LIVE.url + '/functions/v1/account', { method: 'POST', headers: h, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, json: j }; }, function () { return { status: r.status, json: {} }; }); });
+  }
+  function siMobile(mobile, pw) {
+    SI.busy = true; SI.msg = ''; render();
+    var client;
+    siAccountFn({ action: 'mobile_login', mobile: mobile, password: pw }).then(function (r) {
+      if (!r.json || !r.json.ok) throw new Error((r.json && r.json.error) || 'Could not log in. Try again.');
+      var t = r.json;
+      return ownClient().then(function (c) { client = c; return c.auth.setSession({ access_token: t.access_token, refresh_token: t.refresh_token }); });
+    }).then(function (v) {
+      if (v && v.error) throw new Error('Could not log in. Try again.');
+      return siAfterOwner(client);
+    }).catch(function (e) { siFail(siNet(e) || e.message); });
+  }
+  // ---------- Create new account -> confirm email -> shop -> plan -> pay (owner decisions 28 Dec 2026) ----------
+  ACT.siCreateOpen = function () { if (S.settings) return; SI.step = 'create'; SI.msg = ''; SI.note = ''; SI.nw = SI.nw || {}; render(); var e = document.getElementById('nw-name'); if (e) e.focus(); };
+  function siReadNew(form, full) {
+    var g = function (id) { var e = form.querySelector('#' + id); return e ? e.value.trim() : ''; };
+    var nw = { owner_name: g('nw-name'), shop_name: g('nw-shop'), outlet_type: g('nw-type') || 'restaurant', mobile: g('nw-mobile').replace(/[\s\-()]/g, '').replace(/^(\+91|0091|91(?=[6-9]\d{9}$)|0(?=[6-9]\d{9}$))/, ''),
+      email: full ? g('nw-email').toLowerCase() : (SI.nw && SI.nw.email) || '' };
+    SI.nw = nw;
+    if (!nw.owner_name) return 'Type your name.';
+    if (!nw.shop_name) return 'Type your shop name.';
+    if (!/^[6-9][0-9]{9}$/.test(nw.mobile)) return 'Type a 10-digit mobile number.';
+    if (full && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(nw.email)) return 'Type a valid email, like you@shop.com.';
+    if (full) { var pw = form.querySelector('#nw-pass').value; if (pw.length < 8 || !/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) return 'Use at least 8 characters, with letters and numbers.'; }
+    return '';
+  }
+  SUB.siCreate = function (form) {
+    if (SI.busy) return;
+    var bad = siReadNew(form, true); if (bad) return siFail(bad);
+    var pw = form.querySelector('#nw-pass').value;
+    SI.busy = true; SI.msg = ''; render();
+    ownClient().then(function (c) { return c.auth.signUp({ email: SI.nw.email, password: pw, options: { data: { name: SI.nw.owner_name } } }); }).then(function (r) {
+      if (r && r.error) {
+        if (siNet(r.error)) throw r.error;
+        if (/registered|exists/i.test(r.error.message || '')) throw new Error('This email already has a KIRO account. Log in instead, or tap Forgot password.');
+        throw new Error(/password/i.test(r.error.message || '') ? 'Choose a stronger password.' : 'Could not create the account. Try again.');
+      }
+      // Supabase answers a sign-up for an email that already exists without an error but with no identities.
+      if (r && r.data && r.data.user && Array.isArray(r.data.user.identities) && !r.data.user.identities.length) throw new Error('This email already has a KIRO account. Log in instead, or tap Forgot password.');
+      SI.busy = false; SI.step = 'confirm'; SI.code = ''; SI.note = ''; render();
+      var e = document.getElementById('si-code'); if (e) e.focus();
+    }).catch(function (e) { siFail(siNet(e) || e.message); });
+  };
+  ACT.siResendSignup = function () {
+    if (SI.busy || !SI.nw || !SI.nw.email) return;
+    ownClient().then(function (c) { return c.auth.resend({ type: 'signup', email: SI.nw.email }); }).then(function () { SI.note = 'A new code is on its way.'; render(); }, function () { siFail('Could not send a new code. Try again.'); });
+  };
+  SUB.siConfirm = function (form) {
+    if (SI.busy) return;
+    var code = form.querySelector('#si-code').value.replace(/\s/g, ''); SI.code = code;
+    if (!kiroCodeOk(code)) return siFail('Type the ' + KIRO_CODE_LEN + '-digit code from the email.');
+    SI.busy = true; SI.msg = ''; render();
+    var client;
+    ownClient().then(function (c) { client = c; return c.auth.verifyOtp({ email: SI.nw.email, token: code, type: 'signup' }); }).then(function (r) {
+      if (r && r.error) throw new Error(siNet(r.error) || 'That code is wrong or has expired. Tap Send a new code.');
+      return siMakeShop(client);
+    }).catch(function (e) { siFail(siNet(e) || e.message); });
+  };
+  SUB.siShop = function (form) {
+    if (SI.busy) return;
+    var bad = siReadNew(form, false); if (bad) return siFail(bad);
+    SI.busy = true; SI.msg = ''; render();
+    ownClient().then(siMakeShop).catch(function (e) { siFail(siNet(e) || e.message); });
+  };
+  function siMakeShop(client) {
+    var nw = SI.nw || {};
+    return client.rpc('signup_create_shop', { p: { owner_name: nw.owner_name, shop_name: nw.shop_name, mobile: nw.mobile, outlet_type: nw.outlet_type } }).then(function (r) {
+      if (r && r.error) throw new Error(String(r.error.message || '').replace(/^invalid_input:\s*/, '').replace(/^./, function (c) { return c.toUpperCase(); }) || 'Could not save your shop. Try again.');
+      return siStatus(client);
+    }).then(function (st) { siShowPlan(st || { quote: SI_QUOTE, shop_name: nw.shop_name }); });
+  }
+  function siToken() { return ownClient().then(function (c) { return c.auth.getSession(); }).then(function (r) { var s = r && r.data && r.data.session; return s ? s.access_token : null; }); }
+  ACT.siPay = function () {
+    if (SI.busy) return;
+    SI.busy = true; SI.busyWhat = 'pay'; SI.msg = ''; SI.note = ''; render();
+    siToken().then(function (tok) {
+      if (!tok) throw new Error('Log in again, then pay.');
+      return siAccountFn({ action: 'pay_start' }, tok);
+    }).then(function (r) {
+      if (!r.json || !r.json.short_url) throw new Error((r.json && r.json.error) || 'Could not open Razorpay. Try again.');
+      SI.busy = false; SI.payStarted = true; SI.note = 'Razorpay opened. After paying, come back here and tap I have paid.'; render();
+      (window.__kiroOpen || function (u) { window.location.assign(u); })(r.json.short_url);
+    }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || e.message); });
+  };
+  ACT.siPaid = function () {
+    if (SI.busy) return;
+    SI.busy = true; SI.busyWhat = 'check'; SI.msg = ''; SI.note = ''; SI.payStarted = true; render();
+    var client;
+    ownClient().then(function (c) { client = c; return siToken(); }).then(function (tok) {
+      if (!tok) throw new Error('Log in again to check the payment.');
+      return siAccountFn({ action: 'pay_check' }, tok);
+    }).then(function (r) {
+      var st = r.json && r.json.status;
+      SI.busy = false; SI.busyWhat = '';
+      if (st === 'paid') { toast('Payment received. Welcome to KIRO!'); SI.payStarted = false; SI.step = 'form'; return siAfterOwner(client); }
+      if (r.status >= 400) throw new Error((r.json && r.json.error) || 'Could not check the payment. Try again.');
+      SI.msg = st === 'expired' ? 'That payment link expired. Tap Pay to get a new one.'
+        : st === 'amount_wrong' ? 'Razorpay shows a different amount, so the shop did not open. Contact the KIRO team.'
+        : st === 'none' ? 'No payment yet. Tap Pay to open Razorpay.'
+        : 'Razorpay has not confirmed the payment yet. If you paid, wait a minute and tap I have paid again.';
+      render();
+    }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || e.message); });
+  };
+  ACT.siLogout = function () {
+    ownClient().then(function (c) { return c.auth.signOut(); }).catch(function () {}).then(function () { SI.step = 'form'; SI.msg = ''; SI.note = ''; SI.payStarted = false; render(); });
+  };
+  // Back from Razorpay (www.kirobill.com/app/?kiropay=done): check the payment as soon as the sign-in is back.
+  try {
+    if (/[?&]kiropay=done/.test(location.search)) {
+      SI.autoCheck = true; SI.payStarted = true;
+      history.replaceState(null, '', location.pathname + location.hash);
+      setTimeout(function () { if (!S.settings) ownClient().then(function (c) { return siAfterOwner(c); }).catch(function () {}); }, 600);
+    }
+  } catch (e) { /* no history API: the owner taps I have paid */ }
   function siDemo(user, pw) {
     SI.busy = true; SI.msg = ''; render();
     var client, st;
@@ -374,8 +554,8 @@
       setTop('brand');
       var back = none ? '' : '<button type="button" class="link si-local" data-act="siLocal">' + ic('back', 18, 2.2) + 'Back to names and PIN</button>';
       var card = siCard().replace('</section>', back + '</section>')
-        .replace('<p class="t2">Staff: your username and passcode. Owners: your email and password.</p>',
-          '<p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your email and password.</p>');
+        .replace('<h1 tabindex="-1">Log into KIRO</h1></div>',
+          '<h1 tabindex="-1">Log into KIRO</h1><p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your mobile number or email, and password.</p></div>');
       return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
     }
     var h = signinLocal();
