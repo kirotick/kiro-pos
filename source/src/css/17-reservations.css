@@ -253,3 +253,25 @@ html[data-login-look="dark"] body #si-card .si-show, html[data-login-look="dark"
 html[data-login-look="dark"] body #si-card .si-otp-st b, html[data-login-look="dark"] body #si-card .si-resend { color: #FF5A5F !important; }
 html[data-login-look="dark"] body #si-card .si-ic.bad .input { background: rgba(214, 31, 38, .14) !important; }
 html[data-login-look="dark"] body #si-card .si-look::after { border-color: rgba(255, 255, 255, .3); }
+
+/* KIRO letters come in one by one, then the line, the words and Tick · Paid · Done (owner videos 28 Dec 2026). */
+html body .mos.mos-plain .mos-word { position: relative; display: block; }
+html body .mos.mos-plain .mos-word .mos-size { visibility: hidden; }
+html body .mos.mos-plain .mos-l { position: absolute; inset: 0; display: block; }
+html body .mos.mos-plain .mos-l .mos-logo { width: 100% !important; }
+@keyframes kiroLetter { 0% { opacity: 0; transform: translateY(-38%) scale(1.08); } 70% { opacity: 1; transform: translateY(4%) scale(1); } 100% { opacity: 1; transform: none; } }
+@keyframes kiroLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kiroFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html body .mos.mos-plain .mos-l { animation: kiroLetter .5s cubic-bezier(.2, .8, .2, 1) both; }
+html body .mos.mos-plain .mos-l1 { animation-delay: .15s; }
+html body .mos.mos-plain .mos-l2 { animation-delay: .5s; }
+html body .mos.mos-plain .mos-l3 { animation-delay: .85s; }
+html body .mos.mos-plain .mos-l4 { animation-delay: 1.2s; }
+html body .mos.mos-plain .mos-line { animation: kiroLine .5s ease-out 1.7s both; transform-origin: center; }
+html body .mos.mos-plain .mos-sub { animation: kiroFade .5s ease-out 2s both; }
+html body .mos.mos-plain .mos-ticks { animation: kiroFade .5s ease-out 2.3s both; }
+html.login-played body .mos.mos-plain .mos-l, html.login-played body .mos.mos-plain .mos-line,
+html.login-played body .mos.mos-plain .mos-sub, html.login-played body .mos.mos-plain .mos-ticks { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body .mos.mos-plain .mos-l, html body .mos.mos-plain .mos-line, html body .mos.mos-plain .mos-sub, html body .mos.mos-plain .mos-ticks { animation: none !important; }
+}
