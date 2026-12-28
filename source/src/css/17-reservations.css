@@ -108,3 +108,42 @@ html body .screen.rv-list > .content { margin-left: 0 !important; margin-right: 
 .bw-step.on .bw-n { background: #fff; color: #128C4A; }
 .bw-step.done .bw-n { background: #128C4A; color: #fff; }
 .bw-step:focus-visible { outline: 3px solid #2563EB; outline-offset: 2px; }
+
+/* Log into KIRO, Instagram style (owner request 28 Dec 2026): tall rounded fields with the name inside, one big
+   rounded Log in button, Forgot password in the middle, and Create new account as an outlined button below a line.
+   "html body" + !important because older global field and button rules are stronger. */
+html body #si-card .si-ig-head h1 { font-size: 26px; }
+html body #si-card .si-ig { gap: 12px; }
+html body #si-card .si-ig .si-f { display: block; }
+html body #si-card .si-ig .input { height: 54px !important; border-radius: 14px !important; font-size: 16px !important; padding-left: 16px !important; }
+html body #si-card .si-ig .pw-wrap .input { padding-right: 52px !important; }
+html body #si-card .si-ig .si-go { height: 52px !important; border-radius: 999px !important; font-size: 17px !important; font-weight: 700 !important; margin-top: 4px; }
+html body #si-card .si-forgot { align-self: center; font-weight: 700; color: var(--ink); text-decoration: none; padding: 8px; }
+html body #si-card .si-or { margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line); }
+html body #si-card .si-create { height: 50px !important; border-radius: 999px !important; background: transparent !important; border: 1.5px solid #B5120B !important; color: #B5120B !important; font-size: 16px !important; font-weight: 700 !important; }
+html body #si-card .si-create:hover { background: rgba(181, 18, 11, .06) !important; }
+html[data-theme="dark"] body #si-card .si-create { border-color: #FF8A80 !important; color: #FF8A80 !important; }
+html body #si-card .btn-soft { border-radius: 999px !important; height: 50px !important; }
+html body #si-card .si-plan { border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 4px 0 14px; background: var(--surface); }
+html body #si-card .si-plan-n { margin: 0; font-weight: 700; color: var(--ink-2); }
+html body #si-card .si-plan-p { margin: 4px 0 10px; font-size: 32px; font-weight: 800; letter-spacing: -.02em; }
+html body #si-card .si-plan-p small { font-size: 15px; font-weight: 600; color: var(--ink-2); }
+html body #si-card .si-plan-f { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 4px; }
+html body #si-card .si-plan-t { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; margin: 0; padding-top: 12px; border-top: 1px dashed var(--line-2); font-variant-numeric: tabular-nums; }
+html body #si-card .si-plan-t dt, html body #si-card .si-plan-t dd { margin: 0; }
+html body #si-card .si-plan-t dd { text-align: right; }
+html body #si-card .si-plan-t .si-tot { font-weight: 800; font-size: 18px; }
+html body #si-card .si-plan-x { margin: 0; text-align: center; font-size: 14px; }
+/* Computers and laptops: the KIRO picture on the left, the box on the right (like the owner's example). */
+@media (min-width: 1000px) {
+  html body .auth-mos.wc-screen { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(440px, 40%); min-height: 100vh; align-items: stretch; padding-bottom: 0 !important; }
+  html body .auth-mos.wc-screen > .mos { height: 100vh !important; max-height: none !important; position: sticky; top: 0; overflow: hidden; }
+  html body .auth-mos.wc-screen > .mos .mos-grid { height: 100%; }
+  html body .auth-mos.wc-screen > .auth { display: flex !important; align-items: center; justify-content: center; padding: 40px 48px !important; min-height: 100vh; box-sizing: border-box; }
+  html body .auth-mos.wc-screen > .auth > #si-card { width: 100%; max-width: 440px; margin: 0 !important; box-shadow: none !important; border: 0 !important; background: transparent !important; }
+}
+/* Room under the box so the floating Help and About buttons never cover a field or button. */
+html body .wc-screen #si-card { padding-bottom: 96px !important; }
+@media (min-width: 1000px) { html body .auth-mos.wc-screen > .auth > #si-card { padding-bottom: 40px !important; } }
+/* No 1px hover lift inside the centred log-in box: with the box centred it made the buttons jitter under the mouse. */
+html body #si-card .btn:hover, html body #si-card .btn:active { transform: none !important; }
