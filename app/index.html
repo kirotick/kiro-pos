@@ -9684,6 +9684,14 @@ html body .wc-screen #si-card { padding-bottom: 96px !important; }html:where(.mn
 /* No 1px hover lift inside the centred log-in box: with the box centred it made the buttons jitter under the mouse. */
 html body #si-card .btn:hover, html body #si-card .btn:active { transform: none !important; }
 
+/* Log-in screens: only the KIRO logo and TICK. PAID. DONE. on a plain cream panel (owner request 28 Dec 2026). */
+html body .mos.mos-plain { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #FEF7E5; height: clamp(190px, calc(30vh / var(--kz, 1)), 280px) !important; padding: 24px; box-sizing: border-box; }
+html body .mos.mos-plain .mos-logo { width: min(calc(64vw / var(--kz, 1)), 300px); height: auto; display: block; }
+html body .mos.mos-plain .mos-tag { font-weight: 900; color: #2D2A78; font-size: clamp(15px, calc(4vw / var(--kz, 1)), 20px); letter-spacing: .22em; text-align: center; }html:where(.mn1000) body .auth-mos.wc-screen > .mos.mos-plain, html:where(.mn1000) body .auth-mos > .mos.mos-plain { height: calc(100vh / var(--kz, 1)) !important; }html:where(.mn1000) body .mos.mos-plain .mos-logo { width: min(calc(34vw / var(--kz, 1)), 460px); }html:where(.mn1000) body .mos.mos-plain .mos-tag { font-size: clamp(18px, calc(1.6vw / var(--kz, 1)), 26px); }
+
+html body .aw-side-mos > .mos.mos-plain { height: 100% !important; min-height: 320px; }
+
 /* ===== Cream look on computers and tablets (owner 26 Dec 2026, chose option B from a dashboard picture) =====
    A warm cream panel with rounded corners on a light surround; white cards; near-black for the chosen item and main
    buttons; orange for counts and highlights. Phones keep their own look. */
@@ -25527,6 +25535,10 @@ document.addEventListener('click', function (ev) {
   var MOS_WORDS = ['PAID', 'UPI', 'THANK U', 'CHAI ₹30', 'KOT', 'TAP', 'NEXT!', 'BILL IT'];
   // cells: how many tiles to draw; the CSS decides how many columns show (more on wider screens) and clips the rest.
   function kiroMosaic(cells, cols) {
+    // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
+    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Tick. Paid. Done.">' + kiroMark('mos-logo') + '<span class="mos-tag">TICK. PAID. DONE.</span></div>';
+  }
+  function kiroMosaicTiles(cells, cols) {   // the old picture tiles, kept for reference; not shown anywhere now
     // The tiles and badge play once; later redraws (finder steps, wrong password) stay still.
     if (!UI.mosT) UI.mosT = setTimeout(function () { document.documentElement.classList.add('mos-played'); }, 1800);
     var out = [], w = 0, lastArt = '', mid = cols ? (cols - 1) / 2 : 3;

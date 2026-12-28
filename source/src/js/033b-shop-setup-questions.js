@@ -418,6 +418,10 @@
   var MOS_WORDS = ['PAID', 'UPI', 'THANK U', 'CHAI ₹30', 'KOT', 'TAP', 'NEXT!', 'BILL IT'];
   // cells: how many tiles to draw; the CSS decides how many columns show (more on wider screens) and clips the rest.
   function kiroMosaic(cells, cols) {
+    // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
+    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Tick. Paid. Done.">' + kiroMark('mos-logo') + '<span class="mos-tag">TICK. PAID. DONE.</span></div>';
+  }
+  function kiroMosaicTiles(cells, cols) {   // the old picture tiles, kept for reference; not shown anywhere now
     // The tiles and badge play once; later redraws (finder steps, wrong password) stay still.
     if (!UI.mosT) UI.mosT = setTimeout(function () { document.documentElement.classList.add('mos-played'); }, 1800);
     var out = [], w = 0, lastArt = '', mid = cols ? (cols - 1) / 2 : 3;

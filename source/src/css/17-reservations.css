@@ -147,3 +147,15 @@ html body .wc-screen #si-card { padding-bottom: 96px !important; }
 @media (min-width: 1000px) { html body .auth-mos.wc-screen > .auth > #si-card { padding-bottom: 40px !important; } }
 /* No 1px hover lift inside the centred log-in box: with the box centred it made the buttons jitter under the mouse. */
 html body #si-card .btn:hover, html body #si-card .btn:active { transform: none !important; }
+
+/* Log-in screens: only the KIRO logo and TICK. PAID. DONE. on a plain cream panel (owner request 28 Dec 2026). */
+html body .mos.mos-plain { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  background: #FEF7E5; height: clamp(190px, 30vh, 280px) !important; padding: 24px; box-sizing: border-box; }
+html body .mos.mos-plain .mos-logo { width: min(64vw, 300px); height: auto; display: block; }
+html body .mos.mos-plain .mos-tag { font-weight: 900; color: #2D2A78; font-size: clamp(15px, 4vw, 20px); letter-spacing: .22em; text-align: center; }
+@media (min-width: 1000px) {
+  html body .auth-mos.wc-screen > .mos.mos-plain, html body .auth-mos > .mos.mos-plain { height: 100vh !important; }
+  html body .mos.mos-plain .mos-logo { width: min(34vw, 460px); }
+  html body .mos.mos-plain .mos-tag { font-size: clamp(18px, 1.6vw, 26px); }
+}
+html body .aw-side-mos > .mos.mos-plain { height: 100% !important; min-height: 320px; }
