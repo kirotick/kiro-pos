@@ -8,7 +8,7 @@
   }
   function applyTheme() {
     if (window.kiroPalette) window.kiroPalette('sage'); // fixed: Sage colours for everyone (29 Nov 2026)
-    var lang = (S.settings && S.settings.lang) || 'en';
+    var lang = (S.settings && S.settings.lang) || (function () { try { return localStorage.getItem('kiro-lang'); } catch (e) { return null; } })() || 'en';
     if (window.KiroI18N) KiroI18N.setLang(lang);
     document.documentElement.setAttribute('lang', lang === 'hi' ? 'hi' : lang === 'te' ? 'te' : 'en');
     var t = S.settings && S.settings.theme;

@@ -419,7 +419,9 @@
   // cells: how many tiles to draw; the CSS decides how many columns show (more on wider screens) and clips the rest.
   function kiroMosaic(cells, cols) {
     // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
-    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Tick. Paid. Done.">' + kiroMark('mos-logo') + '<span class="mos-tag">TICK. PAID. DONE.</span></div>';
+    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Kitchen Intelligence and Restaurant Operations. Tick, paid, done.">' + kiroMark('mos-logo') +
+      '<span class="mos-line" aria-hidden="true"></span><span class="mos-sub">Kitchen Intelligence &amp; Restaurant Operations</span>' +
+      '<span class="mos-ticks" aria-hidden="true"><span>' + ic('check', 18, 2.4) + 'Tick</span><i>\u00b7</i><span>Paid</span><i>\u00b7</i><span>' + ic('check', 18, 2.4) + 'Done</span></span></div>';
   }
   function kiroMosaicTiles(cells, cols) {   // the old picture tiles, kept for reference; not shown anywhere now
     // The tiles and badge play once; later redraws (finder steps, wrong password) stay still.

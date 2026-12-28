@@ -148,14 +148,82 @@ html body .wc-screen #si-card { padding-bottom: 96px !important; }
 /* No 1px hover lift inside the centred log-in box: with the box centred it made the buttons jitter under the mouse. */
 html body #si-card .btn:hover, html body #si-card .btn:active { transform: none !important; }
 
-/* Log-in screens: only the KIRO logo and TICK. PAID. DONE. on a plain cream panel (owner request 28 Dec 2026). */
-html body .mos.mos-plain { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
-  background: #FEF7E5; height: clamp(190px, 30vh, 280px) !important; padding: 24px; box-sizing: border-box; }
-html body .mos.mos-plain .mos-logo { width: min(64vw, 300px); height: auto; display: block; }
-html body .mos.mos-plain .mos-tag { font-weight: 900; color: #2D2A78; font-size: clamp(15px, 4vw, 20px); letter-spacing: .22em; text-align: center; }
+/* Log-in screens (owner design 28 Dec 2026): a deep red side (a band on phones) with the KIRO logo in white, a thin gold
+   line, "Kitchen Intelligence & Restaurant Operations" and Tick · Paid · Done. The form: Welcome back, Password | OTP,
+   labels above the fields with an icon inside, red Show, red borders and words under the field that is wrong. */
+html body .mos.mos-plain { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  background: radial-gradient(120% 95% at 25% 10%, #E0141C 0%, #C8101A 50%, #AE0D16 100%) !important; color: white;
+  height: auto !important; min-height: 240px; padding: 44px 24px 34px; box-sizing: border-box; text-align: center; }
+html body .mos.mos-plain .mos-logo { width: min(64vw, 300px); height: auto; display: block; filter: brightness(0) invert(1); }
+html body .mos.mos-plain .mos-line { display: block; width: min(36%, 240px); height: 1px; background: #D9A44E; margin: 22px 0 14px; }
+html body .mos.mos-plain .mos-sub { font-size: 12px; letter-spacing: .08em; color: white !important; font-weight: 500; }
+html body .mos.mos-plain .mos-ticks { display: flex; align-items: center; gap: 12px; margin-top: 18px; font-size: 16px; color: white !important; }
+html body .mos.mos-plain .mos-ticks span { display: inline-flex; align-items: center; gap: 8px; }
+html body .mos.mos-plain .mos-ticks svg, html body .mos.mos-plain .mos-ticks i { color: white !important; font-style: normal; }
 @media (min-width: 1000px) {
-  html body .auth-mos.wc-screen > .mos.mos-plain, html body .auth-mos > .mos.mos-plain { height: 100vh !important; }
-  html body .mos.mos-plain .mos-logo { width: min(34vw, 460px); }
-  html body .mos.mos-plain .mos-tag { font-size: clamp(18px, 1.6vw, 26px); }
+  html body .auth-mos.wc-screen { grid-template-columns: 50% 50% !important; }
+  html body .auth-mos > .mos.mos-plain { height: 100vh !important; }
+  html body .mos.mos-plain .mos-logo { width: min(30vw, 580px); }
+  html body .mos.mos-plain .mos-sub { font-size: clamp(15px, 1.25vw, 22px); letter-spacing: .14em; }
+  html body .mos.mos-plain .mos-ticks { font-size: clamp(17px, 1.4vw, 24px); margin-top: 34px; }
+  html body .mos.mos-plain .mos-line { margin: 30px 0 18px; }
+  html body .auth-mos.wc-screen > .auth { background: var(--surface) !important; }
 }
 html body .aw-side-mos > .mos.mos-plain { height: 100% !important; min-height: 320px; }
+
+html body #si-card .si-lang { display: flex; align-items: center; gap: 6px; align-self: flex-end; margin: 0 0 8px auto; padding: 0 10px; min-height: 44px;
+  border: 1px solid var(--line); border-radius: 12px; color: var(--ink); width: max-content; }
+html body #si-card .si-lang-sel { border: 0; background: transparent; font: inherit; font-weight: 600; color: var(--ink); min-height: 42px; cursor: pointer; }
+html body #si-card .si-ph-head h1 { font-size: clamp(30px, 3vw, 44px); letter-spacing: -.01em; }
+html body #si-card .si-ph-head .t2 { font-size: clamp(16px, 1.3vw, 20px); margin-top: 6px; }
+html body #si-card .si-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, var(--surface)); margin: 18px 0 6px; width: max-content; }
+html body #si-card .si-tabs button { min-height: 44px; padding: 0 22px; border: 0; border-radius: 11px; background: transparent; color: var(--ink-2); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
+html body #si-card .si-tabs button.on { background: linear-gradient(180deg, #C8161C, #A50F14) !important; color: white !important; box-shadow: 0 4px 12px rgba(165, 15, 20, .3); }
+html body #si-card .si-ph { gap: 16px; }
+html body #si-card .si-ph-f { display: grid; gap: 8px; }
+html body #si-card .si-lab { font-weight: 800; font-size: 16px; color: var(--ink); }
+html body #si-card .si-ic { position: relative; display: block; }
+html body #si-card .si-ic > svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--ink-2); pointer-events: none; }
+html body #si-card .si-ic .si-cc { display: none; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink); font-weight: 600; padding-right: 10px; border-right: 1px solid var(--line); }
+html body #si-card .si-ic.is-num .si-cc { display: block; }
+html body #si-card .si-ic.is-num > svg { left: 66px; }
+html body #si-card .si-ph .input { height: 56px !important; border-radius: 14px !important; padding-left: 50px !important; font-size: 16px !important;
+  background: color-mix(in srgb, var(--ink) 5%, var(--surface)) !important; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; }
+html body #si-card .si-ic.is-num .input { padding-left: 100px !important; }
+html body #si-card .si-ph #si-pass { padding-right: 80px !important; }
+html body #si-card .si-show { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-width: 64px; min-height: 44px; border: 0; background: none;
+  color: #C4161C !important; font-weight: 800; font-size: 16px; cursor: pointer; border-radius: 10px; }
+html body #si-card .si-ic.bad .input, html body #si-card .si-boxes.bad .si-box { border-color: #D61F26 !important; box-shadow: 0 0 0 3px rgba(214, 31, 38, .12) !important; }
+html body #si-card .si-ic.bad .input { background: #FFF5F5 !important; }
+html body #si-card .si-ferr { display: flex; align-items: flex-start; gap: 6px; color: #C4161C !important; font-size: 15px; font-weight: 500; }
+html body #si-card .si-ferr::before, html body #si-card .si-banner::before { content: none !important; display: none !important; }
+html body #si-card .si-ferr svg, html body #si-card .si-banner svg { flex: none; margin-top: 1px; }
+html body #si-card .si-banner { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 12px; background: #FDE8E8 !important; border: 1px solid #F3B5B5; color: #A50F14 !important; font-weight: 700; }
+html body #si-card .si-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: -2px; }
+html body #si-card .si-rem { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; color: var(--ink); cursor: pointer; }
+html body #si-card .si-rem input { width: 22px; height: 22px; accent-color: #C4161C; }
+html body #si-card .si-forgot-r { color: #C4161C !important; font-weight: 800; padding: 10px 2px; text-decoration: none; margin-left: auto; }
+html body #si-card .si-ph .si-go { height: 58px !important; border-radius: 999px !important; background: linear-gradient(180deg, #2A2D34, #131418) !important; color: white !important; border: 0 !important;
+  font-size: 18px !important; box-shadow: 0 12px 26px rgba(0, 0, 0, .18) !important; }
+html body #si-card .si-ph .si-go:disabled { opacity: .55; }
+html body #si-card .si-otp-row { display: flex; align-items: flex-end; gap: 12px; }
+html body #si-card .si-otp-row .grow { flex: 1; min-width: 0; }
+html body #si-card .si-send { min-height: 56px; padding: 0 22px; border-radius: 14px; border: 0; background: linear-gradient(180deg, #C8161C, #A50F14) !important; color: white !important; font-weight: 800; font-size: 16px; white-space: nowrap; }
+html body #si-card .si-send:disabled { opacity: .55; }
+html body #si-card .si-boxes { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+html body #si-card .si-box { height: 56px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 5%, var(--surface));
+  display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--ink); }
+html body #si-card .si-otp-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; z-index: 1; }
+html body #si-card .si-boxes:focus-within .si-box.cur { border-color: #C4161C; box-shadow: 0 0 0 3px rgba(196, 22, 28, .14); }
+html body #si-card .si-otp-st { margin: 2px 0 0; font-size: 15px; }
+html body #si-card .si-otp-st b, html body #si-card .si-resend { color: #C4161C; font-weight: 800; }
+html body #si-card .si-new-ph { margin: 22px 0 0; text-align: center; color: var(--ink-2); font-size: 17px; }
+html body #si-card .si-new-ph .link { color: var(--ink); font-weight: 700; font-size: 17px; padding: 10px 4px; text-decoration: none; }
+html body #si-card .si-legal { margin: 18px 0 0; text-align: center; color: var(--ink-2); font-size: 13px; }
+html body #si-card .si-legal a { color: var(--ink); }
+html[data-theme="dark"] body #si-card .si-show, html[data-theme="dark"] body #si-card .si-forgot-r, html[data-theme="dark"] body #si-card .si-ferr,
+html[data-theme="dark"] body #si-card .si-otp-st b, html[data-theme="dark"] body #si-card .si-resend { color: #FF8A80 !important; }
+html[data-theme="dark"] body #si-card .si-ic.bad .input { background: rgba(214, 31, 38, .12) !important; }
+html[data-theme="dark"] body #si-card .si-banner { background: rgba(214, 31, 38, .16); border-color: rgba(255, 138, 128, .4); color: #FFB4AB; }
+@media (max-width: 420px) { html body #si-card .si-boxes { gap: 5px; } html body #si-card .si-box { height: 48px; font-size: 19px; } html body #si-card .si-send { padding: 0 14px; } }
+html body .mos.mos-plain .mos-ticks span, html body .mos.mos-plain .mos-ticks span * { color: white !important; }
