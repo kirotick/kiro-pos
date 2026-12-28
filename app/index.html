@@ -9738,7 +9738,7 @@ html body #si-card .si-otp-row { display: flex; align-items: flex-end; gap: 12px
 html body #si-card .si-otp-row .grow { flex: 1; min-width: 0; }
 html body #si-card .si-send { min-height: 56px; padding: 0 22px; border-radius: 14px; border: 0; background: linear-gradient(180deg, #C8161C, #A50F14) !important; color: white !important; font-weight: 800; font-size: 16px; white-space: nowrap; }
 html body #si-card .si-send:disabled { opacity: .55; }
-html body #si-card .si-boxes { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+html body #si-card .si-boxes { position: relative; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; }
 html body #si-card .si-box { height: 56px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 5%, var(--surface));
   display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--ink); }
 html body #si-card .si-otp-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; z-index: 1; }
@@ -9754,6 +9754,54 @@ html[data-theme="dark"] body #si-card .si-otp-st b, html[data-theme="dark"] body
 html[data-theme="dark"] body #si-card .si-ic.bad .input { background: rgba(214, 31, 38, .12) !important; }
 html[data-theme="dark"] body #si-card .si-banner { background: rgba(214, 31, 38, .16); border-color: rgba(255, 138, 128, .4); color: #FFB4AB; }html:where(.mx420) body #si-card .si-boxes { gap: 5px; }html:where(.mx420) body #si-card .si-box { height: 48px; font-size: 19px; }html:where(.mx420) body #si-card .si-send { padding: 0 14px; } 
 html body .mos.mos-plain .mos-ticks span, html body .mos.mos-plain .mos-ticks span * { color: white !important; }
+
+/* Log-in looks (owner 28 Dec 2026): Red (default), Light (white side, black logo), Dark (black side, white logo,
+   white button). Chosen with the three round buttons at the top of the form; kept on this device. */
+html body #si-card .si-top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 8px; }
+html body #si-card .si-top .si-lang { margin: 0; }
+html body #si-card .si-looks { display: flex; gap: 6px; }
+html body #si-card .si-look { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; position: relative; background: none; }
+html body #si-card .si-look::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); }
+html body #si-card .si-look-red::after { background: #C8101A; }
+html body #si-card .si-look-light::after { background: #F2F2F2; }
+html body #si-card .si-look-dark::after { background: #141416; }
+html body #si-card .si-look.on { border-color: var(--ink); }
+html[data-login-look="light"] body .mos.mos-plain { background: linear-gradient(160deg, #FBFBFB 0%, #EDEDED 100%) !important; }
+html[data-login-look="light"] body .mos.mos-plain .mos-logo { filter: brightness(0) !important; }
+html[data-login-look="light"] body .mos.mos-plain .mos-sub, html[data-login-look="light"] body .mos.mos-plain .mos-ticks span,
+html[data-login-look="light"] body .mos.mos-plain .mos-ticks span *, html[data-login-look="light"] body .mos.mos-plain .mos-ticks i { color: #1C1C1E !important; }
+html[data-login-look="light"] body .mos.mos-plain .mos-line { background: #1C1C1E !important; opacity: .6; }
+html[data-login-look="dark"] body .mos.mos-plain { background: radial-gradient(120% 95% at 25% 10%, #1E1E21 0%, #121214 55%, #08080A 100%) !important; }
+html[data-login-look="dark"] body .auth-mos.wc-screen { background: #0F0F11 !important; }
+html[data-login-look="dark"] body .auth-mos.wc-screen > .auth { --ink: #F2F2F2; --ink-2: #A9A9AF; --surface: #0F0F11; --line: #2E2E33; --line-2: #3A3A40; color: #F2F2F2; }
+html[data-login-look="dark"] body .auth-mos.wc-screen > .auth { background: #0F0F11 !important; }
+html[data-login-look="dark"] body #si-card .si-ph .si-go { background: linear-gradient(180deg, white, #E6E6E8) !important; color: #111113 !important; }
+html[data-login-look="dark"] body #si-card .si-show, html[data-login-look="dark"] body #si-card .si-forgot-r, html[data-login-look="dark"] body #si-card .si-ferr,
+html[data-login-look="dark"] body #si-card .si-otp-st b, html[data-login-look="dark"] body #si-card .si-resend { color: #FF5A5F !important; }
+html[data-login-look="dark"] body #si-card .si-ic.bad .input { background: rgba(214, 31, 38, .14) !important; }
+html[data-login-look="dark"] body #si-card .si-look::after { border-color: rgba(255, 255, 255, .3); }
+
+/* KIRO letters come in one by one, then the line, the words and Tick · Paid · Done (owner videos 28 Dec 2026). */
+html body .mos.mos-plain .mos-word { position: relative; display: block; }
+html body .mos.mos-plain .mos-word .mos-size { visibility: hidden; }
+html body .mos.mos-plain .mos-l { position: absolute; inset: 0; display: block; }
+html body .mos.mos-plain .mos-l .mos-logo { width: 100% !important; }
+@keyframes kiroLetter { 0% { opacity: 0; transform: translateY(-38%) scale(1.08); } 70% { opacity: 1; transform: translateY(4%) scale(1); } 100% { opacity: 1; transform: none; } }
+@keyframes kiroLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kiroFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html body .mos.mos-plain .mos-l { animation: kiroLetter .5s cubic-bezier(.2, .8, .2, 1) both; }
+html body .mos.mos-plain .mos-l1 { animation-delay: .15s; }
+html body .mos.mos-plain .mos-l2 { animation-delay: .5s; }
+html body .mos.mos-plain .mos-l3 { animation-delay: .85s; }
+html body .mos.mos-plain .mos-l4 { animation-delay: 1.2s; }
+html body .mos.mos-plain .mos-line { animation: kiroLine .5s ease-out 1.7s both; transform-origin: center; }
+html body .mos.mos-plain .mos-sub { animation: kiroFade .5s ease-out 2s both; }
+html body .mos.mos-plain .mos-ticks { animation: kiroFade .5s ease-out 2.3s both; }
+html.login-played body .mos.mos-plain .mos-l, html.login-played body .mos.mos-plain .mos-line,
+html.login-played body .mos.mos-plain .mos-sub, html.login-played body .mos.mos-plain .mos-ticks { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body .mos.mos-plain .mos-l, html body .mos.mos-plain .mos-line, html body .mos.mos-plain .mos-sub, html body .mos.mos-plain .mos-ticks { animation: none !important; }
+}
 
 /* ===== Cream look on computers and tablets (owner 26 Dec 2026, chose option B from a dashboard picture) =====
    A warm cream panel with rounded corners on a light surround; white cards; near-black for the chosen item and main
@@ -23684,7 +23732,7 @@ document.addEventListener('click', function (ev) {
   var CLOUD_OK = !!(CLOUD.url && CLOUD.anonKey);
   // Sign-in and reset codes sent by email or SMS. The online database sends 8 digits (Supabase: Authentication >
   // Email > OTP length). Codes of 6 to 10 digits are still accepted, so a change there never locks anyone out.
-  var KIRO_CODE_LEN = 8;
+  var KIRO_CODE_LEN = 6;   // owner choice 28 Dec 2026 (Supabase: Email OTP length 6); 6 to 10 digits still accepted
   function kiroCodeOk(c) { return /^\d{6,10}$/.test(String(c || '')); }
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var CLOUD_SCREENS = ['cloudSignin', 'cloudShop', 'locked', 'plan'];
@@ -25600,7 +25648,14 @@ document.addEventListener('click', function (ev) {
   // cells: how many tiles to draw; the CSS decides how many columns show (more on wider screens) and clips the rest.
   function kiroMosaic(cells, cols) {
     // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
-    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Kitchen Intelligence and Restaurant Operations. Tick, paid, done.">' + kiroMark('mos-logo') +
+    // The letters come in one by one (K, i, R, O), then the line, the words and Tick · Paid · Done (owner videos
+    // 28 Dec 2026). Each letter is the real logo cut to that letter. It plays once per visit.
+    if (!UI.mosLogoT) UI.mosLogoT = setTimeout(function () { document.documentElement.classList.add('login-played'); }, 3200);
+    var cuts = [[0, 71], [29, 58.7], [41.3, 29.6], [70.4, 0]];
+    var word = '<span class="mos-word">' + kiroMark('mos-logo mos-size') + cuts.map(function (c, k) {
+      return '<span class="mos-l mos-l' + (k + 1) + '" style="clip-path:inset(0 ' + c[1] + '% 0 ' + c[0] + '%)">' + kiroMark('mos-logo') + '</span>';
+    }).join('') + '</span>';
+    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Kitchen Intelligence and Restaurant Operations. Tick, paid, done.">' + word +
       '<span class="mos-line" aria-hidden="true"></span><span class="mos-sub">Kitchen Intelligence &amp; Restaurant Operations</span>' +
       '<span class="mos-ticks" aria-hidden="true"><span>' + ic('check', 18, 2.4) + 'Tick</span><i>\u00b7</i><span>Paid</span><i>\u00b7</i><span>' + ic('check', 18, 2.4) + 'Done</span></span></div>';
   }
@@ -32215,10 +32270,19 @@ document.addEventListener('click', function (ev) {
   function siMmss(n) { return Math.floor(n / 60) + ':' + (n % 60 < 10 ? '0' : '') + (n % 60); }
   var SI_LANGS = [['en', 'EN', 'English'], ['hi', '\u0939\u093f', '\u0939\u093f\u0928\u094d\u0926\u0940'], ['te', '\u0c24\u0c46', '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41']];
   function siLang() { try { return (S.settings && S.settings.lang) || localStorage.getItem('kiro-lang') || 'en'; } catch (e) { return 'en'; } }
+  // The log-in screen follows the device theme (owner 28 Dec 2026): light mode = white side, black logo;
+  // dark mode = black side, white logo. The app's own Light/Dark setting wins over the device.
+  function siLook() {
+    var r = document.documentElement, t = r.getAttribute('data-kiro-theme') || r.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (document.getElementById('si-card')) render(); }); } catch (e) { /* old browsers: next render */ }
   function siLangBtn() {
     var cur = siLang();
-    return '<div class="si-lang"><label class="sr-only" for="si-lang">Language</label>' + ic('globe', 18, 2) +
-      '<select id="si-lang" class="si-lang-sel">' + SI_LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + ' \u00b7 ' + l[2] + '</option>'; }).join('') + '</select></div>';
+    document.documentElement.setAttribute('data-login-look', siLook());
+    return '<div class="si-top">' + '<div class="si-lang"><label class="sr-only" for="si-lang">Language</label>' + ic('globe', 18, 2) +
+      '<select id="si-lang" class="si-lang-sel">' + SI_LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + ' \u00b7 ' + l[2] + '</option>'; }).join('') + '</select></div></div>';
   }
   ACT.siShowPw = function (el) {
     var i = document.getElementById('si-pass'); if (!i) return;
@@ -32281,7 +32345,7 @@ document.addEventListener('click', function (ev) {
   SUB.siOtpVerify = function () {
     if (SI.busy || !SI.otpTo) return;
     var code = (SI.otp || '').replace(/[^0-9]/g, '');
-    if (code.length !== KIRO_CODE_LEN) return siFail('Type the ' + KIRO_CODE_LEN + '-digit OTP from the email.', 'otp');
+    if (!kiroCodeOk(code)) return siFail('Type the ' + KIRO_CODE_LEN + '-digit OTP from the email.', 'otp');
     siKeepWho();
     SI.busy = true; SI.busyWhat = 'verify'; SI.msg = ''; SI.field = ''; render();
     var client;
@@ -32298,7 +32362,7 @@ document.addEventListener('click', function (ev) {
     var err = '<span class="err" id="si-err" role="alert">' + esc(SI.msg) + '</span>', note = SI.note ? '<p class="t2 si-note" role="status">' + esc(SI.note) + '</p>' : '';
     var body;
     if (SI.step === 'forgot') {
-      body = '<div class="auth-head"><h1 tabindex="-1">Forgot password</h1><p class="t2">Owners: type your email. We send an 8-digit code to it.</p></div>' +
+      body = '<div class="auth-head"><h1 tabindex="-1">Forgot password</h1><p class="t2">Owners: type your email. We send a ' + KIRO_CODE_LEN + '-digit code to it.</p></div>' +
         '<form class="form" data-submit="siForgot" novalidate>' +
         field('si-email', 'Email', '<input class="input" id="si-email" type="email" inputmode="email" autocomplete="username email" autocapitalize="off" spellcheck="false" maxlength="120" value="' + esc(SI.email) + '">') +
         err + '<button class="btn btn-primary block" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Sending…' : 'Send code') + '</button>' +
@@ -32381,7 +32445,7 @@ document.addEventListener('click', function (ev) {
           '<form class="form si-ig si-ph" data-submit="siOtpVerify" novalidate>' +
           '<div class="si-otp-row">' + who.replace('<div class="si-ph-f">', '<div class="si-ph-f grow">') +
           '<button type="button" class="btn si-send" data-act="siOtpSend"' + (SI.busy || left > 0 ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'send' ? 'Sending…' : sent ? 'Send again' : 'Send OTP') + '</button></div>' +
-          (sent ? '<div class="si-ph-f"><label class="si-lab" for="si-otp">Enter OTP</label><span class="si-boxes' + bad('otp') + '"><input class="si-otp-in" id="si-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="' + KIRO_CODE_LEN + '" value="' + esc(SI.otp || '') + '"' + inv('otp') + '>' + boxes + '</span>' + fErr('otp') +
+          (sent ? '<div class="si-ph-f"><label class="si-lab" for="si-otp">Enter OTP</label><span class="si-boxes' + bad('otp') + '" style="--n:' + KIRO_CODE_LEN + '"><input class="si-otp-in" id="si-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="' + KIRO_CODE_LEN + '" value="' + esc(SI.otp || '') + '"' + inv('otp') + '>' + boxes + '</span>' + fErr('otp') +
             '<p class="t2 si-otp-st" id="si-otp-st">OTP sent to ' + esc(SI.otpTo) + '. ' + (left > 0 ? 'Resend OTP in <b id="si-otp-t">' + siMmss(left) + '</b>' : '<button type="button" class="link si-resend" data-act="siOtpSend">Resend OTP</button>') + '</p></div>' : '') +
           '<div class="si-row">' + remember + '</div>' + banner + note +
           '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy || !sent ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'verify' ? 'Checking…' : 'Verify & Log in') + '</button></form>';

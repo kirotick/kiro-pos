@@ -78,6 +78,7 @@ with sync_playwright() as p:
         check(t + ' Log into KIRO: one box, password, Log in, Forgot password, Create new account',
               'Welcome back' in pg.inner_text('#si-card h1') and pg.get_attribute('#si-who', 'placeholder') == 'Enter mobile, email or username'
               and pg.get_attribute('#si-pass', 'placeholder') == 'Enter password' and pg.locator('[data-act=siForgotOpen]').count() == 1 and pg.locator('[data-act=siCreateOpen]').count() == 1)
+        check(t + ' follows the device theme (light here), no colour dots', J(pg, "document.documentElement.getAttribute('data-login-look')") == 'light' and pg.locator('.si-look').count() == 0)
         check(t + ' every field has a visible label', pg.locator('label[for=si-who]').inner_text() == 'Mobile, email or username' and pg.locator('label[for=si-pass]').inner_text() == 'Password')
         pg.click('[data-act=siShowPw]'); pg.wait_for_timeout(100)
         check(t + ' Show shows the password, and says Hide', pg.get_attribute('#si-pass', 'type') == 'text' and pg.inner_text('.si-show') == 'Hide')
@@ -98,13 +99,13 @@ with sync_playwright() as p:
         check(t + ' OTP to a mobile: says SMS is coming soon (nothing sent)', 'SMS is coming soon' in err(pg) and not calls(pg, 'otp'), err(pg))
         pg.fill('#si-who', 'Meera@Shop.in'); pg.click('[data-act=siOtpSend]'); pg.wait_for_timeout(500)
         check(t + ' OTP to an email: sent, never makes a new account', calls(pg, 'otp')[-1][1] == {'email': 'meera@shop.in', 'options': {'shouldCreateUser': False}}, calls(pg, 'otp')[-1:])
-        check(t + ' 8 boxes and a 1-minute wait before Resend', pg.locator('.si-box').count() == 8 and '1:00' in pg.inner_text('#si-otp-st') and pg.locator('[data-act=siOtpSend][disabled]').count() == 1)
+        check(t + ' 6 boxes and a 1-minute wait before Resend', pg.locator('.si-box').count() == 6 and '1:00' in pg.inner_text('#si-otp-st') and pg.locator('[data-act=siOtpSend][disabled]').count() == 1)
         pg.locator('#si-otp').type('1234'); pg.locator('form[data-submit=siOtpVerify] button[type=submit]').click(); pg.wait_for_timeout(300)
-        check(t + ' MUST REFUSE: a short OTP', '8-digit' in err(pg) and not calls(pg, 'verify'))
-        pg.locator('#si-otp').fill('99887766'); pg.wait_for_timeout(100)
-        check(t + ' the boxes show the typed digits', pg.locator('.si-box').nth(7).inner_text() == '6')
+        check(t + ' MUST REFUSE: a short OTP', '6-digit' in err(pg) and not calls(pg, 'verify'))
+        pg.locator('#si-otp').fill('998877'); pg.wait_for_timeout(100)
+        check(t + ' the boxes show the typed digits', pg.locator('.si-box').nth(5).inner_text() == '7')
         pg.locator('form[data-submit=siOtpVerify] button[type=submit]').click(); pg.wait_for_timeout(500)
-        check(t + ' Verify checks the email OTP', calls(pg, 'verify')[-1][1] == {'email': 'meera@shop.in', 'token': '99887766', 'type': 'email'})
+        check(t + ' Verify checks the email OTP', calls(pg, 'verify')[-1][1] == {'email': 'meera@shop.in', 'token': '998877', 'type': 'email'})
         check(t + ' no errors', not errs, errs[:2]); ctx.close()
 
         ctx, pg, errs = fresh(br, vp, {'company_id': CO, 'shop_no': 'KR-IN-00077', 'shop_name': 'Meera Bakes', 'status': 'active', 'active': True})
@@ -112,6 +113,8 @@ with sync_playwright() as p:
         check(t + ' mobile + right password: the session from the server is used', calls(pg, 'setSession') and calls(pg, 'setSession')[-1][1] == {'access_token': 'acc-1', 'refresh_token': 'ref-1'})
         check(t + ' a paid shop opens as usual (owner sets it up here)', J(pg, f"{K}.UI.screen") in ('setup', 'signup'), J(pg, f"{K}.UI.screen"))
         check(t + ' no errors (mobile)', not errs, errs[:2]); ctx.close()
+        dctx = br.new_context(**vp, color_scheme='dark'); dpg = dctx.new_page(); dpg.goto(F); dpg.wait_for_timeout(900)
+        check(t + ' a device in dark mode gets the dark log-in', J(dpg, "document.documentElement.getAttribute('data-login-look')") == 'dark'); dctx.close()
 
         # ---------- Create new account ----------
         ctx, pg, errs = fresh(br, vp)

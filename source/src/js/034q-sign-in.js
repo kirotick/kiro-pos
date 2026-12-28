@@ -36,10 +36,19 @@
   function siMmss(n) { return Math.floor(n / 60) + ':' + (n % 60 < 10 ? '0' : '') + (n % 60); }
   var SI_LANGS = [['en', 'EN', 'English'], ['hi', '\u0939\u093f', '\u0939\u093f\u0928\u094d\u0926\u0940'], ['te', '\u0c24\u0c46', '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41']];
   function siLang() { try { return (S.settings && S.settings.lang) || localStorage.getItem('kiro-lang') || 'en'; } catch (e) { return 'en'; } }
+  // The log-in screen follows the device theme (owner 28 Dec 2026): light mode = white side, black logo;
+  // dark mode = black side, white logo. The app's own Light/Dark setting wins over the device.
+  function siLook() {
+    var r = document.documentElement, t = r.getAttribute('data-kiro-theme') || r.getAttribute('data-theme');
+    if (t === 'dark' || t === 'light') return t;
+    try { return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; }
+  }
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function () { if (document.getElementById('si-card')) render(); }); } catch (e) { /* old browsers: next render */ }
   function siLangBtn() {
     var cur = siLang();
-    return '<div class="si-lang"><label class="sr-only" for="si-lang">Language</label>' + ic('globe', 18, 2) +
-      '<select id="si-lang" class="si-lang-sel">' + SI_LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + ' \u00b7 ' + l[2] + '</option>'; }).join('') + '</select></div>';
+    document.documentElement.setAttribute('data-login-look', siLook());
+    return '<div class="si-top">' + '<div class="si-lang"><label class="sr-only" for="si-lang">Language</label>' + ic('globe', 18, 2) +
+      '<select id="si-lang" class="si-lang-sel">' + SI_LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + ' \u00b7 ' + l[2] + '</option>'; }).join('') + '</select></div></div>';
   }
   ACT.siShowPw = function (el) {
     var i = document.getElementById('si-pass'); if (!i) return;
@@ -102,7 +111,7 @@
   SUB.siOtpVerify = function () {
     if (SI.busy || !SI.otpTo) return;
     var code = (SI.otp || '').replace(/[^0-9]/g, '');
-    if (code.length !== KIRO_CODE_LEN) return siFail('Type the ' + KIRO_CODE_LEN + '-digit OTP from the email.', 'otp');
+    if (!kiroCodeOk(code)) return siFail('Type the ' + KIRO_CODE_LEN + '-digit OTP from the email.', 'otp');
     siKeepWho();
     SI.busy = true; SI.busyWhat = 'verify'; SI.msg = ''; SI.field = ''; render();
     var client;
@@ -119,7 +128,7 @@
     var err = '<span class="err" id="si-err" role="alert">' + esc(SI.msg) + '</span>', note = SI.note ? '<p class="t2 si-note" role="status">' + esc(SI.note) + '</p>' : '';
     var body;
     if (SI.step === 'forgot') {
-      body = '<div class="auth-head"><h1 tabindex="-1">Forgot password</h1><p class="t2">Owners: type your email. We send an 8-digit code to it.</p></div>' +
+      body = '<div class="auth-head"><h1 tabindex="-1">Forgot password</h1><p class="t2">Owners: type your email. We send a ' + KIRO_CODE_LEN + '-digit code to it.</p></div>' +
         '<form class="form" data-submit="siForgot" novalidate>' +
         field('si-email', 'Email', '<input class="input" id="si-email" type="email" inputmode="email" autocomplete="username email" autocapitalize="off" spellcheck="false" maxlength="120" value="' + esc(SI.email) + '">') +
         err + '<button class="btn btn-primary block" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Sending…' : 'Send code') + '</button>' +
@@ -202,7 +211,7 @@
           '<form class="form si-ig si-ph" data-submit="siOtpVerify" novalidate>' +
           '<div class="si-otp-row">' + who.replace('<div class="si-ph-f">', '<div class="si-ph-f grow">') +
           '<button type="button" class="btn si-send" data-act="siOtpSend"' + (SI.busy || left > 0 ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'send' ? 'Sending…' : sent ? 'Send again' : 'Send OTP') + '</button></div>' +
-          (sent ? '<div class="si-ph-f"><label class="si-lab" for="si-otp">Enter OTP</label><span class="si-boxes' + bad('otp') + '"><input class="si-otp-in" id="si-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="' + KIRO_CODE_LEN + '" value="' + esc(SI.otp || '') + '"' + inv('otp') + '>' + boxes + '</span>' + fErr('otp') +
+          (sent ? '<div class="si-ph-f"><label class="si-lab" for="si-otp">Enter OTP</label><span class="si-boxes' + bad('otp') + '" style="--n:' + KIRO_CODE_LEN + '"><input class="si-otp-in" id="si-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="' + KIRO_CODE_LEN + '" value="' + esc(SI.otp || '') + '"' + inv('otp') + '>' + boxes + '</span>' + fErr('otp') +
             '<p class="t2 si-otp-st" id="si-otp-st">OTP sent to ' + esc(SI.otpTo) + '. ' + (left > 0 ? 'Resend OTP in <b id="si-otp-t">' + siMmss(left) + '</b>' : '<button type="button" class="link si-resend" data-act="siOtpSend">Resend OTP</button>') + '</p></div>' : '') +
           '<div class="si-row">' + remember + '</div>' + banner + note +
           '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy || !sent ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'verify' ? 'Checking…' : 'Verify & Log in') + '</button></form>';

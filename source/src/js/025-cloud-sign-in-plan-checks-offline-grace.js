@@ -3,7 +3,7 @@
   var CLOUD_OK = !!(CLOUD.url && CLOUD.anonKey);
   // Sign-in and reset codes sent by email or SMS. The online database sends 8 digits (Supabase: Authentication >
   // Email > OTP length). Codes of 6 to 10 digits are still accepted, so a change there never locks anyone out.
-  var KIRO_CODE_LEN = 8;
+  var KIRO_CODE_LEN = 6;   // owner choice 28 Dec 2026 (Supabase: Email OTP length 6); 6 to 10 digits still accepted
   function kiroCodeOk(c) { return /^\d{6,10}$/.test(String(c || '')); }
   var SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';
   var CLOUD_SCREENS = ['cloudSignin', 'cloudShop', 'locked', 'plan'];

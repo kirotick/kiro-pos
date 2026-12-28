@@ -210,7 +210,7 @@ html body #si-card .si-otp-row { display: flex; align-items: flex-end; gap: 12px
 html body #si-card .si-otp-row .grow { flex: 1; min-width: 0; }
 html body #si-card .si-send { min-height: 56px; padding: 0 22px; border-radius: 14px; border: 0; background: linear-gradient(180deg, #C8161C, #A50F14) !important; color: white !important; font-weight: 800; font-size: 16px; white-space: nowrap; }
 html body #si-card .si-send:disabled { opacity: .55; }
-html body #si-card .si-boxes { position: relative; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+html body #si-card .si-boxes { position: relative; display: grid; grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); gap: 8px; }
 html body #si-card .si-box { height: 56px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); background: color-mix(in srgb, var(--ink) 5%, var(--surface));
   display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; color: var(--ink); }
 html body #si-card .si-otp-in { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; border: 0; z-index: 1; }
@@ -227,3 +227,51 @@ html[data-theme="dark"] body #si-card .si-ic.bad .input { background: rgba(214, 
 html[data-theme="dark"] body #si-card .si-banner { background: rgba(214, 31, 38, .16); border-color: rgba(255, 138, 128, .4); color: #FFB4AB; }
 @media (max-width: 420px) { html body #si-card .si-boxes { gap: 5px; } html body #si-card .si-box { height: 48px; font-size: 19px; } html body #si-card .si-send { padding: 0 14px; } }
 html body .mos.mos-plain .mos-ticks span, html body .mos.mos-plain .mos-ticks span * { color: white !important; }
+
+/* Log-in looks (owner 28 Dec 2026): Red (default), Light (white side, black logo), Dark (black side, white logo,
+   white button). Chosen with the three round buttons at the top of the form; kept on this device. */
+html body #si-card .si-top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 8px; }
+html body #si-card .si-top .si-lang { margin: 0; }
+html body #si-card .si-looks { display: flex; gap: 6px; }
+html body #si-card .si-look { width: 44px; height: 44px; border-radius: 50%; border: 2px solid transparent; padding: 0; cursor: pointer; position: relative; background: none; }
+html body #si-card .si-look::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 1px solid rgba(0, 0, 0, .18); }
+html body #si-card .si-look-red::after { background: #C8101A; }
+html body #si-card .si-look-light::after { background: #F2F2F2; }
+html body #si-card .si-look-dark::after { background: #141416; }
+html body #si-card .si-look.on { border-color: var(--ink); }
+html[data-login-look="light"] body .mos.mos-plain { background: linear-gradient(160deg, #FBFBFB 0%, #EDEDED 100%) !important; }
+html[data-login-look="light"] body .mos.mos-plain .mos-logo { filter: brightness(0) !important; }
+html[data-login-look="light"] body .mos.mos-plain .mos-sub, html[data-login-look="light"] body .mos.mos-plain .mos-ticks span,
+html[data-login-look="light"] body .mos.mos-plain .mos-ticks span *, html[data-login-look="light"] body .mos.mos-plain .mos-ticks i { color: #1C1C1E !important; }
+html[data-login-look="light"] body .mos.mos-plain .mos-line { background: #1C1C1E !important; opacity: .6; }
+html[data-login-look="dark"] body .mos.mos-plain { background: radial-gradient(120% 95% at 25% 10%, #1E1E21 0%, #121214 55%, #08080A 100%) !important; }
+html[data-login-look="dark"] body .auth-mos.wc-screen { background: #0F0F11 !important; }
+html[data-login-look="dark"] body .auth-mos.wc-screen > .auth { --ink: #F2F2F2; --ink-2: #A9A9AF; --surface: #0F0F11; --line: #2E2E33; --line-2: #3A3A40; color: #F2F2F2; }
+html[data-login-look="dark"] body .auth-mos.wc-screen > .auth { background: #0F0F11 !important; }
+html[data-login-look="dark"] body #si-card .si-ph .si-go { background: linear-gradient(180deg, white, #E6E6E8) !important; color: #111113 !important; }
+html[data-login-look="dark"] body #si-card .si-show, html[data-login-look="dark"] body #si-card .si-forgot-r, html[data-login-look="dark"] body #si-card .si-ferr,
+html[data-login-look="dark"] body #si-card .si-otp-st b, html[data-login-look="dark"] body #si-card .si-resend { color: #FF5A5F !important; }
+html[data-login-look="dark"] body #si-card .si-ic.bad .input { background: rgba(214, 31, 38, .14) !important; }
+html[data-login-look="dark"] body #si-card .si-look::after { border-color: rgba(255, 255, 255, .3); }
+
+/* KIRO letters come in one by one, then the line, the words and Tick · Paid · Done (owner videos 28 Dec 2026). */
+html body .mos.mos-plain .mos-word { position: relative; display: block; }
+html body .mos.mos-plain .mos-word .mos-size { visibility: hidden; }
+html body .mos.mos-plain .mos-l { position: absolute; inset: 0; display: block; }
+html body .mos.mos-plain .mos-l .mos-logo { width: 100% !important; }
+@keyframes kiroLetter { 0% { opacity: 0; transform: translateY(-38%) scale(1.08); } 70% { opacity: 1; transform: translateY(4%) scale(1); } 100% { opacity: 1; transform: none; } }
+@keyframes kiroLine { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes kiroFade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+html body .mos.mos-plain .mos-l { animation: kiroLetter .5s cubic-bezier(.2, .8, .2, 1) both; }
+html body .mos.mos-plain .mos-l1 { animation-delay: .15s; }
+html body .mos.mos-plain .mos-l2 { animation-delay: .5s; }
+html body .mos.mos-plain .mos-l3 { animation-delay: .85s; }
+html body .mos.mos-plain .mos-l4 { animation-delay: 1.2s; }
+html body .mos.mos-plain .mos-line { animation: kiroLine .5s ease-out 1.7s both; transform-origin: center; }
+html body .mos.mos-plain .mos-sub { animation: kiroFade .5s ease-out 2s both; }
+html body .mos.mos-plain .mos-ticks { animation: kiroFade .5s ease-out 2.3s both; }
+html.login-played body .mos.mos-plain .mos-l, html.login-played body .mos.mos-plain .mos-line,
+html.login-played body .mos.mos-plain .mos-sub, html.login-played body .mos.mos-plain .mos-ticks { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html body .mos.mos-plain .mos-l, html body .mos.mos-plain .mos-line, html body .mos.mos-plain .mos-sub, html body .mos.mos-plain .mos-ticks { animation: none !important; }
+}

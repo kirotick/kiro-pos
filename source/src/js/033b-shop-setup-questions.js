@@ -419,7 +419,14 @@
   // cells: how many tiles to draw; the CSS decides how many columns show (more on wider screens) and clips the rest.
   function kiroMosaic(cells, cols) {
     // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
-    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Kitchen Intelligence and Restaurant Operations. Tick, paid, done.">' + kiroMark('mos-logo') +
+    // The letters come in one by one (K, i, R, O), then the line, the words and Tick · Paid · Done (owner videos
+    // 28 Dec 2026). Each letter is the real logo cut to that letter. It plays once per visit.
+    if (!UI.mosLogoT) UI.mosLogoT = setTimeout(function () { document.documentElement.classList.add('login-played'); }, 3200);
+    var cuts = [[0, 71], [29, 58.7], [41.3, 29.6], [70.4, 0]];
+    var word = '<span class="mos-word">' + kiroMark('mos-logo mos-size') + cuts.map(function (c, k) {
+      return '<span class="mos-l mos-l' + (k + 1) + '" style="clip-path:inset(0 ' + c[1] + '% 0 ' + c[0] + '%)">' + kiroMark('mos-logo') + '</span>';
+    }).join('') + '</span>';
+    return '<div class="mos mos-plain" role="img" aria-label="KIRO. Kitchen Intelligence and Restaurant Operations. Tick, paid, done.">' + word +
       '<span class="mos-line" aria-hidden="true"></span><span class="mos-sub">Kitchen Intelligence &amp; Restaurant Operations</span>' +
       '<span class="mos-ticks" aria-hidden="true"><span>' + ic('check', 18, 2.4) + 'Tick</span><i>\u00b7</i><span>Paid</span><i>\u00b7</i><span>' + ic('check', 18, 2.4) + 'Done</span></span></div>';
   }
