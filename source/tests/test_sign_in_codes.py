@@ -9,7 +9,7 @@ def check(n, c, x=''):
     else: bad += 1; print('FAIL', n, x)
 FAKE = """window.__sent=[];window.supabase={createClient:function(){return{
   auth:{signInWithOtp:function(t){window.__sent.push(['otp',t]);return Promise.resolve({data:{},error:null})},
-        verifyOtp:function(t){window.__sent.push(['verify',t]);return Promise.resolve({data:{},error:t.token==='12345678'?null:{message:'bad'}})},
+        verifyOtp:function(t){window.__sent.push(['verify',t]);return Promise.resolve({data:{},error:t.token==='123456'?null:{message:'bad'}})},
         getSession:function(){return Promise.resolve({data:{session:null}})},onAuthStateChange:function(){return{data:{subscription:{unsubscribe(){}}}}}},
   rpc:function(n){window.__sent.push(['rpc',n]);return Promise.resolve({data:null,error:null})}}}};"""
 with sync_playwright() as p:
@@ -23,13 +23,13 @@ with sync_playwright() as p:
         pg.evaluate("document.querySelector('[data-act=ownMethod][data-arg=email]')&&document.querySelector('[data-act=ownMethod][data-arg=email]').click()"); pg.wait_for_timeout(200)
         pg.fill('#own-email', 'owner@example.com'); pg.press('#own-email', 'Enter'); pg.wait_for_timeout(500)
         check(t + ' the code screen opens', pg.locator('#own-code').count() == 1)
-        check(t + ' it says 8-digit code', '8-digit code' in pg.inner_text('body'))
-        check(t + ' the box takes 8 digits', int(pg.get_attribute('#own-code', 'maxlength')) >= 8)
-        pg.locator('#own-code').press_sequentially('123456'); pg.wait_for_timeout(400)
-        check(t + ' 6 digits do not send the code early', not any(s[0] == 'verify' for s in pg.evaluate('window.__sent')))
-        pg.locator('#own-code').press_sequentially('78'); pg.wait_for_timeout(600)
+        check(t + ' it says 6-digit code', '6-digit code' in pg.inner_text('body'))
+        check(t + ' the box takes 6 digits', int(pg.get_attribute('#own-code', 'maxlength')) >= 6)
+        pg.locator('#own-code').press_sequentially('12345'); pg.wait_for_timeout(400)
+        check(t + ' 5 digits do not send the code early', not any(s[0] == 'verify' for s in pg.evaluate('window.__sent')))
+        pg.locator('#own-code').press_sequentially('6'); pg.wait_for_timeout(600)
         v = [s for s in pg.evaluate('window.__sent') if s[0] == 'verify']
-        check(t + ' the 8th digit sends the whole code', len(v) == 1 and v[0][1]['token'] == '12345678', v)
+        check(t + ' the 6th digit sends the whole code', len(v) == 1 and v[0][1]['token'] == '123456', v)
         check(t + ' no errors', not errs, errs[:2])
         pg.close()
     br.close()
