@@ -81,15 +81,15 @@ with sync_playwright() as p:
         t = f'[{tag}]'
         ctx, pg, errs = fresh(br, vp, shop)
         # ---------- the first screen ----------
-        check(t + ' first screen is Log into KIRO', pg.locator('form[data-submit=siLogin]').count() == 1 and 'Log into KIRO' in pg.inner_text('.si-card h1'))
+        check(t + ' first screen is Welcome back', pg.locator('form[data-submit=siLogin]').count() == 1 and 'Welcome back' in pg.inner_text('.si-card h1'))
         check(t + ' no Scan KIRO QR, no "I already have an account", no separate demo button', all(pg.locator(f'[data-act={a}]').count() == 0 for a in ('welcomeNew', 'welcomeHave', 'demoOpen')))
-        check(t + ' Create new account is under the log-in box (owner 28 Dec 2026)', pg.locator('.si-or [data-act=siCreateOpen]').count() == 1 and pg.locator('.si-new').count() == 0)
-        check(t + ' one box for mobile number, username or email', pg.get_attribute('#si-who', 'placeholder') == 'Mobile number, username or email')
+        check(t + ' Create new account is under the log-in box (owner 28 Dec 2026)', pg.locator('.si-new-ph [data-act=siCreateOpen]').count() == 1)
+        check(t + ' one box for mobile number, username or email', pg.get_attribute('#si-who', 'placeholder') == 'Enter mobile, email or username')
         check(t + ' Forgot password is there', pg.locator('[data-act=siForgotOpen]').count() == 1)
         check(t + ' help and KIRO team stay', pg.locator('[data-act=ktOpen]').count() == 1)
         # ---------- mistakes ----------
         pg.locator('form[data-submit=siLogin] button[type=submit]').click(); pg.wait_for_timeout(200)
-        check(t + ' empty: asks for the username or email', 'username or email' in err(pg))
+        check(t + ' empty: asks for the mobile, email or username', 'email or username' in err(pg))
         sign_in(pg, 'meena1', '12a4')
         check(t + ' staff passcode must be 6 numbers', '6 numbers' in err(pg) and not calls(pg, 'staffFn'))
         sign_in(pg, 'meena1', '111111')

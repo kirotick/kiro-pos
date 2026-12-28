@@ -10,7 +10,12 @@
   var SI = { step: 'form', busy: false, msg: '', who: '', email: '', note: '' };
   var SI_PLANS = 'https://www.kirobill.com/pricing.html';
   var SI_USER = /^[a-z][a-z0-9]{2,23}$/;
-  function siFail(m) { SI.busy = false; SI.msg = m; render(); }
+  function siFail(m, field) {
+    // A wrong mobile/username/email or password from the server: both fields red, the words under the password, and the
+    // "Login failed" box (it never says which of the two was wrong).
+    if (!field && SI.step === 'form' && SI.mode !== 'otp' && /wrong|incorrect/i.test(m)) field = 'both';
+    SI.busy = false; SI.msg = m; SI.field = field || ''; render();
+  }
   function siNet(e) { return /fetch|network|load/i.test(String(e && e.message || e)) ? 'No internet. Connect and try again.' : null; }
 
   var welcomeSi = SCREENS.welcome;
@@ -25,6 +30,88 @@
     return '<span class="pw-wrap"><input class="input" id="' + id + '" type="password" autocomplete="' + (ac || 'current-password') + '" maxlength="64" autocapitalize="off" spellcheck="false"' + (ph ? ' placeholder="' + ph + '"' : '') + '>' +
       '<button type="button" class="pw-eye" data-act="pwEye" data-arg="' + id + '" aria-label="Show password" aria-pressed="false">' + ic('eye', 20, 2) + '</button></span>';
   }
+  // ---------- log-in helpers (owner design 28 Dec 2026) ----------
+  function siRemember() { try { return localStorage.getItem('kiro-remember') !== '0'; } catch (e) { return true; } }
+  function siOtpLeft() { return SI.otpAt ? Math.max(0, 60 - Math.floor((Date.now() - SI.otpAt) / 1000)) : 0; }
+  function siMmss(n) { return Math.floor(n / 60) + ':' + (n % 60 < 10 ? '0' : '') + (n % 60); }
+  var SI_LANGS = [['en', 'EN', 'English'], ['hi', '\u0939\u093f', '\u0939\u093f\u0928\u094d\u0926\u0940'], ['te', '\u0c24\u0c46', '\u0c24\u0c46\u0c32\u0c41\u0c17\u0c41']];
+  function siLang() { try { return (S.settings && S.settings.lang) || localStorage.getItem('kiro-lang') || 'en'; } catch (e) { return 'en'; } }
+  function siLangBtn() {
+    var cur = siLang();
+    return '<div class="si-lang"><label class="sr-only" for="si-lang">Language</label>' + ic('globe', 18, 2) +
+      '<select id="si-lang" class="si-lang-sel">' + SI_LANGS.map(function (l) { return '<option value="' + l[0] + '"' + (l[0] === cur ? ' selected' : '') + '>' + l[1] + ' \u00b7 ' + l[2] + '</option>'; }).join('') + '</select></div>';
+  }
+  ACT.siShowPw = function (el) {
+    var i = document.getElementById('si-pass'); if (!i) return;
+    var show = i.type === 'password'; i.type = show ? 'text' : 'password';
+    el.textContent = show ? 'Hide' : 'Show'; el.setAttribute('aria-pressed', String(show)); el.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  };
+  ACT.siMode = function (el) { var w = document.getElementById('si-who'); if (w) SI.who = w.value.trim(); SI.mode = el.dataset.arg; SI.msg = ''; SI.field = ''; SI.note = ''; render(); };
+  function siKeepWho() {
+    var r = document.getElementById('si-rem'), on = !r || r.checked;
+    try { localStorage.setItem('kiro-remember', on ? '1' : '0'); if (on) localStorage.setItem('kiro-who', SI.who); else localStorage.removeItem('kiro-who'); } catch (e) { /* private mode: nothing kept */ }
+  }
+  try { if (siRemember() && !SI.who) SI.who = localStorage.getItem('kiro-who') || ''; } catch (e) { /* nothing saved */ }
+  // The language works before a shop exists too (kept on this device); inside a shop it is the shop's setting.
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || t.id !== 'si-lang') return;
+    try { localStorage.setItem('kiro-lang', t.value); } catch (x) { /* ignore */ }
+    if (S.settings) { S.settings.lang = t.value; save(); }
+    if (window.KiroI18N) KiroI18N.setLang(t.value);
+    render();
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t) return;
+    if (t.id === 'si-who') { var w = t.closest('.si-ic'); if (w) w.classList.toggle('is-num', /^[0-9+\s-]+$/.test(t.value)); }
+    if (t.id === 'si-otp') {
+      var v = t.value.replace(/[^0-9]/g, '').slice(0, KIRO_CODE_LEN); if (v !== t.value) t.value = v; SI.otp = v;
+      var bx = t.parentNode.querySelectorAll('.si-box');
+      for (var k = 0; k < bx.length; k++) { bx[k].textContent = v.charAt(k); bx[k].classList.toggle('cur', k === v.length); }
+    }
+  });
+  setInterval(function () {
+    var t = document.getElementById('si-otp-t'); if (!t) return;
+    var left = siOtpLeft(); if (left > 0) t.textContent = siMmss(left); else render();
+  }, 1000);
+  // ---------- OTP by email (mobile SMS needs an SMS company: not switched on) ----------
+  ACT.siOtpSend = function () {
+    if (SI.busy) return;
+    var w = document.getElementById('si-who'); if (w) SI.who = w.value.trim();
+    var who = SI.who.toLowerCase(); SI.note = '';
+    if (!who) return siFail('Type your email to get an OTP.', 'who');
+    if (!/@/.test(who)) {
+      if (/^[0-9+\s-]+$/.test(who)) return siFail('OTP by SMS is coming soon. Type your email here, or use the Password tab with your mobile number.', 'who');
+      return siFail('Staff: use the Password tab with your username and passcode.', 'who');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who)) return siFail('Enter a valid mobile number or email.', 'who');
+    if (siOtpLeft() > 0) return;
+    SI.busy = true; SI.busyWhat = 'send'; SI.msg = ''; SI.field = ''; render();
+    ownClient().then(function (c) { return c.auth.signInWithOtp({ email: who, options: { shouldCreateUser: false } }); }).then(function (r) {
+      SI.busy = false; SI.busyWhat = '';
+      if (r && r.error) {
+        if (siNet(r.error)) return siFail(siNet(r.error));
+        if (/rate|seconds|too many/i.test(r.error.message || '')) { SI.otpAt = Date.now(); return siFail('Please wait a minute, then tap Resend OTP.'); }
+        // Same words for an unknown email as for a sent one would hide who has an account; Supabase refuses unknown ones,
+        // so say it plainly but without naming the account.
+        return siFail('Could not send an OTP to this email. Check it, or use the Password tab.', 'who');
+      }
+      SI.otpTo = who; SI.otpAt = Date.now(); SI.otp = ''; render();
+      var o = document.getElementById('si-otp'); if (o) o.focus();
+    }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || 'Could not send the OTP. Try again.'); });
+  };
+  SUB.siOtpVerify = function () {
+    if (SI.busy || !SI.otpTo) return;
+    var code = (SI.otp || '').replace(/[^0-9]/g, '');
+    if (code.length !== KIRO_CODE_LEN) return siFail('Type the ' + KIRO_CODE_LEN + '-digit OTP from the email.', 'otp');
+    siKeepWho();
+    SI.busy = true; SI.busyWhat = 'verify'; SI.msg = ''; SI.field = ''; render();
+    var client;
+    ownClient().then(function (c) { client = c; return c.auth.verifyOtp({ email: SI.otpTo, token: code, type: 'email' }); }).then(function (r) {
+      if (r && r.error) { SI.busyWhat = ''; return siFail(siNet(r.error) || 'That OTP is wrong or has expired. Tap Resend OTP.', 'otp'); }
+      SI.busyWhat = ''; SI.otpTo = ''; SI.otp = ''; SI.otpAt = 0;
+      return siAfterOwner(client);
+    }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || e.message); });
+  };
   function siIn(id, label, input) { return '<label class="si-f" for="' + id + '"><span class="sr-only">' + label + '</span>' + input + '</label>'; }
   var SI_QUOTE = { base_paise: 1499900, gst_paise: 269982, total_paise: 1769882 };   // same as kiro_plan_quote() on the server
   function siRs(p) { return '\u20b9' + (Number(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
@@ -85,13 +172,44 @@
         '<p class="t2 si-plan-x">Your shop opens as soon as Razorpay confirms the payment. UPI, cards and net banking.</p>' +
         '<button type="button" class="link" data-act="siLogout">Log out</button></div>';
     } else {
-      body = '<div class="auth-head si-ig-head"><h1 tabindex="-1">Log into KIRO</h1></div>' +
-        '<form class="form si-ig" data-submit="siLogin" novalidate>' +
-        siIn('si-who', 'Mobile number, username or email', '<input class="input" id="si-who" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="Mobile number, username or email" value="' + esc(SI.who) + '">') +
-        siIn('si-pass', 'Password', siEye('si-pass', 'current-password', 'Password')) +
-        err + note + '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Logging in…' : 'Log in') + '</button>' +
-        '<button type="button" class="link si-forgot" data-act="siForgotOpen">Forgot password?</button></form>' +
-        (S.settings ? '' : '<div class="si-or"><button type="button" class="btn block si-create" data-act="siCreateOpen">Create new account</button></div>');
+      // Log in (owner design 28 Dec 2026): Welcome back, Password | OTP, labels above fields with icons, the message
+      // under the field that is wrong, Forgot password on the right, a dark Log in button, New to KIRO? Create account.
+      var otp = SI.mode === 'otp', fe = SI.field || '';
+      var fErr = function (f) { return fe === f ? '<span class="err si-ferr" id="si-err" role="alert">' + ic('alert', 16, 2.2) + esc(SI.msg) + '</span>' : ''; };
+      var bad = function (f) { return fe === f || (fe === 'both' && f !== 'otp') ? ' bad' : ''; };
+      var inv = function (f) { return fe === f || (fe === 'both' && f !== 'otp') ? ' aria-invalid="true" aria-describedby="si-err"' : ''; };
+      var who = '<div class="si-ph-f"><label class="si-lab" for="si-who">Mobile, email or username</label>' +
+        '<span class="si-ic' + bad('who') + (/^[0-9+\s-]{1,}$/.test(SI.who || '') ? ' is-num' : '') + '"><span class="si-cc" aria-hidden="true">+91</span>' + ic('mail', 20, 2) +
+        '<input class="input" id="si-who" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="120" placeholder="Enter mobile, email or username" value="' + esc(SI.who) + '"' + inv('who') + '></span>' + fErr('who') + '</div>';
+      var banner = SI.msg && !fe ? '<div class="si-banner" id="si-err" role="alert">' + ic('alert', 18, 2.2) + esc(SI.msg) + '</div>'
+        : (SI.msg && fe === 'both' ? '<div class="si-banner" aria-hidden="true">' + ic('alert', 18, 2.2) + 'Login failed. Please check your details.</div>' : '');
+      var tabs = '<div class="si-tabs" role="tablist" aria-label="How to log in">' +
+        '<button type="button" role="tab" aria-selected="' + !otp + '" class="' + (otp ? '' : 'on') + '" data-act="siMode" data-arg="pw">Password</button>' +
+        '<button type="button" role="tab" aria-selected="' + otp + '" class="' + (otp ? 'on' : '') + '" data-act="siMode" data-arg="otp">OTP</button></div>';
+      var remember = '<label class="si-rem"><input type="checkbox" id="si-rem"' + (siRemember() ? ' checked' : '') + '><span>Remember me</span></label>';
+      if (!otp) {
+        body = '<div class="auth-head si-ph-head"><h1 tabindex="-1">Welcome back</h1><p class="t2">Log in to your restaurant</p></div>' + tabs +
+          '<form class="form si-ig si-ph" data-submit="siLogin" novalidate>' + who +
+          '<div class="si-ph-f"><label class="si-lab" for="si-pass">Password</label><span class="si-ic' + bad('pass') + '">' + ic('lock', 20, 2) +
+          '<input class="input" id="si-pass" type="password" autocomplete="current-password" maxlength="64" autocapitalize="off" spellcheck="false" placeholder="Enter password"' + inv('pass') + '>' +
+          '<button type="button" class="si-show" data-act="siShowPw" aria-pressed="false" aria-label="Show password">Show</button></span>' + (fe === 'both' ? '<span class="err si-ferr" id="si-err" role="alert">' + ic('alert', 16, 2.2) + esc(SI.msg) + '</span>' : fErr('pass')) + '</div>' +
+          '<div class="si-row">' + remember + '<button type="button" class="link si-forgot si-forgot-r" data-act="siForgotOpen">Forgot password?</button></div>' +
+          banner + note + '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy ? 'Logging in…' : 'Log in') + '</button></form>';
+      } else {
+        var sent = !!SI.otpTo, left = siOtpLeft();
+        var boxes = ''; for (var k = 0; k < KIRO_CODE_LEN; k++) boxes += '<span class="si-box' + (k === (SI.otp || '').length ? ' cur' : '') + '">' + esc((SI.otp || '').charAt(k)) + '</span>';
+        body = '<div class="auth-head si-ph-head"><h1 tabindex="-1">Welcome back</h1><p class="t2">Log in to your restaurant</p></div>' + tabs +
+          '<form class="form si-ig si-ph" data-submit="siOtpVerify" novalidate>' +
+          '<div class="si-otp-row">' + who.replace('<div class="si-ph-f">', '<div class="si-ph-f grow">') +
+          '<button type="button" class="btn si-send" data-act="siOtpSend"' + (SI.busy || left > 0 ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'send' ? 'Sending…' : sent ? 'Send again' : 'Send OTP') + '</button></div>' +
+          (sent ? '<div class="si-ph-f"><label class="si-lab" for="si-otp">Enter OTP</label><span class="si-boxes' + bad('otp') + '"><input class="si-otp-in" id="si-otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="' + KIRO_CODE_LEN + '" value="' + esc(SI.otp || '') + '"' + inv('otp') + '>' + boxes + '</span>' + fErr('otp') +
+            '<p class="t2 si-otp-st" id="si-otp-st">OTP sent to ' + esc(SI.otpTo) + '. ' + (left > 0 ? 'Resend OTP in <b id="si-otp-t">' + siMmss(left) + '</b>' : '<button type="button" class="link si-resend" data-act="siOtpSend">Resend OTP</button>') + '</p></div>' : '') +
+          '<div class="si-row">' + remember + '</div>' + banner + note +
+          '<button class="btn btn-primary block si-go" type="submit"' + (SI.busy || !sent ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'verify' ? 'Checking…' : 'Verify & Log in') + '</button></form>';
+      }
+      body += (S.settings ? '' : '<p class="si-new-ph">New to KIRO? <button type="button" class="link" data-act="siCreateOpen">Create account</button></p>') +
+        '<p class="si-legal">By continuing, you agree to our <a href="https://www.kirobill.com/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>';
+      body = siLangBtn() + body;
     }
     return '<section class="auth-form wc-form si-card" id="si-card">' + body + '</section>';
   }
@@ -106,19 +224,20 @@
     SI.who = form.querySelector('#si-who').value.trim();
     var who = SI.who.toLowerCase(), pw = form.querySelector('#si-pass').value;
     SI.note = '';
-    if (!who) return siFail('Type your mobile number, username or email.');
-    if (!pw) return siFail('Type your password or passcode.');
+    if (!who) return siFail('Type your mobile number, email or username.', 'who');
+    if (!pw) return siFail('Type your password or passcode.', 'pass');
+    siKeepWho();
     if (/@/.test(who)) {
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who)) return siFail('Type a valid email, like you@shop.com.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(who)) return siFail('Enter a valid mobile number or email.', 'who');
       return siOwner(who, pw);
     }
     var mob = who.replace(/[\s\-()]/g, '').replace(/^(\+91|0091|91(?=[6-9]\d{9}$)|0(?=[6-9]\d{9}$))/, '');
     if (/^[0-9+]+$/.test(who.replace(/[\s\-()]/g, ''))) {
-      if (!/^[6-9][0-9]{9}$/.test(mob)) return siFail('Type your 10-digit mobile number.');
+      if (!/^[6-9][0-9]{9}$/.test(mob)) return siFail('Type your 10-digit mobile number.', 'who');
       return siMobile(mob, pw);
     }
     if (typeof demoUser === 'function' && demoUser(who)) return siDemo(demoUser(who), pw.trim().toUpperCase());
-    if (!SI_USER.test(who.replace(/\s+/g, ''))) return siFail('A username looks like ravi12. Owners: type your mobile number or email.');
+    if (!SI_USER.test(who.replace(/\s+/g, ''))) return siFail('A username looks like ravi12. Owners: type your mobile number or email.', 'who');
     var pc = pw.replace(/\s/g, '');
     if (!/^[0-9]{6}$/.test(pc)) return siFail('The staff passcode is 6 numbers.');
     return siStaff(who.replace(/\s+/g, ''), pc);
@@ -554,8 +673,8 @@
       setTop('brand');
       var back = none ? '' : '<button type="button" class="link si-local" data-act="siLocal">' + ic('back', 18, 2.2) + 'Back to names and PIN</button>';
       var card = siCard().replace('</section>', back + '</section>')
-        .replace('<h1 tabindex="-1">Log into KIRO</h1></div>',
-          '<h1 tabindex="-1">Log into KIRO</h1><p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your mobile number or email, and password.</p></div>');
+        .replace('<p class="t2">Log in to your restaurant</p></div>',
+          '<p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your mobile number or email, and password.</p></div>');
       return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
     }
     var h = signinLocal();

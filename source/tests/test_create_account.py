@@ -22,6 +22,7 @@ window.__paid = window.__paid || false; window.__checks = 0;
     auth: {
       signUp: function (a) { c('signUp', { email: a.email, len: a.password.length, name: a.options && a.options.data && a.options.data.name });
         if (a.email === 'taken@shop.in') return ok({ user: { identities: [] } }); return ok({ user: { identities: [{}] } }); },
+      signInWithOtp: function (a) { c('otp', a); return ok({}); },
       verifyOtp: function (a) { c('verify', a); return Promise.resolve(a.token === '55667788' ? { data: { session: {} }, error: null } : { data: {}, error: { message: 'Token has expired or is invalid' } }); },
       resend: function (a) { c('resend', a); return ok({}); },
       signInWithPassword: function (a) { c('signIn', a.email); return Promise.resolve(a.password === 'Right-pass9' ? { data: { session: {} }, error: null } : { data: {}, error: { message: 'Invalid login credentials' } }); },
@@ -75,16 +76,35 @@ with sync_playwright() as p:
         # ---------- the screen ----------
         ctx, pg, errs = fresh(br, vp)
         check(t + ' Log into KIRO: one box, password, Log in, Forgot password, Create new account',
-              'Log into KIRO' in pg.inner_text('#si-card h1') and pg.get_attribute('#si-who', 'placeholder') == 'Mobile number, username or email'
-              and pg.get_attribute('#si-pass', 'placeholder') == 'Password' and pg.locator('[data-act=siForgotOpen]').count() == 1 and pg.locator('[data-act=siCreateOpen]').count() == 1)
-        check(t + ' every field has a name for screen readers', pg.locator('label[for=si-who] .sr-only').inner_text() == 'Mobile number, username or email')
+              'Welcome back' in pg.inner_text('#si-card h1') and pg.get_attribute('#si-who', 'placeholder') == 'Enter mobile, email or username'
+              and pg.get_attribute('#si-pass', 'placeholder') == 'Enter password' and pg.locator('[data-act=siForgotOpen]').count() == 1 and pg.locator('[data-act=siCreateOpen]').count() == 1)
+        check(t + ' every field has a visible label', pg.locator('label[for=si-who]').inner_text() == 'Mobile, email or username' and pg.locator('label[for=si-pass]').inner_text() == 'Password')
+        pg.click('[data-act=siShowPw]'); pg.wait_for_timeout(100)
+        check(t + ' Show shows the password, and says Hide', pg.get_attribute('#si-pass', 'type') == 'text' and pg.inner_text('.si-show') == 'Hide')
+        pg.click('[data-act=siShowPw]')
         check(t + ' the page does not scroll sideways', J(pg, 'document.documentElement.scrollWidth <= innerWidth'))
         # ---------- mobile number + password ----------
         pg.fill('#si-who', '12345'); pg.fill('#si-pass', 'x'); sub(pg, 'siLogin')
         check(t + ' MUST REFUSE: a short number asks for 10 digits (nothing sent)', '10-digit' in err(pg) and not acct(pg, 'mobile_login'), err(pg))
+        check(t + ' the message is under the mobile field, which is marked wrong', pg.get_attribute('#si-who', 'aria-invalid') == 'true' and pg.locator('.si-ic.bad #si-who').count() == 1)
         pg.fill('#si-who', '+91 98765 43210'); pg.fill('#si-pass', 'nope'); sub(pg, 'siLogin')
         check(t + ' wrong password: the server\'s plain words', 'mobile number or password is wrong' in err(pg) and acct(pg, 'mobile_login')[-1]['body'] == {'action': 'mobile_login', 'mobile': '9876543210', 'password': 'nope'}, err(pg))
         check(t + ' no session is used after a wrong password', not calls(pg, 'setSession'))
+        check(t + ' wrong password: both fields red and the Login failed box', pg.locator('.si-ic.bad').count() == 2 and 'Login failed' in pg.inner_text('.si-banner'))
+        # ---------- OTP ----------
+        pg.click('[data-act=siMode][data-arg=otp]'); pg.wait_for_timeout(200)
+        check(t + ' OTP tab: Send OTP, no boxes until sent', pg.locator('[data-act=siOtpSend]').count() == 1 and pg.locator('#si-otp').count() == 0)
+        pg.fill('#si-who', '9876543210'); pg.click('[data-act=siOtpSend]'); pg.wait_for_timeout(300)
+        check(t + ' OTP to a mobile: says SMS is coming soon (nothing sent)', 'SMS is coming soon' in err(pg) and not calls(pg, 'otp'), err(pg))
+        pg.fill('#si-who', 'Meera@Shop.in'); pg.click('[data-act=siOtpSend]'); pg.wait_for_timeout(500)
+        check(t + ' OTP to an email: sent, never makes a new account', calls(pg, 'otp')[-1][1] == {'email': 'meera@shop.in', 'options': {'shouldCreateUser': False}}, calls(pg, 'otp')[-1:])
+        check(t + ' 8 boxes and a 1-minute wait before Resend', pg.locator('.si-box').count() == 8 and '1:00' in pg.inner_text('#si-otp-st') and pg.locator('[data-act=siOtpSend][disabled]').count() == 1)
+        pg.locator('#si-otp').type('1234'); pg.locator('form[data-submit=siOtpVerify] button[type=submit]').click(); pg.wait_for_timeout(300)
+        check(t + ' MUST REFUSE: a short OTP', '8-digit' in err(pg) and not calls(pg, 'verify'))
+        pg.locator('#si-otp').fill('99887766'); pg.wait_for_timeout(100)
+        check(t + ' the boxes show the typed digits', pg.locator('.si-box').nth(7).inner_text() == '6')
+        pg.locator('form[data-submit=siOtpVerify] button[type=submit]').click(); pg.wait_for_timeout(500)
+        check(t + ' Verify checks the email OTP', calls(pg, 'verify')[-1][1] == {'email': 'meera@shop.in', 'token': '99887766', 'type': 'email'})
         check(t + ' no errors', not errs, errs[:2]); ctx.close()
 
         ctx, pg, errs = fresh(br, vp, {'company_id': CO, 'shop_no': 'KR-IN-00077', 'shop_name': 'Meera Bakes', 'status': 'active', 'active': True})
@@ -132,7 +152,7 @@ with sync_playwright() as p:
         pg.fill('#si-who', 'meera@shop.in'); pg.fill('#si-pass', 'Right-pass9'); sub(pg, 'siLogin')
         check(t + ' MUST REFUSE: an unpaid shop shows the plan, never the shop', pg.locator('[data-act=siPay]').count() == 1 and not J(pg, f"!!{K}.S.settings"))
         pg.locator('[data-act=siLogout]').click(); pg.wait_for_timeout(400)
-        check(t + ' Log out goes back to Log into KIRO', calls(pg, 'signOut') and pg.locator('form[data-submit=siLogin]').count() == 1)
+        check(t + ' Log out goes back to the log-in box', calls(pg, 'signOut') and pg.locator('form[data-submit=siLogin]').count() == 1)
         check(t + ' no errors (unpaid)', not errs, errs[:2]); ctx.close()
 
         # ---------- a confirmed account whose shop was never saved ----------
