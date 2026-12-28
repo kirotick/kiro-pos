@@ -166,7 +166,7 @@ with sync_playwright() as p:
         pg.fill('#si-who', 'owner@cafe.in'); pg.click('[data-act=siForgotOpen]'); pg.wait_for_timeout(200)
         check(t + ' forgot: the email is filled in, staff are told to ask the owner', pg.input_value('#si-email') == 'owner@cafe.in' and 'ask the owner' in pg.inner_text('.si-card'))
         pg.locator('form[data-submit=siForgot] button[type=submit]').click(); pg.wait_for_timeout(500)
-        check(t + ' forgot: the 8-digit code is emailed', calls(pg, 'reset')[-1][1] == 'owner@cafe.in' and '8-digit code' in pg.inner_text('.si-card'))
+        check(t + ' forgot: the 6-digit code is emailed', calls(pg, 'reset')[-1][1] == 'owner@cafe.in' and '6-digit code' in pg.inner_text('.si-card'))
         pg.fill('#si-code', '48291357'); pg.fill('#si-new', 'short'); pg.fill('#si-new2', 'short'); pg.locator('form[data-submit=siReset] button[type=submit]').click(); pg.wait_for_timeout(200)
         check(t + ' forgot: a weak new password is refused', '8 characters' in err(pg), err(pg))
         check(t + ' forgot: the typed code is kept after a mistake', pg.input_value('#si-code') == '48291357')
