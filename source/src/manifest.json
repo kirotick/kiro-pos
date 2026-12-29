@@ -97,6 +97,7 @@
  "js/034p-cloud-sync.js",
  "js/034q-sign-in.js",
  "js/034r-whatsapp-message.js",
+ "js/034s-device-sessions.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"
