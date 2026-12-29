@@ -297,3 +297,7 @@ html body #si-card .si-out { align-self: center; padding: 12px; }
   html body .wc-screen #si-card { padding-bottom: 120px !important; }
 }
 html body #si-card .si-ph .si-ph-f > .input, html body #si-card .si-ph .si-ph-f > select.input, html body #si-card .si-ph .si-ph-f > .pw-wrap .input { padding-left: 16px !important; }
+/* A discount from the KIRO team: the normal price crossed out and the saving (owner 29 Dec 2026). */
+html body #si-card .si-plan2-off { margin: 0 0 4px; font-size: 15px; color: var(--ink-2); }
+html body #si-card .si-plan2-off .si-was { text-decoration: line-through; }
+html body #si-card .si-plan2-off b { color: #1E8E3E; }

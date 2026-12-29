@@ -154,6 +154,12 @@ with sync_playwright() as p:
         ctx, pg, errs = fresh(br, vp, SHOP_ST)
         pg.fill('#si-who', 'meera@shop.in'); pg.fill('#si-pass', 'Right-pass9'); sub(pg, 'siLogin')
         check(t + ' MUST REFUSE: an unpaid shop shows the plan, never the shop', pg.locator('[data-act=siPay]').count() == 1 and not J(pg, f"!!{K}.S.settings"))
+        # a discount from the KIRO team: the normal total crossed out and the saving, all from the server
+        J(pg, "window.__st.quote = {base_paise: 1199920, gst_paise: 215986, total_paise: 1415906, list_paise: 1499900, list_total_paise: 1769882, discount_paise: 299980, offer: {kind: 'percent', value: 20, ends_at: '2027-01-28T00:00:00Z'}}")
+        pg.locator('[data-act=siLogout]').click(); pg.wait_for_timeout(300)
+        pg.fill('#si-who', 'meera@shop.in'); pg.fill('#si-pass', 'Right-pass9'); sub(pg, 'siLogin'); pg.wait_for_timeout(300)
+        card = pg.inner_text('#si-card')
+        check(t + ' discount: normal total crossed out, the saving, the new total and the end date', '\u20b917,698.82' in card and 'You save \u20b93,539.76' in card and '\u20b914,159.06' in card and 'offer till' in card, card[:600].replace(chr(10),' | '))
         pg.locator('[data-act=siLogout]').click(); pg.wait_for_timeout(400)
         check(t + ' Log out goes back to the log-in box', calls(pg, 'signOut') and pg.locator('form[data-submit=siLogin]').count() == 1)
         check(t + ' no errors (unpaid)', not errs, errs[:2]); ctx.close()

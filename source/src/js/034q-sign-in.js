@@ -172,7 +172,9 @@
       // One price, three short lines, one button (owner 29 Dec 2026: "make it perfect and very simple").
       var q = SI.quote || SI_QUOTE;
       body = '<div class="auth-head si-ph-head"><h1 tabindex="-1">Your KIRO plan</h1><p class="t2">' + esc(SI.shopName || 'Your shop') + (SI.shopNo ? ' \u00b7 ' + esc(SI.shopNo) : '') + '</p></div>' +
-        '<div class="si-plan2"><p class="si-plan2-p">' + siRs(q.total_paise) + '<small> / year</small></p>' +
+        '<div class="si-plan2">' + (q.discount_paise > 0 && q.list_total_paise ? '<p class="si-plan2-off"><span class="si-was">' + siRs(q.list_total_paise) + '</span> <b>You save ' + siRs(q.list_total_paise - q.total_paise) + '</b>' +
+          (q.offer && q.offer.ends_at ? ' \u00b7 offer till ' + esc(fmtDate(q.offer.ends_at)) : '') + '</p>' : '') +
+        '<p class="si-plan2-p">' + siRs(q.total_paise) + '<small> / year</small></p>' +
         '<p class="si-plan2-s">' + siRs(q.base_paise) + ' + 18% GST (' + siRs(q.gst_paise) + '). 1 outlet.</p>' +
         '<ul class="si-plan2-f"><li>' + ic('check', 18, 2.6) + 'Billing, KOT, tables and QR orders</li><li>' + ic('check', 18, 2.6) + 'Stock, staff, reports and GST</li><li>' + ic('check', 18, 2.6) + 'Every feature, unlimited logins</li></ul></div>' +
         '<div class="form si-ig si-ph">' + err + note +
