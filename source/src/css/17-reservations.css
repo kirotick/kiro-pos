@@ -275,3 +275,25 @@ html.login-played body .mos.mos-plain .mos-sub, html.login-played body .mos.mos-
 @media (prefers-reduced-motion: reduce) {
   html body .mos.mos-plain .mos-l, html body .mos.mos-plain .mos-line, html body .mos.mos-plain .mos-sub, html body .mos.mos-plain .mos-ticks { animation: none !important; }
 }
+
+/* The plan, simple (owner 29 Dec 2026): one price incl. GST, one line of detail, three ticks, one Pay button. */
+html body #si-card .si-plan2 { border: 1px solid var(--line); border-radius: 18px; padding: 20px; margin: 6px 0 16px; background: var(--surface); }
+html body #si-card .si-plan2-p { margin: 0; font-size: clamp(34px, 9vw, 44px); font-weight: 900; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+html body #si-card .si-plan2-p small { font-size: 17px; font-weight: 600; color: var(--ink-2); letter-spacing: 0; }
+html body #si-card .si-plan2-s { margin: 4px 0 14px; color: var(--ink-2); font-size: 15px; font-variant-numeric: tabular-nums; }
+html body #si-card .si-plan2-f { list-style: none; margin: 0; padding: 14px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: 16px; }
+html body #si-card .si-plan2-f li { display: flex; align-items: center; gap: 10px; }
+html body #si-card .si-plan2-f svg { color: #1E8E3E; flex: none; }
+html body #si-card .si-plan2-x { display: flex; gap: 8px; align-items: flex-start; justify-content: flex-start; text-align: left; margin: 2px 0 0; font-size: 14px; }
+html body #si-card .si-plan2-x svg { flex: none; margin-top: 2px; }
+html body #si-card .si-paid { min-height: 52px; border-radius: 999px !important; font-weight: 700; }
+html body #si-card .si-out { align-self: center; padding: 12px; }
+/* Phones: after the log-in step the red/black band is small (logo only), and it never runs under the KIRO team button. */
+@media (max-width: 599px) {
+  html body .mos.mos-plain { padding-top: 72px !important; }
+  html body .auth-mos:has(#si-card:not([data-step="form"])) .mos.mos-plain { min-height: 0 !important; padding: 64px 24px 18px !important; }
+  html body .auth-mos:has(#si-card:not([data-step="form"])) .mos.mos-plain .mos-logo { width: 150px !important; }
+  html body .auth-mos:has(#si-card:not([data-step="form"])) .mos.mos-plain :is(.mos-line, .mos-sub, .mos-ticks) { display: none !important; }
+  html body .wc-screen #si-card { padding-bottom: 120px !important; }
+}
+html body #si-card .si-ph .si-ph-f > .input, html body #si-card .si-ph .si-ph-f > select.input, html body #si-card .si-ph .si-ph-f > .pw-wrap .input { padding-left: 16px !important; }

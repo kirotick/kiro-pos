@@ -121,7 +121,7 @@
       return siAfterOwner(client);
     }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || e.message); });
   };
-  function siIn(id, label, input) { return '<label class="si-f" for="' + id + '"><span class="sr-only">' + label + '</span>' + input + '</label>'; }
+  function siIn(id, label, input) { return '<div class="si-ph-f"><label class="si-lab" for="' + id + '">' + label + '</label>' + input + '</div>'; }
   var SI_QUOTE = { base_paise: 1499900, gst_paise: 269982, total_paise: 1769882 };   // same as kiro_plan_quote() on the server
   function siRs(p) { return '\u20b9' + (Number(p) / 100).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
   function siCard() {
@@ -169,17 +169,17 @@
         '<button type="button" class="link" data-act="siResendSignup"' + (SI.busy ? ' disabled' : '') + '>Send a new code</button>' +
         '<button type="button" class="link" data-act="siBack">Back to log in</button></form>';
     } else if (SI.step === 'plan') {
+      // One price, three short lines, one button (owner 29 Dec 2026: "make it perfect and very simple").
       var q = SI.quote || SI_QUOTE;
-      body = '<div class="auth-head"><h1 tabindex="-1">Your KIRO plan</h1><p class="t2">' + esc(SI.shopName || 'Your shop') + (SI.shopNo ? ' \u00b7 ' + esc(SI.shopNo) : '') + '</p></div>' +
-        '<div class="si-plan"><p class="si-plan-n">KIRO yearly plan, 1 outlet</p>' +
-        '<p class="si-plan-p">' + siRs(q.base_paise) + ' <small>a year</small></p>' +
-        '<ul class="si-plan-f"><li>Billing, KOT, tables and QR ordering</li><li>Stock, staff, reports and GST</li><li>Every feature, unlimited logins</li></ul>' +
-        '<dl class="si-plan-t"><dt>Plan</dt><dd>' + siRs(q.base_paise) + '</dd><dt>GST 18%</dt><dd>' + siRs(q.gst_paise) + '</dd><dt class="si-tot">To pay</dt><dd class="si-tot">' + siRs(q.total_paise) + '</dd></dl></div>' +
-        '<div class="form si-ig">' + err + note +
-        '<button type="button" class="btn btn-primary block si-go" data-act="siPay"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'pay' ? 'Opening Razorpay…' : 'Pay ' + siRs(q.total_paise) + ' with Razorpay') + '</button>' +
-        (SI.payStarted ? '<button type="button" class="btn btn-soft block" data-act="siPaid"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'check' ? 'Checking…' : 'I have paid') + '</button>' : '') +
-        '<p class="t2 si-plan-x">Your shop opens as soon as Razorpay confirms the payment. UPI, cards and net banking.</p>' +
-        '<button type="button" class="link" data-act="siLogout">Log out</button></div>';
+      body = '<div class="auth-head si-ph-head"><h1 tabindex="-1">Your KIRO plan</h1><p class="t2">' + esc(SI.shopName || 'Your shop') + (SI.shopNo ? ' \u00b7 ' + esc(SI.shopNo) : '') + '</p></div>' +
+        '<div class="si-plan2"><p class="si-plan2-p">' + siRs(q.total_paise) + '<small> / year</small></p>' +
+        '<p class="si-plan2-s">' + siRs(q.base_paise) + ' + 18% GST (' + siRs(q.gst_paise) + '). 1 outlet.</p>' +
+        '<ul class="si-plan2-f"><li>' + ic('check', 18, 2.6) + 'Billing, KOT, tables and QR orders</li><li>' + ic('check', 18, 2.6) + 'Stock, staff, reports and GST</li><li>' + ic('check', 18, 2.6) + 'Every feature, unlimited logins</li></ul></div>' +
+        '<div class="form si-ig si-ph">' + err + note +
+        '<button type="button" class="btn btn-primary block si-go" data-act="siPay"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'pay' ? 'Opening Razorpay…' : 'Pay ' + siRs(q.total_paise) + ' securely') + '</button>' +
+        (SI.payStarted ? '<button type="button" class="btn block si-paid" data-act="siPaid"' + (SI.busy ? ' disabled' : '') + '>' + (SI.busy && SI.busyWhat === 'check' ? 'Checking…' : 'I have paid') + '</button>' : '') +
+        '<p class="t2 si-plan2-x">' + ic('lock', 15, 2.2) + 'Secure payment by Razorpay: UPI, cards, net banking. Your shop opens as soon as it is paid.</p>' +
+        '<button type="button" class="link si-out" data-act="siLogout">Log out</button></div>';
     } else {
       // Log in (owner design 28 Dec 2026): Welcome back, Password | OTP, labels above fields with icons, the message
       // under the field that is wrong, Forgot password on the right, a dark Log in button, New to KIRO? Create account.
@@ -220,7 +220,9 @@
         '<p class="si-legal">By continuing, you agree to our <a href="https://www.kirobill.com/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</p>';
       body = siLangBtn() + body;
     }
-    return '<section class="auth-form wc-form si-card" id="si-card">' + body + '</section>';
+    // Every step uses the same simple form look; data-step lets the phone band shrink after the log-in step.
+    body = body.replace(/class="form si-ig"/g, 'class="form si-ig si-ph"');
+    return '<section class="auth-form wc-form si-card" id="si-card" data-step="' + esc(SI.step || 'form') + '">' + body + '</section>';
   }
   ACT.siForgotOpen = function () {
     var w = document.getElementById('si-who'); if (w) SI.who = w.value.trim();   // what is typed now, not only what was sent
