@@ -219,7 +219,11 @@ with sync_playwright() as p:
     check('it is not sent again and again', J(d2, f"{Y}.waiting()") == 0, J(d2, f"{Y}.waiting()"))
 
     # ---------- the status line on a computer ----------
-    J(d1, f"{K}.go('home')"); d1.wait_for_timeout(1500)
+    J(d1, f"{K}.go('home')"); d1.wait_for_timeout(300)
+    for _ in range(25):
+        if J(d1, f"{Y}.waiting()") == 0 and 'Synced' in (J(d1, f"({Y}.line()||{{}}).t") or ''): break
+        d1.wait_for_timeout(200)
+    J(d1, f"{K}.go('home')"); d1.wait_for_timeout(200)
     chip = d1.locator('#erp-sync')
     d1.screenshot(path='/tmp/aud/sync1.png')
     check('computer: sync status shows in the top bar', chip.count() == 1 and 'Synced' in chip.inner_text(), (chip.count(), chip.count() and chip.inner_text(), J(d1, f"{Y}.line()")))
