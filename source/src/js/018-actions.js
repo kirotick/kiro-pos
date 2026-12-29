@@ -177,7 +177,7 @@
     var had = o && liveLines(o).length && !unsavedDishes(o);
     go(o && o.type === 'dine_in' && o.tableId ? 'tables' : 'home');
     // No 'Saved. Find it in Bills…' message on leaving (owner 7 Dec 2026); the table still says it is running.
-    if (had && o.type === 'dine_in' && o.tableId) toast('Saved. The table shows as running.');
+    // The table turns red on the Tables screen; no message needed (owner, 29 Dec 2026).
   };
   ACT.cat = function (el) {
   // Show only the picked section (owner request 6 Dec 2026); "all" shows every dish again, grouped by section.

@@ -11,7 +11,7 @@
     var ok = true;
     try { window.print(); } catch (e) { ok = false; toast('This screen can’t open printing. Open KIRO in its own browser tab to print.'); }
     document.title = title;
-    if (ok && p && printers().length > 1) toast('Sent to ' + p.name + (p.area ? ' (' + p.area + ')' : '') + '.');
+    // No "Sent to printer" message (owner, 29 Dec 2026): on iPhone it sat under the print window as a black bar.
     return ok;
   }
   function rRow(a, b, cls) { return '<div class="r-row' + (cls ? ' ' + cls : '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; }
