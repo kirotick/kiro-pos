@@ -246,3 +246,22 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
 .ds-go{color:var(--red,#C62828);font-weight:700;white-space:nowrap}
 .ds-pin{letter-spacing:.3em}
 .ds-pin::placeholder{letter-spacing:normal}
+
+/* Attendance machines (29 Dec 2026) */
+.bio-list{gap:12px}
+.bio-m{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e6e1dc)}
+.bio-m .grow{display:flex;flex-direction:column;min-width:0}
+.bio-m small,.bio-p small{font-size:13px;opacity:.72}
+.bio-dot{flex:none;width:12px;height:12px;border-radius:50%;background:#B9B2AC}
+.bio-dot.on{background:#1E9E5A;box-shadow:0 0 0 4px rgba(30,158,90,.18)}
+.bio-p{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line,#e6e1dc)}
+.bio-p .grow{display:flex;flex-direction:column}
+.bio-no{width:96px;text-align:center}
+.bio-steps{margin:0;padding-left:22px;display:grid;gap:10px;line-height:1.45}
+.bio-steps code,.bio-k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;background:rgba(0,0,0,.06);border-radius:6px;padding:1px 6px;word-break:break-all}
+.bio-k{display:block;padding:10px;font-size:16px;text-align:center}
+.bio-brands{border:0;margin:0;padding:0;display:grid;gap:8px}
+.bio-b{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;border:1.5px solid var(--line,#e6e1dc);border-radius:12px;cursor:pointer}
+.bio-b:has(input:checked){border-color:var(--red,#B81104)}
+.bio-msg{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,158,90,.10);font-weight:600}
+.bio-msg.bad{background:rgba(184,17,4,.09);color:#8E0D03}
