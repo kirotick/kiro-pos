@@ -254,6 +254,15 @@
       return true;
     });
   }
+  // The reason in plain words, for the strip and the Sync check.
+  function syWhy(m) {
+    m = String(m || '');
+    if (/not_allowed/.test(m)) return 'This device is signed in with a login that is not part of this shop. Log out, then log in with this shop\u2019s owner or staff login.';
+    if (/plan_ended/.test(m)) return 'This shop\u2019s plan has ended, so changes are not sent. Renew the plan to sync again.';
+    if (/JWT|jwt|401|session|token/i.test(m)) return 'The sign-in on this device has expired. Log out, then log in again.';
+    if (/fetch|network|Failed|timeout|Load failed/i.test(m)) return 'Could not reach the online database. KIRO tries again by itself.';
+    return 'Could not sync (' + m.slice(0, 80) + '). KIRO tries again by itself.';
+  }
   function syRun() {
     clearTimeout(SY.timer); SY.timer = null;
     if (SY.busy || !syOn()) return Promise.resolve();
@@ -265,7 +274,9 @@
         if (syEditing()) return null;
         return syPull().then(function (ch) { changed = ch; syFull(true); SY.st.first = false; return syPush(); });
       }
-      return syPush().then(function () {
+      // A refused send must never stop this device from receiving: fetch anyway, then report the send problem.
+      var pushErr = null;
+      return syPush().catch(function (e) { pushErr = e; }).then(function () {
         // Keep fetching while someone works here; only the order open on this device is left alone until they leave it.
         SY.protect = syEditing() ? UI.orderId || null : null; SY.skipped = false;
         var from = SY.st.cursor;
@@ -273,13 +284,15 @@
           changed = ch;
           if (SY.skipped) { SY.st.cursor = from; SY.again = true; }   // fetch that order again once it is closed here
           SY.protect = null;
+          if (pushErr) throw pushErr;
         });
       });
     }).then(function () {
-      SY.err = ''; SY.at = Date.now(); syPrune();
+      SY.err = ''; SY.why = ''; SY.at = Date.now(); syPrune();
       return sySave();
     }, function (e) {
       SY.err = (e && e.message) || 'error';
+      SY.why = syWhy(SY.err);
       console.error('KIRO sync', e);
       return sySave();
     }).then(function () {
@@ -287,7 +300,9 @@
       if (changed || SY.taken) { if (syTyping()) SY.needRender = true; else render(); }
       else if (typeof sideOn === 'function' && document.getElementById('erp-sync')) syPaint();
       if (!SY.err && SY.sent) { SY.sent = false; syNudge(); }
-      if (!SY.err) syLive();
+      if (SY.err !== 'offline') syLive();                  // stay on the live link even while sending is refused
+      if (SY.err && SY.err !== 'offline' && !SY.shown) { SY.shown = true; if (syTyping()) SY.needRender = true; else render(); }
+      if (!SY.err && SY.shown) { SY.shown = false; if (syTyping()) SY.needRender = true; else render(); }
       if (syWaiting() && !SY.err) sySoon(3000);
       else if (SY.again && !syEditing()) { SY.again = false; sySoon(100); }
     });
@@ -349,6 +364,7 @@
       '<p class="t2" style="margin:0">Half a second is 500 ms. Green is under 300 ms.</p>' +
       '<dl class="sy-dl"><dt>Live link to your devices</dt><dd>' + (live ? '<b class="sy-ms ok">On</b>' : SY.liveState ? esc(SY.liveState === 'SUBSCRIBED' ? 'On' : 'Connecting…') : 'Connecting…') + '</dd>' +
       '<dt>This device to the server</dt><dd>' + (k.server == null ? (k.t0 ? 'Checking…' : '—') : k.server < 0 ? 'Not reached' : syMs(k.server)) + '</dd>' +
+      (SY.err && SY.err !== 'offline' ? '<dt>Problem</dt><dd><b class="sy-ms slow">' + esc(SY.why || 'Not synced') + '</b></dd>' : '') +
       '<dt>Last full sync</dt><dd>' + (SY.at ? esc(new Date(SY.at).toLocaleTimeString()) : '—') + '</dd></dl>' +
       '<h3 class="km-h" style="margin:4px 0 0">Other devices of this shop</h3>' +
       (ids.length ? '<ul class="sy-devs">' + ids.map(function (i) { return '<li><span>' + esc(got[i].name) + '</span>' + syMs(got[i].ms) + '</li>'; }).join('') + '</ul>'
@@ -383,7 +399,7 @@
     if (!syOn()) return null;
     var n = syWaiting();
     if (SY.err === 'offline' || (typeof navigator !== 'undefined' && navigator.onLine === false)) return { cls: 'off', t: 'Offline' + (n ? ' · ' + n + ' to send' : ''), tip: 'No internet. Bills are saved on this device and are sent when the internet is back.' };
-    if (SY.err) return { cls: 'err', t: 'Not synced' + (n ? ' · ' + n + ' waiting' : ''), tip: 'Could not reach the online database. KIRO tries again by itself. Bills are safe on this device.' };
+    if (SY.err) return { cls: 'err', t: 'Not synced' + (n ? ' · ' + n + ' waiting' : ''), tip: (SY.why || 'Could not reach the online database. KIRO tries again by itself.') + ' Bills are safe on this device.' };
     if (n) return { cls: 'busy', t: 'Sending ' + n + '…', tip: 'Sending changes to your other devices.' };
     if (!SY.at) return { cls: 'busy', t: 'Syncing…', tip: 'Connecting to your other devices.' };
     var m = Math.floor((Date.now() - SY.at) / 60000);
@@ -396,6 +412,13 @@
   function syPaint() { var el = document.getElementById('erp-sync'); if (el) el.outerHTML = syChip(); }
   ACT.syncNow = function () { SY.err = ''; syPaint(); syRun().then(function () { toast(SY.err ? 'Could not sync now. KIRO will try again by itself.' : 'All synced.'); }); };
   ACT.syncSeries = function () { SY.taken = null; go('msettings'); };
+  // On every screen (phones have no top-bar chip): a red strip when this device is not syncing, tap to see why.
+  var bannerSyErr = banner;
+  banner = function () {
+    var b = bannerSyErr.apply(this, arguments);
+    if (!syOn() || !SY.err || SY.err === 'offline') return b;
+    return b + '<button type="button" class="sy-strip" data-act="syCheck" role="alert"><b>Not syncing with your other devices.</b> <span>' + esc(SY.why || '') + '</span> <u>Tap to check</u></button>';
+  };
   // On computers and tablets the status sits in the top bar, just before the refresh button.
   var deskbarSy = deskbarHtml;
   deskbarHtml = function () { return deskbarSy.apply(this, arguments).replace('<div class="dright">', '<div class="dright">' + syChip()); };
