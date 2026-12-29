@@ -148,11 +148,11 @@ with sync_playwright() as p:
         if J(pg, f"{K}.UI.sheet&&{K}.UI.sheet.name"): J(pg, "document.querySelector('.sheet [data-act=confirmYes], .sheet .btn-danger, .sheet .btn-primary').click()"); pg.wait_for_timeout(600)
         body = pg.inner_text('body')
         check(t + ' with a PIN: the usual sign-in screen, not the online box', pg.locator('form[data-submit=siLogin]').count() == 0 and J(pg, f"{K}.UI.screen") == 'signin', body[:200])
-        check(t + ' it has "Sign in with username or email"', pg.locator('[data-act=siOnline]').count() == 1)
-        pg.locator('[data-act=siOnline]').first.click(); pg.wait_for_timeout(300)
+        check(t + ' it is the passcode screen (29 Dec 2026), with "Log in with password"', pg.locator('form[data-submit=dsUnlock]').count() == 1 and pg.locator('[data-act=dsOther]').count() == 1)
+        pg.locator('[data-act=dsOther]').first.click(); pg.wait_for_timeout(300)
         check(t + ' that opens the Sign in box with a way back', pg.locator('form[data-submit=siLogin]').count() == 1 and pg.locator('[data-act=siLocal]').count() == 1)
         pg.locator('[data-act=siLocal]').click(); pg.wait_for_timeout(300)
-        check(t + ' Back returns to the usual screen', pg.locator('form[data-submit=siLogin]').count() == 0 and pg.locator('[data-act=siOnline]').count() == 1)
+        check(t + ' Back returns to the passcode screen', pg.locator('form[data-submit=siLogin]').count() == 0 and pg.locator('form[data-submit=dsUnlock]').count() == 1)
         check(t + ' no errors (second device)', not errs, errs[:2]); ctx.close()
 
         # ---------- a login with no shop ----------
@@ -222,7 +222,7 @@ with sync_playwright() as p:
         check(t + ' the device keeps its own shop link', J(pg, "JSON.parse(localStorage.getItem('kiro-link')).companyId") == CO)
         check(t + ' and signs the other login out', bool(calls(pg, 'signOut')))
         # the monthly owner check explains a demo username instead of saying wrong
-        J(pg, f"{K}.UI.user=null;{K}.UI.signinWho='owner';{K}.UI.ownerPwForce=true;{K}.go('signin')"); pg.wait_for_timeout(300)
+        J(pg, f"{K}.UI.user=null;{K}.UI.dsClassic=true;{K}.UI.signinWho='owner';{K}.UI.ownerPwForce=true;{K}.go('signin')"); pg.wait_for_timeout(300)
         if pg.locator('#ow-id').count():
             pg.fill('#ow-id', 'demo5481'); pg.fill('#ow-pass', 'NT9X-FAGK-K6H3'); pg.locator('form[data-submit=ownerSignIn] [type=submit]').click(); pg.wait_for_timeout(300)
         msg = pg.inner_text('#pw-err') if pg.locator('#pw-err').count() else ''

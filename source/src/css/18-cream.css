@@ -235,3 +235,14 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
 /* Not-syncing strip (all devices; phones have no top-bar chip) */
 .sy-strip{display:block;width:100%;text-align:left;border:0;margin:0;padding:10px 14px;background:#C62828;color:white;font:inherit;font-size:14px;line-height:1.35;cursor:pointer}
 .sy-strip b{font-weight:700}.sy-strip u{white-space:nowrap}
+
+/* Device limit: the owner picks a device to sign out (29 Dec 2026) */
+.ds-devs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.ds-dev{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:1.5px solid var(--line,#ddd);border-radius:14px;background:var(--card,white);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ds-dev:hover,.ds-dev:focus-visible{border-color:var(--red,#C62828)}
+.ds-ic{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--soft,#f2f2f2);flex:none}
+.ds-t{display:flex;flex-direction:column;flex:1;min-width:0}
+.ds-t b{font-weight:700}.ds-t em{font-style:normal;font-size:13px;opacity:.7}
+.ds-go{color:var(--red,#C62828);font-weight:700;white-space:nowrap}
+.ds-pin{letter-spacing:.3em}
+.ds-pin::placeholder{letter-spacing:normal}

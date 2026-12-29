@@ -293,6 +293,7 @@
     }, function (e) {
       SY.err = (e && e.message) || 'error';
       SY.why = syWhy(SY.err);
+      if (/not_allowed/.test(SY.err) && window.__kiroDsCheck) window.__kiroDsCheck(true);   // signed out on another device, or the monthly sign-in
       console.error('KIRO sync', e);
       return sySave();
     }).then(function () {
@@ -337,6 +338,7 @@
         SY.chCo = co; SY.cl = c;
         SY.ch = c.channel('kiro-shop:' + co, { config: { private: true, broadcast: { self: false } } })
           .on('broadcast', { event: 'changed' }, function (m) { SY.nudgedAt = Date.now(); if (!m || !m.payload || m.payload.from !== SY.me) sySoon(15); })
+          .on('broadcast', { event: 'session-ended' }, function () { if (window.__kiroDsCheck) window.__kiroDsCheck(true); })
           .on('broadcast', { event: 'ping' }, function (m) {
             var p = m && m.payload; if (!p || p.from === SY.me) return;
             SY.ch.send({ type: 'broadcast', event: 'pong', payload: { to: p.from, id: p.id, from: SY.me, name: syDevName() } });
@@ -347,6 +349,7 @@
           })
           .subscribe(function (status) {
             SY.liveState = status; SY.liveBusy = false;
+            if (status === 'SUBSCRIBED' && SY.say && SY.say.length) SY.say.splice(0).forEach(function (x) { SY.ch.send({ type: 'broadcast', event: x[0], payload: x[1] }); });
             if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') SY.liveRetry = Date.now() + 5000;
             if (document.getElementById('sy-check')) syCheckPaint();
           });
@@ -431,5 +434,10 @@
     return b + '<div class="banner" role="alert">Bill ' + esc(SY.taken) + ' was already made on another device, so it was not saved online. ' +
       'Give each device its own bill series in Settings &gt; This counter. <button type="button" class="linkbtn" data-act="syncSeries">Open Settings</button></div>';
   };
-  window.__kiroSync = { st: function () { return SY.st; }, run: syRun, live: function () { return SY.liveState; }, me: function () { return SY.me; }, waiting: syWaiting, line: syLine, merge: syMergeCounters, hash: syHash,
+  // Tell the shop's other devices something (sent once this device is on the live channel).
+  function sySay(ev, payload) {
+    if (SY.ch && SY.liveState === 'SUBSCRIBED') SY.ch.send({ type: 'broadcast', event: ev, payload: payload || {} });
+    else { (SY.say = SY.say || []).push([ev, payload || {}]); syLive(); }
+  }
+  window.__kiroSync = { st: function () { return SY.st; }, run: syRun, say: sySay, live: function () { return SY.liveState; }, me: function () { return SY.me; }, waiting: syWaiting, line: syLine, merge: syMergeCounters, hash: syHash,
     use: function (c) { SY.client = c; }, reset: function () { SY.st = null; SY.taken = null; SY.err = ''; SY.at = 0; } };
