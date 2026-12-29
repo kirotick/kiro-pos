@@ -74,7 +74,7 @@
       else if (o.store === 'audit' && o.value && o.value.id && !syVer('audit', o.value.id)) syQueue('audit', o.value.id, o.value, false);
     });
     Object.keys(keys).forEach(syDiffKey);
-    sySaveSoon(); sySoon(2000);
+    sySaveSoon(); sySoon(250);   // send within a quarter second (owner 29 Dec 2026: devices must keep up)
   }
   // Checks everything against what was last sent. The first time: every bill and activity entry. After that only
   // the last 3 days (older ones were sent before; any later edit to them is noted when it is saved).
@@ -138,6 +138,7 @@
   function syApply(rows) {
     var ops = [], dirty = {}, changed = false, kinds = syKinds();
     rows.forEach(function (r) {
+      if (SY.protect && r.kind === 'order' && r.id === SY.protect) { SY.skipped = true; return; }
       var k = syKey(r.kind, r.id), have = syVer(r.kind, r.id);
       if (SY.st.out[k]) return;                          // this device has its own change waiting: it is sent first
       if (have && have[0] >= r.version) return;          // already have this version
@@ -202,6 +203,7 @@
         var byKey = {}; sent.forEach(function (c) { byKey[syKey(c.kind, c.id)] = c; });
         var done = function (kind, id) { var k = syKey(kind, id), c = byKey[k]; if (c && SY.st.out[k] === c) delete SY.st.out[k]; return c; };
         var later = [];
+        if ((r.applied || []).length) SY.sent = true;
         (r.applied || []).forEach(function (a) {
           var c = done(a.kind, a.id); if (!c) return;
           if (a.kind === 'counters' && a.data) {
@@ -264,8 +266,14 @@
         return syPull().then(function (ch) { changed = ch; syFull(true); SY.st.first = false; return syPush(); });
       }
       return syPush().then(function () {
-        if (syEditing()) return null;
-        return syPull().then(function (ch) { changed = ch; });
+        // Keep fetching while someone works here; only the order open on this device is left alone until they leave it.
+        SY.protect = syEditing() ? UI.orderId || null : null; SY.skipped = false;
+        var from = SY.st.cursor;
+        return syPull().then(function (ch) {
+          changed = ch;
+          if (SY.skipped) { SY.st.cursor = from; SY.again = true; }   // fetch that order again once it is closed here
+          SY.protect = null;
+        });
       });
     }).then(function () {
       SY.err = ''; SY.at = Date.now(); syPrune();
@@ -276,8 +284,12 @@
       return sySave();
     }).then(function () {
       SY.busy = false;
-      if (changed || SY.taken) render(); else if (typeof sideOn === 'function' && document.getElementById('erp-sync')) syPaint();
+      if (changed || SY.taken) { if (syTyping()) SY.needRender = true; else render(); }
+      else if (typeof sideOn === 'function' && document.getElementById('erp-sync')) syPaint();
+      if (!SY.err && SY.sent) { SY.sent = false; syNudge(); }
+      if (!SY.err) syLive();
       if (syWaiting() && !SY.err) sySoon(3000);
+      else if (SY.again && !syEditing()) { SY.again = false; sySoon(100); }
     });
   }
 
@@ -287,7 +299,79 @@
     var p = SY.raw.call(DB, ops);
     return p.then(function (v) { try { if (syOn()) syNote(ops); } catch (e) { console.error(e); } return v; });
   };
-  SY.every = setInterval(function () { if (!document.hidden) syRun(); }, 20000);
+  SY.every = setInterval(function () { if (!document.hidden) syRun(); }, 10000);   // a safety net; the live channel is the fast way
+  // ---------- live channel (owner 29 Dec 2026): the moment one device saves, the others fetch ----------
+  // Supabase Realtime, private channel "kiro-shop:<shop id>" (rules in migration 0028: only that shop's people). It
+  // carries no shop data, only "changed" and the speed check's ping/pong; the data still comes through pos_pull.
+  SY.me = Math.random().toString(36).slice(2, 10);
+  function syTyping() { var a = document.activeElement; return !!UI.sheet || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  setInterval(function () { if (SY.needRender && !syTyping()) { SY.needRender = false; render(); } if (SY.again && !syEditing() && !SY.busy) { SY.again = false; syRun(); } }, 700);
+  function syDevName() { return ((S.settings && S.settings.device && S.settings.device.name) || 'A device') + (UI.user && UI.user.name ? ' \u00b7 ' + UI.user.name : ''); }
+  function syLive() {
+    var co = SY.st && SY.st.company;
+    if (!co || (SY.ch && SY.chCo === co && SY.liveState !== 'CLOSED' && SY.liveState !== 'CHANNEL_ERROR' && SY.liveState !== 'TIMED_OUT')) return;
+    if (SY.liveBusy || Date.now() < (SY.liveRetry || 0)) return;
+    SY.liveBusy = true;
+    syGetClient().then(function (c) {
+      if (!c || !c.channel) { SY.liveBusy = false; return; }
+      return c.auth.getSession().then(function (r) {
+        var tok = r && r.data && r.data.session && r.data.session.access_token;
+        if (!tok) { SY.liveBusy = false; return; }
+        try { if (SY.ch) c.removeChannel(SY.ch); } catch (e) { /* old channel already gone */ }
+        c.realtime.setAuth(tok);
+        SY.chCo = co; SY.cl = c;
+        SY.ch = c.channel('kiro-shop:' + co, { config: { private: true, broadcast: { self: false } } })
+          .on('broadcast', { event: 'changed' }, function (m) { SY.nudgedAt = Date.now(); if (!m || !m.payload || m.payload.from !== SY.me) sySoon(15); })
+          .on('broadcast', { event: 'ping' }, function (m) {
+            var p = m && m.payload; if (!p || p.from === SY.me) return;
+            SY.ch.send({ type: 'broadcast', event: 'pong', payload: { to: p.from, id: p.id, from: SY.me, name: syDevName() } });
+          })
+          .on('broadcast', { event: 'pong' }, function (m) {
+            var p = m && m.payload; if (!p || p.to !== SY.me || !SY.check || p.id !== SY.check.id) return;
+            if (!SY.check.got[p.from]) { SY.check.got[p.from] = { name: p.name, ms: Math.round(performance.now() - SY.check.t0) }; syCheckPaint(); }
+          })
+          .subscribe(function (status) {
+            SY.liveState = status; SY.liveBusy = false;
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') SY.liveRetry = Date.now() + 5000;
+            if (document.getElementById('sy-check')) syCheckPaint();
+          });
+      });
+    }).catch(function () { SY.liveBusy = false; SY.liveRetry = Date.now() + 5000; });
+  }
+  function syNudge() {
+    if (SY.ch && SY.liveState === 'SUBSCRIBED') SY.ch.send({ type: 'broadcast', event: 'changed', payload: { from: SY.me, at: Date.now() } });
+  }
+  // ---------- Sync check: how fast this device reaches the server and the shop's other devices ----------
+  function syMs(ms) { return '<b class="sy-ms ' + (ms <= 300 ? 'ok' : ms <= 500 ? 'mid' : 'slow') + '">' + ms + ' ms</b>'; }
+  function syCheckBody() {
+    var k = SY.check || {}, live = SY.liveState === 'SUBSCRIBED', got = k.got || {}, ids = Object.keys(got);
+    return '<div id="sy-check" class="form">' +
+      '<p class="t2" style="margin:0">Half a second is 500 ms. Green is under 300 ms.</p>' +
+      '<dl class="sy-dl"><dt>Live link to your devices</dt><dd>' + (live ? '<b class="sy-ms ok">On</b>' : SY.liveState ? esc(SY.liveState === 'SUBSCRIBED' ? 'On' : 'Connecting…') : 'Connecting…') + '</dd>' +
+      '<dt>This device to the server</dt><dd>' + (k.server == null ? (k.t0 ? 'Checking…' : '—') : k.server < 0 ? 'Not reached' : syMs(k.server)) + '</dd>' +
+      '<dt>Last full sync</dt><dd>' + (SY.at ? esc(new Date(SY.at).toLocaleTimeString()) : '—') + '</dd></dl>' +
+      '<h3 class="km-h" style="margin:4px 0 0">Other devices of this shop</h3>' +
+      (ids.length ? '<ul class="sy-devs">' + ids.map(function (i) { return '<li><span>' + esc(got[i].name) + '</span>' + syMs(got[i].ms) + '</li>'; }).join('') + '</ul>'
+        : '<p class="t2" style="margin:0">' + (k.t0 && performance.now() - k.t0 < 3000 ? 'Asking the other devices…' : 'No other device answered. Open KIRO on them, signed in to this shop.') + '</p>') +
+      '<p class="t2" style="margin:0">Each number is the time for a message to go to that device and come back.</p>' +
+      '<button type="button" class="btn btn-primary block" data-act="syCheckRun">Check again</button>' +
+      '<button type="button" class="btn block" data-act="syncNow">Sync now</button></div>';
+  }
+  function syCheckPaint() { var el = document.getElementById('sy-check'); if (el) el.outerHTML = syCheckBody(); }
+  SHEETS.syCheck = function () { return { title: 'Sync check', body: syCheckBody() }; };
+  ACT.syCheck = function () { openSheet('syCheck'); ACT.syCheckRun(); };
+  ACT.syCheckRun = function () {
+    syLive();
+    var k = SY.check = { id: Math.random().toString(36).slice(2, 8), t0: performance.now(), got: {}, server: null };
+    syCheckPaint();
+    var t = performance.now();
+    syRpc('pos_pull', { p_company: SY.st && SY.st.company, p_since: new Date().toISOString(), p_limit: 1 })
+      .then(function () { if (SY.check === k) { k.server = Math.round(performance.now() - t); syCheckPaint(); } },
+            function () { if (SY.check === k) { k.server = -1; syCheckPaint(); } });
+    var ping = function () { if (SY.ch && SY.liveState === 'SUBSCRIBED') { k.t0 = performance.now(); SY.ch.send({ type: 'broadcast', event: 'ping', payload: { from: SY.me, id: k.id } }); } };
+    if (SY.liveState === 'SUBSCRIBED') ping(); else setTimeout(ping, 1200);
+    setTimeout(syCheckPaint, 3200);
+  };
   if (typeof window !== 'undefined') {
     window.addEventListener('online', function () { sySoon(500); });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) sySoon(800); });
@@ -307,7 +391,7 @@
   }
   function syChip() {
     var l = syLine(); if (!l) return '';
-    return '<button type="button" id="erp-sync" class="erp-sync ' + l.cls + '" data-act="syncNow" data-tip="' + esc(l.tip) + '" aria-label="' + esc(l.t + '. ' + l.tip + ' Click to sync now.') + '"><i aria-hidden="true"></i><span>' + esc(l.t) + '</span></button>';
+    return '<button type="button" id="erp-sync" class="erp-sync ' + l.cls + '" data-act="syCheck" data-tip="' + esc(l.tip) + '" aria-label="' + esc(l.t + '. ' + l.tip + ' Click to check the sync speed.') + '"><i aria-hidden="true"></i><span>' + esc(l.t) + '</span></button>';
   }
   function syPaint() { var el = document.getElementById('erp-sync'); if (el) el.outerHTML = syChip(); }
   ACT.syncNow = function () { SY.err = ''; syPaint(); syRun().then(function () { toast(SY.err ? 'Could not sync now. KIRO will try again by itself.' : 'All synced.'); }); };
@@ -324,5 +408,5 @@
     return b + '<div class="banner" role="alert">Bill ' + esc(SY.taken) + ' was already made on another device, so it was not saved online. ' +
       'Give each device its own bill series in Settings &gt; This counter. <button type="button" class="linkbtn" data-act="syncSeries">Open Settings</button></div>';
   };
-  window.__kiroSync = { st: function () { return SY.st; }, run: syRun, waiting: syWaiting, line: syLine, merge: syMergeCounters, hash: syHash,
+  window.__kiroSync = { st: function () { return SY.st; }, run: syRun, live: function () { return SY.liveState; }, me: function () { return SY.me; }, waiting: syWaiting, line: syLine, merge: syMergeCounters, hash: syHash,
     use: function (c) { SY.client = c; }, reset: function () { SY.st = null; SY.taken = null; SY.err = ''; SY.at = 0; } };
