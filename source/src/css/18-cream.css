@@ -231,3 +231,7 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
 .sy-ms.ok { color: #1E8E3E; }
 .sy-ms.mid { color: #B26A00; }
 .sy-ms.slow { color: #C4161C; }
+
+/* Not-syncing strip (all devices; phones have no top-bar chip) */
+.sy-strip{display:block;width:100%;text-align:left;border:0;margin:0;padding:10px 14px;background:#C62828;color:white;font:inherit;font-size:14px;line-height:1.35;cursor:pointer}
+.sy-strip b{font-weight:700}.sy-strip u{white-space:nowrap}

@@ -57,6 +57,7 @@ class Server:
     def rpc(self, name, a):
         self.calls += 1
         if self.down: return {'error': {'message': 'Failed to fetch'}}
+        if name == 'pos_push' and getattr(self, 'refuse', None) == a.get('p_device'): return {'error': {'message': 'not_allowed', 'code': '42501'}}
         if name == 'pos_push': self.by.append(a.get('p_device', '')); return {'data': self.push(a['p_changes'])}
         if name == 'pos_pull': return {'data': self.pull(a.get('p_since'), a.get('p_limit', 500))}
         return {'error': {'message': 'unknown ' + name}}
@@ -217,6 +218,19 @@ with sync_playwright() as p:
     check('and the screen explains how to fix it', 'own bill series' in J(d2, "document.body.innerText"))
     check('the refused bill is still safe on the device', order(d2, o7) is not None)
     check('it is not sent again and again', J(d2, f"{Y}.waiting()") == 0, J(d2, f"{Y}.waiting()"))
+
+    # ---------- one device refused (signed in with a login that is not part of the shop) ----------
+    SV.refuse = 'Counter 2'
+    J(d2, f"{K}.S.items[1].name='Refused edit';{K}.persist&&{K}.persist();0")
+    J(d2, f"{K}.go('home')"); o8 = bill(d1, 7); sync(d1); sync(d2, 3); d2.wait_for_timeout(400)
+    check('refused device: still RECEIVES the other device\'s bill', order(d2, o8) is not None, o8)
+    check('refused device: shows "Not synced" with the reason', 'not part of this shop' in (J(d2, f"({Y}.line()||{{}}).tip") or ''), J(d2, f"{Y}.line()"))
+    J(d2, f"{K}.go('home')"); d2.wait_for_timeout(300)
+    strip = d2.locator('.sy-strip')
+    check('refused device: a red strip says so on screen, in plain words', strip.count() == 1 and 'Log out' in strip.inner_text(), strip.count() and strip.inner_text())
+    check('refused device: stays on the live link', J(d2, f"{Y}.live()") == 'SUBSCRIBED', J(d2, f"{Y}.live()"))
+    SV.refuse = None; sync(d2, 3); J(d2, f"{K}.go('home')"); d2.wait_for_timeout(300)
+    check('login fixed: the strip goes away and it syncs again', d2.locator('.sy-strip').count() == 0 and J(d2, f"{Y}.line().t").startswith(('Synced', 'Sending')), J(d2, f"{Y}.line()"))
 
     # ---------- the status line on a computer ----------
     J(d1, f"{K}.go('home')"); d1.wait_for_timeout(300)
