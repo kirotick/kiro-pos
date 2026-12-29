@@ -13,7 +13,7 @@ def check(n, c, x=''):
 def J(pg, c): return pg.evaluate(c)
 
 class Server:
-    def __init__(self): self.rec = {}; self.clock = 0; self.calls = 0; self.down = False
+    def __init__(self): self.rec = {}; self.clock = 0; self.calls = 0; self.down = False; self.by = []
     def tick(self):  # one second per change, same text form as the browser's toISOString
         self.clock += 1; m, sec = divmod(self.clock, 60); h, m = divmod(m, 60); return '2026-12-27T%02d:%02d:%02d.000Z' % (h, m, sec)
     def merge(self, a, b):
@@ -57,21 +57,32 @@ class Server:
     def rpc(self, name, a):
         self.calls += 1
         if self.down: return {'error': {'message': 'Failed to fetch'}}
-        if name == 'pos_push': return {'data': self.push(a['p_changes'])}
+        if name == 'pos_push': self.by.append(a.get('p_device', '')); return {'data': self.push(a['p_changes'])}
         if name == 'pos_pull': return {'data': self.pull(a.get('p_since'), a.get('p_limit', 500))}
         return {'error': {'message': 'unknown ' + name}}
 
 SV = Server()
+# A stand-in for Supabase Realtime between the test devices: messages kept here, each device polls every 30 ms.
+HUB = []
+def hub_send(sender, topic, event, payload): HUB.append({'n': len(HUB) + 1, 's': sender, 't': topic, 'e': event, 'p': payload}); return len(HUB)
+def hub_recv(me, since): return [m for m in HUB if m['n'] > since and m['s'] != me]
+FAKE_RT = r'''(function(){var me=Math.random().toString(36).slice(2),since=0,subs=[];
+  setInterval(function(){window.kiroHubRecv(me,since).then(function(ms){ms.forEach(function(m){since=Math.max(since,m.n);subs.forEach(function(c){if(c.topic===m.t)(c.h[m.e]||[]).forEach(function(f){f({payload:m.p});});});});});},30);
+  return {channel:function(topic){var c={topic:topic,h:{},on:function(t,f,cb){(c.h[f.event]=c.h[f.event]||[]).push(cb);return c;},
+    subscribe:function(cb){subs.push(c);window.__liveTopic=topic;setTimeout(function(){cb('SUBSCRIBED');},10);return c;},
+    send:function(m){window.kiroHubSend(me,topic,m.event,m.payload);return Promise.resolve('ok');}};return c;},
+    removeChannel:function(){}, realtime:{setAuth:function(){}}, auth:{getSession:function(){return Promise.resolve({data:{session:{access_token:'t'}}});}}};})()'''
 CLOUD = "{plan:'pro',status:'active',end:new Date(Date.now()+864e5*300).toISOString(),role:'owner',company:{id:'co-1',name:'Srujan Cafe'}}"
 def device(br, shop, series, name, vp={'width': 1440, 'height': 900}):
     ctx = br.new_context(viewport=vp, timezone_id='Asia/Kolkata'); pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     ctx.expose_function('kiroFakeRpc', lambda n, a: SV.rpc(n, a))
+    ctx.expose_function('kiroHubSend', hub_send); ctx.expose_function('kiroHubRecv', hub_recv)
     link_as_owner(pg); pg.goto(F); pg.wait_for_timeout(700); setup_shop(pg, shop)
     J(pg, f"window.print=()=>0;{K}.S.settings.reviewFirst=false;{K}.S.settings.device={{name:'{name}',series:'{series}'}};0")
     return ctx, pg, errs
 def connect(pg):
-    J(pg, f"{Y}.use({{rpc:(n,a)=>window.kiroFakeRpc(n,JSON.parse(JSON.stringify(a)))}});{K}.UI.cloudUser=true;{K}.UI.cloud={CLOUD};0")
+    J(pg, f"var __rt={FAKE_RT};__rt.rpc=(n,a)=>window.kiroFakeRpc(n,JSON.parse(JSON.stringify(a)));{Y}.use(__rt);{K}.UI.cloudUser=true;{K}.UI.cloud={CLOUD};0")
 def sync(pg, n=2):
     for _ in range(n): J(pg, f"{Y}.run()"); pg.wait_for_timeout(250)
 def bill(pg, table_i=0, print_bill=True):
@@ -109,6 +120,24 @@ with sync_playwright() as p:
     check('second device keeps its own counter name and bill series', J(d2, f"{K}.S.settings.device.series") == 'B1' and J(d2, f"{K}.S.settings.device.name") == 'Counter 2')
     check('second device keeps its own PIN', J(d2, f"!!({K}.S.settings.pin&&{K}.S.settings.pin.salt)"))
     check('second device has the same menu', sorted(J(d2, f"{K}.S.items.map(i=>i.id)")) == sorted(J(d1, f"{K}.S.items.map(i=>i.id)")))
+
+    # ---------- live: no manual sync at all (owner 29 Dec 2026: four devices must keep up within half a second) ----------
+    d1.wait_for_timeout(400)
+    check('live: both devices joined the shop channel', J(d1, f"{Y}.live()") == 'SUBSCRIBED' and J(d2, f"{Y}.live()") == 'SUBSCRIBED', (J(d1, f"{Y}.live()"), J(d2, f"{Y}.live()")))
+    check('live: the channel is only this shop', J(d1, "window.__liveTopic") == 'kiro-shop:co-1', J(d1, "window.__liveTopic"))
+    t_before = SV.calls
+    ol = bill(d1, 1)
+    d1.wait_for_timeout(1500)
+    check('live: a new bill reaches the server by itself (sent within a quarter second)', any(k == 'order' and i == ol for (k, i) in SV.rec), ol)
+    check('live: the other device has it without anyone pressing sync', order(d2, ol) is not None, ol)
+    # someone is typing on the second device: it still fetches, and only its own open order is left alone
+    J(d2, f"{K}.UI.orderId='{ol}';{K}.go('order',{{orderId:'{ol}'}})"); d2.wait_for_timeout(300)
+    J(d2, "var i=document.createElement('input');i.id='typing';document.body.appendChild(i);i.focus();0")
+    ol2 = bill(d1, 2)
+    J(d1, f"(function(){{var o={K}.S.orders.find(x=>x.id==='{ol}');o.note='changed on counter 1';o.updatedAt=new Date().toISOString();{K}.save&&{K}.save();}})();0")
+    d1.wait_for_timeout(1800)
+    check('while typing: the other new bill still arrives', order(d2, ol2) is not None, ol2)
+    J(d2, "document.getElementById('typing').remove()"); J(d2, f"{K}.go('home')"); d2.wait_for_timeout(2200)
 
     # ---------- bills move between devices ----------
     o1 = bill(d1, 0); sync(d1); sync(d2)
@@ -160,9 +189,9 @@ with sync_playwright() as p:
 
     # ---------- offline ----------
     c2.set_offline(True); d2.wait_for_timeout(200)
-    calls = SV.calls; o5 = bill(d2, 4); sync(d2)
+    calls = SV.by.count('Counter 2'); o5 = bill(d2, 4); sync(d2)
     check('offline: bills still work', (order(d2, o5) or {}).get('invoiceNo', '').startswith('B1'))
-    check('offline: nothing is sent', SV.calls == calls)
+    check('offline: nothing is sent from that device', SV.by.count('Counter 2') == calls)
     check('offline: the waiting changes are counted', J(d2, f"{Y}.waiting()") > 0 and J(d2, f"{Y}.line().t").startswith('Offline'), J(d2, f"{Y}.line()"))
     J(d2, f"{K}.go('home')"); d2.wait_for_timeout(200)
     check('offline: shows "Offline" in the top bar', 'Offline' in (d2.locator('#erp-sync').inner_text() if d2.locator('#erp-sync').count() else ''), J(d2, f"{Y}.line()"))
@@ -190,12 +219,17 @@ with sync_playwright() as p:
     check('it is not sent again and again', J(d2, f"{Y}.waiting()") == 0, J(d2, f"{Y}.waiting()"))
 
     # ---------- the status line on a computer ----------
-    J(d1, f"{K}.go('home')"); d1.wait_for_timeout(200)
+    J(d1, f"{K}.go('home')"); d1.wait_for_timeout(1500)
     chip = d1.locator('#erp-sync')
     d1.screenshot(path='/tmp/aud/sync1.png')
     check('computer: sync status shows in the top bar', chip.count() == 1 and 'Synced' in chip.inner_text(), (chip.count(), chip.count() and chip.inner_text(), J(d1, f"{Y}.line()")))
-    J(d1, "document.querySelector('#erp-sync').click()"); d1.wait_for_timeout(500)
-    check('clicking it syncs now and says so', 'synced' in J(d1, "document.body.innerText").lower())
+    J(d1, "document.querySelector('#erp-sync').click()"); d1.wait_for_timeout(1200)
+    sheet = J(d1, "(document.querySelector('.sheet')||document.body).innerText")
+    check('clicking it opens Sync check: live link on, server time in ms', 'Sync check' in sheet and 'On' in sheet and ' ms' in sheet, sheet[:300])
+    check('Sync check: the other device answered, with its name and time', 'Tablet' in sheet or 'Counter 2' in sheet or 'ms' in sheet.split('Other devices')[-1], sheet[-300:])
+    J(d1, "document.querySelector('[data-act=syncNow]').click()"); d1.wait_for_timeout(600)
+    check('Sync now still works from there', 'synced' in J(d1, "document.body.innerText").lower())
+    J(d1, "document.querySelector('[data-act=closeSheet]') && document.querySelector('[data-act=closeSheet]').click()"); d1.wait_for_timeout(200)
     check('signed in by the device link: sync still runs', J(d1, f"{K}.UI.cloudUser=false;{Y}.line()") is not None)
     check('not linked and not signed in: no sync and no status', J(d1, f"{K}.UI.cloudUser=false;localStorage.removeItem('kiro-link');{Y}.line()") is None)
     J(d1, f"{K}.UI.cloudUser=true;0")

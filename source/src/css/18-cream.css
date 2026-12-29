@@ -220,3 +220,14 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
 .kt-pill.off { background: rgba(127, 127, 127, .16); color: #8A8A8E; }
 .kt-tabs { display: flex; }
 .kt-tabs > button { flex: 1; }
+
+/* Sync check (owner 29 Dec 2026) */
+.sy-dl { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; margin: 0; }
+.sy-dl dt, .sy-dl dd { margin: 0; }
+.sy-dl dd { text-align: right; }
+.sy-devs { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.sy-devs li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.sy-ms { font-variant-numeric: tabular-nums; }
+.sy-ms.ok { color: #1E8E3E; }
+.sy-ms.mid { color: #B26A00; }
+.sy-ms.slow { color: #C4161C; }
