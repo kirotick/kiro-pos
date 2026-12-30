@@ -33287,7 +33287,7 @@ document.addEventListener('click', function (ev) {
   // ---------- is this device's log-in still good? ----------
   function dsEnd(reason) {
     // The shop's data stays on this device; only the log-in ends. The next person logs in again.
-    dsSet('kiro-relogin', reason || 'signed_out');
+    dsSet('kiro-relogin', reason || 'signed_out'); dsSet('kiro-stay', null);
     ownClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {});
     if (UI.sheet) closeSheet(true);
     UI.user = null; UI.siOnline = true; SI.step = 'form'; SI.msg = ''; SI.note = '';
@@ -33328,7 +33328,9 @@ document.addEventListener('click', function (ev) {
 
   // ---------- the passcode screen ----------
   function dsPeople() { return loginStaff().filter(function (x) { return x.hash && x.salt; }); }
-  function dsOwnerDue() { var r = dsGet('kiro-renew-at'); return !!(dsLinked() && r && Date.parse(r) < Date.now()); }
+  // No monthly password any more (owner, 30 Dec 2026; kiro-database 0031). Kept as a function so older paths stay simple.
+  function dsOwnerDue() { return false; }
+  OWNER_PW_DAYS = 36500;
   function dsPassScreen() {
     setTop('brand');
     var wait = DS.wait > Date.now() ? Math.ceil((DS.wait - Date.now()) / 1000) : 0;
@@ -33356,7 +33358,31 @@ document.addEventListener('click', function (ev) {
       return dsSigninBase();
     }
     if (UI.siOnline || UI.dsClassic || !dsPeople().length) return dsSigninBase();
+    // Stay logged in (owner, 30 Dec 2026): reopening the app goes straight back in as the last person.
+    // "Sign out" (to switch person) and "Log out of this device" end it; then the passcode screen shows.
+    var stay = dsStayWho();
+    if (stay) {
+      var blocked = '';
+      if (enterOutlet(stay) && attGateCheck(stay, function (m) { blocked = m || 'blocked'; }) && !blocked) {
+        UI.user = { id: stay.id, name: stay.name, role: stay.role };
+        UI.screen = homeFor(); UI.scrollTop = true;
+        setTimeout(render, 0);
+        return '<div class="screen"></div>';
+      }
+      dsSet('kiro-stay', null);
+      DS.msg = blocked && blocked !== 'blocked' ? blocked : '';
+    }
     return dsPassScreen();
+  };
+  function dsStayWho() {
+    var id = dsGet('kiro-stay'); if (!id || UI.dsSwitch) return null;
+    return loginStaff().filter(function (x) { return x.id === id; })[0] || null;
+  }
+  // Remember who is using this device, whenever someone is in.
+  var dsRenderBase = render;
+  render = function () {
+    if (UI.user && UI.user.id && dsGet('kiro-stay') !== UI.user.id && staffById(UI.user.id)) dsSet('kiro-stay', UI.user.id);
+    return dsRenderBase.apply(this, arguments);
   };
   ACT.dsOther = function () {
     DS.msg = '';
@@ -33436,7 +33462,7 @@ document.addEventListener('click', function (ev) {
   window.__kiroDs = { ds: DS, deviceId: dsDeviceId, check: dsCheck, why: DS_WHY };
   // Every Sign out comes back to the passcode screen (not the shop-only password form opened last time).
   var dsSignOutBase = ACT.signOut;
-  ACT.signOut = function (el) { UI.dsClassic = false; DS.msg = ''; return dsSignOutBase(el); };
+  ACT.signOut = function (el) { UI.dsClassic = false; DS.msg = ''; dsSet('kiro-stay', null); return dsSignOutBase(el); };
 
   // ---------- Fingerprint and face machines (owner decisions 29 Dec 2026) ----------
   // A punch on the machine marks the person present and gives their in and out times.
