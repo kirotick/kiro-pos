@@ -10087,6 +10087,60 @@ html body .erp-side.peek .erp-tog, html body .erp-side.peek .erp-tog .erp-tl, ht
 .bio-msg{margin:0;padding:12px 14px;border-radius:12px;background:rgba(30,158,90,.10);font-weight:600}
 .bio-msg.bad{background:rgba(184,17,4,.09);color:#8E0D03}
 
+/* Computers and tablets: the same table colours as the phone, a plain KIRO logo, and pages laid out in columns
+   (owner, 30 Dec 2026). Free = dashed outline; Running = KIRO red, white text; Bill printed = deep green, white text. */
+:root { --tc-run: #B81104; --tc-bill: #3F4E36; --tc-free-line: #B9B2AC; }
+
+/* ---------- top bar: only the KIRO logo, no white pill behind it ---------- */
+html body .deskbar .dlogo, html body header.deskbar .dlogo, html body .dlogo {
+  background: transparent !important; box-shadow: none !important; border: 0 !important; padding: 0 !important;
+}
+
+/* ---------- Tables screen (floor plan tiles) ---------- */
+html body.desk .fp-on .ttile.fp .fp-top { background: transparent !important; box-shadow: inset 0 0 0 2px var(--tc-free-line) !important; border-radius: 18px; }
+html body.desk .fp-on .ttile.fp.free .fp-top { box-shadow: none !important; outline: 2px dashed var(--tc-free-line); outline-offset: -2px; }
+html body.desk .fp-on .ttile.fp.free .fp-ch i { background: #D9D3CD !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top { background: var(--tc-run) !important; box-shadow: 0 8px 20px rgba(184, 17, 4, .28) !important; outline: 0; }
+html body.desk .fp-on .ttile.fp.run .fp-top, html body.desk .fp-on .ttile.fp.run .fp-top * { color: white !important; }
+html body.desk .fp-on .ttile.fp.run .fp-top .latetext { color: #FFD66B !important; }
+html body.desk .fp-on .ttile.fp.run .fp-ch i { background: var(--tc-run) !important; }
+html body.desk .fp-on .ttile.fp.billed .fp-top { background: var(--tc-bill) !important; box-shadow: 0 8px 20px rgba(63, 78, 54, .30) !important; outline: 0; }
+html body.desk .fp-on .ttile.fp.billed .fp-top, html body.desk .fp-on .ttile.fp.billed .fp-top * { color: white !important; }
+html body.desk .fp-on .ttile.fp.billed .fp-ch i { background: var(--tc-bill) !important; }
+html body.desk .fp-on .ttile.fp:hover .fp-top { filter: brightness(1.04); }
+/* the legend above the tables, same colours */
+html body.desk .fp-on .lg-items span:nth-child(1) i { background: transparent !important; border: 1.5px dashed var(--tc-free-line) !important; }
+html body.desk .fp-on .lg-items span:nth-child(2) i, html body .legend2 .lg-items span:nth-child(2) i { background: var(--tc-run) !important; border-color: var(--tc-run) !important; }
+html body.desk .fp-on .lg-items span:nth-child(3) i, html body .legend2 .lg-items span:nth-child(3) i { background: var(--tc-bill) !important; border-color: var(--tc-bill) !important; }
+
+/* ---------- Home: the Tables panel ---------- */
+html body .erp .erp-tb.free, html body.kdshell .erp .erp-tb.free { background: transparent !important; box-shadow: none !important; border: 2px dashed var(--tc-free-line) !important; }
+html body .erp .erp-tb.run, html body.kdshell .erp .erp-tb.run { background: var(--tc-run) !important; box-shadow: 0 6px 16px rgba(184, 17, 4, .25) !important; border: 0 !important; }
+html body .erp .erp-tb.billed, html body.kdshell .erp .erp-tb.billed { background: var(--tc-bill) !important; box-shadow: 0 6px 16px rgba(63, 78, 54, .28) !important; border: 0 !important; }
+html body .erp .erp-tb.run *, html body .erp .erp-tb.billed * { color: white !important; }
+html body .erp .erp-tbk .free i { background: transparent !important; border: 1.5px dashed var(--tc-free-line) !important; }
+html body .erp .erp-tbk .run i { background: var(--tc-run) !important; }
+html body .erp .erp-tbk .billed i { background: var(--tc-bill) !important; }
+
+/* ---------- Staff: cards in columns ---------- */
+html body.desk .sf-wrap .sf-grid, html body .sf-wrap .sf-grid { width: 100% !important; align-self: stretch !important; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)) !important; gap: 14px !important; }
+html body.desk .sf-wrap .sf-grid .sf-card { width: auto !important; }
+
+/* ---------- Attendance: the "Attendance machines" link as a clear card ---------- */
+html body .ao-wrap .bio-link { display: flex !important; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 14px 18px !important; margin: 0 0 14px !important;
+  background: var(--surface, white) !important; border: 1.5px solid var(--line, #E6E1DC) !important; border-radius: 16px !important; text-align: left; cursor: pointer; }
+html body .ao-wrap .bio-link .ic-c { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(184, 17, 4, .10); color: var(--tc-run); flex: none; }
+html body .ao-wrap .bio-link .grow { display: flex; flex-direction: column; }
+html body .ao-wrap .bio-link:hover { border-color: var(--tc-run) !important; }
+
+/* ---------- Attendance machines page: two columns on wide screens ---------- */html:where(.mn1100) body .screen .content:has(> .bio-list) { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }html:where(.mn1100) body .screen .content:has(> .bio-list) > .bio-msg, html:where(.mn1100) body .screen .content:has(> .bio-list) > .hint { grid-column: 1 / -1; }
+
+
+/* ---------- Accounts (money overview): the same card rhythm everywhere ---------- */html:where(.mn900) body .acc-wrap .acc-cards, html:where(.mn900) body .acc-grid { gap: 14px !important; }
+
+html body .ao-wrap .bio-link { max-width: none !important; }
+html body .ao-wrap .bio-link > svg:last-child { transform: rotate(-90deg); }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -24818,7 +24872,7 @@ document.addEventListener('click', function (ev) {
     if (sideOn()) return deskSideHtml(cur, alerts);
     return '<header class="deskbar"><div class="dinner">' +
       // KIRO logo back in its regular place, at the left (owner request 1 Dec 2026, 11:44 pm).
-      '<button class="dlogo" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
+      '<button class="dlogo" style="background:transparent!important;box-shadow:none!important;border:0!important" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
       // Computers with the workspace list (owner 26 Dec 2026): these links moved to the left list, so the top row is empty.
       (deskLinksInSide() ? '' : '<div class="dlinks" role="navigation" aria-label="Main">' + link('home', 'Home') + link('tables', 'Tables') + link('orders', 'Orders' + (liveOrders().length ? ' <span class="dl-n">' + liveOrders().length + '</span>' : '')) + link('kitchen', 'Kitchen') + link('bills', 'Bills') + link('reports', 'Reports') + link('accounts', 'Accounts') + link('msettings', 'Settings') + '</div>') +
       '<div class="dright">' +
@@ -24874,7 +24928,7 @@ document.addEventListener('click', function (ev) {
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || S.settings.shop.name);
     var role = UI.user ? ROLE_LABEL[UI.user.role] : 'Owner';
     return '<header class="deskbar dside"><div class="dinner">' +
-      '<button class="dlogo" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
+      '<button class="dlogo" style="background:transparent!important;box-shadow:none!important;border:0!important" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
       '<nav class="dlinks" aria-label="Main">' + SIDE_MAIN.map(function (m) { return row(m[0], m[1], m[2]); }).join('') + '</nav>' +
       (apps.length ? '<nav class="dapps" aria-label="Apps">' + apps.map(appRow).join('') + '</nav>' : '') +
       '<div class="dfoot">' + '<button class="dlink dset" data-act="nav" data-arg="msettings"' + (cur === 'msettings' ? ' aria-current="page"' : '') + tip('Settings') + '>' + ic('gear', 22, 2) + '</button></div>' +
