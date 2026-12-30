@@ -59,7 +59,7 @@
     if (sideOn()) return deskSideHtml(cur, alerts);
     return '<header class="deskbar"><div class="dinner">' +
       // KIRO logo back in its regular place, at the left (owner request 1 Dec 2026, 11:44 pm).
-      '<button class="dlogo" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
+      '<button class="dlogo" style="background:transparent!important;box-shadow:none!important;border:0!important" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
       // Computers with the workspace list (owner 26 Dec 2026): these links moved to the left list, so the top row is empty.
       (deskLinksInSide() ? '' : '<div class="dlinks" role="navigation" aria-label="Main">' + link('home', 'Home') + link('tables', 'Tables') + link('orders', 'Orders' + (liveOrders().length ? ' <span class="dl-n">' + liveOrders().length + '</span>' : '')) + link('kitchen', 'Kitchen') + link('bills', 'Bills') + link('reports', 'Reports') + link('accounts', 'Accounts') + link('msettings', 'Settings') + '</div>') +
       '<div class="dright">' +
@@ -115,7 +115,7 @@
     var who = UI.user ? UI.user.name : (S.settings.shop.owner || S.settings.shop.name);
     var role = UI.user ? ROLE_LABEL[UI.user.role] : 'Owner';
     return '<header class="deskbar dside"><div class="dinner">' +
-      '<button class="dlogo" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
+      '<button class="dlogo" style="background:transparent!important;box-shadow:none!important;border:0!important" data-act="nav" data-arg="home" aria-label="KIRO home">' + kiroMark() + '</button>' +
       '<nav class="dlinks" aria-label="Main">' + SIDE_MAIN.map(function (m) { return row(m[0], m[1], m[2]); }).join('') + '</nav>' +
       (apps.length ? '<nav class="dapps" aria-label="Apps">' + apps.map(appRow).join('') + '</nav>' : '') +
       '<div class="dfoot">' + '<button class="dlink dset" data-act="nav" data-arg="msettings"' + (cur === 'msettings' ? ' aria-current="page"' : '') + tip('Settings') + '>' + ic('gear', 22, 2) + '</button></div>' +
