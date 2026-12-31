@@ -110,7 +110,7 @@
       KT.step = 'shops'; KT.tab = 'shops'; KT.busy = false; KT.shops = null; KT.team = null; KT.qr = null; KT.secret = null; render(); ktLoad();
     }).catch(function (e) {
       var m = ktErr(e), out = /not on the KIRO team/.test(m);
-      if (out && KT.sb) KT.sb.auth.signOut().catch(function () {});
+      if (out && KT.sb) KT.sb.auth.signOut({ scope: 'local' }).catch(function () {});
       ktSet({ busy: false, step: out ? 'login' : KT.step, err: m });
     });
   };
@@ -128,13 +128,13 @@
       ktSet({ shops: r.data || [], err: '' });
     }).catch(function (e) {
       var m = ktErr(e);
-      if (/not on the KIRO team/.test(m)) { KT.sb.auth.signOut().catch(function () {}); return ktSet({ step: 'login', shops: null, err: m }); }
+      if (/not on the KIRO team/.test(m)) { KT.sb.auth.signOut({ scope: 'local' }).catch(function () {}); return ktSet({ step: 'login', shops: null, err: m }); }
       ktSet({ shops: [], err: m });
     });
   }
   ACT.ktSignOut = function () {
     var done = function () { KT.step = 'login'; KT.shops = null; KT.me = null; KT.team = null; KT.tab = 'shops'; KT.factor = null; KT.qr = null; KT.secret = null; KT.err = ''; KT.q = ''; render(); };
-    if (KT.sb) KT.sb.auth.signOut().then(done, done); else done();
+    if (KT.sb) KT.sb.auth.signOut({ scope: 'local' }).then(done, done); else done();
   };
   // One shop: details and "change plan" (the database checks the role and writes the reason to the shop's log).
   ACT.ktShop = function (el) { openSheet('ktShop', { id: el.dataset.arg }); };
@@ -387,7 +387,7 @@
     KT.email = em; ktSet({ busy: true, err: '' });
     ktClient().then(function (sb) { return sb.auth.signUp({ email: em, password: p1 }); }).then(function (r) {
       if (r.error) throw r.error;
-      if (KT.sb) KT.sb.auth.signOut().catch(function () {});   // a new login is not on the team yet: don't keep it signed in
+      if (KT.sb) KT.sb.auth.signOut({ scope: 'local' }).catch(function () {});   // a new login is not on the team yet: don't keep it signed in
       ktSet({ busy: false, step: 'joined' });
     }).catch(function (e) {
       var m = String((e && e.message) || e || '');

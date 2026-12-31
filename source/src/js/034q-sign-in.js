@@ -286,7 +286,7 @@
         // A confirmed account with no shop yet (the sign-up stopped before the shop was made): finish it here.
         return siStatus(client).then(function (st) {
           if (st) { SI.busy = false; SI.step = 'shop'; SI.msg = ''; SI.nw = SI.nw || {}; render(); return; }
-          client.auth.signOut(); throw new Error('This login has no shop yet. Tap Create new account, or ask the KIRO team.');
+          client.auth.signOut({ scope: 'local' }); throw new Error('This login has no shop yet. Tap Create new account, or ask the KIRO team.');
         });
       }
       return siStatus(client).then(function (st) {
@@ -416,7 +416,7 @@
     }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || e.message); });
   };
   ACT.siLogout = function () {
-    ownClient().then(function (c) { return c.auth.signOut(); }).catch(function () {}).then(function () { SI.step = 'form'; SI.msg = ''; SI.note = ''; SI.payStarted = false; render(); });
+    ownClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { SI.step = 'form'; SI.msg = ''; SI.note = ''; SI.payStarted = false; render(); });
   };
   // Back from Razorpay (www.kirobill.com/app/?kiropay=done): check the payment as soon as the sign-in is back.
   try {
@@ -434,8 +434,8 @@
       return client.rpc('my_login_status');
     }).then(function (r) {
       st = (r && r.data) || {};
-      if (st.kind !== 'demo') { client.auth.signOut(); throw new Error('This is not a demo login.'); }
-      if (st.ended) { client.auth.signOut(); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
+      if (st.kind !== 'demo') { client.auth.signOut({ scope: 'local' }); throw new Error('This is not a demo login.'); }
+      if (st.ended) { client.auth.signOut({ scope: 'local' }); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
       return client.rpc('my_shop');
     }).then(function (r) {
       var d = r && r.data;
@@ -452,7 +452,7 @@
     // Never mix two shops on one device: a device that holds one shop's data cannot be linked to another shop.
     var had = kiroLink();
     if (S.settings && (!had || !had.companyId || had.companyId !== d.company_id)) {
-      client.auth.signOut();
+      client.auth.signOut({ scope: 'local' });
       return Promise.reject(new Error('This device already has ' + (S.settings.shop.name || 'another shop') + '. Use another phone, or a private browser window, for this login.'));
     }
     if (S.settings) {
@@ -463,7 +463,7 @@
       var set = rows.filter(function (r) { return r.kind === 'settings' && r.id === '_' && !r.deleted && r.data && r.data.v; })[0];
       if (!set) {
         if (d.role === 'owner') { SI.busy = false; SI.who = ''; return ownFinish(client, d); }
-        client.auth.signOut();
+        client.auth.signOut({ scope: 'local' });
         throw new Error('Your shop is not online yet. The owner should open KIRO once with internet, then try again.');
       }
       return siBuildShop(rows, set, d).then(function () { return siSaveLink(client, d); }).then(function () {

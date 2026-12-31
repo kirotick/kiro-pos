@@ -245,7 +245,7 @@
   };
   ACT.olpSignOut = function () {
     if (typeof kiroLink === 'function' && kiroLink()) return;   // never sign a QR-linked phone out from here
-    payClient().then(function (c) { return c.auth.signOut(); }).catch(function () { /* signed out on this phone anyway */ }).then(function () {
+    payClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () { /* signed out on this phone anyway */ }).then(function () {
       olpSaveCfg(null);
       var st = olpState(); if (st) { st.msg = ''; st.acc = null; st.conn = null; olpLoad(); }
     });

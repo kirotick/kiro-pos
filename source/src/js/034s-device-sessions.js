@@ -60,7 +60,7 @@
         openSheet('dsPick');
         return;
       }
-      client.auth.signOut();
+      client.auth.signOut({ scope: 'local' });
       throw new Error(DS_WHY[r.reason] || 'Could not log in. Try again.');
     });
   };
@@ -91,7 +91,7 @@
   };
   ACT.dsPickCancel = function () {
     var p = DS.pick; DS.pick = null; closeSheet(true);
-    if (p && p.client) p.client.auth.signOut();
+    if (p && p.client) p.client.auth.signOut({ scope: 'local' });
     if (S.settings) { dsSet('kiro-relogin', 'claim'); UI.user = null; UI.siOnline = true; }
     SI.step = 'form'; SI.msg = ''; SI.busy = false; go('signin');
   };

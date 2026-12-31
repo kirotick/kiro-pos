@@ -24419,7 +24419,7 @@ document.addEventListener('click', function (ev) {
   };
 
   ACT.cloudSignOut = function () {
-    cloudClient().then(function (client) { return client.auth.signOut(); }).catch(function () { /* offline: still sign out here */ });
+    cloudClient().then(function (client) { return client.auth.signOut({ scope: 'local' }); }).catch(function () { /* offline: still sign out here */ });
     UI.cloudUser = false; UI.cloud = null; UI.user = null; UI.cloudMsg = null;
     CU.step = 'phone'; CU.msg = ''; CU.busy = false;
     S.billing = null;
@@ -29318,7 +29318,7 @@ document.addEventListener('click', function (ev) {
       KT.step = 'shops'; KT.tab = 'shops'; KT.busy = false; KT.shops = null; KT.team = null; KT.qr = null; KT.secret = null; render(); ktLoad();
     }).catch(function (e) {
       var m = ktErr(e), out = /not on the KIRO team/.test(m);
-      if (out && KT.sb) KT.sb.auth.signOut().catch(function () {});
+      if (out && KT.sb) KT.sb.auth.signOut({ scope: 'local' }).catch(function () {});
       ktSet({ busy: false, step: out ? 'login' : KT.step, err: m });
     });
   };
@@ -29336,13 +29336,13 @@ document.addEventListener('click', function (ev) {
       ktSet({ shops: r.data || [], err: '' });
     }).catch(function (e) {
       var m = ktErr(e);
-      if (/not on the KIRO team/.test(m)) { KT.sb.auth.signOut().catch(function () {}); return ktSet({ step: 'login', shops: null, err: m }); }
+      if (/not on the KIRO team/.test(m)) { KT.sb.auth.signOut({ scope: 'local' }).catch(function () {}); return ktSet({ step: 'login', shops: null, err: m }); }
       ktSet({ shops: [], err: m });
     });
   }
   ACT.ktSignOut = function () {
     var done = function () { KT.step = 'login'; KT.shops = null; KT.me = null; KT.team = null; KT.tab = 'shops'; KT.factor = null; KT.qr = null; KT.secret = null; KT.err = ''; KT.q = ''; render(); };
-    if (KT.sb) KT.sb.auth.signOut().then(done, done); else done();
+    if (KT.sb) KT.sb.auth.signOut({ scope: 'local' }).then(done, done); else done();
   };
   // One shop: details and "change plan" (the database checks the role and writes the reason to the shop's log).
   ACT.ktShop = function (el) { openSheet('ktShop', { id: el.dataset.arg }); };
@@ -29595,7 +29595,7 @@ document.addEventListener('click', function (ev) {
     KT.email = em; ktSet({ busy: true, err: '' });
     ktClient().then(function (sb) { return sb.auth.signUp({ email: em, password: p1 }); }).then(function (r) {
       if (r.error) throw r.error;
-      if (KT.sb) KT.sb.auth.signOut().catch(function () {});   // a new login is not on the team yet: don't keep it signed in
+      if (KT.sb) KT.sb.auth.signOut({ scope: 'local' }).catch(function () {});   // a new login is not on the team yet: don't keep it signed in
       ktSet({ busy: false, step: 'joined' });
     }).catch(function (e) {
       var m = String((e && e.message) || e || '');
@@ -30794,7 +30794,7 @@ document.addEventListener('click', function (ev) {
   };
   ACT.olpSignOut = function () {
     if (typeof kiroLink === 'function' && kiroLink()) return;   // never sign a QR-linked phone out from here
-    payClient().then(function (c) { return c.auth.signOut(); }).catch(function () { /* signed out on this phone anyway */ }).then(function () {
+    payClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () { /* signed out on this phone anyway */ }).then(function () {
       olpSaveCfg(null);
       var st = olpState(); if (st) { st.msg = ''; st.acc = null; st.conn = null; olpLoad(); }
     });
@@ -31178,7 +31178,7 @@ document.addEventListener('click', function (ev) {
   ACT.ownChange = function () { OWN.step = 'contact'; OWN.msg = ''; render(); };
   ACT.ownBack = function () { OWN.step = 'contact'; OWN.msg = ''; go('welcome', { noBack: true }); };
   ACT.ownSignOut = function () {
-    ownClient().then(function (c) { return c.auth.signOut(); }).catch(function () {}).then(function () { OWN.step = 'contact'; OWN.msg = ''; render(); });
+    ownClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { OWN.step = 'contact'; OWN.msg = ''; render(); });
   };
   function ownFail(e) { OWN.busy = false; OWN.msg = ownPlain(e); render(); }
 
@@ -32251,8 +32251,8 @@ document.addEventListener('click', function (ev) {
       return client.rpc('my_login_status');
     }).then(function (r) {
       st = (r && r.data) || {};
-      if (st.kind !== 'demo') { client.auth.signOut(); throw new Error('This is not a demo login.'); }
-      if (st.ended) { client.auth.signOut(); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
+      if (st.kind !== 'demo') { client.auth.signOut({ scope: 'local' }); throw new Error('This is not a demo login.'); }
+      if (st.ended) { client.auth.signOut({ scope: 'local' }); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
       return client.rpc('my_shop');
     }).then(function (r) {
       var d = r && r.data;
@@ -32935,6 +32935,9 @@ document.addEventListener('click', function (ev) {
   // The reason in plain words, for the strip and the Sync check.
   function syWhy(m) {
     m = String(m || '');
+    // Not logged in to the server any more (a sign-out elsewhere, or an expired login): the server sees a stranger.
+    SY.noAuth = /permission denied for function|not authenticated|JWT|jwt|401/i.test(m);
+    if (SY.noAuth) return 'This device is no longer logged in, so changes are not shared. Bills on this device stay safe.';
     if (/not_allowed/.test(m)) return 'This device is signed in with a login that is not part of this shop. Log out, then log in with this shop\u2019s owner or staff login.';
     if (/plan_ended/.test(m)) return 'This shop\u2019s plan has ended, so changes are not sent. Renew the plan to sync again.';
     if (/JWT|jwt|401|session|token/i.test(m)) return 'The sign-in on this device has expired. Log out, then log in again.';
@@ -33098,7 +33101,7 @@ document.addEventListener('click', function (ev) {
   banner = function () {
     var b = bannerSyErr.apply(this, arguments);
     if (!syOn() || !SY.err || SY.err === 'offline') return b;
-    return b + '<button type="button" class="sy-strip" data-act="syCheck" role="alert"><b>Not syncing with your other devices.</b> <span>' + esc(SY.why || '') + '</span> <u>Tap to check</u></button>';
+    return b + '<button type="button" class="sy-strip" data-act="' + (SY.noAuth && ACT.dsLogout ? 'dsLogout' : 'syCheck') + '" role="alert"><b>Not syncing with your other devices.</b> <span>' + esc(SY.why || '') + '</span> <u>' + (SY.noAuth && ACT.dsLogout ? 'Tap to log in again' : 'Tap to check') + '</u></button>';
   };
   // On computers and tablets the status sits in the top bar, just before the refresh button.
   var deskbarSy = deskbarHtml;
@@ -33408,7 +33411,7 @@ document.addEventListener('click', function (ev) {
         // A confirmed account with no shop yet (the sign-up stopped before the shop was made): finish it here.
         return siStatus(client).then(function (st) {
           if (st) { SI.busy = false; SI.step = 'shop'; SI.msg = ''; SI.nw = SI.nw || {}; render(); return; }
-          client.auth.signOut(); throw new Error('This login has no shop yet. Tap Create new account, or ask the KIRO team.');
+          client.auth.signOut({ scope: 'local' }); throw new Error('This login has no shop yet. Tap Create new account, or ask the KIRO team.');
         });
       }
       return siStatus(client).then(function (st) {
@@ -33538,7 +33541,7 @@ document.addEventListener('click', function (ev) {
     }).catch(function (e) { SI.busyWhat = ''; siFail(siNet(e) || e.message); });
   };
   ACT.siLogout = function () {
-    ownClient().then(function (c) { return c.auth.signOut(); }).catch(function () {}).then(function () { SI.step = 'form'; SI.msg = ''; SI.note = ''; SI.payStarted = false; render(); });
+    ownClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { SI.step = 'form'; SI.msg = ''; SI.note = ''; SI.payStarted = false; render(); });
   };
   // Back from Razorpay (www.kirobill.com/app/?kiropay=done): check the payment as soon as the sign-in is back.
   try {
@@ -33556,8 +33559,8 @@ document.addEventListener('click', function (ev) {
       return client.rpc('my_login_status');
     }).then(function (r) {
       st = (r && r.data) || {};
-      if (st.kind !== 'demo') { client.auth.signOut(); throw new Error('This is not a demo login.'); }
-      if (st.ended) { client.auth.signOut(); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
+      if (st.kind !== 'demo') { client.auth.signOut({ scope: 'local' }); throw new Error('This is not a demo login.'); }
+      if (st.ended) { client.auth.signOut({ scope: 'local' }); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
       return client.rpc('my_shop');
     }).then(function (r) {
       var d = r && r.data;
@@ -33574,7 +33577,7 @@ document.addEventListener('click', function (ev) {
     // Never mix two shops on one device: a device that holds one shop's data cannot be linked to another shop.
     var had = kiroLink();
     if (S.settings && (!had || !had.companyId || had.companyId !== d.company_id)) {
-      client.auth.signOut();
+      client.auth.signOut({ scope: 'local' });
       return Promise.reject(new Error('This device already has ' + (S.settings.shop.name || 'another shop') + '. Use another phone, or a private browser window, for this login.'));
     }
     if (S.settings) {
@@ -33585,7 +33588,7 @@ document.addEventListener('click', function (ev) {
       var set = rows.filter(function (r) { return r.kind === 'settings' && r.id === '_' && !r.deleted && r.data && r.data.v; })[0];
       if (!set) {
         if (d.role === 'owner') { SI.busy = false; SI.who = ''; return ownFinish(client, d); }
-        client.auth.signOut();
+        client.auth.signOut({ scope: 'local' });
         throw new Error('Your shop is not online yet. The owner should open KIRO once with internet, then try again.');
       }
       return siBuildShop(rows, set, d).then(function () { return siSaveLink(client, d); }).then(function () {
@@ -33902,7 +33905,7 @@ document.addEventListener('click', function (ev) {
         openSheet('dsPick');
         return;
       }
-      client.auth.signOut();
+      client.auth.signOut({ scope: 'local' });
       throw new Error(DS_WHY[r.reason] || 'Could not log in. Try again.');
     });
   };
@@ -33933,7 +33936,7 @@ document.addEventListener('click', function (ev) {
   };
   ACT.dsPickCancel = function () {
     var p = DS.pick; DS.pick = null; closeSheet(true);
-    if (p && p.client) p.client.auth.signOut();
+    if (p && p.client) p.client.auth.signOut({ scope: 'local' });
     if (S.settings) { dsSet('kiro-relogin', 'claim'); UI.user = null; UI.siOnline = true; }
     SI.step = 'form'; SI.msg = ''; SI.busy = false; go('signin');
   };
