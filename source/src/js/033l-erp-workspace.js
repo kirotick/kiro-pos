@@ -356,10 +356,12 @@
   // starts depends on the header and the device, so the height is measured, and measured again on scroll and turn.
   function sideFill() {
     var el = sideEl(); if (!el) return;
-    if (!el.classList.contains('peek')) { el.style.height = ''; return; }
-    el.style.height = Math.max(240, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 'px';
+    if (getComputedStyle(el).display === 'none') { el.style.height = ''; return; }
+    el.style.height = Math.max(240, Math.round(window.innerHeight - Math.max(0, el.getBoundingClientRect().top))) + 'px';
   }
-  window.addEventListener('scroll', function () { var el = sideEl(); if (el && el.classList.contains('peek')) sideFill(); }, { passive: true });
+  // Owner 31 Dec 2026: the list always reaches the bottom of the screen, and Today, Light/Dark and the owner card sit
+  // at the bottom of it (CSS: .erp-bot margin-top auto).
+  window.addEventListener('scroll', function () { sideFill(); }, { passive: true });
   window.addEventListener('resize', function () { sideFill(); });
   function sideSync() {
     var el = sideEl(), fr = sideFrame(); if (!el || !fr) return;
