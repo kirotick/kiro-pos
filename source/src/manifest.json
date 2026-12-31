@@ -21,6 +21,7 @@
  "css/18-cream.css",
  "css/19-desk-colours.css",
  "css/20-home-board.css",
+ "css/21-qr-studio.css",
  "html/10-head-end-and-boot.html",
  "html/20-body-and-small-scripts.html",
  "html/21-art-sprite.html",
@@ -103,6 +104,7 @@
  "js/034r-whatsapp-message.js",
  "js/034s-device-sessions.js",
  "js/034t-biometric.js",
+ "js/034u-qr-studio.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"

@@ -80,7 +80,7 @@
         '<div class="row" style="gap:8px;margin-top:8px"><button class="btn btn-soft btn-sm" data-act="tqrPrint" data-arg="' + esc(x.tableId) + '">' + ic('printer', 18) + 'Print</button>' +
         '<button class="btn btn-soft btn-sm" data-act="tqrRotate" data-arg="' + esc(x.tableId) + '">New QR</button></div></div></div>';
     }).join('');
-    var list = t.tables && t.tables.length ? '<div class="row" style="justify-content:space-between;align-items:center;margin:16px 2px 8px"><h2 class="t1" style="margin:0">Table QR codes</h2><button class="btn btn-soft btn-sm" data-act="tqrPrint" data-arg="">' + ic('printer', 18) + 'Print all</button></div>' + rows : '';
+    var list = t.tables && t.tables.length ? '<div class="row" style="justify-content:space-between;align-items:center;margin:16px 2px 8px"><h2 class="t1" style="margin:0">Table QR codes</h2><span class="row" style="gap:8px"><button class="btn btn-primary btn-sm" data-act="qrStudio">' + ic('grid', 18) + 'Design and print</button><button class="btn btn-soft btn-sm" data-act="tqrPrint" data-arg="">' + ic('printer', 18) + 'Print all</button></span></div>' + rows : '';
     return '<div class="screen">' + head + form + list + '</div>';
   };
   ACT.tqrOpen = function () { if (!need('settings', 'Ask the owner or a manager.')) return; UI.tqrSt = null; go('tableQr'); };
