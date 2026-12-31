@@ -40,6 +40,9 @@ with sync_playwright() as p:
         bill(pg, 3, 'Curd Rice', 'cash', pay=False); bill(pg, 4, 'Curd Rice', 'cash', pay=None)
         J(pg, f"{K}.go('home')"); pg.wait_for_timeout(400)
         # Computer Home is the workspace (033l) since Dec 2026: four figures, then the work sections. Money must match the bills.
+        # Wait until the four figure cards are fully drawn (each has a name, a number and a line), then read them.
+        try: pg.wait_for_function("[...document.querySelectorAll('.erp-num')].slice(0,4).filter(e=>e.innerText.split('\\n').length>=2).length===4", timeout=5000)
+        except Exception: pass
         nums = pg.locator('.erp-num').all_inner_texts()
         check(t + ' Home leads with sales, bills paid, to collect, average bill', len(nums) >= 4 and nums[0].startswith('Today') and 'Bills paid' in nums[1] and 'To collect' in nums[2] and 'Average' in nums[3], nums)
         paid = J(pg, f"{K}.S.orders.filter(o=>o.status==='paid').reduce((s,o)=>s+o.snapshot.total,0)")

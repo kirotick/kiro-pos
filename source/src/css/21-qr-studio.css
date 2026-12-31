@@ -1,0 +1,44 @@
+/* ---------- QR Design Studio (034u) ---------- */
+.screen.qs { padding-bottom: 40px; }
+.qs .qs-lead { margin: 0 2px 14px; max-width: 70ch; }
+.qs .qs-gallery { display: grid; grid-auto-flow: column; grid-auto-columns: 132px; gap: 12px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; }
+.qs .qs-thumb { scroll-snap-align: start; display: flex; flex-direction: column; gap: 8px; align-items: stretch; padding: 8px; border-radius: 16px; border: 2px solid transparent;
+  background: var(--surface, #fff); cursor: pointer; font: inherit; color: inherit; text-align: left; min-height: 44px; }
+.qs .qs-thumb.on { border-color: var(--brand, #B81104); }
+.qs .qs-thumb:focus-visible { outline: 3px solid var(--brand, #B81104); outline-offset: 2px; }
+.qs .qs-tview { display: grid; place-items: center; height: 120px; border-radius: 10px; background: #ECE8E1; overflow: hidden; }
+.qs .qs-tview svg { width: auto !important; height: auto !important; max-width: 104px; max-height: 108px; filter: drop-shadow(0 4px 8px rgba(0,0,0,.18)); }
+.qs .qs-tname { font-size: 13px; font-weight: 700; line-height: 1.2; }
+.qs .qs-work { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+@media (min-width: 900px) { .qs .qs-work { grid-template-columns: minmax(0, 1.1fr) minmax(320px, 1fr); align-items: start; } .qs .qs-stage { position: sticky; top: 12px; } }
+.qs .qs-stage { display: flex; flex-direction: column; gap: 10px; }
+.qs .qs-preview { display: grid; place-items: center; min-height: 340px; padding: 28px; border-radius: 20px; background: radial-gradient(circle at 30% 20%, #F7F4EF, #E4DED4); }
+.qs .qs-preview svg { width: auto !important; height: auto !important; max-width: min(100%, 420px); max-height: 520px; filter: drop-shadow(0 18px 28px rgba(40,25,10,.28)); }
+.qs .qs-safe { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 600; }
+.qs .qs-safe.ok { background: #E7F4EC; color: #1F5F38; } .qs .qs-safe.warn { background: #FDECDC; color: #8A3A0F; }
+.qs .qs-safe svg { flex: none; margin-top: 2px; }
+.qs .qs-size { margin: 0; }
+.qs .qs-panel { display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 20px; background: var(--surface, #fff); }
+.qs .qs-h { margin: 8px 0 0; font-size: 15px; font-weight: 700; }
+.qs .qs-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.qs .qs-chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line, #D9D0C4); background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; }
+.qs .qs-chip.on, html body .qs .qs-chip.on { background: #1F1915 !important; border-color: #1F1915 !important; color: #fff !important; }
+.qs .qs-chip.on * { color: #fff !important; }
+.qs .qs-chip:focus-visible, .qs .qs-sw:focus-visible, .qs .qs-up:focus-within { outline: 3px solid var(--brand, #B81104); outline-offset: 2px; }
+.qs .qs-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 8px; }
+.qs .qs-sw { height: 48px; border-radius: 14px; border: 2px solid transparent; padding: 4px; display: flex; overflow: hidden; background: var(--line, #E7E0D6); cursor: pointer; }
+.qs .qs-sw i { flex: 1; } .qs .qs-sw i:first-child { flex: 2; border-radius: 10px 0 0 10px; } .qs .qs-sw i:last-child { border-radius: 0 10px 10px 0; }
+.qs .qs-sw.on { border-color: var(--ink, #1F1915); box-shadow: 0 0 0 2px var(--surface, #fff) inset; }
+.qs .qs-field { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.qs .qs-copies { max-width: 140px; }
+.qs .qs-note { margin: 0; }
+.qs .qs-why { margin: 0; padding: 10px 12px; border-radius: 12px; background: #FDECDC; color: #8A3A0F; font-weight: 600; font-size: 14px; }
+.qs .qs-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.qs .qs-actions .btn { min-height: 48px; flex: 1 1 200px; justify-content: center; }
+html body.desk .qs .qs-thumb { background: var(--cr-card, #fff); } html body.desk .qs .qs-panel { background: var(--cr-card, #fff); }
+.qs .qs-custom { align-self: flex-start; }
+.qs .qs-pickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.qs .qs-pick { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; }
+.qs .qs-pickrow { display: flex; gap: 6px; align-items: center; }
+.qs .qs-pick input[type=color] { flex: none; width: 48px; height: 48px; padding: 2px; border: 1.5px solid var(--line, #D9D0C4); border-radius: 12px; background: none; cursor: pointer; }
+.qs .qs-hex { min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }
