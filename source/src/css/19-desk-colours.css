@@ -122,3 +122,6 @@ html body .erp .erp-hero .erp-hpic { height: 118px; }
 html body .erp .erp-hero .erp-hic { left: 18px; right: auto; top: 18px; bottom: auto; width: 84px; height: 84px; border-radius: 24px;
   background: rgba(255, 255, 255, .18); display: grid; place-items: center; opacity: 1; }
 html body .erp .erp-hero .erp-hic svg { width: 48px; height: 48px; stroke-width: 1.8; }
+
+/* Sidebar opened over the page: its height is set in sideFill() (033l) so it reaches the bottom of the screen. */
+html body .erp-side.mini.peek { max-height: none; }
