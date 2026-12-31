@@ -14,6 +14,12 @@ def J(pg, c): return pg.evaluate(c)
 def sw(pg): return J(pg, "Math.round(document.getElementById('erp-side').getBoundingClientRect().width)")
 def px(pg): return J(pg, "Math.round(document.querySelector('.kd-page').getBoundingClientRect().left)")
 def labels(pg): return J(pg, "[...document.querySelectorAll('#erp-side .erp-nl')].filter(e=>e.getBoundingClientRect().width>5).length")
+# The bottom section (Today, Light/Dark, owner) is the last thing in the list; when the list fits, it sits at the
+# bottom of the screen; when it is taller, the list scrolls and the section ends it.
+BOT = """(()=>{const s=document.querySelector('#erp-side'),b=s.querySelector('.erp-bot'),r=s.getBoundingClientRect();
+  if(s.lastElementChild!==b)return 'not last';
+  if(s.scrollHeight>s.clientHeight+2)return Math.abs((b.offsetTop+b.offsetHeight)-(s.scrollHeight-parseFloat(getComputedStyle(b).paddingBottom||0)-parseFloat(getComputedStyle(s).paddingBottom||0)))<=24||'scroll gap';
+  const g=Math.round(Math.min(r.bottom,innerHeight)-b.getBoundingClientRect().bottom);return (g>=0&&g<=24)||g;})()"""
 def hscroll(pg): return J(pg, "document.documentElement.scrollWidth > window.innerWidth + 1")
 with sync_playwright() as p:
     br = p.chromium.launch()
@@ -51,6 +57,13 @@ with sync_playwright() as p:
     check(t + ' pointer comes back: it opens again', sw(pg) >= 220, sw(pg))
     pg.locator('#erp-side .erp-tog').click(); pg.wait_for_timeout(600)
     check(t + ' the top button keeps it open (pinned)', sw(pg) >= 220 and J(pg, "localStorage.getItem('kiro-side')") == 'open')
+    bot = J(pg, BOT)
+    check(t + ' pinned: Today, Light/Dark and the owner card sit at the bottom (or end the list when it scrolls)', bot is True, bot)
+    J(pg, f"localStorage.setItem('kiro-side-groups','{{}}');{K}.go('home')"); pg.wait_for_timeout(500)
+    fits = J(pg, "(()=>{const s=document.querySelector('#erp-side');return s.scrollHeight<=s.clientHeight+2})()")
+    gap = J(pg, "Math.round(innerHeight - document.querySelector('#erp-side .erp-bot').getBoundingClientRect().bottom)")
+    check(t + ' pinned, groups folded (list fits): the bottom section is at the bottom of the screen', fits and 0 <= gap <= 24, (fits, gap))
+    J(pg, "localStorage.setItem('kiro-side-groups', JSON.stringify({serving:true,kitchen:true,liquor:true,office:true,settings:true}))"); J(pg, f"{K}.go('menu')"); pg.wait_for_timeout(400)
     check(t + ' pinned: the page makes room (moves right)', px(pg) > left0 + 100, (left0, px(pg)))
     check(t + ' pinned button shows the fold icon', J(pg, "document.querySelector('.erp-tog').getAttribute('aria-expanded')") == 'true')
     check(t + ' kept open: the button says Hide sidebar, in words', J(pg, "document.querySelector('.erp-tog').getAttribute('aria-label')") == 'Hide sidebar' and 'Hide sidebar' in pg.inner_text('.erp-tog'))
@@ -72,6 +85,8 @@ with sync_playwright() as p:
     check(t + ' opened over the page: the button says Close sidebar', J(pg, "document.querySelector('.erp-tog').getAttribute('aria-label')") == 'Close sidebar')
     gap = J(pg, "Math.round(innerHeight - document.querySelector('#erp-side').getBoundingClientRect().bottom)")
     check(t + ' opened over the page: the sidebar reaches the bottom of the screen (no gap, owner 31 Dec 2026)', abs(gap) <= 2, gap)
+    bot = J(pg, BOT)
+    check(t + ' opened over the page: Today, Light/Dark and the owner card sit at the bottom (or end the list when it scrolls)', bot is True, bot)
     pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
     check(t + ' Esc closes it', sw(pg) <= 72 and pg.locator('#erp-scrim').count() == 0, sw(pg))
     check(t + ' the button can be reached with the keyboard', J(pg, "document.querySelector('.erp-tog').tabIndex") >= 0)

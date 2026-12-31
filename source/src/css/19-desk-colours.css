@@ -125,3 +125,8 @@ html body .erp .erp-hero .erp-hic svg { width: 48px; height: 48px; stroke-width:
 
 /* Sidebar opened over the page: its height is set in sideFill() (033l) so it reaches the bottom of the screen. */
 html body .erp-side.mini.peek { max-height: none; }
+/* Today, Light/Dark and the owner card at the bottom of the list (owner 31 Dec 2026). The list is as tall as the
+   screen (sideFill in 033l); when it holds more than fits, it scrolls and nothing is squeezed. */
+html body .erp-side { display: flex; flex-direction: column; }
+html body .erp-side > * { flex-shrink: 0; }
+html body .erp-side > .erp-bot, html body.kdshell .erp-side > .erp-bot { margin-top: auto !important; padding-bottom: 12px; }
