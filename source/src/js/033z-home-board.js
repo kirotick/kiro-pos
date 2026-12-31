@@ -136,17 +136,15 @@
       var inner = boardCardHtml(id, st, prev, counts);
       if (!inner) return '';
       var c = BOARD_CARDS[id], w = L.size[id], hidden = L.hide.indexOf(id) >= 0;
-      var tools = ed ? '<div class="bd-tools" role="group" aria-label="' + esc(c[0]) + ' card">' +
-        '<button type="button" class="bd-grip" data-bgrip="' + id + '" aria-label="Hold and drag to move ' + esc(c[0]) + '" title="Hold and drag">' + ic('dots', 18, 2.4) + '</button>' +
-        '<span class="bd-tn">' + esc(c[0]) + '</span>' +
-        '<button type="button" class="bd-tb" data-act="boardMove" data-arg="' + id + ':-1" aria-label="Move ' + esc(c[0]) + ' earlier">' + ic('up', 16, 2.4) + '</button>' +
-        '<button type="button" class="bd-tb" data-act="boardMove" data-arg="' + id + ':1" aria-label="Move ' + esc(c[0]) + ' later">' + ic('down', 16, 2.4) + '</button>' +
-        (c[2] < c[3] ? '<button type="button" class="bd-tb bd-sz" data-act="boardSize" data-arg="' + id + '" aria-label="' + esc(c[0]) + ' size: ' + w + ' of 4. Tap to change">' + w + '/4</button>' : '') +
-        '<button type="button" class="bd-tb" data-act="boardHide" data-arg="' + id + '" aria-pressed="' + hidden + '" aria-label="' + (hidden ? 'Show ' : 'Hide ') + esc(c[0]) + '">' + ic(hidden ? 'plus' : 'x', 16, 2.4) + '</button></div>' : '';
-      return '<div class="bd-cell w' + w + (hidden ? ' bd-off' : '') + '" data-bcard="' + id + '">' + tools + '<div class="bd-in">' + inner + '</div></div>';
+      // Editing (owner 31 Dec 2026: "no toolbars, proper flex edit"): the whole card is the handle, a small corner
+      // handle changes its width, a small cross hides it. Keyboard: arrow keys move it, + and - change its width.
+      var tools = ed ? '<button type="button" class="bd-x" data-act="boardHide" data-arg="' + id + '" aria-pressed="' + hidden + '" aria-label="' + (hidden ? 'Show ' : 'Hide ') + esc(c[0]) + '">' + ic(hidden ? 'plus' : 'x', 14, 2.6) + '</button>' +
+        (c[2] < c[3] ? '<span class="bd-rs" data-brs="' + id + '" aria-hidden="true" title="Drag to make wider or narrower"></span>' : '') : '';
+      var attrs = ed ? ' data-bgrip="' + id + '" tabindex="0" role="group" aria-roledescription="Movable card" aria-label="' + esc(c[0]) + ', ' + w + ' of 4 wide. Drag to move, or use arrow keys. Plus and minus change the width."' : '';
+      return '<div class="bd-cell w' + w + (hidden ? ' bd-off' : '') + '" data-bcard="' + id + '"' + attrs + '>' + tools + '<div class="bd-in">' + inner + '</div></div>';
     }).join('');
     var bar = '<div class="bd-bar0">' + (ed
-      ? '<p class="bd-help" role="status">Hold a card by ' + ic('dots', 14, 2.4) + ' and drag it. Use the size button to make it wider. Your layout is kept on this device.</p>' +
+      ? '<p class="bd-help" role="status">Drag a card to move it. Drag its corner to make it wider. Your layout is kept on this device.</p>' +
         '<button type="button" class="btn btn-soft bd-b" data-act="boardReset">Reset</button><button type="button" class="btn btn-primary bd-b" data-act="boardDone">Save layout</button>'
       : '<button type="button" class="bd-edit" data-act="boardEdit">' + ic('grid', 16, 2.2) + 'Edit layout</button>') + '</div>';
     return bar + '<div class="bd-grid' + (ed ? ' bd-editing' : '') + '" id="bd-grid">' + cells + '</div>';
@@ -162,21 +160,6 @@
   ACT.boardEdit = function () { BOARD.edit = true; render(); var b = document.querySelector('[data-act=boardDone]'); if (b) b.focus(); };
   ACT.boardDone = function () { BOARD.edit = false; render(); toast('Layout saved'); };
   ACT.boardReset = function () { try { localStorage.removeItem(boardKey()); } catch (e) {} render(); };
-  ACT.boardMove = function (el) {
-    var a = (el.getAttribute('data-arg') || '').split(':'), id = a[0], dir = +a[1];
-    boardSet(function (L) {
-      var vis = L.order.filter(function (x) { return document.querySelector('[data-bcard="' + x + '"]'); });
-      var i = vis.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= vis.length) return;
-      var other = vis[j], oi = L.order.indexOf(id), oj = L.order.indexOf(other);
-      L.order[oi] = other; L.order[oj] = id;
-    });
-    var b = document.querySelector('[data-act=boardMove][data-arg="' + el.getAttribute('data-arg') + '"]'); if (b) b.focus();
-  };
-  ACT.boardSize = function (el) {
-    var id = el.getAttribute('data-arg'), c = BOARD_CARDS[id]; if (!c) return;
-    boardSet(function (L) { var n = L.size[id] + 1; L.size[id] = n > c[3] ? c[2] : n; });
-    var b = document.querySelector('[data-act=boardSize][data-arg="' + id + '"]'); if (b) b.focus();
-  };
   ACT.boardHide = function (el) {
     var id = el.getAttribute('data-arg');
     boardSet(function (L) { var i = L.hide.indexOf(id); if (i >= 0) L.hide.splice(i, 1); else L.hide.push(id); });
@@ -198,9 +181,13 @@
     });
   }
   document.addEventListener('pointerdown', function (e) {
-    var g = e.target && e.target.closest && e.target.closest('[data-bgrip]');
-    if (!g || !BOARD.edit || BOARD.drag) return;
-    var cell = g.closest('.bd-cell'), grid = document.getElementById('bd-grid'); if (!cell || !grid) return;
+    if (!BOARD.edit || BOARD.drag || !e.target || !e.target.closest) return;
+    var rs = e.target.closest('[data-brs]');
+    if (rs) return boardResizeStart(e, rs);
+    if (e.target.closest('.bd-x') || (e.button !== undefined && e.button !== 0)) return;
+    var g = e.target.closest('[data-bgrip]');
+    if (!g) return;
+    var cell = g, grid = document.getElementById('bd-grid'); if (!cell || !grid) return;
     e.preventDefault();
     var r = cell.getBoundingClientRect();
     var ph = document.createElement('div'); ph.className = cell.className.replace('bd-cell', 'bd-cell bd-ph'); ph.style.height = r.height + 'px'; ph.setAttribute('aria-hidden', 'true');
@@ -213,6 +200,7 @@
   document.addEventListener('pointermove', function (e) {
     var d = BOARD.drag; if (!d || e.pointerId !== d.pid) return;
     e.preventDefault();
+    if (d.resize) return boardResizeMove(e, d);
     d.cell.style.left = (e.clientX - d.dx) + 'px'; d.cell.style.top = (e.clientY - d.dy) + 'px';
     var over = null;
     [].slice.call(d.grid.querySelectorAll('.bd-cell:not(.bd-held):not(.bd-ph)')).some(function (c) {
@@ -237,7 +225,51 @@
     });
     BOARD.waitRender = false;
   }
-  document.addEventListener('pointerup', boardDrop);
+  // Corner handle: drag sideways; the width steps one column at a time between the card's smallest and biggest.
+  function boardResizeStart(e, rs) {
+    var cell = rs.closest('.bd-cell'), grid = document.getElementById('bd-grid'); if (!cell || !grid) return;
+    e.preventDefault(); e.stopPropagation();
+    var id = cell.getAttribute('data-bcard'), c = BOARD_CARDS[id], cols = getComputedStyle(grid).gridTemplateColumns.split(' ').length || BOARD_COLS;
+    var colW = (grid.getBoundingClientRect().width + 16) / cols, w0 = +((cell.className.match(/\bw(\d)\b/) || [0, c[1]])[1]);
+    BOARD.drag = { resize: true, id: id, cell: cell, grid: grid, x0: e.clientX, w0: w0, colW: colW, w: w0, pid: e.pointerId };
+    cell.classList.add('bd-sizing');
+    try { rs.setPointerCapture(e.pointerId); } catch (x) {}
+  }
+  function boardResizeMove(e, d) {
+    var c = BOARD_CARDS[d.id], n = Math.max(c[2], Math.min(c[3], d.w0 + Math.round((e.clientX - d.x0) / d.colW)));
+    if (n === d.w) return;
+    boardFlip(d.grid, function () { d.cell.className = d.cell.className.replace(/\bw\d\b/, 'w' + n); });
+    d.w = n;
+  }
+  var boardDropMove = boardDrop;
+  boardDrop = function (e) {
+    var d = BOARD.drag; if (!d || (e && e.pointerId !== d.pid)) return;
+    if (!d.resize) return boardDropMove(e);
+    BOARD.drag = null; BOARD.waitRender = false;
+    boardSet(function (L) { L.size[d.id] = d.w; });
+  };
+  document.addEventListener('pointerup', function (e) { boardDrop(e); });
+  document.addEventListener('pointercancel', function (e) { boardDrop(e); });
+  document.addEventListener('keydown', function (e) {
+    if (!BOARD.edit || BOARD.drag) return;
+    var cell = document.activeElement && document.activeElement.closest && document.activeElement.closest('.bd-cell[data-bgrip]');
+    if (!cell || document.activeElement !== cell) return;
+    var id = cell.getAttribute('data-bcard'), k = e.key;
+    if (k === 'ArrowLeft' || k === 'ArrowUp' || k === 'ArrowRight' || k === 'ArrowDown') {
+      e.preventDefault();
+      var dir = k === 'ArrowLeft' || k === 'ArrowUp' ? -1 : 1;
+      boardSet(function (L) {
+        var vis = L.order.filter(function (x) { return document.querySelector('[data-bcard="' + x + '"]'); });
+        var i = vis.indexOf(id), j = i + dir; if (i < 0 || j < 0 || j >= vis.length) return;
+        var oi = L.order.indexOf(id), oj = L.order.indexOf(vis[j]); L.order[oi] = vis[j]; L.order[oj] = id;
+      });
+    } else if (k === '+' || k === '=' || k === '-') {
+      e.preventDefault();
+      var c = BOARD_CARDS[id];
+      boardSet(function (L) { L.size[id] = Math.max(c[2], Math.min(c[3], L.size[id] + (k === '-' ? -1 : 1))); });
+    } else return;
+    var again = document.querySelector('.bd-cell[data-bcard="' + id + '"]'); if (again) again.focus();
+  });
   document.addEventListener('pointercancel', boardDrop);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && BOARD.edit && !UI.sheet) { BOARD.edit = false; render(); } });
   window.__kiroBoard = { load: boardLoad, key: boardKey };

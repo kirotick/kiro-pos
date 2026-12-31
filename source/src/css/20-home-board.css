@@ -99,3 +99,18 @@ html body.desk .tile.ph-tile .ph-img { order: -1; width: 100%; aspect-ratio: 4 /
 html body.desk .tile.ph-tile > :not(.ph-img):not(.nm):not(.pr):not(.tstep) { position: absolute; top: 14px; left: 14px; background: #fff; border-radius: 4px; margin: 0; }
 html body.desk .tile.ph-tile .nm, html body.desk .tile.ph-tile .pr { padding: 0 4px; text-align: left; margin: 0; }
 html body.desk .tile.ph-tile.in { outline: 3px solid #B81104; outline-offset: -3px; }
+
+/* Editing without toolbars (owner 31 Dec 2026): grab the card itself; a corner handle for width; a small cross to hide */
+html body .erp .bd-editing .bd-cell[data-bgrip] { cursor: grab; touch-action: none; user-select: none; }
+html body .erp .bd-editing .bd-cell[data-bgrip]:hover { transform: translateY(-2px); }
+html body .erp .bd-editing .bd-cell[data-bgrip]:focus-visible { outline: 3px solid var(--cr-acc, #E06A26); outline-offset: 4px; }
+html body .erp .bd-x { position: absolute; z-index: 3; top: -10px; right: -10px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--cr-card, #fff);
+  display: grid; place-items: center; background: var(--cr-ink, #1F1915); color: #fff; cursor: pointer; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .4); }
+html body .erp .bd-x::before { content: ''; position: absolute; inset: -6px; }
+html body .erp .bd-x svg { stroke: #fff; }
+html body .erp .bd-off .bd-x { background: var(--cr-acc, #E06A26); }
+html body .erp .bd-rs { position: absolute; z-index: 3; right: 6px; bottom: 6px; width: 30px; height: 30px; border-radius: 10px; cursor: ew-resize; touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--cr-mute, #7C7268) 50%, var(--cr-mute, #7C7268) 56%, transparent 56%, transparent 68%, var(--cr-mute, #7C7268) 68%, var(--cr-mute, #7C7268) 74%, transparent 74%); }
+html body .erp .bd-rs:hover { background-color: var(--cr-panel, #F3EFE8); }
+html body .erp .bd-rs::before { content: ''; position: absolute; inset: -8px; }
+html body .erp .bd-sizing { outline: 2px solid var(--cr-acc, #E06A26) !important; }
