@@ -7,6 +7,7 @@
   // The server is the judge (session_claim / session_state). This file asks it, and shows the answer in plain words.
   var DS = { msg: '', tries: 0, wait: 0, busy: false, pick: null, last: 0, renew: null };
   var DS_WHY = {
+    idle: 'This device was not used for 30 days, so it was logged out to free its place. Log in again.',
     signed_in_elsewhere: 'You logged in on another device, so this one was signed out. A staff login works on one device at a time.',
     removed_by_owner: 'The owner signed this device out to use KIRO on another device. Log in again to use it here.',
     signed_in_again: 'This device logged in again. Log in to go on.',
@@ -61,6 +62,11 @@
         return;
       }
       client.auth.signOut({ scope: 'local' });
+      if (r.reason === 'too_many') {
+        // Owner decision 31 Dec 2026: owner, manager and cashier on at most 3 devices; a 4th is refused (server 0033).
+        var names = (r.devices || []).map(function (x) { return (x.device_name || 'A device') + ' (' + dsAgo(x.last_seen_at) + ')'; }).join(', ');
+        throw new Error('This login is already in use on ' + (r.limit || 3) + ' devices' + (names ? ': ' + names : '') + '. Log out on one of them (More > Log out of this device), then try again here.');
+      }
       throw new Error(DS_WHY[r.reason] || 'Could not log in. Try again.');
     });
   };
