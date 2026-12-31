@@ -42,6 +42,23 @@
     }).join('');
     return li ? '<section class="erp-card erp-lc"><h3 class="erp-ct">' + esc(title) + '</h3><ul class="erp-ll">' + li + '</ul></section>' : '';
   }
+  // "All screens" on Home as picture cards (owner 31 Dec 2026, after two reference designs): a coloured picture area
+  // with a big line icon, the title and one plain line over it, a number chip, the pages as tappable chips, and a
+  // white pill button that opens the first page. No photos: nothing to download, works offline, never a stock image.
+  function wsHero(title, theme, icon, line, chip, links) {
+    var ok = links.filter(function (l) { return !l[3] || can(l[3]); });
+    if (!ok.length) return '';
+    var act = function (l) { return 'data-act="' + (l[2] === 'newBill' ? 'newBill' : 'goto') + '" data-arg="' + l[2] + '"'; };
+    var main = ok[0];
+    return '<section class="erp-hero erp-hero-' + theme + '" aria-label="' + esc(title) + '">' +
+      '<div class="erp-hpic" aria-hidden="true"><span class="erp-hglow"></span><span class="erp-hic">' + ic(icon, 48, 1.8) + '</span></div>' +
+      '<div class="erp-hbody">' +
+        '<div class="erp-hrow"><h3 class="erp-ht">' + esc(title) + '</h3>' + (chip ? '<span class="erp-hchip tnum">' + esc(chip) + '</span>' : '') + '</div>' +
+        '<p class="erp-hline">' + esc(line) + '</p>' +
+        '<ul class="erp-hpills">' + ok.slice(1).map(function (l) { return '<li><button class="erp-hpill" ' + act(l) + '>' + esc(l[0]) + '</button></li>'; }).join('') + '</ul>' +
+        '<button class="erp-hgo" ' + act(main) + '>' + esc(main[1] || main[0]) + '</button>' +
+      '</div></section>';
+  }
   // Last 14 days of sales as bars (paid bills only, like Reports), today in KIRO red.
   function wsChart() {
     var tk = todayKey(), days = [], max = 0;
@@ -131,10 +148,15 @@
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
       extra = '<div class="erp-two"><div class="erp-twom">' + wsHomeExtra() + '</div><aside class="erp-twos" aria-label="More about today">' + wsPayCard(st) + wsSoonCard() + '</aside></div>';
-      links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
-        wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
-        wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
-        wsLinks('People', [['Staff', '', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
+      var present = wsPresent(), team = (S.staff || []).length;
+      links = wsHero('Selling', 'sell', 'receipt', 'Bills, tables, bookings and online orders.', moneyC(st.sales) + ' today',
+          [['New bill', 'Start a new bill', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
+        wsHero('Stock', 'stock', 'box', 'Your menu, prices and what is on the shelf.', soldOut ? soldOut + ' sold out' : 'All in stock',
+          [['Menu', 'Open the menu', 'menu', 'menu'], ['Stock', '', 'stock', 'menu'], ['Count stock', '', 'stockCount', 'menu']]) +
+        wsHero('Accounting', 'acct', 'chart', 'Expenses, the day’s close, reports and accounts.', st.unpaid ? moneyC(st.unpaid) + ' to collect' : 'All collected',
+          [['Reports', 'Open reports', 'reports', 'reports'], ['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
+        wsHero('People', 'team', 'users', 'Your team, who is in today, and salaries.', present + ' of ' + team + ' in today',
+          [['Staff', 'Open staff', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Shifts', '', 'roster', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
     } else if (ws === 'selling') {
       cards = wsNum('Today’s sales', esc(moneyC(st.sales)), wsTrend(st.sales, prev.sales), '', '', 'hot') +
         wsNum('Not paid yet', String(st.pendingCount), '<span class="erp-tr">' + esc(moneyC(st.unpaid)) + ' to collect</span>', can('bills') ? 'goto' : '', 'bills', st.pendingCount ? 'warn' : '') +
@@ -182,7 +204,7 @@
     return (cards ? '<section class="erp-nums" aria-label="Numbers">' + cards + '</section>' : '') +
       (tiles ? '<section class="erp-sec" aria-labelledby="erp-sc-t"><h2 class="erp-st" id="erp-sc-t">Shortcuts</h2><div class="erp-scs">' + tiles + '</div></section>' : '') +
       extra +
-      (links ? '<section class="erp-sec" aria-labelledby="erp-ln-t"><h2 class="erp-st" id="erp-ln-t">All screens</h2><div class="erp-lcs">' + links + '</div></section>' : '') +
+      (links ? '<section class="erp-sec" aria-labelledby="erp-ln-t"><h2 class="erp-st" id="erp-ln-t">All screens</h2><div class="erp-lcs' + (ws === 'home' ? ' erp-heroes' : '') + '">' + links + '</div></section>' : '') +
       (ws === 'home' || ws === 'selling' ? dashBills() : '');
   }
   // Which workspace a screen belongs to, so the left list marks the right one on every computer screen.

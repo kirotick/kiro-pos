@@ -10158,6 +10158,55 @@ html body .erp-side.mini:not(.peek) .erp-gl2 { display: none !important; }
 html body .erp-side.mini:not(.peek) .erp-chev { display: none; }
 @media (prefers-reduced-motion: reduce) { html body .erp-side .erp-gbtn .erp-chev { transition: none; } }
 
+/* ---------- Home "All screens" as picture cards (owner 31 Dec 2026, from two reference designs) ---------- */
+html body .erp .erp-lcs.erp-heroes { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+html body .erp .erp-hero { --h1: #FF8A4C; --h2: #C2410C; --hg: #FFE0A3; position: relative; display: flex; flex-direction: column; min-height: 370px;
+  border-radius: 28px; overflow: hidden; color: #fff; background: linear-gradient(180deg, var(--h1) 0%, var(--h2) 58%, var(--h2) 100%);
+  box-shadow: 0 16px 32px -18px var(--h2); }
+html body .erp .erp-hero-stock { --h1: #34C47C; --h2: #15803D; --hg: #D9FBC4; }
+html body .erp .erp-hero-acct { --h1: #5B9BFF; --h2: #1D4ED8; --hg: #D6E8FF; }
+html body .erp .erp-hero-team { --h1: #A78BFA; --h2: #6D28D9; --hg: #F1E6FF; }
+html body .erp .erp-hpic { position: relative; height: 170px; flex: none; overflow: hidden; }
+html body .erp .erp-hglow { position: absolute; inset: -40% -20% auto auto; width: 260px; height: 260px; border-radius: 50%;
+  background: radial-gradient(circle, var(--hg) 0%, transparent 68%); opacity: .75; }
+html body .erp .erp-hic { position: absolute; right: 22px; bottom: 8px; color: rgba(255, 255, 255, .55); line-height: 0; }
+html body .erp .erp-hic svg { width: 112px; height: 112px; }
+html body .erp .erp-hbody { display: flex; flex-direction: column; gap: 12px; flex: 1; padding: 0 18px 18px; }
+html body .erp .erp-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html body .erp .erp-hero .erp-ht { margin: 0; min-width: 0; font-size: 26px; line-height: 1.15; font-weight: 700; color: #fff !important; letter-spacing: -.01em; }
+html body .erp .erp-hchip { flex: none; padding: 6px 12px; border-radius: 999px; background: rgba(255, 255, 255, .18); color: #fff;
+  font-size: 14px; font-weight: 700; white-space: nowrap; }
+html body .erp .erp-hline { margin: 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .82); }
+html body .erp .erp-hpills { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+html body .erp .erp-hpill { min-height: 40px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .16);
+  color: #fff; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+html body .erp .erp-hpill:hover { background: rgba(255, 255, 255, .28); }
+html body .erp .erp-hgo { margin-top: auto; min-height: 52px; width: 100%; border: 0; border-radius: 999px; background: #fff; color: #1E1A16;
+  font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; }
+html body .erp .erp-hgo:hover { background: #F4EFE8; }
+html body .erp .erp-hpill:focus-visible, html body .erp .erp-hgo:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+/* Light mode and the cream palette set dark text on every heading, paragraph and button: the picture cards keep white text. */
+html body .erp .erp-hero, html body .erp .erp-hero .erp-hchip, html body .erp .erp-hero .erp-hpill, html body .erp .erp-hero .erp-hic { color: #fff !important; }
+html body .erp .erp-hero .erp-hic { opacity: .6; }
+html body .erp .erp-hero .erp-hline { color: rgba(255, 255, 255, .84) !important; }
+html body .erp .erp-hero .erp-hgo { color: #1E1A16 !important; background: #fff !important; }
+html body .erp .erp-hero .erp-hrow { flex-wrap: wrap; row-gap: 6px; }
+html body .erp .erp-hero .erp-hic svg, html body .erp .erp-hero .erp-hic svg * { stroke: #fff !important; color: #fff !important; }
+html body .erp .erp-hero .erp-hpill { background: rgba(255, 255, 255, .22); }
+html body .erp .erp-hero .erp-hchip { background: rgba(255, 255, 255, .26); }
+html body .erp .erp-hero .erp-hline { color: #fff !important; }
+/* Owner 31 Dec 2026: solid colours, no glow, the icons clear. Each colour keeps white text at 4.5:1 or more. */
+html body .erp .erp-hero { background: var(--h2) !important; }
+html body .erp .erp-hero-sell { --h2: #C2410C; }
+html body .erp .erp-hero-stock { --h2: #15803D; }
+html body .erp .erp-hero-acct { --h2: #2563EB; }
+html body .erp .erp-hero-team { --h2: #7C3AED; }
+html body .erp .erp-hero .erp-hglow { display: none; }
+html body .erp .erp-hero .erp-hpic { height: 118px; }
+html body .erp .erp-hero .erp-hic { left: 18px; right: auto; top: 18px; bottom: auto; width: 84px; height: 84px; border-radius: 24px;
+  background: rgba(255, 255, 255, .18); display: grid; place-items: center; opacity: 1; }
+html body .erp .erp-hero .erp-hic svg { width: 48px; height: 48px; stroke-width: 1.8; }
+
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
 <script>
@@ -27048,6 +27097,23 @@ document.addEventListener('click', function (ev) {
     }).join('');
     return li ? '<section class="erp-card erp-lc"><h3 class="erp-ct">' + esc(title) + '</h3><ul class="erp-ll">' + li + '</ul></section>' : '';
   }
+  // "All screens" on Home as picture cards (owner 31 Dec 2026, after two reference designs): a coloured picture area
+  // with a big line icon, the title and one plain line over it, a number chip, the pages as tappable chips, and a
+  // white pill button that opens the first page. No photos: nothing to download, works offline, never a stock image.
+  function wsHero(title, theme, icon, line, chip, links) {
+    var ok = links.filter(function (l) { return !l[3] || can(l[3]); });
+    if (!ok.length) return '';
+    var act = function (l) { return 'data-act="' + (l[2] === 'newBill' ? 'newBill' : 'goto') + '" data-arg="' + l[2] + '"'; };
+    var main = ok[0];
+    return '<section class="erp-hero erp-hero-' + theme + '" aria-label="' + esc(title) + '">' +
+      '<div class="erp-hpic" aria-hidden="true"><span class="erp-hglow"></span><span class="erp-hic">' + ic(icon, 48, 1.8) + '</span></div>' +
+      '<div class="erp-hbody">' +
+        '<div class="erp-hrow"><h3 class="erp-ht">' + esc(title) + '</h3>' + (chip ? '<span class="erp-hchip tnum">' + esc(chip) + '</span>' : '') + '</div>' +
+        '<p class="erp-hline">' + esc(line) + '</p>' +
+        '<ul class="erp-hpills">' + ok.slice(1).map(function (l) { return '<li><button class="erp-hpill" ' + act(l) + '>' + esc(l[0]) + '</button></li>'; }).join('') + '</ul>' +
+        '<button class="erp-hgo" ' + act(main) + '>' + esc(main[1] || main[0]) + '</button>' +
+      '</div></section>';
+  }
   // Last 14 days of sales as bars (paid bills only, like Reports), today in KIRO red.
   function wsChart() {
     var tk = todayKey(), days = [], max = 0;
@@ -27137,10 +27203,15 @@ document.addEventListener('click', function (ev) {
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
       extra = '<div class="erp-two"><div class="erp-twom">' + wsHomeExtra() + '</div><aside class="erp-twos" aria-label="More about today">' + wsPayCard(st) + wsSoonCard() + '</aside></div>';
-      links = wsLinks('Selling', [['New bill', '', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
-        wsLinks('Stock', [['Menu', '', 'menu', 'menu'], ['Stock', '', 'stock', 'menu']]) +
-        wsLinks('Accounting', [['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Reports', '', 'reports', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
-        wsLinks('People', [['Staff', '', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
+      var present = wsPresent(), team = (S.staff || []).length;
+      links = wsHero('Selling', 'sell', 'receipt', 'Bills, tables, bookings and online orders.', moneyC(st.sales) + ' today',
+          [['New bill', 'Start a new bill', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
+        wsHero('Stock', 'stock', 'box', 'Your menu, prices and what is on the shelf.', soldOut ? soldOut + ' sold out' : 'All in stock',
+          [['Menu', 'Open the menu', 'menu', 'menu'], ['Stock', '', 'stock', 'menu'], ['Count stock', '', 'stockCount', 'menu']]) +
+        wsHero('Accounting', 'acct', 'chart', 'Expenses, the day’s close, reports and accounts.', st.unpaid ? moneyC(st.unpaid) + ' to collect' : 'All collected',
+          [['Reports', 'Open reports', 'reports', 'reports'], ['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
+        wsHero('People', 'team', 'users', 'Your team, who is in today, and salaries.', present + ' of ' + team + ' in today',
+          [['Staff', 'Open staff', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Shifts', '', 'roster', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
     } else if (ws === 'selling') {
       cards = wsNum('Today’s sales', esc(moneyC(st.sales)), wsTrend(st.sales, prev.sales), '', '', 'hot') +
         wsNum('Not paid yet', String(st.pendingCount), '<span class="erp-tr">' + esc(moneyC(st.unpaid)) + ' to collect</span>', can('bills') ? 'goto' : '', 'bills', st.pendingCount ? 'warn' : '') +
@@ -27188,7 +27259,7 @@ document.addEventListener('click', function (ev) {
     return (cards ? '<section class="erp-nums" aria-label="Numbers">' + cards + '</section>' : '') +
       (tiles ? '<section class="erp-sec" aria-labelledby="erp-sc-t"><h2 class="erp-st" id="erp-sc-t">Shortcuts</h2><div class="erp-scs">' + tiles + '</div></section>' : '') +
       extra +
-      (links ? '<section class="erp-sec" aria-labelledby="erp-ln-t"><h2 class="erp-st" id="erp-ln-t">All screens</h2><div class="erp-lcs">' + links + '</div></section>' : '') +
+      (links ? '<section class="erp-sec" aria-labelledby="erp-ln-t"><h2 class="erp-st" id="erp-ln-t">All screens</h2><div class="erp-lcs' + (ws === 'home' ? ' erp-heroes' : '') + '">' + links + '</div></section>' : '') +
       (ws === 'home' || ws === 'selling' ? dashBills() : '');
   }
   // Which workspace a screen belongs to, so the left list marks the right one on every computer screen.
