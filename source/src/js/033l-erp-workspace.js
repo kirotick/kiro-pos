@@ -210,32 +210,47 @@
     var cur = wsOf(UI.screen), mini = erpMini(), forced = WS_MINI_SCREENS.indexOf(UI.screen) >= 0;
     var th = (S.settings && S.settings.theme) || '';
     var dark = th === 'dark' || ((!th || th === 'auto') && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-    // One list in three plain sections (owner 27 Dec 2026: "like operations and accounts", easy to understand).
-    // Each page is in the list once. Overview pages (Selling, Setup) stay on Home under "All screens".
-    // Rows: [key, name, icon, 'ws' for an overview page on Home | undefined for a page]
-    var SECTIONS = [
-      [null, [['home', 'Home', 'home', 'ws']]],
-      ['Operations', [['tables', 'Tables', 'grid'], ['resv', 'Reservations', 'calendar'], ['orders', 'Orders', 'bag'], ['kitchen', 'Kitchen', 'pot'],
-        ['bills', 'Bills', 'receipt'], ['stock', 'Stock', 'box', 'ws']]],
-      ['Accounts', [['accounting', 'Money overview', 'chart', 'ws'], ['accounts', 'Accounts', 'book'], ['reports', 'Reports', 'chart']]],
-      ['Team & shop', [['people', 'Staff & attendance', 'users', 'ws'], ['msettings', 'Settings', 'gear']]]
+    // Home, then five groups that fold out ("push down"), owner 31 Dec 2026. A group opens on a tap; the group of the
+    // page you are on opens by itself. Which groups are open is kept on this device.
+    // Rows: [key, name, icon, kind] kind: 'ws' = an overview page on Home, 'bar' = the kitchen screen for the bar station.
+    var GROUPS = [
+      ['serving', 'Serving Station', 'grid', [['order', 'New bill', 'plus'], ['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['resv', 'Reservations', 'calendar'],
+        ['tqrInbox', 'QR orders', 'phone'], ['online', 'Online orders', 'bag'], ['bills', 'Bills', 'receipt'], ['history', 'History', 'clock']]],
+      ['kitchen', 'Kitchen Station', 'pot', [['kitchen', 'Kitchen screen', 'pot'], ['menu', 'Menu', 'list'], ['stock', 'Stock', 'box'], ['stockCount', 'Count stock', 'check'],
+        ['stations', 'Kitchen stations', 'utensils']]],
+      ['liquor', 'Liquor Station', 'cup', [['kitchen', 'Bar orders', 'cup', 'bar'], ['menu', 'Bar menu', 'list', 'barmenu'], ['stock', 'Bar stock', 'box', 'barstock'], ['stations', 'Bar station setup', 'utensils', 'barsetup']]],
+      ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
+        ['expenses', 'Expenses', 'wallet'], ['credit', 'Credit book', 'book'], ['staff', 'Staff', 'users'], ['attendance', 'Attendance', 'check'], ['roster', 'Shifts', 'clock'], ['payroll', 'Salaries', 'wallet']]],
+      ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tablesSetup', 'Tables and areas', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
+        ['upi', 'UPI', 'phone'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
     ];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen;
-    var onPage = SECTIONS.some(function (sec) { return sec[1].some(function (r) { return !r[3] && r[0] === here; }); });
+    var barSid = sideBarStation(), onBar = here === 'kitchen' && barSid && curStation() === barSid;
     var nLive = liveOrders().length, nResv = typeof rvActive === 'function' ? rvActive().filter(function (r) { return r.date === todayKey(); }).length : 0;
+    var ICN = function (n) { return ICONS[n] ? n : 'grid'; };
     var row = function (r) {
-      var ws = r[3] === 'ws';
+      var kind = r[3], ws = kind === 'ws';
       if (ws ? !WS.some(function (w) { return w[0] === r[0]; }) : !deskLinkOk(r[0])) return '';
-      var on = ws ? !onPage && r[0] === cur : r[0] === here;
+      var on = ws ? r[0] === cur && WS_OF[here] === undefined && here === 'home' : kind === 'bar' ? onBar : (kind ? false : (r[0] === here && !(here === 'kitchen' && onBar)));
       var n = r[0] === 'orders' ? nLive : r[0] === 'resv' ? nResv : 0;
-      return '<li><button class="erp-nav' + (on ? ' on' : '') + '" data-act="' + (ws ? 'wsGo' : 'nav') + '" data-arg="' + r[0] + '"' + (on ? ' aria-current="page"' : '') +
-        (mini ? ' data-tip="' + esc(r[1]) + '"' : '') + ' aria-label="' + esc(r[1] + (n ? ', ' + n + (r[0] === 'resv' ? ' today' : ' live') : '')) + '">' + ic(r[2], 18, 2) + '<span class="erp-nl">' + esc(r[1]) + '</span>' +
+      var act = ws ? 'wsGo' : kind ? 'sideStation' : 'nav';
+      return '<li><button class="erp-nav erp-sub' + (on ? ' on' : '') + '" data-act="' + act + '" data-arg="' + (kind && !ws ? kind : r[0]) + '"' + (on ? ' aria-current="page"' : '') +
+        (mini ? ' data-tip="' + esc(r[1]) + '"' : '') + ' aria-label="' + esc(r[1] + (n ? ', ' + n + (r[0] === 'resv' ? ' today' : ' live') : '')) + '">' + ic(ICN(r[2]), 17, 2) + '<span class="erp-nl">' + esc(r[1]) + '</span>' +
         (n ? '<span class="erp-gn" aria-hidden="true">' + n + '</span>' : '') + '</button></li>';
     };
-    var list = SECTIONS.map(function (sec, i) {
-      var rows = sec[1].map(row).join(''); if (!rows) return '';
-      return (sec[0] ? '<hr class="erp-gl"><p class="erp-gh">' + esc(sec[0]) + '</p>' : '') + '<ul>' + rows + '</ul>';
-    }).join('');
+    var open = sideGroupsOpen();
+    var homeOn = here === 'home' && (UI.ws || 'home') === 'home';
+    var list = '<ul><li><button class="erp-nav' + (homeOn ? ' on' : '') + '" data-act="wsGo" data-arg="home"' + (homeOn ? ' aria-current="page"' : '') + (mini ? ' data-tip="Home"' : '') + ' aria-label="Home">' + ic('home', 18, 2) + '<span class="erp-nl">Home</span></button></li></ul>' +
+      GROUPS.map(function (g) {
+        var rows = g[3].map(row).join(''); if (!rows) return '';
+        var hasHere = rows.indexOf(' on"') >= 0 || rows.indexOf('erp-sub on') >= 0;
+        var isOpen = open[g[0]] != null ? open[g[0]] : hasHere;
+        var badge = g[0] === 'serving' && nLive ? '<span class="erp-gn" aria-hidden="true">' + nLive + '</span>' : '';
+        return '<div class="erp-grp' + (isOpen ? ' open' : '') + (hasHere ? ' here' : '') + '"><button type="button" class="erp-nav erp-gbtn' + (hasHere && !isOpen ? ' on' : '') + '" data-act="sideGroup" data-arg="' + g[0] + '" aria-expanded="' + isOpen + '" aria-controls="erp-g-' + g[0] + '"' +
+          (mini ? ' data-tip="' + esc(g[1]) + '"' : '') + ' aria-label="' + esc(g[1]) + '">' + ic(ICN(g[2]), 18, 2) + '<span class="erp-nl">' + esc(g[1]) + '</span>' + badge +
+          '<svg class="erp-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>' +
+          '<ul class="erp-gl2" id="erp-g-' + g[0] + '"' + (isOpen ? '' : ' hidden') + '>' + rows + '</ul></div>';
+      }).join('');
     // The sidebar button says what it does, in words: Show sidebar (folded), Keep sidebar open (opened by the pointer),
     // Hide sidebar (kept open), Close sidebar (opened over the page on touch screens and billing screens).
     var pinned = !mini, tog = sideTogState(pinned);
@@ -249,6 +264,33 @@
       sideMe() +
       '</div></nav>';
   }
+  // ---------- Sidebar groups (owner 31 Dec 2026) ----------
+  function sideGroupsOpen() { try { return JSON.parse(localStorage.getItem('kiro-side-groups') || '{}') || {}; } catch (e) { return {}; } }
+  ACT.sideGroup = function (el) {
+    var k = el.dataset.arg, o = sideGroupsOpen(), grp = el.closest('.erp-grp');
+    var now = grp ? !grp.classList.contains('open') : !o[k];
+    o[k] = now; try { localStorage.setItem('kiro-side-groups', JSON.stringify(o)); } catch (e) { /* private mode */ }
+    if (erpMini()) { SIDE.open = true; }                 // a folded list opens so the group can show its pages
+    render();
+  };
+  // The bar: a kitchen station named like Bar, Liquor or Drinks.
+  function sideBarStation() {
+    var st = typeof stations === 'function' ? stations() : [];
+    for (var i = 0; i < st.length; i++) if (/bar|liquor|drink|beverage|wine|beer|peg/i.test(st[i].name)) return st[i].id;
+    return '';
+  }
+  ACT.sideStation = function (el) {
+    var k = el.dataset.arg, sid = sideBarStation();
+    if (k === 'bar') {
+      if (!sid) { toast('Add a station named Bar in Kitchen stations first, and choose which menu groups it makes.'); return go('stations'); }
+      UI.kdStation = sid; UI.kdPrevNew = null; UI.kdFilter = 'all';
+      try { localStorage.setItem('kiro.kdStation', sid); } catch (e) { /* private mode */ }
+      return go('kitchen');
+    }
+    if (k === 'barsetup') return go('stations');
+    if (k === 'barmenu') return go('menu');
+    if (k === 'barstock') { UI.stockQ = ''; return go('stock'); }
+  };
   // Cream look (owner 26 Dec 2026): a welcome at the top of the list, today's money near the bottom, the person last.
   function sideWho() { return UI.user ? UI.user.name : (S.settings.shop.owner || 'Owner'); }
   function sideRole() { var r = UI.user ? UI.user.role : 'owner'; return (typeof ROLE_LABEL !== 'undefined' && ROLE_LABEL[r]) || 'Owner'; }

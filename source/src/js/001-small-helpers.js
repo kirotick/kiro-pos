@@ -48,6 +48,10 @@
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
   var ICONS = {
+    // Wine glass, for the Liquor Station (31 Dec 2026).
+    cup: '<path d="M7 3h10l-1 6a4 4 0 0 1-8 0z"/><path d="M12 13v7"/><path d="M8 21h8"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
     // Dining table with two chairs, seen from the front (7 Dec 2026).
     table: '<circle cx="12" cy="12" r="4.6"/><rect x="9.25" y="2.5" width="5.5" height="2.6" rx="1.3"/><rect x="9.25" y="18.9" width="5.5" height="2.6" rx="1.3"/><rect x="2.5" y="9.25" width="2.6" height="5.5" rx="1.3"/><rect x="18.9" y="9.25" width="2.6" height="5.5" rx="1.3"/>',
     chevron: '<path d="M6 9l6 6 6-6"/>',
