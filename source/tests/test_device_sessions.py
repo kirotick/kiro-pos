@@ -32,6 +32,9 @@ window.__calls = []; window.__rows = window.__rows || []; window.__shop = window
       if (n === 'my_shop') return ok(window.__shop);
       if (n === 'session_claim') { var m = window.__ds || 'ok';
         if (m === 'old') return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.session_claim' } });
+        if (m === 'full') return ok({ ok: false, reason: 'too_many', limit: 3, role: 'owner', devices: [
+          { device_name: 'Counter iPad', last_seen_at: new Date().toISOString() }, { device_name: 'Home laptop', last_seen_at: new Date(Date.now() - 3 * 86400000).toISOString() },
+          { device_name: 'Old phone', last_seen_at: new Date(Date.now() - 20 * 86400000).toISOString() }] });
         if (m === 'pick' && !a.p_replace) return ok({ ok: false, reason: 'pick', limit: 3, devices: [
           { session_id: '11111111-1111-1111-1111-111111111111', device_name: 'Counter iPad', last_seen_at: new Date().toISOString() },
           { session_id: '22222222-2222-2222-2222-222222222222', device_name: 'Home laptop', last_seen_at: new Date(Date.now() - 3 * 86400000).toISOString() },
@@ -126,6 +129,16 @@ with sync_playwright() as p:
         check(t + ' logging in again works, and claims again', J(pg, f"{K}.UI.user&&{K}.UI.user.name") == 'Meena Rao' and len(calls(pg, 'session_claim')) >= 1 and not J(pg, "localStorage.getItem('kiro-relogin')"))
         check(t + ' no errors (staff)', not errs, errs[:2]); ctx.close()
 
+        # ---------- 31 Dec 2026 (server 0033): owner, manager, cashier on 3 devices; a 4th is refused ----------
+        ctx, pg, errs = fresh(br, vp, shop, OWNER)
+        J(pg, "window.__ds='full'")
+        sign_in(pg, 'owner@cafe.in', 'Right-pass9'); pg.wait_for_timeout(1200)
+        body = pg.inner_text('body')
+        check(t + ' 4th device refused: says the login is in use on 3 devices, and names them', 'already in use on 3 devices' in body and 'Counter iPad' in body and 'Old phone' in body, body[:400])
+        check(t + ' 4th device refused: says how to free a place', 'Log out of this device' in body)
+        check(t + ' 4th device refused: the shop is not opened', not J(pg, f"{K}.S.settings") and not J(pg, f"{K}.UI.user"))
+        check(t + ' 4th device refused: no pick list (refuse, not pick)', pg.locator('[data-act=dsPickOne]').count() == 0)
+        ctx.close()
         # ---------- owner: 3 devices already, picks one to sign out ----------
         ctx, pg, errs = fresh(br, vp, shop, OWNER)
         J(pg, "window.__ds='pick'")
