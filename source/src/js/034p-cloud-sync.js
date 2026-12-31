@@ -257,6 +257,9 @@
   // The reason in plain words, for the strip and the Sync check.
   function syWhy(m) {
     m = String(m || '');
+    // Not logged in to the server any more (a sign-out elsewhere, or an expired login): the server sees a stranger.
+    SY.noAuth = /permission denied for function|not authenticated|JWT|jwt|401/i.test(m);
+    if (SY.noAuth) return 'This device is no longer logged in, so changes are not shared. Bills on this device stay safe.';
     if (/not_allowed/.test(m)) return 'This device is signed in with a login that is not part of this shop. Log out, then log in with this shop\u2019s owner or staff login.';
     if (/plan_ended/.test(m)) return 'This shop\u2019s plan has ended, so changes are not sent. Renew the plan to sync again.';
     if (/JWT|jwt|401|session|token/i.test(m)) return 'The sign-in on this device has expired. Log out, then log in again.';
@@ -420,7 +423,7 @@
   banner = function () {
     var b = bannerSyErr.apply(this, arguments);
     if (!syOn() || !SY.err || SY.err === 'offline') return b;
-    return b + '<button type="button" class="sy-strip" data-act="syCheck" role="alert"><b>Not syncing with your other devices.</b> <span>' + esc(SY.why || '') + '</span> <u>Tap to check</u></button>';
+    return b + '<button type="button" class="sy-strip" data-act="' + (SY.noAuth && ACT.dsLogout ? 'dsLogout' : 'syCheck') + '" role="alert"><b>Not syncing with your other devices.</b> <span>' + esc(SY.why || '') + '</span> <u>' + (SY.noAuth && ACT.dsLogout ? 'Tap to log in again' : 'Tap to check') + '</u></button>';
   };
   // On computers and tablets the status sits in the top bar, just before the refresh button.
   var deskbarSy = deskbarHtml;

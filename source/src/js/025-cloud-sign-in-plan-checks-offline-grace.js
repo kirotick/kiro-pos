@@ -387,7 +387,7 @@
   };
 
   ACT.cloudSignOut = function () {
-    cloudClient().then(function (client) { return client.auth.signOut(); }).catch(function () { /* offline: still sign out here */ });
+    cloudClient().then(function (client) { return client.auth.signOut({ scope: 'local' }); }).catch(function () { /* offline: still sign out here */ });
     UI.cloudUser = false; UI.cloud = null; UI.user = null; UI.cloudMsg = null;
     CU.step = 'phone'; CU.msg = ''; CU.busy = false;
     S.billing = null;

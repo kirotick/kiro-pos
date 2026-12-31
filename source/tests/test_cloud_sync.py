@@ -57,6 +57,7 @@ class Server:
     def rpc(self, name, a):
         self.calls += 1
         if self.down: return {'error': {'message': 'Failed to fetch'}}
+        if getattr(self, 'noauth', False): return {'error': {'message': 'permission denied for function ' + name, 'code': '42501'}}
         if name == 'pos_push' and getattr(self, 'refuse', None) == a.get('p_device'): return {'error': {'message': 'not_allowed', 'code': '42501'}}
         if name == 'pos_push': self.by.append(a.get('p_device', '')); return {'data': self.push(a['p_changes'])}
         if name == 'pos_pull': return {'data': self.pull(a.get('p_since'), a.get('p_limit', 500))}
@@ -248,6 +249,19 @@ with sync_playwright() as p:
     J(d1, "document.querySelector('[data-act=syncNow]').click()"); d1.wait_for_timeout(600)
     check('Sync now still works from there', 'synced' in J(d1, "document.body.innerText").lower())
     J(d1, "document.querySelector('[data-act=closeSheet]') && document.querySelector('[data-act=closeSheet]').click()"); d1.wait_for_timeout(200)
+    # 31 Dec 2026: logged out on the server (a sign-out elsewhere): the server refuses with "permission denied".
+    SV.noauth = True; sync(d1, 2); J(d1, f"{K}.go('home')"); d1.wait_for_timeout(300)
+    strip = J(d1, "(document.querySelector('.sy-strip')||{}).innerText||''")
+    check('logged out on the server: plain words, not the server text', 'no longer logged in' in strip and 'permission denied' not in strip, strip)
+    check('logged out on the server: the strip offers to log in again', 'Tap to log in again' in strip and J(d1, "document.querySelector('.sy-strip').dataset.act") == 'dsLogout', strip)
+    J(d1, "document.querySelector('.sy-strip').click()"); d1.wait_for_timeout(250)
+    check('tapping it asks to log out of this device (bills stay safe)', 'Log out of this device' in J(d1, "(document.querySelector('.sheet')||document.body).innerText"))
+    J(d1, "document.querySelector('[data-act=closeSheet]') && document.querySelector('[data-act=closeSheet]').click()"); d1.wait_for_timeout(200)
+    SV.noauth = False; sync(d1, 2); J(d1, f"{K}.go('home')"); d1.wait_for_timeout(300)
+    check('logged in again: the strip goes away', J(d1, "!document.querySelector('.sy-strip')"))
+    src = open(F.replace('file://', ''), encoding='utf-8').read()
+    import re as _re
+    check('every sign-out in the app is for this device only (never all devices)', not _re.search(r"auth\.signOut\(\s*\)", src), _re.findall(r".{40}auth\.signOut\(\s*\).{10}", src)[:3])
     check('signed in by the device link: sync still runs', J(d1, f"{K}.UI.cloudUser=false;{Y}.line()") is not None)
     check('not linked and not signed in: no sync and no status', J(d1, f"{K}.UI.cloudUser=false;localStorage.removeItem('kiro-link');{Y}.line()") is None)
     J(d1, f"{K}.UI.cloudUser=true;0")

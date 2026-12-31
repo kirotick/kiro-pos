@@ -136,7 +136,7 @@
   ACT.ownChange = function () { OWN.step = 'contact'; OWN.msg = ''; render(); };
   ACT.ownBack = function () { OWN.step = 'contact'; OWN.msg = ''; go('welcome', { noBack: true }); };
   ACT.ownSignOut = function () {
-    ownClient().then(function (c) { return c.auth.signOut(); }).catch(function () {}).then(function () { OWN.step = 'contact'; OWN.msg = ''; render(); });
+    ownClient().then(function (c) { return c.auth.signOut({ scope: 'local' }); }).catch(function () {}).then(function () { OWN.step = 'contact'; OWN.msg = ''; render(); });
   };
   function ownFail(e) { OWN.busy = false; OWN.msg = ownPlain(e); render(); }
 

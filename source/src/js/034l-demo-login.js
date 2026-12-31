@@ -39,8 +39,8 @@
       return client.rpc('my_login_status');
     }).then(function (r) {
       st = (r && r.data) || {};
-      if (st.kind !== 'demo') { client.auth.signOut(); throw new Error('This is not a demo login.'); }
-      if (st.ended) { client.auth.signOut(); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
+      if (st.kind !== 'demo') { client.auth.signOut({ scope: 'local' }); throw new Error('This is not a demo login.'); }
+      if (st.ended) { client.auth.signOut({ scope: 'local' }); throw new Error('This demo has ended. Ask the KIRO team for a new one.'); }
       return client.rpc('my_shop');
     }).then(function (r) {
       var d = r && r.data;
