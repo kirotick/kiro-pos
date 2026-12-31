@@ -71,7 +71,7 @@
           ops.forEach(function (o) {
             var st = tx.objectStore(o.store);
             if (o.del) st.delete(o.key);
-            else if (o.store === 'kv') st.put(JSON.parse(JSON.stringify(o.value)), o.key);
+            else if (o.store === 'kv') { if (o.value !== undefined) st.put(JSON.parse(JSON.stringify(o.value)), o.key); }   // a list this backup does not have: nothing to save
             else st.put(JSON.parse(JSON.stringify(o.value)));
           });
         } catch (e) {

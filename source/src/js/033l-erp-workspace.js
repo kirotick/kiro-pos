@@ -129,6 +129,18 @@
     });
     return n;
   }
+  // The four picture cards of Home (Selling, Stock, Accounting, People); also one card on the movable Home board (033z).
+  function wsHeroesHtml(st, soldOut) {
+    var present = wsPresent(), team = (S.staff || []).length;
+    return wsHero('Selling', 'sell', 'receipt', 'Bills, tables, bookings and online orders.', moneyC(st.sales) + ' today',
+          [['New bill', 'Start a new bill', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
+        wsHero('Stock', 'stock', 'box', 'Your menu, prices and what is on the shelf.', soldOut ? soldOut + ' sold out' : 'All in stock',
+          [['Menu', 'Open the menu', 'menu', 'menu'], ['Stock', '', 'stock', 'menu'], ['Count stock', '', 'stockCount', 'menu']]) +
+        wsHero('Accounting', 'acct', 'chart', 'Expenses, the day’s close, reports and accounts.', st.unpaid ? moneyC(st.unpaid) + ' to collect' : 'All collected',
+          [['Reports', 'Open reports', 'reports', 'reports'], ['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
+        wsHero('People', 'team', 'users', 'Your team, who is in today, and salaries.', present + ' of ' + team + ' in today',
+          [['Staff', 'Open staff', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Shifts', '', 'roster', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
+  }
   function wsBody(ws, st, prev, counts) {
     var avg = st.count ? Math.round(st.sales / st.count) : 0;
     var soldOut = S.items.filter(function (i) { return i.active && !i.inStock; }).length;
@@ -148,15 +160,7 @@
         return wsTile(d.label, d.icon, d.act === 'goto' && id === 'kitchen' && !kitchenOn() ? 'kitchenToggle' : d.act, d.arg, n, id === 'menu' ? 'sold out' : 'waiting');
       }).join('');
       extra = '<div class="erp-two"><div class="erp-twom">' + wsHomeExtra() + '</div><aside class="erp-twos" aria-label="More about today">' + wsPayCard(st) + wsSoonCard() + '</aside></div>';
-      var present = wsPresent(), team = (S.staff || []).length;
-      links = wsHero('Selling', 'sell', 'receipt', 'Bills, tables, bookings and online orders.', moneyC(st.sales) + ' today',
-          [['New bill', 'Start a new bill', 'newBill', 'sell'], ['Tables', '', 'tables', 'sell'], ['Reservations', '', 'resv', 'tables'], ['Bills', '', 'bills', 'bills'], ['Online orders', '', 'online', 'online']]) +
-        wsHero('Stock', 'stock', 'box', 'Your menu, prices and what is on the shelf.', soldOut ? soldOut + ' sold out' : 'All in stock',
-          [['Menu', 'Open the menu', 'menu', 'menu'], ['Stock', '', 'stock', 'menu'], ['Count stock', '', 'stockCount', 'menu']]) +
-        wsHero('Accounting', 'acct', 'chart', 'Expenses, the day’s close, reports and accounts.', st.unpaid ? moneyC(st.unpaid) + ' to collect' : 'All collected',
-          [['Reports', 'Open reports', 'reports', 'reports'], ['Expenses', '', 'expenses', 'expenses'], ['Close day', '', 'closeday', 'reports'], ['Accounts', '', 'accounts', 'reports']]) +
-        wsHero('People', 'team', 'users', 'Your team, who is in today, and salaries.', present + ' of ' + team + ' in today',
-          [['Staff', 'Open staff', 'staff', 'staff'], ['Attendance', '', 'attendance', 'staff'], ['Shifts', '', 'roster', 'staff'], ['Salaries', '', 'payroll', 'staff']]);
+      links = wsHeroesHtml(st, soldOut);
     } else if (ws === 'selling') {
       cards = wsNum('Today’s sales', esc(moneyC(st.sales)), wsTrend(st.sales, prev.sales), '', '', 'hot') +
         wsNum('Not paid yet', String(st.pendingCount), '<span class="erp-tr">' + esc(moneyC(st.unpaid)) + ' to collect</span>', can('bills') ? 'goto' : '', 'bills', st.pendingCount ? 'warn' : '') +
