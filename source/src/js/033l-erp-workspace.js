@@ -352,11 +352,21 @@
   var SIDE = { peek: false, open: false, hush: false, tOpen: 0, tShut: 0 };
   function sideEl() { return document.getElementById('erp-side'); }
   function sideFrame() { return document.querySelector('.kd-shell.erp-frame'); }
+  // Opened over the page, the list reaches the bottom of the screen (owner 31 Dec 2026: no gap under it). Where it
+  // starts depends on the header and the device, so the height is measured, and measured again on scroll and turn.
+  function sideFill() {
+    var el = sideEl(); if (!el) return;
+    if (!el.classList.contains('peek')) { el.style.height = ''; return; }
+    el.style.height = Math.max(240, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 'px';
+  }
+  window.addEventListener('scroll', function () { var el = sideEl(); if (el && el.classList.contains('peek')) sideFill(); }, { passive: true });
+  window.addEventListener('resize', function () { sideFill(); });
   function sideSync() {
     var el = sideEl(), fr = sideFrame(); if (!el || !fr) return;
     var over = (SIDE.peek || SIDE.open) && erpMini();
     el.classList.toggle('peek', over);
     fr.classList.toggle('side-over', over);
+    sideFill();
     var tog = el.querySelector('.erp-tog');
     if (tog && erpMini()) {
       var t = sideTogState(false);

@@ -10207,6 +10207,9 @@ html body .erp .erp-hero .erp-hic { left: 18px; right: auto; top: 18px; bottom: 
   background: rgba(255, 255, 255, .18); display: grid; place-items: center; opacity: 1; }
 html body .erp .erp-hero .erp-hic svg { width: 48px; height: 48px; stroke-width: 1.8; }
 
+/* Sidebar opened over the page: its height is set in sideFill() (033l) so it reaches the bottom of the screen. */
+html body .erp-side.mini.peek { max-height: none; }
+
 /* ---------- Home board (033z): cards you arrange yourself, on computers, iPads and tablets ---------- */
 html body .erp .bd-bar0 { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: -62px 0 18px auto; min-height: 48px; flex-wrap: wrap; max-width: 70%; }
 html body .erp .bd-bar0:has(.bd-help) { max-width: none; margin-top: 0; }
@@ -27565,11 +27568,21 @@ document.addEventListener('click', function (ev) {
   var SIDE = { peek: false, open: false, hush: false, tOpen: 0, tShut: 0 };
   function sideEl() { return document.getElementById('erp-side'); }
   function sideFrame() { return document.querySelector('.kd-shell.erp-frame'); }
+  // Opened over the page, the list reaches the bottom of the screen (owner 31 Dec 2026: no gap under it). Where it
+  // starts depends on the header and the device, so the height is measured, and measured again on scroll and turn.
+  function sideFill() {
+    var el = sideEl(); if (!el) return;
+    if (!el.classList.contains('peek')) { el.style.height = ''; return; }
+    el.style.height = Math.max(240, Math.round(window.innerHeight - el.getBoundingClientRect().top)) + 'px';
+  }
+  window.addEventListener('scroll', function () { var el = sideEl(); if (el && el.classList.contains('peek')) sideFill(); }, { passive: true });
+  window.addEventListener('resize', function () { sideFill(); });
   function sideSync() {
     var el = sideEl(), fr = sideFrame(); if (!el || !fr) return;
     var over = (SIDE.peek || SIDE.open) && erpMini();
     el.classList.toggle('peek', over);
     fr.classList.toggle('side-over', over);
+    sideFill();
     var tog = el.querySelector('.erp-tog');
     if (tog && erpMini()) {
       var t = sideTogState(false);
