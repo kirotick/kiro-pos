@@ -4,6 +4,7 @@
   // their own list (S.photos, one record per dish), so a dish's name or price change never re-sends its photo.
   // New bill on computers, iPads and tablets shows the photo on the dish tile; phones keep their compact list.
   if (KV_KEYS.indexOf('photos') < 0) KV_KEYS.push('photos');
+  if (!Array.isArray(S.photos)) S.photos = [];
   var PH_SIDE = 360, PH_MAX = 60000;              // pixels per side; largest saved size in characters (about 45 KB)
   var PH_URL = {};                                // dish id -> [data, blob: link] so a tile never carries the whole picture
   function phList() { if (!Array.isArray(S.photos)) S.photos = []; return S.photos; }
