@@ -424,7 +424,7 @@
       var k = 300 / 25.4, w = Math.round(+m[1] * k), h = Math.round(+m[2] * k);
       // Pixel size instead of millimetres, and the font placed just inside the opening <svg ...> tag.
       var sized = svg.replace(/width="[\d.]+mm" height="[\d.]+mm"/, 'width="' + w + '" height="' + h + '"'), open = sized.indexOf('>') + 1;
-      var full = sized.slice(0, open) + '<style>' + qsFontCss().replace(/<\/?style/gi, '') + '</style>' + sized.slice(open);
+      var full = sized.slice(0, open) + '<style>' + qsFontCss().replace(/</g, '') + '</style>' + sized.slice(open);
       var img = new Image();
       img.onload = function () { var cv = document.createElement('canvas'); cv.width = w; cv.height = h; cv.getContext('2d').drawImage(img, 0, 0, w, h); cv.toBlob(function (b) { b ? ok(b) : bad(new Error('x')); }, 'image/png'); };
       img.onerror = function () { bad(new Error('x')); };
