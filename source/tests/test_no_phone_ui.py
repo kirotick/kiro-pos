@@ -41,7 +41,7 @@ with sync_playwright() as p:
         tops = J(pg, "[...document.querySelectorAll('.kd-page .stat-row > *')].map(e=>Math.round(e.getBoundingClientRect().top))")
         check(t + ' Credit book: number boxes side by side', len(tops) >= 2 and len(set(tops)) == 1, tops)
         if 'iPad' in name:
-            check(t + ' touch: left list rows at least 44 px tall', J(pg, "Math.min(...[...document.querySelectorAll('.erp-side .erp-nav')].map(e=>e.getBoundingClientRect().height))") >= 44)
+            check(t + ' touch: left list rows at least 44 px tall', J(pg, "Math.min(...[...document.querySelectorAll('.erp-side .erp-nav')].map(e=>e.getBoundingClientRect().height).filter(h=>h>0))") >= 44)
         if name == 'iPad upright':
             check(t + ' upright: the left list folds to icons', pg.locator('.erp-side.mini, .erp-frame.erp-mini').count() >= 1)
         check(t + ' no script errors', not errs, errs[:2])

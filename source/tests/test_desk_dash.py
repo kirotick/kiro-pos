@@ -51,8 +51,9 @@ with sync_playwright() as p:
         check(t + ' Average bill = sales / 3', fmt(paid // 3) in nums[3] or fmt(round(paid / 3)) in nums[3], (fmt(paid // 3), nums[3]))
         side = pg.locator('.erp-nav .erp-nl').all_inner_texts()
         # Owner 27 Dec 2026: one list in plain sections (Operations, Accounts, Team & shop), each page once, no welcome.
-        check(t + ' side panel has the sections', side == ['Home', 'Tables', 'Reservations', 'Orders', 'Kitchen', 'Bills', 'Stock', 'Money overview', 'Accounts', 'Reports', 'Staff & attendance', 'Settings'], side)
-        check(t + ' section names are plain words', J(pg, "[...document.querySelectorAll('#erp-side .erp-gh')].map(e=>e.textContent).join(',')") == 'Operations,Accounts,Team & shop')
+        # Owner 31 Dec 2026: Home, then five groups that fold out, each with its pages.
+        check(t + ' side panel: Home first, then the five groups', side[0] == 'Home' and J(pg, "[...document.querySelectorAll('#erp-side [data-act=sideGroup] .erp-nl')].map(e=>e.textContent).join(',')") == 'Serving Station,Kitchen Station,Liquor Station,Office,Settings', side)
+        check(t + ' the groups hold the pages', all(x in J(pg, "[...document.querySelectorAll('#erp-side [data-act=nav] .erp-nl')].map(e=>e.textContent)") for x in ['New bill', 'Tables', 'Orders', 'Reservations', 'Bills', 'Kitchen screen', 'Menu', 'Stock', 'Reports', 'Accounts', 'Close day', 'Staff', 'All settings']), side)
         check(t + ' no welcome in the list', pg.locator('#erp-side .erp-hello').count() == 0 and 'Good morning' not in pg.inner_text('#erp-side'))
         check(t + ' the sidebar button says what it does', J(pg, "document.querySelector('.erp-tog').getAttribute('aria-label')") in ('Show sidebar', 'Hide sidebar', 'Keep sidebar open'))
         over = J(pg, "[...document.querySelectorAll('.erp *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.right>innerWidth+1}).length")

@@ -56,3 +56,20 @@ html body .ao-wrap .bio-link:hover { border-color: var(--tc-run) !important; }
 }
 html body .ao-wrap .bio-link { max-width: none !important; }
 html body .ao-wrap .bio-link > svg:last-child { transform: rotate(-90deg); }
+
+/* ---------- Sidebar: Home + five fold-out groups (owner 31 Dec 2026) ---------- */
+html body .erp-side .erp-grp { margin: 2px 0; }
+html body .erp-side .erp-gbtn { font-weight: 700 !important; }
+html body .erp-side .erp-gbtn .erp-chev { margin-left: auto; flex: none; transition: transform .18s ease; opacity: .7; }
+html body .erp-side .erp-grp.open > .erp-gbtn .erp-chev { transform: rotate(180deg); }
+html body .erp-side .erp-gbtn .erp-gn { margin-left: auto; }
+html body .erp-side .erp-gbtn .erp-gn + .erp-chev { margin-left: 6px; }
+html body .erp-side .erp-gl2 { list-style: none; margin: 2px 0 6px; padding: 0 0 0 14px; border-left: 2px solid var(--es-line, #E6E1DC); margin-left: 20px; }
+html body .erp-side .erp-gl2[hidden] { display: none !important; }
+html body .erp-side .erp-sub { font-size: 14px !important; min-height: 44px !important; }
+html body .erp-side .erp-grp.here > .erp-gbtn { color: var(--tc-run, #B81104) !important; }
+html body .erp-side .erp-grp.here > .erp-gbtn svg:first-child { color: var(--tc-run, #B81104) !important; }
+/* folded to icons: show only the five group icons (and Home); the pages show when the list opens */
+html body .erp-side.mini:not(.peek) .erp-gl2 { display: none !important; }
+html body .erp-side.mini:not(.peek) .erp-chev { display: none; }
+@media (prefers-reduced-motion: reduce) { html body .erp-side .erp-gbtn .erp-chev { transition: none; } }
