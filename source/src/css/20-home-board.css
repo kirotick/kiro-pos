@@ -114,3 +114,20 @@ html body .erp .bd-rs { position: absolute; z-index: 3; right: 6px; bottom: 6px;
 html body .erp .bd-rs:hover { background-color: var(--cr-panel, #F3EFE8); }
 html body .erp .bd-rs::before { content: ''; position: absolute; inset: -8px; }
 html body .erp .bd-sizing { outline: 2px solid var(--cr-acc, #E06A26) !important; }
+
+/* ---------- Table calls (034v) ---------- */
+.tc-wrap { display: flex; flex-direction: column; gap: 10px; margin: 0 0 18px; }
+.tc-h { margin: 4px 2px 0; font-size: 17px; font-weight: 700; }
+.tc-none { margin: 0 2px; }
+.tc-card { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: 18px; background: var(--surface, #fff); border: 2px solid transparent; }
+.tc-card.open { border-color: #E06A26; background: #FFF4EC; }
+.tc-ic { flex: none; width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: #1F1915; color: #fff; }
+.tc-ic svg { stroke: #fff; }
+.tc-card.open .tc-ic { background: #E06A26; }
+.tc-tx { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.tc-tx b { font-size: 17px; }
+.tc-tx span { font-size: 14px; color: var(--mute, #6F6760); }
+.tc-b { flex: none; min-height: 48px; min-width: 120px; justify-content: center; }
+html.dark .tc-card.open, body.dark .tc-card.open { background: rgba(224,106,38,.14); }
+@media (prefers-reduced-motion: no-preference) { .tc-card.open { animation: tc-pulse 1.6s ease-in-out 3; } }
+@keyframes tc-pulse { 50% { box-shadow: 0 0 0 6px rgba(224,106,38,.18); } }
