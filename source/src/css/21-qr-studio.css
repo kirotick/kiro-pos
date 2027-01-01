@@ -42,3 +42,17 @@ html body.desk .qs .qs-thumb { background: var(--cr-card, #fff); } html body.des
 .qs .qs-pickrow { display: flex; gap: 6px; align-items: center; }
 .qs .qs-pick input[type=color] { flex: none; width: 48px; height: 48px; padding: 2px; border: 1.5px solid var(--line, #D9D0C4); border-radius: 12px; background: none; cursor: pointer; }
 .qs .qs-hex { min-width: 0; font-family: ui-monospace, Menlo, Consolas, monospace; text-transform: uppercase; }
+
+/* ---------- Central stock (034w) ---------- */
+.inv-strip { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; padding: 12px 14px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid var(--line, #E4E2DC); font-weight: 600; }
+.inv-strip > span { flex: 1 1 200px; }
+.inv-strip.warn { border-color: #D97706; }
+.inv-strip .btn { min-height: 44px; }
+.inv-rows { display: grid; gap: 8px; margin: 8px 0 10px; }
+.inv-row { display: grid; grid-template-columns: 1fr 120px 44px; gap: 8px; align-items: center; }
+.inv-amt { display: flex; align-items: center; gap: 6px; }
+.inv-amt .input { min-width: 0; }
+.inv-unit { font-weight: 700; min-width: 34px; }
+.inv-rbtn { min-height: 48px; gap: 8px; }
+.inv-h { margin: 16px 0 6px; font-size: 16px; }
+@media (max-width: 420px) { .inv-row { grid-template-columns: 1fr 96px 44px; } }
