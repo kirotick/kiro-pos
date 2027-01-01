@@ -93,9 +93,36 @@ with sync_playwright() as p:
     check('server without calls: no error and no calls section', J(pg, "window.__kiroTc.state.missing") and pg.locator('.tc-wrap').count() == 0 and pg.locator('.err').count() == 0)
     n1 = J(pg, "window.__calls.length"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(200)
     check('server without calls: stops asking', J(pg, "window.__calls.length") == n1)
+
+    # ---- 0036: manager call, water and bill choices, Open bill ----
+    J(pg, "window.__srv.missing=false;window.__kiroTc.state.missing=false")
+    pg.set_viewport_size({'width': 390, 'height': 844})
+    tid = J(pg, f"{K}.S.tables[0].id"); tname = J(pg, f"{K}.S.tables[0].name")
+    def callT(cid, kind, detail=None, status='open'):
+        c = call(cid, tname, kind, status); c['tableId'] = tid; c['detail'] = detail; return c
+    J(pg, "window.__srv.calls=[%s,%s,%s]" % (json.dumps(callT('m1', 'manager')), json.dumps(callT('w1', 'water', 'bottle')), json.dumps(callT('b1', 'bill', 'card'))))
+    J(pg, f"{K}.go('tqrInbox')"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
+    body = pg.inner_text('body')
+    check('manager call shows', 'Asks for the manager' in body)
+    check('water choice shows: Bottled water', 'Bottled water' in body)
+    check('bill choice shows: card machine reminder', 'take the card machine' in body)
+    check('bill call has Open bill', pg.locator('[data-act=tcBill][data-arg=b1]').count() == 1)
+    check('water call has no Open bill', pg.locator('[data-act=tcBill][data-arg=w1]').count() == 0)
+    # No bill running yet: says so, stays.
+    pg.click('[data-act=tcBill][data-arg=b1]'); pg.wait_for_timeout(400)
+    check('Open bill with no running bill: plain message', 'has no open bill' in J(pg, "document.getElementById('toast').innerText"), J(pg, "document.getElementById('toast').innerText"))
+    check('Open bill also tells the guest someone is coming', J(pg, "window.__calls.some(c=>c.name==='qr_call_ack'&&c.args.p_id==='b1')"))
+    # Start a bill on that table, then Open bill goes to it.
+    J(pg, f"{K}.ACT.tableTap({{dataset:{{arg:'{tid}'}}}})"); pg.wait_for_timeout(300)
+    oid = J(pg, f"{K}.UI.orderId || ({K}.UI.params||{{}}).orderId || null")
+    J(pg, f"(()=>{{const o={K}.S.orders.filter(o=>o.tableId==='{tid}').slice(-1)[0];{K}.addLine(o,{K}.S.items[0],{{}});o.status='billed';}})()")  # bill printed, waiting for payment
+    J(pg, f"{K}.go('tqrInbox')"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
+    pg.click('[data-act=tcBill][data-arg=b1]', timeout=3000); pg.wait_for_timeout(500)
+    check('Open bill on a printed bill goes to take payment', J(pg, f"{K}.UI.screen") == 'collect', J(pg, f"{K}.UI.screen"))
+    check('payment method is set to what the guest picked (card)', J(pg, f"{K}.UI.payMethod") == 'card', J(pg, f"{K}.UI.payMethod"))
     # ---- desk width ----
     pg.set_viewport_size({'width': 1280, 'height': 800}); J(pg, "window.__srv.missing=false;window.__kiroTc.state.missing=false")
-    J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
+    J(pg, f"{K}.go('tqrInbox')"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
     w = J(pg, "(()=>{const b=document.querySelector('.tc-b');return b?b.getBoundingClientRect().height:0})()")
     check('buttons are at least 44 px tall', w >= 44, w)
     check('no page errors', not errs, errs[:3])
