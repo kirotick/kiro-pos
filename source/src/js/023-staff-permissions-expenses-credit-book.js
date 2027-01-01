@@ -1,5 +1,5 @@
   // ---------- staff, permissions, expenses, credit book ----------
-  var ALL_PERMS = ['sell', 'kot', 'collect', 'void', 'discount', 'bills', 'billsToday', 'tables', 'kitchen', 'expenses', 'credit', 'reports', 'menu', 'settings', 'staff', 'backup', 'home', 'online'];
+  var ALL_PERMS = ['sell', 'kot', 'collect', 'void', 'discount', 'bills', 'billsToday', 'tables', 'kitchen', 'expenses', 'credit', 'reports', 'menu', 'settings', 'staff', 'backup', 'home', 'online', 'count'];
   var PERMS = {
     owner: ALL_PERMS, manager: ALL_PERMS,
     cashier: ['sell', 'kot', 'collect', 'discount', 'bills', 'tables', 'kitchen', 'expenses', 'credit', 'home', 'online'],
@@ -8,7 +8,7 @@
     // Phase 1 (26 Dec 2026): three roles with the least they need. The server checks the same (kiro-database 0022).
     accountant: ['home', 'bills', 'billsAll', 'reports', 'expenses', 'credit'],  // the books: no billing, no taking payment
     auditor: ['home', 'bills', 'billsAll', 'reports'],                          // looks at everything, changes nothing (viewOnly)
-    inventory: ['menu'],                                                         // dishes, prices and stock
+    inventory: ['menu', 'count'],                                                // dishes, prices and stock
     member: []  // team member with no app login: attendance and pay only (owner request 7 Dec 2026)
   };
   // What each role can see and do. The owner can switch these on and off per role (owner request 27 Nov 2026).
@@ -23,11 +23,11 @@
     ['takeaway', 'bag', 'Takeaway and delivery orders'], ['collect', 'cash', 'Take payment'], ['discount', 'receipt', 'Give discounts'], ['void', 'alert', 'Void (cancel) bills'],
     ['bills', 'clock', 'Bills and History'], ['billsToday', 'clock', 'Today’s bills only (no History)'], ['tables', 'grid', 'Tables'], ['kitchen', 'pot', 'Kitchen screen'],
     ['expenses', 'wallet', 'Expenses'], ['credit', 'book', 'Credit book'], ['online', 'bag', 'Online orders (delivery apps)'],
-    ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'],
+    ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'], ['count', 'check', 'Count stock (with the count report)'],
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
   var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', accountant: 'Accountant', auditor: 'Auditor', inventory: 'Inventory manager', member: 'Team member' };
-  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
+  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'count', accounts: 'reports' };
   var EXPENSE_CATS = ['Raw materials (milk, flour, vegetables)', 'Gas and fuel', 'Electricity and water', 'Staff wages', 'Rent', 'Packaging', 'Cleaning', 'Repairs', 'Other'];
   var EXP_METHODS = { cash: 'Cash', upi: 'UPI', card: 'Card', bank: 'Bank', other: 'Other' };
 

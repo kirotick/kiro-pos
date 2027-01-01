@@ -124,9 +124,18 @@ with sync_playwright() as p:
     # ---- Recipe book: a page of its own; sidebar on wide screens, Settings on phones, kitchen ... menu ----
     J(pg, f"{K}.go('kitchen')"); pg.wait_for_timeout(400)
     check('no Recipes button in the kitchen top bar any more', pg.locator('.kx-top [data-act=invBook]').count() == 0)
-    # Phone: Settings > Kitchen and menu > Recipes
+    # Menu: every dish shows its recipe (no separate page in Settings or the sidebar)
     J(pg, f"{K}.go('more')"); pg.wait_for_timeout(400)
-    check('phone Settings lists Recipes', pg.locator('[data-act=goto][data-arg=recipes]').count() >= 1, pg.inner_text('body')[:200])
+    check('phone Settings has no separate Recipes page', pg.locator('[data-act=goto][data-arg=recipes]').count() == 0)
+    J(pg, f"{K}.go('menu')"); pg.wait_for_timeout(700)
+    row = pg.locator(f'.has-rcp:has([data-arg="{dish}"])')
+    check('Menu: the dish row shows its recipe', row.count() == 1 and 'Basmati rice 200 g' in row.inner_text() and 'Sunflower oil 20 ml' in row.inner_text(), row.inner_text() if row.count() else pg.inner_text('#app')[:300])
+    check('Menu: dishes without one say "No recipe yet"', pg.locator('.no-rcp .mn-rcp.none').count() >= 1)
+    check('Menu: a count of dishes with a recipe on top', 'dishes have a recipe' in pg.inner_text('.mn-rstrip'))
+    pg.click('[data-act=mnNoRcp]'); pg.wait_for_timeout(300)
+    check('Menu: "Show dishes without a recipe" hides the ones that have one', pg.locator('.has-rcp:visible').count() == 0 and pg.locator('.no-rcp:visible').count() >= 1)
+    pg.click('[data-act=mnNoRcp]'); pg.wait_for_timeout(300)
+    check('Menu: Show all brings them back', pg.locator('.has-rcp:visible').count() >= 1)
     J(pg, f"{K}.go('recipes')"); pg.wait_for_timeout(600)
     book = pg.inner_text('#app')
     check('the Recipes page lists the dish with its stock items', 'Basmati rice' in book and 'Sunflower oil' in book, book[:300])
@@ -144,9 +153,8 @@ with sync_playwright() as p:
     pg.click('#sheet-root [data-act=goto][data-arg=recipes]'); pg.wait_for_timeout(600)
     check('a kitchen login sees recipes but no Edit', J(pg, f"{K}.UI.screen") == 'recipes' and 'Basmati rice' in pg.inner_text('#app') and pg.locator('[data-act=invRecipe]').count() == 0)
     J(pg, f"{K}.UI.user=Object.assign({{}},{K}.UI.user,{{role:'owner'}})")
-    # Wide screen: sidebar > Kitchen Station > Recipes
     pg.set_viewport_size({'width': 1280, 'height': 800}); J(pg, f"{K}.go('home')"); pg.wait_for_timeout(500)
-    check('laptop sidebar has Recipes under Kitchen Station', pg.locator('#erp-side [data-arg=recipes]').count() == 1, pg.locator('#erp-side').count())
+    check('laptop sidebar has no separate Recipes link', pg.locator('#erp-side [data-arg=recipes]').count() == 0)
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
     # Report
     J(pg, f"{K}.go('home')"); J(pg, f"{K}.go('stock')"); pg.wait_for_timeout(300)

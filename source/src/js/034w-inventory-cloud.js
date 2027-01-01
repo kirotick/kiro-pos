@@ -286,8 +286,9 @@
 
   // ---------- Recipe book (owner, 1 Jan 2027: "give the kitchen station that button for the recipes", then: "in the kitchen
   // station sidebar for laptops, PCs, iPads and tabs; for mobile in the settings") ----------
-  // A page of its own ('recipes'): sidebar > Kitchen Station > Recipes on wide screens, Settings > Kitchen and menu on
-  // phones, and the kitchen screen's ... menu for kitchen logins (they have no sidebar). Shown only once central stock is on.
+  // Then (same evening): "give that in the menu option, not a separate one: for each dish its recipe, so we get an overview".
+  // So: every dish row in Menu shows its recipe, with a count and a "without a recipe" filter on top. The page below
+  // ('recipes') stays only for kitchen logins, from the kitchen screen's ... menu, because they cannot open the Menu.
   // Kitchen logins read recipes (the server allows stock readers); only the owner or a manager sees Edit.
   // Dishes on today's open tickets come first, so a cook finds the one in front of them.
   function invBookOk() { return invOn() && (can('kitchen') || can('stock') || can('menu')); }
@@ -296,7 +297,7 @@
     if (INVBK.loading) return;
     INVBK.loading = true; INVBK.err = null;
     invRecipesLoad(true).catch(function (e) { INVBK.err = invWord(e); })
-      .then(function () { INVBK.loading = false; INVBK.at = Date.now(); if (UI.screen === 'recipes') render(); });
+      .then(function () { INVBK.loading = false; INVBK.at = Date.now(); if ((UI.screen === 'recipes' || UI.screen === 'menu') && !UI.sheet) render(); });
   }
   ACT.invBook = function () { go('recipes'); };
   function invAmount(milli, unit) {
@@ -344,21 +345,47 @@
     var n = document.getElementById('inv-bk-none'); if (n) n.hidden = shown > 0;
   });
 
-  // Sidebar (wide screens): Kitchen Station > Recipes, only when central stock is on and this login may read it.
-  var invDeskLinkBase = deskLinkOk;
-  deskLinkOk = function (key) { return key === 'recipes' ? invBookOk() : invDeskLinkBase(key); };
-  // Settings on phones: Kitchen and menu > Recipes.
-  var invMoreItemsBase = moreItems;
-  moreItems = function () {
-    var items = invMoreItemsBase.apply(this, arguments);
-    if (invBookOk()) {
-      var n = {}; (INV.recipes || []).forEach(function (r) { n[r.dishId] = 1; }); var k = Object.keys(n).length;
-      items.push({ group: 'shop', act: 'goto', arg: 'recipes', icon: 'book', title: 'Recipes', sub: INV.recipes ? k + ' dish' + (k === 1 ? '' : 'es') + ' with a recipe' : 'What goes into each dish',
-        html: '<button class="li" data-act="goto" data-arg="recipes"><span class="aic info" aria-hidden="true">' + ic('book', 20) + '</span><span class="li-main"><span class="li-title">Recipes</span><span class="li-sub">' +
-          (INV.recipes ? k + ' dish' + (k === 1 ? '' : 'es') + ' with a recipe' : 'What goes into each dish') + '</span></span><span class="chev" aria-hidden="true">' + ic('chev', 18) + '</span></button>' });
-    }
-    return items;
+  // ---------- Menu: each dish shows its recipe ----------
+  function invRecipeLine(dishId) {
+    var rs = (INV.recipes || []).filter(function (r) { return r.dishId === dishId; });
+    if (!rs.length) return null;
+    var sizes = {}; rs.forEach(function (r) { (sizes[r.variant] = sizes[r.variant] || []).push(r); });
+    return Object.keys(sizes).sort().map(function (v) {
+      return (v ? v + ': ' : '') + sizes[v].map(function (r) { var x = stockById(r.itemId); return (x ? x.name : 'removed item') + ' ' + (x ? invAmount(r.qtyMilli, x.unit) : qtyText(r.qtyMilli)); }).join(' · ');
+    }).join('  |  ');
+  }
+  var invMenuBase = SCREENS.menu;
+  SCREENS.menu = function () {
+    var h = invMenuBase.apply(this, arguments);
+    if (!invOn()) return h;
+    if (!INV.recipes && !INVBK.loading && !INVBK.err) { invBookLoad(); }
+    if (!INV.recipes) return h;
+    var withR = 0, all = 0;
+    var sub = function (id) {
+      var line = invRecipeLine(id); all++; if (line) withR++;
+      return { has: !!line, html: line ? '<span class="mn-rcp">' + ic('book', 13, 2.2) + '<span>' + esc(line) + '</span></span>'
+        : '<span class="mn-rcp none">' + ic('book', 13, 2.2) + '<span>No recipe yet</span></span>' };
+    };
+    // Phones: list rows.
+    h = h.replace(/<div class="li"><button class="grow" data-act="itemEdit" data-arg="([^"]+)"([^>]*)>([\s\S]*?<span class="t2">[\s\S]*?<\/span>)<\/button>/g, function (m, id, attrs, inner) {
+      var r = sub(id);
+      return '<div class="li ' + (r.has ? 'has-rcp' : 'no-rcp') + '"><button class="grow" data-act="itemEdit" data-arg="' + id + '"' + attrs + '>' + inner + r.html + '</button>';
+    });
+    // Wide screens: table rows (the recipe goes under the dish name).
+    h = h.replace(/<tr><td><button class="link" data-act="itemEdit" data-arg="([^"]+)">([\s\S]*?)<\/button><\/td>/g, function (m, id, name) {
+      var r = sub(id);
+      return '<tr class="' + (r.has ? 'has-rcp' : 'no-rcp') + '"><td><button class="link" data-act="itemEdit" data-arg="' + id + '">' + name + '</button>' + r.html + '</td>';
+    });
+    if (!all) return h;
+    var only = !!UI.mnNoRcp;
+    var strip = '<div class="mn-rstrip" role="status"><span>' + ic('book', 18, 2) + '<b>' + withR + ' of ' + all + '</b> dishes have a recipe</span>' +
+      (withR < all || only ? '<button type="button" class="btn btn-soft" data-act="mnNoRcp" aria-pressed="' + only + '">' + (only ? 'Show all dishes' : 'Show dishes without a recipe') + '</button>' : '') + '</div>';
+    var cm = /<div class="content[^"]*">/.exec(h);
+    if (cm) h = h.slice(0, cm.index + cm[0].length) + strip + h.slice(cm.index + cm[0].length);
+    return only ? h.replace('<div class="screen', '<div class="mn-norcp-only screen') : h;
   };
+  ACT.mnNoRcp = function () { UI.mnNoRcp = !UI.mnNoRcp; render(); };
+
   // The kitchen screen's ... menu (kitchen logins have no sidebar or Settings).
   var invKitchenMenuBase = SHEETS.kitchenMenu;
   SHEETS.kitchenMenu = function (a) {
