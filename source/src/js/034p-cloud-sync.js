@@ -323,7 +323,8 @@
   // Supabase Realtime, private channel "kiro-shop:<shop id>" (rules in migration 0028: only that shop's people). It
   // carries no shop data, only "changed" and the speed check's ping/pong; the data still comes through pos_pull.
   SY.me = Math.random().toString(36).slice(2, 10);
-  function syTyping() { var a = document.activeElement; return !!UI.sheet || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+  // Also waits while the Home board is being arranged (a redraw mid-drag dropped the card being moved, 1 Jan 2027).
+  function syTyping() { var a = document.activeElement; return !!UI.sheet || !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || (typeof BOARD !== 'undefined' && BOARD.edit && UI.screen === 'home'); }
   setInterval(function () { if (SY.needRender && !syTyping()) { SY.needRender = false; render(); } if (SY.again && !syEditing() && !SY.busy) { SY.again = false; syRun(); } }, 700);
   function syDevName() { return ((S.settings && S.settings.device && S.settings.device.name) || 'A device') + (UI.user && UI.user.name ? ' \u00b7 ' + UI.user.name : ''); }
   function syLive() {
