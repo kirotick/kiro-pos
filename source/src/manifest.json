@@ -105,6 +105,7 @@
  "js/034s-device-sessions.js",
  "js/034t-biometric.js",
  "js/034u-qr-studio.js",
+ "js/034v-table-calls.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"
