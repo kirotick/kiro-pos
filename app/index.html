@@ -10545,6 +10545,19 @@ html:root body .mn-rcp, html:root body .mn-rcp span { color: rgb(21 128 61) !imp
 html:root body .mn-rcp.none, html:root body .mn-rcp.none span { color: rgb(180 83 9) !important; }
 html:root[data-theme="dark"] body .mn-rcp, html:root[data-theme="dark"] body .mn-rcp span { color: rgb(74 222 128) !important; }
 html:root[data-theme="dark"] body .mn-rcp.none, html:root[data-theme="dark"] body .mn-rcp.none span { color: rgb(251 191 36) !important; }
+/* Secure table sessions (034y) */
+.ts-wrap { display: grid; gap: 10px; margin: 0 0 18px; }
+.ts-sw { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, #E4E2DC); background: var(--surface, #fff); cursor: pointer; }
+.ts-sw span { display: grid; gap: 2px; } .ts-sw small { color: var(--mute, #6F6760); font-size: 13px; }
+.ts-card { display: grid; gap: 8px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line, #E4E2DC); background: var(--surface, #fff); }
+.ts-card.ask { border-color: #E06A26; }
+.ts-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .ts-h b { font-size: 17px; } .ts-st { flex: 1; font-size: 13px; color: var(--mute, #6F6760); }
+.ts-close { min-height: 44px; }
+.ts-ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--line, #E4E2DC); }
+.ts-ph.wait .ts-pt b { color: #C2410C; }
+.ts-pt { flex: 1 1 160px; display: grid; gap: 2px; } .ts-pt small { font-size: 12.5px; color: var(--mute, #6F6760); }
+.ts-ph .btn { min-height: 44px; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-phone { background: rgb(191 219 254) !important; }
 
 /* ---------- App font (owner, 1 Jan 2027): one clean grotesque everywhere, like the reference picture ----------
    "KIRO Sans" = DM Sans, trimmed to Latin letters, numbers, the rupee sign and punctuation (all weights 100-1000),
@@ -35099,7 +35112,7 @@ document.addEventListener('click', function (ev) {
   // "Call the manager" reaches only the owner and managers (the server filters it, 0036).
   // Accepting QR orders (KOT to the kitchen) is unchanged (034i).
   var TC = { list: [], seen: {}, busy: {}, polling: false, off: false, missing: false, err: null };
-  var TC_KIND = { waiter: ['Calling a waiter', 'bell'], bill: ['Asks for the bill', 'receipt'], water: ['Asks for water', 'cup'], manager: ['Asks for the manager', 'user'] };
+  var TC_KIND = { waiter: ['Calling a waiter', 'bell'], bill: ['Asks for the bill', 'receipt'], water: ['Asks for water', 'cup'], manager: ['Asks for the manager', 'user'], phone: ['New phone wants to order', 'phone'] };
   // 0036: what the guest picked. Water: normal / bottled / warm. Bill: how they will pay.
   var TC_DETAIL = { normal: 'Normal water', bottle: 'Bottled water', warm: 'Warm water', cash: 'Will pay by cash', upi: 'Will pay by UPI', card: 'Will pay by card: take the card machine' };
   function tcWhat(c) { return (TC_KIND[c.kind] || TC_KIND.waiter)[0] + (TC_DETAIL[c.detail] ? ' (' + TC_DETAIL[c.detail].replace(/^Will pay/, 'pays').replace(': take the card machine', '') + ')' : ''); }
@@ -35135,11 +35148,16 @@ document.addEventListener('click', function (ev) {
         '<span class="tc-pop-no"><b>' + esc(c.tableName) + '</b><small>Table</small></span></div>' +
         '<div class="tc-pop-what">' + esc(k[0]) + '</div>' +
         (TC_DETAIL[c.detail] ? '<div class="tc-pop-d">' + esc(TC_DETAIL[c.detail]) + '</div>' : '') +
-        '<div class="tc-pop-foot">' + foot + '</div>' +
+        (c.kind === 'phone' ? '<div class="tc-pop-d">' + esc(c.label || 'A phone') + (c.opens ? ' · this opens the table' : '') + '</div>' : '') +
+        '<div class="tc-pop-foot">' + (c.kind === 'phone' ? 'Allow only phones you can see at the table' : foot) + '</div>' +
+        // 0039: a phone asking to order gets Allow / Don't allow instead of I'm going.
+        (c.kind === 'phone' ? '<div class="tc-pop-b"><button class="btn" data-act="tsDeny" data-arg="' + esc(c.deviceId) + '">Don\u2019t allow</button>' +
+          '<button class="btn btn-primary" data-act="tsAllow" data-arg="' + esc(c.deviceId) + '">Allow</button></div>' +
+          '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>' :
         '<div class="tc-pop-b"><button class="btn" data-act="tcPopLater" data-arg="' + c.id + '">Later</button>' +
         (c.kind === 'bill' && can('collect') ? '<button class="btn" data-act="tcPopBill" data-arg="' + c.id + '">Open bill</button>' : '') +
         '<button class="btn btn-primary" data-act="tcPopGo" data-arg="' + c.id + '">I\u2019m going</button></div>' +
-        '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>';
+        '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>');
     }).join('') + '</div>';
     h.hidden = !tcPops.length;
   }
@@ -35175,7 +35193,7 @@ document.addEventListener('click', function (ev) {
       var before = JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
       TC.list = Array.isArray(list) ? list : []; TC.err = null;
       TC.changed = before !== JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
-      tcPops.slice().forEach(function (p) { var c = tcFind(p.c.id); if (!c || c.status !== 'open') tcPopClose(p.c.id); });
+      tcPops.slice().forEach(function (p) { if (p.c.kind === 'phone') return; var c = tcFind(p.c.id); if (!c || c.status !== 'open') tcPopClose(p.c.id); });
       // 0037: the server says which calls ring on this device (the table's waiter first; owner/manager after 2 min).
       // An older server sends no "ring": then every open call rings, as before.
       TC.list.forEach(function (c) {
@@ -35794,6 +35812,107 @@ document.addEventListener('click', function (ev) {
     return r;
   };
   window.__kiroCr = { data: crData };
+
+  // ---------- Secure QR table sessions, staff side (2 Jan 2027; server 0039) ----------
+  // Owner choices: the waiter allows each phone; a guest asks to start and staff confirm. When the shop's phone check is
+  // on, a guest phone can order only after a staff member taps Allow, and only while the table is open.
+  //   * A new phone rings like a call, with a card: "New phone wants to order - Table 4 - Allow / Don't allow".
+  //     The first phone allowed opens the table.
+  //   * QR orders screen: "Tables open for QR": each open or asking table, its phones (waiting, allowed, how many orders,
+  //     last seen), with Allow, Don't allow, Remove, and Close table (after payment; every phone's access ends).
+  //   * Owner and managers: the "Check phones at the table" switch.
+  // Who: owner, manager, cashier, captain (the server checks the same). Quiet until the server has 0039.
+  var TS = { data: null, missing: false, polling: false, seen: {}, busy: {}, err: null };
+  function tsWho() { return !!(UI.user ? UI.user.role !== 'kitchen' && UI.user.role !== 'accountant' && UI.user.role !== 'auditor' && UI.user.role !== 'inventory' : true) && (can('kot') || can('collect') || can('tables')); }
+  function tsLive() { return typeof tqrLive === 'function' && tqrLive() && tsWho() && !TS.missing; }
+  function tsPoll() {
+    if (TS.polling || !tsLive()) return Promise.resolve();
+    TS.polling = true;
+    return tqrRpc('qr_sessions', { p_company: tqrCompany() }).then(function (d) {
+      var before = JSON.stringify(TS.data);
+      TS.data = d || { checkPhones: false, sessions: [] }; TS.err = null;
+      var waiting = {};
+      (TS.data.sessions || []).forEach(function (s) {
+        (s.devices || []).forEach(function (dv) {
+          if (dv.status !== 'waiting') return;
+          waiting[dv.id] = 1;
+          if (!TS.seen[dv.id]) {
+            TS.seen[dv.id] = 1;
+            try { var ctx = kdAudioCtx(); if (ctx) { var t0 = ctx.currentTime + 0.02; kdBellStrike(ctx, t0); kdBellStrike(ctx, t0 + 0.3); } } catch (e) {}
+            try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (e) {}
+            tcPop({ id: 'ph-' + dv.id, kind: 'phone', deviceId: dv.id, tableName: s.tableName, label: dv.label, opens: s.status === 'requested' });
+          }
+        });
+      });
+      // A phone that someone already answered leaves the cards on every device.
+      (typeof tcPops !== 'undefined' ? tcPops.slice() : []).forEach(function (p) { if (p.c.kind === 'phone' && !waiting[p.c.deviceId]) tcPopClose(p.c.id); });
+      if (UI.screen === 'tqrInbox' && before !== JSON.stringify(TS.data) && !UI.sheet) render();
+    }).catch(function (e) {
+      var m = String(e.message || '');
+      if (/qr_sessions|function|schema cache/i.test(m)) TS.missing = true; else TS.err = m;
+    }).then(function () { TS.polling = false; });
+  }
+  function tsAct(name, args, id, ok) {
+    if (TS.busy[id]) return;
+    TS.busy[id] = true;
+    tqrRpc(name, args).then(function (r) {
+      if (r && r.ok === false && r.status) toast((r.by ? r.by + ' already answered this phone' : 'Someone already answered this phone') + '.');
+      else if (r && r.ok === false && r.error === 'table_closed') toast('That table is already closed.');
+      else if (ok) toast(ok);
+    }).catch(function (e) { toast(String(e.message || 'Something went wrong').replace(/^invalid_input:\s*/, '')); })
+      .then(function () { delete TS.busy[id]; tcPopClose('ph-' + id); return tsPoll(); }).then(function () { if (UI.screen === 'tqrInbox') render(); });
+  }
+  ACT.tsAllow = function (el) { tsAct('qr_device_decide', { p_device: el.dataset.arg, p_allow: true }, el.dataset.arg, 'Phone allowed. The guest can order now.'); };
+  ACT.tsDeny = function (el) { tsAct('qr_device_decide', { p_device: el.dataset.arg, p_allow: false }, el.dataset.arg, 'Phone not allowed.'); };
+  ACT.tsRevoke = function (el) { tsAct('qr_device_revoke', { p_device: el.dataset.arg }, el.dataset.arg, 'Phone removed from the table. It cannot order any more.'); };
+  ACT.tsClose = function (el) {
+    var s = ((TS.data && TS.data.sessions) || []).filter(function (x) { return x.id === el.dataset.arg; })[0]; if (!s) return;
+    openSheet('confirm', { title: 'Close table ' + s.tableName + ' for QR?', text: 'Every phone at this table stops ordering. The next guests scan the same QR and ask again.',
+      button: 'Close table', danger: true, onYes: function () { closeSheet(true); tsAct('qr_session_close', { p_session: s.id, p_reason: 'staff' }, s.id, 'Table closed for QR ordering.'); } });
+  };
+  CH.tsCheck = function (el) {
+    var on = !!el.checked; el.disabled = true;
+    tqrRpc('qr_set_check_phones', { p_company: tqrCompany(), p_on: on }).then(function () {
+      if (TS.data) TS.data.checkPhones = on;
+      toast(on ? 'Phone check is on. Guests tap Start ordering and wait for your OK.' : 'Phone check is off. Any phone with the QR can send orders for you to accept.');
+    }).catch(function (e) { el.checked = !on; toast(String(e.message || '').replace(/^invalid_input:\s*/, '')); })
+      .then(function () { el.disabled = false; render(); });
+  };
+  function tsAgo(at) { var m = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  function tsSection() {
+    if (TS.missing || !tsWho() || !TS.data) return '';
+    var d = TS.data, mgr = can('settings') || (UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager')) || !staffMode();
+    var sw = mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="tsCheck"' + (d.checkPhones ? ' checked' : '') + ' aria-describedby="ts-sw-h"><span><b>Check phones at the table</b>' +
+      '<small id="ts-sw-h">' + (d.checkPhones ? 'On: a phone orders only after staff tap Allow.' : 'Off: any phone with the QR can send orders for you to accept.') + '</small></span></label>' : '';
+    if (!d.checkPhones) return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + sw + '</section>';
+    var list = (d.sessions || []).map(function (s) {
+      var phones = (s.devices || []).map(function (dv) {
+        var wait = dv.status === 'waiting';
+        return '<div class="ts-ph' + (wait ? ' wait' : '') + '"><span class="ts-pt"><b>' + esc(dv.label) + '</b><small>' + (wait ? 'Waiting for your OK · asked ' + tsAgo(dv.requestedAt)
+          : 'Allowed' + (dv.by ? ' by ' + esc(String(dv.by).split(' ')[0]) : '') + ' · ' + dv.orders + ' order' + (dv.orders === 1 ? '' : 's') + ' · seen ' + tsAgo(dv.lastSeen)) + '</small></span>' +
+          (wait ? '<button class="btn btn-soft" data-act="tsDeny" data-arg="' + dv.id + '">Don\u2019t allow</button><button class="btn btn-primary" data-act="tsAllow" data-arg="' + dv.id + '">Allow</button>'
+            : '<button class="btn btn-soft" data-act="tsRevoke" data-arg="' + dv.id + '" aria-label="Remove ' + esc(dv.label) + ' from table ' + esc(s.tableName) + '">Remove</button>') + '</div>';
+      }).join('');
+      return '<div class="ts-card' + (s.status === 'requested' ? ' ask' : '') + '"><div class="ts-h"><b>Table ' + esc(s.tableName) + '</b><span class="ts-st">' +
+        (s.status === 'requested' ? 'Asking to start' : 'Open' + (s.openedBy ? ' · opened by ' + esc(String(s.openedBy).split(' ')[0]) : '') + ' · ' + tsAgo(s.openedAt)) + '</span>' +
+        '<button class="btn btn-soft ts-close" data-act="tsClose" data-arg="' + s.id + '">Close table</button></div>' + (phones || '<p class="t2">No phones at this table.</p>') + '</div>';
+    }).join('');
+    return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + sw + (TS.err ? '<p class="err" role="alert">' + esc(TS.err) + '</p>' : '') +
+      (list || '<p class="t2 tc-none">No table is open for QR ordering. When guests tap Start ordering, they show here and ring this device.</p>') + '</section>';
+  }
+  var tsInboxBase = SCREENS.tqrInbox;
+  SCREENS.tqrInbox = function () {
+    if (!TS.data && tsLive()) setTimeout(tsPoll, 0);
+    var h = tsInboxBase.apply(this, arguments), sec = tsSection();
+    if (!sec) return h;
+    var k = h.indexOf('<section class="tc-wrap"');
+    if (k >= 0) return h.slice(0, k) + sec + h.slice(k);
+    var t = h.indexOf('</h1></div>');
+    return t > 0 ? h.slice(0, t + 11) + sec + h.slice(t + 11) : h;
+  };
+  window.__kiroTs = { poll: tsPoll, state: TS };
+  setInterval(function () { if (S.settings && !document.hidden) tsPoll(); }, 8000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) tsPoll(); });
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {
