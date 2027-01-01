@@ -1045,7 +1045,7 @@
     out.className = 'inv-diff ' + (d === 0 ? 'ok' : d < 0 ? 'bad' : 'up');
   };
   SUB.stockCountAll = function (form) {
-    if (!can('menu')) return toast('Only an owner or manager can count stock.');
+    if (!can('count') && !can('menu')) return toast('Your login cannot count stock. Ask the owner to give you Count stock.');
     var note = (form.querySelector('#cnt-note').value || '').trim().slice(0, 80) || 'Full stock count';
     var at = nowIso(), by = UI.user ? UI.user.name : '', changed = 0, missing = 0, extra = 0, bad = null;
     var plan = [];

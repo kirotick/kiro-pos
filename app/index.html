@@ -10490,6 +10490,39 @@ html body.desk .qs .qs-thumb { background: var(--cr-card, #fff); } html body.des
 .inv-bk-l li:last-child { border-bottom: 0; }
 .inv-bk-l b { font-weight: 800; white-space: nowrap; }
 .screen.kx .kx-top .kx-rbtn { min-height: 44px !important; height: auto !important; padding: 0 14px !important; font-size: 15px !important; line-height: 1 !important; border-radius: 999px !important; }
+/* Menu: recipe under each dish (034w) */
+.mn-rcp { display: flex; align-items: flex-start; gap: 5px; margin-top: 3px; font-size: 13px; font-weight: 600; color: #15803D; line-height: 1.35; }
+.mn-rcp svg { flex: none; margin-top: 2px; }
+.mn-rcp.none { color: #B45309; }
+html[data-theme="dark"] .mn-rcp { color: #4ADE80; } html[data-theme="dark"] .mn-rcp.none { color: #FBBF24; }
+.mn-rstrip { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 10px 0; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, #E4E2DC); background: var(--surface, #fff); }
+.mn-rstrip > span { display: inline-flex; align-items: center; gap: 8px; }
+.mn-rstrip .btn { min-height: 44px; }
+.mn-norcp-only .li.has-rcp { display: none !important; }
+/* Count stock report (034x) */
+.cr-tabs { display: flex; gap: 6px; margin: 0 0 12px; padding: 4px; border-radius: 14px; background: var(--surface, #fff); border: 1px solid var(--line, #E4E2DC); }
+.cr-tab { flex: 1; min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.cr-tab[aria-selected="true"] { background: #1C1917; color: #FFF; }
+html[data-theme="dark"] .cr-tab[aria-selected="true"] { background: #FFF; color: #1C1917; }
+.cr-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.cr-t { display: grid; gap: 2px; padding: 14px; border-radius: 14px; border: 1px solid var(--line, #E4E2DC); background: var(--surface, #fff); }
+.cr-t span { font-weight: 700; font-size: 14px; } .cr-t b { font-size: 24px; } .cr-t small { color: var(--mute, #6F6760); font-size: 12.5px; }
+.cr-t.bad b, .cr-bad { color: #B91C1C; } .cr-t.up b, .cr-up { color: #15803D; }
+html[data-theme="dark"] .cr-t.bad b, html[data-theme="dark"] .cr-bad { color: #F87171; } html[data-theme="dark"] .cr-t.up b, html[data-theme="dark"] .cr-up { color: #4ADE80; }
+.cr-list { padding: 4px 14px; }
+.cr-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line, #E4E2DC); }
+.cr-row:last-child { border-bottom: 0; }
+.cr-name { display: grid; gap: 2px; min-width: 0; } .cr-name span { font-size: 13px; color: var(--mute, #6F6760); }
+.cr-pair { display: grid; justify-items: end; gap: 2px; }
+.mn-norcp-only tr.has-rcp { display: none !important; }
+td .mn-rcp { font-size: 12.5px; }
+html:root body .cr-tabs .cr-tab[aria-selected="true"] { background: rgb(28 25 23) !important; color: rgb(255 255 255) !important; }
+html:root[data-theme="dark"] body .cr-tabs .cr-tab[aria-selected="true"] { background: rgb(255 255 255) !important; color: rgb(28 25 23) !important; }
+html:root body .cr-tabs .cr-tab { color: inherit !important; }
+html:root body .mn-rcp, html:root body .mn-rcp span { color: rgb(21 128 61) !important; }
+html:root body .mn-rcp.none, html:root body .mn-rcp.none span { color: rgb(180 83 9) !important; }
+html:root[data-theme="dark"] body .mn-rcp, html:root[data-theme="dark"] body .mn-rcp span { color: rgb(74 222 128) !important; }
+html:root[data-theme="dark"] body .mn-rcp.none, html:root[data-theme="dark"] body .mn-rcp.none span { color: rgb(251 191 36) !important; }
 
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@400;500&display=swap"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400&display=swap"></head>
@@ -16645,13 +16678,13 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     var items = moreItems();
     var key = function (i) { return i.act === 'goto' ? i.arg : i.act; };
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
-    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'recipes', 'stock', 'tablesSetup', 'tqrInbox', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
+    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'stockCount', 'tablesSetup', 'tqrInbox', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
       ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
-      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'recipes', 'stock', 'tablesSetup', 'resv', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
+      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'stockCount', 'tablesSetup', 'resv', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
@@ -20340,7 +20373,7 @@ document.addEventListener('click', function (ev) {
   };
 
   // ---------- staff, permissions, expenses, credit book ----------
-  var ALL_PERMS = ['sell', 'kot', 'collect', 'void', 'discount', 'bills', 'billsToday', 'tables', 'kitchen', 'expenses', 'credit', 'reports', 'menu', 'settings', 'staff', 'backup', 'home', 'online'];
+  var ALL_PERMS = ['sell', 'kot', 'collect', 'void', 'discount', 'bills', 'billsToday', 'tables', 'kitchen', 'expenses', 'credit', 'reports', 'menu', 'settings', 'staff', 'backup', 'home', 'online', 'count'];
   var PERMS = {
     owner: ALL_PERMS, manager: ALL_PERMS,
     cashier: ['sell', 'kot', 'collect', 'discount', 'bills', 'tables', 'kitchen', 'expenses', 'credit', 'home', 'online'],
@@ -20349,7 +20382,7 @@ document.addEventListener('click', function (ev) {
     // Phase 1 (26 Dec 2026): three roles with the least they need. The server checks the same (kiro-database 0022).
     accountant: ['home', 'bills', 'billsAll', 'reports', 'expenses', 'credit'],  // the books: no billing, no taking payment
     auditor: ['home', 'bills', 'billsAll', 'reports'],                          // looks at everything, changes nothing (viewOnly)
-    inventory: ['menu'],                                                         // dishes, prices and stock
+    inventory: ['menu', 'count'],                                                // dishes, prices and stock
     member: []  // team member with no app login: attendance and pay only (owner request 7 Dec 2026)
   };
   // What each role can see and do. The owner can switch these on and off per role (owner request 27 Nov 2026).
@@ -20364,11 +20397,11 @@ document.addEventListener('click', function (ev) {
     ['takeaway', 'bag', 'Takeaway and delivery orders'], ['collect', 'cash', 'Take payment'], ['discount', 'receipt', 'Give discounts'], ['void', 'alert', 'Void (cancel) bills'],
     ['bills', 'clock', 'Bills and History'], ['billsToday', 'clock', 'Today’s bills only (no History)'], ['tables', 'grid', 'Tables'], ['kitchen', 'pot', 'Kitchen screen'],
     ['expenses', 'wallet', 'Expenses'], ['credit', 'book', 'Credit book'], ['online', 'bag', 'Online orders (delivery apps)'],
-    ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'],
+    ['reports', 'chart', 'Reports, accounts and day close'], ['menu', 'pencil', 'Change menu, prices and stock'], ['count', 'check', 'Count stock (with the count report)'],
     ['staff', 'userplus', 'Add and remove staff'], ['settings', 'gear', 'Settings'], ['backup', 'refresh', 'Backups']
   ];
   var ROLE_LABEL = { owner: 'Owner', manager: 'Manager', cashier: 'Cashier', waiter: 'Captain', kitchen: 'Kitchen', accountant: 'Accountant', auditor: 'Auditor', inventory: 'Inventory manager', member: 'Team member' };
-  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'menu', accounts: 'reports' };
+  var SCREEN_PERM = { onboard: 'settings', printers: 'settings', billDesign: 'settings', orders: 'bills', rpt: 'reports', stations: 'settings', branches: 'settings', home: 'home', shortcuts: 'home', reminders: 'credit', tables: 'tables', order: 'sell', collect: 'collect', paid: 'collect', kitchen: 'kitchen', bills: 'bills', history: 'billsAll', reports: 'reports', money: 'reports', closeday: 'reports', activity: 'reports', expenses: 'expenses', credit: 'credit', online: 'online', partnerOrder: 'online', google: 'settings', colours: 'settings', language: 'settings', moreGroup: 'settings', menu: 'menu', tablesSetup: 'menu', shop: 'settings', upi: 'settings', counter: 'settings', pinSetup: 'settings', restore: 'backup', staff: 'staff', person: 'staff', payroll: 'staff', nfc: 'staff', ledger: 'reports', stock: 'menu', stockCount: 'count', accounts: 'reports' };
   var EXPENSE_CATS = ['Raw materials (milk, flour, vegetables)', 'Gas and fuel', 'Electricity and water', 'Staff wages', 'Rent', 'Packaging', 'Cleaning', 'Repairs', 'Other'];
   var EXP_METHODS = { cash: 'Cash', upi: 'UPI', card: 'Card', bank: 'Bank', other: 'Other' };
 
@@ -21935,7 +21968,7 @@ document.addEventListener('click', function (ev) {
     out.className = 'inv-diff ' + (d === 0 ? 'ok' : d < 0 ? 'bad' : 'up');
   };
   SUB.stockCountAll = function (form) {
-    if (!can('menu')) return toast('Only an owner or manager can count stock.');
+    if (!can('count') && !can('menu')) return toast('Your login cannot count stock. Ask the owner to give you Count stock.');
     var note = (form.querySelector('#cnt-note').value || '').trim().slice(0, 80) || 'Full stock count';
     var at = nowIso(), by = UI.user ? UI.user.name : '', changed = 0, missing = 0, extra = 0, bad = null;
     var plan = [];
@@ -27583,7 +27616,7 @@ document.addEventListener('click', function (ev) {
     var GROUPS = [
       ['serving', 'Serving Station', 'grid', [['order', 'New bill', 'plus'], ['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['resv', 'Reservations', 'calendar'],
         ['tqrInbox', 'QR orders', 'phone'], ['online', 'Online orders', 'bag'], ['bills', 'Bills', 'receipt'], ['history', 'History', 'clock']]],
-      ['kitchen', 'Kitchen Station', 'pot', [['kitchen', 'Kitchen screen', 'pot'], ['menu', 'Menu', 'list'], ['recipes', 'Recipes', 'book'], ['stock', 'Stock', 'box'], ['stockCount', 'Count stock', 'check'],
+      ['kitchen', 'Kitchen Station', 'pot', [['kitchen', 'Kitchen screen', 'pot'], ['menu', 'Menu', 'list'], ['stock', 'Stock', 'box'], ['stockCount', 'Count stock', 'check'],
         ['stations', 'Kitchen stations', 'utensils']]],
       ['liquor', 'Liquor Station', 'cup', [['kitchen', 'Bar orders', 'cup', 'bar'], ['menu', 'Bar menu', 'list', 'barmenu'], ['stock', 'Bar stock', 'box', 'barstock'], ['stations', 'Bar station setup', 'utensils', 'barsetup']]],
       ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
@@ -35514,8 +35547,9 @@ document.addEventListener('click', function (ev) {
 
   // ---------- Recipe book (owner, 1 Jan 2027: "give the kitchen station that button for the recipes", then: "in the kitchen
   // station sidebar for laptops, PCs, iPads and tabs; for mobile in the settings") ----------
-  // A page of its own ('recipes'): sidebar > Kitchen Station > Recipes on wide screens, Settings > Kitchen and menu on
-  // phones, and the kitchen screen's ... menu for kitchen logins (they have no sidebar). Shown only once central stock is on.
+  // Then (same evening): "give that in the menu option, not a separate one: for each dish its recipe, so we get an overview".
+  // So: every dish row in Menu shows its recipe, with a count and a "without a recipe" filter on top. The page below
+  // ('recipes') stays only for kitchen logins, from the kitchen screen's ... menu, because they cannot open the Menu.
   // Kitchen logins read recipes (the server allows stock readers); only the owner or a manager sees Edit.
   // Dishes on today's open tickets come first, so a cook finds the one in front of them.
   function invBookOk() { return invOn() && (can('kitchen') || can('stock') || can('menu')); }
@@ -35524,7 +35558,7 @@ document.addEventListener('click', function (ev) {
     if (INVBK.loading) return;
     INVBK.loading = true; INVBK.err = null;
     invRecipesLoad(true).catch(function (e) { INVBK.err = invWord(e); })
-      .then(function () { INVBK.loading = false; INVBK.at = Date.now(); if (UI.screen === 'recipes') render(); });
+      .then(function () { INVBK.loading = false; INVBK.at = Date.now(); if ((UI.screen === 'recipes' || UI.screen === 'menu') && !UI.sheet) render(); });
   }
   ACT.invBook = function () { go('recipes'); };
   function invAmount(milli, unit) {
@@ -35572,21 +35606,47 @@ document.addEventListener('click', function (ev) {
     var n = document.getElementById('inv-bk-none'); if (n) n.hidden = shown > 0;
   });
 
-  // Sidebar (wide screens): Kitchen Station > Recipes, only when central stock is on and this login may read it.
-  var invDeskLinkBase = deskLinkOk;
-  deskLinkOk = function (key) { return key === 'recipes' ? invBookOk() : invDeskLinkBase(key); };
-  // Settings on phones: Kitchen and menu > Recipes.
-  var invMoreItemsBase = moreItems;
-  moreItems = function () {
-    var items = invMoreItemsBase.apply(this, arguments);
-    if (invBookOk()) {
-      var n = {}; (INV.recipes || []).forEach(function (r) { n[r.dishId] = 1; }); var k = Object.keys(n).length;
-      items.push({ group: 'shop', act: 'goto', arg: 'recipes', icon: 'book', title: 'Recipes', sub: INV.recipes ? k + ' dish' + (k === 1 ? '' : 'es') + ' with a recipe' : 'What goes into each dish',
-        html: '<button class="li" data-act="goto" data-arg="recipes"><span class="aic info" aria-hidden="true">' + ic('book', 20) + '</span><span class="li-main"><span class="li-title">Recipes</span><span class="li-sub">' +
-          (INV.recipes ? k + ' dish' + (k === 1 ? '' : 'es') + ' with a recipe' : 'What goes into each dish') + '</span></span><span class="chev" aria-hidden="true">' + ic('chev', 18) + '</span></button>' });
-    }
-    return items;
+  // ---------- Menu: each dish shows its recipe ----------
+  function invRecipeLine(dishId) {
+    var rs = (INV.recipes || []).filter(function (r) { return r.dishId === dishId; });
+    if (!rs.length) return null;
+    var sizes = {}; rs.forEach(function (r) { (sizes[r.variant] = sizes[r.variant] || []).push(r); });
+    return Object.keys(sizes).sort().map(function (v) {
+      return (v ? v + ': ' : '') + sizes[v].map(function (r) { var x = stockById(r.itemId); return (x ? x.name : 'removed item') + ' ' + (x ? invAmount(r.qtyMilli, x.unit) : qtyText(r.qtyMilli)); }).join(' · ');
+    }).join('  |  ');
+  }
+  var invMenuBase = SCREENS.menu;
+  SCREENS.menu = function () {
+    var h = invMenuBase.apply(this, arguments);
+    if (!invOn()) return h;
+    if (!INV.recipes && !INVBK.loading && !INVBK.err) { invBookLoad(); }
+    if (!INV.recipes) return h;
+    var withR = 0, all = 0;
+    var sub = function (id) {
+      var line = invRecipeLine(id); all++; if (line) withR++;
+      return { has: !!line, html: line ? '<span class="mn-rcp">' + ic('book', 13, 2.2) + '<span>' + esc(line) + '</span></span>'
+        : '<span class="mn-rcp none">' + ic('book', 13, 2.2) + '<span>No recipe yet</span></span>' };
+    };
+    // Phones: list rows.
+    h = h.replace(/<div class="li"><button class="grow" data-act="itemEdit" data-arg="([^"]+)"([^>]*)>([\s\S]*?<span class="t2">[\s\S]*?<\/span>)<\/button>/g, function (m, id, attrs, inner) {
+      var r = sub(id);
+      return '<div class="li ' + (r.has ? 'has-rcp' : 'no-rcp') + '"><button class="grow" data-act="itemEdit" data-arg="' + id + '"' + attrs + '>' + inner + r.html + '</button>';
+    });
+    // Wide screens: table rows (the recipe goes under the dish name).
+    h = h.replace(/<tr><td><button class="link" data-act="itemEdit" data-arg="([^"]+)">([\s\S]*?)<\/button><\/td>/g, function (m, id, name) {
+      var r = sub(id);
+      return '<tr class="' + (r.has ? 'has-rcp' : 'no-rcp') + '"><td><button class="link" data-act="itemEdit" data-arg="' + id + '">' + name + '</button>' + r.html + '</td>';
+    });
+    if (!all) return h;
+    var only = !!UI.mnNoRcp;
+    var strip = '<div class="mn-rstrip" role="status"><span>' + ic('book', 18, 2) + '<b>' + withR + ' of ' + all + '</b> dishes have a recipe</span>' +
+      (withR < all || only ? '<button type="button" class="btn btn-soft" data-act="mnNoRcp" aria-pressed="' + only + '">' + (only ? 'Show all dishes' : 'Show dishes without a recipe') + '</button>' : '') + '</div>';
+    var cm = /<div class="content[^"]*">/.exec(h);
+    if (cm) h = h.slice(0, cm.index + cm[0].length) + strip + h.slice(cm.index + cm[0].length);
+    return only ? h.replace('<div class="screen', '<div class="mn-norcp-only screen') : h;
   };
+  ACT.mnNoRcp = function () { UI.mnNoRcp = !UI.mnNoRcp; render(); };
+
   // The kitchen screen's ... menu (kitchen logins have no sidebar or Settings).
   var invKitchenMenuBase = SHEETS.kitchenMenu;
   SHEETS.kitchenMenu = function (a) {
@@ -35601,6 +35661,102 @@ document.addEventListener('click', function (ev) {
   window.__kiroInv = { state: INV, start: invStart, sync: invSync, collect: invCollect, queue: invQueue, on: invOn };
   setInterval(function () { if (S.settings && !document.hidden && invOn()) invSync(); }, 30000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden && invOn()) invSync(); });
+
+  // ---------- Count stock: who may count, and the count report (owner, 1 Jan 2027) ----------
+  // "For the stock, they will give rights to the employees. It will be noted manually; the automatic one will come, and
+  // the manual one; we will give that report in Count stock and get that analysis."
+  //   * A new permission "Count stock" (Staff > role permissions). On for owner, manager and inventory by default; the
+  //     owner can give it to a cashier, captain or kitchen login. (The server accepts counts from those roles, 0022/0038.)
+  //   * Count stock has two tabs: Count (as before: KIRO's expected amount next to the box you type the counted amount in)
+  //     and Report: the automatic (expected) amount against the manual (counted) one, from every saved count.
+  //   * With central stock on, the expected amounts are refreshed from the server when the Count page opens, so the
+  //     "automatic" figure already includes every bill's recipe and every other device's changes.
+  // Report figures come from the saved counts (stock moves of kind 'count': expected = after - difference), which every
+  // device of the shop has. Money is at average cost, in paise.
+  var CR_DAYS = [7, 30, 90];
+  function crMoves(days) {
+    var from = new Date(Date.now() - days * 86400000).toISOString();
+    return (S.stockMoves || []).filter(function (m) { return m && m.kind === 'count' && (m.at || '') >= from; });
+  }
+  function crValue(m) {
+    if (m.valuePaise != null) return Math.abs(m.valuePaise);
+    var x = stockById(m.itemId); return x ? Math.round(Math.abs(m.delta || 0) * stockAvg(x) / 1000) : 0;
+  }
+  function crData(days) {
+    var ms = crMoves(days), by = {}, sess = {}, miss = 0, extra = 0;
+    ms.forEach(function (m) {
+      var v = crValue(m), d = m.delta || 0;
+      if (d < 0) miss += v; else if (d > 0) extra += v;
+      var it = by[m.itemId] || (by[m.itemId] = { id: m.itemId, n: 0, missQ: 0, extraQ: 0, missV: 0, extraV: 0, last: null });
+      it.n++; if (d < 0) { it.missQ += -d; it.missV += v; } else if (d > 0) { it.extraQ += d; it.extraV += v; }
+      if (!it.last || m.at > it.last.at) it.last = m;
+      var key = (m.at || '').slice(0, 16) + '|' + (m.by || '');
+      var s = sess[key] || (sess[key] = { at: m.at, by: m.by || '', reason: String(m.reason || '').replace(/^Counted: /, ''), n: 0, missV: 0, extraV: 0 });
+      s.n++; if (d < 0) s.missV += v; else if (d > 0) s.extraV += v;
+    });
+    return { items: Object.keys(by).map(function (k) { return by[k]; }), sessions: Object.keys(sess).map(function (k) { return sess[k]; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; }), miss: miss, extra: extra, count: ms.length };
+  }
+  function crReport() {
+    var days = UI.crDays || 30, d = crData(days);
+    var pick = '<div class="chips" role="group" aria-label="Period">' + CR_DAYS.map(function (n) { return '<button type="button" class="chip" data-act="crDays" data-arg="' + n + '" aria-pressed="' + (n === days) + '">Last ' + n + ' days</button>'; }).join('') + '</div>';
+    if (!d.count) return pick + '<p class="empty">No counts saved in the last ' + days + ' days. Count the shelf on the Count tab; the report fills in by itself.</p>';
+    var net = d.extra - d.miss;
+    var tiles = '<div class="cr-tiles">' +
+      '<div class="cr-t bad"><span>Missing</span><b class="tnum">' + money(d.miss) + '</b><small>Counted less than KIRO expected</small></div>' +
+      '<div class="cr-t up"><span>Extra</span><b class="tnum">' + money(d.extra) + '</b><small>Counted more than expected</small></div>' +
+      '<div class="cr-t"><span>Difference</span><b class="tnum">' + (net < 0 ? '− ' : '') + money(Math.abs(net)) + '</b><small>' + d.sessions.length + ' count' + (d.sessions.length === 1 ? '' : 's') + ', ' + d.count + ' item' + (d.count === 1 ? '' : 's') + ' differed</small></div></div>';
+    var top = d.items.filter(function (i) { return i.missV > 0 || i.missQ > 0; }).sort(function (a, b) { return b.missV - a.missV || b.missQ - a.missQ; }).slice(0, 15);
+    var rowsTop = top.map(function (i) {
+      var x = stockById(i.id), u = x ? x.unit : '', L = i.last, exp = L ? (L.after - (L.delta || 0)) : null;
+      return '<div class="cr-row"><span class="cr-name"><b>' + esc(x ? x.name : 'A removed item') + '</b><span>Missing ' + qtyText(i.missQ) + ' ' + esc(u) + ' over ' + i.n + ' count' + (i.n === 1 ? '' : 's') +
+        (L && exp != null ? ' · last: expected ' + qtyText(exp) + ', counted ' + qtyText(L.after) + ' ' + esc(u) : '') + '</span></span><b class="tnum cr-bad">' + money(i.missV) + '</b></div>';
+    }).join('');
+    var rowsSess = d.sessions.slice(0, 20).map(function (s) {
+      var dt = new Date(s.at);
+      return '<div class="cr-row"><span class="cr-name"><b>' + esc(dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }) + ', ' + dt.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })) + '</b><span>' +
+        esc(s.by || 'Someone') + ' · ' + s.n + ' item' + (s.n === 1 ? '' : 's') + ' differed' + (s.reason ? ' · ' + esc(s.reason) : '') + '</span></span><span class="cr-pair">' +
+        (s.missV ? '<b class="tnum cr-bad">−' + money(s.missV) + '</b>' : '') + (s.extraV ? '<b class="tnum cr-up">+' + money(s.extraV) + '</b>' : '') + '</span></div>';
+    }).join('');
+    return pick + tiles +
+      '<h3 class="inv-h">Where stock goes missing</h3><div class="panel cr-list">' + (rowsTop || '<p class="t2">Nothing went missing in these counts.</p>') + '</div>' +
+      '<h3 class="inv-h">Counts</h3><div class="panel cr-list">' + rowsSess + '</div>' +
+      '<p class="hint">Expected is KIRO’s automatic amount (stock in, minus bills' + (typeof invOn === 'function' && invOn() ? ' by recipe' : '') + ' and take-outs). Counted is what your staff typed. Money is at average cost.</p>';
+  }
+  ACT.crDays = function (el) { UI.crDays = +el.dataset.arg; render(); };
+  ACT.crTab = function (el) { UI.crTab = el.dataset.arg; render(); };
+  var crCountBase = SCREENS.stockCount;
+  SCREENS.stockCount = function () {
+    // Fresh expected amounts from the server when the page opens (central stock on).
+    if (typeof invOn === 'function' && invOn() && Date.now() - (UI.crFreshAt || 0) > 60000) { UI.crFreshAt = Date.now(); setTimeout(function () { window.__kiroInv.sync(); }, 0); }
+    var tab = UI.crTab === 'report' ? 'report' : 'count';
+    var tabs = '<div class="cr-tabs" role="tablist" aria-label="Count stock">' +
+      '<button type="button" role="tab" class="cr-tab" data-act="crTab" data-arg="count" aria-selected="' + (tab === 'count') + '">Count</button>' +
+      '<button type="button" role="tab" class="cr-tab" data-act="crTab" data-arg="report" aria-selected="' + (tab === 'report') + '">Report</button></div>';
+    var h = crCountBase.apply(this, arguments);
+    var t = h.indexOf('<div class="topbar"'), k = t >= 0 ? h.indexOf('</div>', t) : -1;
+    if (k < 0) return h;
+    if (tab === 'count') return h.slice(0, k + 6) + tabs + h.slice(k + 6);
+    var end = h.indexOf('</form>', k);
+    return h.slice(0, k + 6) + tabs + '<div class="content st-content">' + crReport() + '</div>' + (end > 0 ? h.slice(end + 7) : '');
+  };
+  // Staff who may count but not change the menu reach Count stock from Settings (phones) and the kitchen ... menu.
+  var crMoreBase = moreItems;
+  moreItems = function () {
+    var items = crMoreBase.apply(this, arguments);
+    if (can('count') && !can('menu')) items.push({ group: 'shop', act: 'goto', arg: 'stockCount', icon: 'check', title: 'Count stock', sub: 'Count the shelf, and the count report',
+      html: '<button class="li" data-act="goto" data-arg="stockCount"><span class="aic info" aria-hidden="true">' + ic('check', 20) + '</span><span class="li-main"><span class="li-title">Count stock</span><span class="li-sub">Count the shelf, and the count report</span></span><span class="chev" aria-hidden="true">' + ic('chev', 18) + '</span></button>' });
+    return items;
+  };
+  var crKitchenMenuBase = SHEETS.kitchenMenu;
+  SHEETS.kitchenMenu = function (a) {
+    var r = crKitchenMenuBase(a);
+    if (!can('count') || !r || !r.body) return r;
+    var opt = '<button class="opt" role="menuitem" data-act="goto" data-arg="stockCount"><span style="display:flex;align-items:center;gap:10px">' + ic('check', 20) + 'Count stock</span></button>';
+    var k = r.body.indexOf('<button class="opt"');
+    r.body = k >= 0 ? r.body.slice(0, k) + opt + r.body.slice(k) : r.body + opt;
+    return r;
+  };
+  window.__kiroCr = { data: crData };
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {
