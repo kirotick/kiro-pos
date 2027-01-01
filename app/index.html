@@ -10215,35 +10215,27 @@ html body .erp-side { display: flex; flex-direction: column; }
 html body .erp-side > * { flex-shrink: 0; }
 html body .erp-side > .erp-bot, html body.kdshell .erp-side > .erp-bot { margin-top: auto !important; padding-bottom: 12px; }
 
-/* ---------- Sidebar top (owner 1 Jan 2027, like the reference): logo left, small panel button right, then the person card ---------- */
-html body #erp-side .erp-top { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 6px 6px 10px 10px !important; min-height: 52px; }
-html body #erp-side .erp-logo { display: flex; align-items: center; min-width: 0; }
-html body #erp-side .erp-logo-img { height: 30px !important; width: auto !important; display: block; }
+/* ---------- Sidebar top (owner 1 Jan 2027, 22:32): the person card with the panel button on its right; no logo ---------- */
+html body #erp-side .erp-top { display: flex !important; align-items: center !important; gap: 4px !important; padding: 4px 4px 12px 6px !important; min-height: 60px; }
 html body #erp-side .erp-top .erp-tog { flex: none !important; width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 12px !important; justify-content: center !important;
   background: transparent !important; color: inherit !important; border: 0 !important; box-shadow: none !important; opacity: .7; }
-html body #erp-side .erp-top .erp-tog:hover, html body #erp-side .erp-top .erp-tog:focus-visible { opacity: 1; background: rgba(120,110,100,.12) !important; }
-html body #erp-side.mini:not(.peek) .erp-top { justify-content: center !important; padding: 6px 0 10px !important; }
-html body #erp-side.mini:not(.peek) .erp-logo { display: none !important; }
-/* The person card, under the logo */
-html body #erp-side > .erp-me { margin: 0 6px 14px !important; padding: 12px 12px !important; border-radius: 18px !important; display: flex !important; align-items: center !important; gap: 12px !important;
-  background: var(--surface, #fff) !important; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.05) !important; border: 0 !important; width: auto !important; text-align: left; }
-html body #erp-side > .erp-me .erp-av { flex: none; width: 44px !important; height: 44px !important; border-radius: 50% !important; display: grid !important; place-items: center !important; font-weight: 800 !important; font-size: 15px !important;
-  background: #FCE7DF !important; color: #B81104 !important; }
-html body #erp-side > .erp-me .erp-nl { display: grid !important; gap: 2px; flex: 1; min-width: 0; }
-html body #erp-side > .erp-me .erp-nl b { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html body #erp-side > .erp-me .erp-nl small { font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html body #erp-side > .erp-me .erp-ud { flex: none; opacity: .55; }
-html body #erp-side.mini:not(.peek) > .erp-me { margin: 0 auto 12px !important; padding: 0 !important; width: 44px !important; height: 44px !important; background: transparent !important; box-shadow: none !important; justify-content: center !important; }
-html body #erp-side.mini:not(.peek) > .erp-me .erp-nl, html body #erp-side.mini:not(.peek) > .erp-me .erp-ud { display: none !important; }
-html body #erp-side.mini.peek > .erp-me .erp-nl { display: grid !important; }
-html body #erp-side.mini.peek > .erp-me .erp-ud { display: block !important; }
-html[data-theme="dark"] body #erp-side > .erp-me .erp-av { background: rgba(184,17,4,.25) !important; color: #FCA5A5 !important; }
-
+html body #erp-side .erp-top .erp-tog:hover, html body #erp-side .erp-top .erp-tog:focus-visible { opacity: 1; background: rgba(120,110,100,.14) !important; }
 html body #erp-side .erp-ic-fold { display: none; }
 html body #erp-side .erp-ic-panel, html body #erp-side.mini:not(.peek) .erp-ic-fold { display: inline-flex; }
 html body #erp-side.mini:not(.peek) .erp-ic-panel { display: none; }
-html body #erp-side > .erp-me .erp-av { width: 40px !important; height: 40px !important; }
-html body #erp-side > .erp-me { padding: 10px 10px !important; gap: 10px !important; }
+html body #erp-side .erp-top > .erp-me { flex: 1 1 auto !important; min-width: 0; margin: 0 !important; padding: 8px !important; border-radius: 16px !important; display: flex !important; align-items: center !important; gap: 10px !important;
+  background: transparent !important; box-shadow: none !important; border: 0 !important; width: auto !important; text-align: left; }
+html body #erp-side .erp-top > .erp-me:hover { background: rgba(120,110,100,.10) !important; }
+html body #erp-side .erp-top > .erp-me .erp-av { flex: none; width: 42px !important; height: 42px !important; border-radius: 50% !important; display: grid !important; place-items: center !important; font-weight: 800 !important; font-size: 15px !important;
+  background: #FCE7DF !important; color: #B81104 !important; }
+html[data-theme="dark"] body #erp-side .erp-top > .erp-me .erp-av { background: rgba(184,17,4,.25) !important; color: #FCA5A5 !important; }
+html body #erp-side .erp-top > .erp-me .erp-nl { display: grid !important; gap: 2px; flex: 1; min-width: 0; }
+html body #erp-side .erp-top > .erp-me .erp-nl b { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #erp-side .erp-top > .erp-me .erp-nl small { font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Folded rail: the menu button on top, the initial under it */
+html body #erp-side.mini:not(.peek) .erp-top { flex-direction: column-reverse !important; padding: 6px 0 10px !important; gap: 10px !important; }
+html body #erp-side.mini:not(.peek) .erp-top > .erp-me { flex: none !important; padding: 0 !important; width: 44px !important; height: 44px !important; justify-content: center !important; }
+html body #erp-side.mini:not(.peek) .erp-top > .erp-me .erp-nl { display: none !important; }
 
 /* ---------- Home board (033z): cards you arrange yourself, on computers, iPads and tablets ---------- */
 html body .erp .bd-bar0 { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin: -62px 0 18px auto; min-height: 48px; flex-wrap: wrap; max-width: 70%; }
@@ -27685,12 +27677,11 @@ document.addEventListener('click', function (ev) {
     // Hide sidebar (kept open), Close sidebar (opened over the page on touch screens and billing screens).
     var pinned = !mini, tog = sideTogState(pinned);
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Sidebar">' +
-      // Top row (owner 1 Jan 2027, like the reference): KIRO logo on the left, a small panel button on the right that
-      // opens, keeps or closes the sidebar (its name is read out and shown on hover). Under it, who is signed in and where.
-      '<div class="erp-top"><span class="erp-logo" aria-hidden="true">' + kiroMark('erp-logo-img') + '</span>' +
+      // Top row (owner 1 Jan 2027, 22:32): no logo (it is already at the top of the page). The person card, and on its
+      // right the small panel button that opens, keeps or closes the sidebar (its name is read out and shown on hover).
+      '<div class="erp-top">' + sideMe() +
       '<button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + tog.label + '" data-tip="' + tog.label + '">' +
       '<span class="erp-ic-fold">' + SIDE_ICON.burger + '</span><span class="erp-ic-panel">' + SIDE_ICON.panel + '</span><span class="erp-tl sr">' + tog.label + '</span></button></div>' +
-      sideMe() +
       list +
       '<div class="erp-bot">' + sideToday() +
       '<div class="erp-theme"><button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
@@ -27747,8 +27738,7 @@ document.addEventListener('click', function (ev) {
   function sideMe() {
     var n = sideWho(), ini = n.split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase() || 'K';
     return '<button type="button" class="erp-me" data-act="goto" data-arg="msettings" aria-label="' + esc(n + ', ' + sideRole() + '. Open settings') + '" data-tip="' + esc(n) + '">' +
-      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span>' +
-      '<svg class="erp-ud" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button>';
+      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span>' + '</button>';
   }
   var SIDE_ICON = {
     pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>',
