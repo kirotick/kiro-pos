@@ -10342,20 +10342,20 @@ html body .erp .bd-sizing { outline: 2px solid var(--cr-acc, #E06A26) !important
 .tc-tx b { font-size: 17px; }
 .tc-tx span { font-size: 14px; color: var(--mute, #6F6760); }
 .tc-b { flex: none; min-height: 48px; min-width: 120px; justify-content: center; }
-html.dark .tc-card.open, body.dark .tc-card.open { background: rgba(224,106,38,.14); }
+html[data-theme="dark"] .tc-card.open { background: rgba(224,106,38,.14); }
 @media (prefers-reduced-motion: no-preference) { .tc-card.open { animation: tc-pulse 1.6s ease-in-out 3; } }
 @keyframes tc-pulse { 50% { box-shadow: 0 0 0 6px rgba(224,106,38,.18); } }
 .tc-d { font-style: normal; font-weight: 700; font-size: 15px; color: #B45309; }
-html.dark .tc-d, body.dark .tc-d { color: #F59E0B; }
+html[data-theme="dark"] .tc-d { color: #F59E0B; }
 .tc-card { flex-wrap: wrap; }:where(html.mx480) .tc-card .tc-b, :where(html.mx480).tc-card .tc-b { flex: 1 1 40%; } 
 .tc-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .tc-tw { min-height: 44px; gap: 6px; }
 .tc-who { font-style: normal; font-size: 14px; font-weight: 600; color: var(--mute, #6F6760); }
 .tc-esc { font-style: normal; font-size: 14px; font-weight: 800; color: #B91C1C; }
-html.dark .tc-esc, body.dark .tc-esc { color: #F87171; }
+html[data-theme="dark"] .tc-esc { color: #F87171; }
 .tc-card.quiet { opacity: .8; border-style: dashed; border-color: var(--line, #E4E2DC); }
 .tc-card.esc { border-color: #DC2626; background: #FEF2F2; }
-html.dark .tc-card.esc, body.dark .tc-card.esc { background: rgba(220,38,38,.14); }
+html[data-theme="dark"] .tc-card.esc { background: rgba(220,38,38,.14); }
 .tw-intro { margin: 0 2px 12px; }
 .tw-list { display: grid; gap: 0; padding: 4px 14px; }
 .tw-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line, #E4E2DC); }
@@ -10363,6 +10363,60 @@ html.dark .tc-card.esc, body.dark .tc-card.esc { background: rgba(220,38,38,.14)
 .tw-t { font-weight: 700; font-size: 17px; }
 .tw-sel { min-height: 48px; max-width: 62%; font: inherit; font-size: 16px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line, #E4E2DC); background: var(--surface, #fff); color: inherit; }
 .tw-name { font-weight: 600; }
+
+/* Note on the table tile */
+.tc-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.tc-tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; font-size: 13px; font-weight: 800; background: #FFF; color: #9A3412; line-height: 1.2; }
+.tc-tag svg { stroke: currentColor; }
+.tc-tag.going { background: rgba(255,255,255,.85); color: #166534; }
+.ttile.tc-calling { box-shadow: 0 0 0 3px #F59E0B; }
+@media (prefers-reduced-motion: no-preference) { .ttile.tc-calling { animation: tc-pulse2 1.4s ease-in-out infinite; } }
+@keyframes tc-pulse2 { 50% { box-shadow: 0 0 0 6px rgba(245,158,11,.45); } }
+/* Colours stay readable whatever the tile or theme sets */
+.ttile .tc-tag { background: #FFFFFF !important; color: #9A3412 !important; opacity: 1 !important; }
+.ttile .tc-tag.going { background: #DCFCE7 !important; color: #166534 !important; }
+.ttile .tc-tag svg { stroke: currentColor !important; }
+html:root:root body .ttile.ttile.ttile span.tc-tag.tc-tag.tc-tag { background: rgb(255 255 255) !important; color: rgb(154 52 18) !important; }
+html:root:root body .ttile.ttile.ttile span.tc-tag.tc-tag.tc-tag.going { background: rgb(220 252 231) !important; color: rgb(22 101 52) !important; }
+html:root:root body .ttile.ttile.ttile span.tc-tag.tc-tag.tc-tag svg, html:root:root body .ttile.ttile.ttile span.tc-tag.tc-tag.tc-tag svg * { stroke: currentColor !important; color: inherit !important; }
+
+/* ---------- Call card (034v), owner 1 Jan 2027: a card in the middle of the screen, like a stack of printed cards ----------
+   Soft card colour per kind, line icon top left, big table number top right, large words. Fixed colours in every theme and palette (written as "rgb(r g b)" so the sage palette swap leaves them alone)
+   (very specific selectors so the shell's colour rules cannot reach it). */
+#tc-pops { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; padding: 20px; background: rgb(20 16 14 / .55); }
+#tc-pops[hidden] { display: none; }
+#tc-pops .tc-stack { position: relative; width: min(340px, calc(88vw / var(--kz, 1))); height: min(460px, calc(78vh / var(--kz, 1))); }
+html:root:root body #tc-pops#tc-pops .tc-pop { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 24px 22px 20px; border-radius: 22px;
+  background: rgb(255 255 255) !important; color: rgb(38 33 30) !important; border: 0 !important; box-shadow: 0 24px 60px rgb(0 0 0 / .35); transition: transform .25s ease; }
+html:root:root body #tc-pops#tc-pops .tc-pop * { color: rgb(38 33 30) !important; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-bill { background: rgb(232 135 92) !important; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-water { background: rgb(233 194 207) !important; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-manager { background: rgb(207 200 243) !important; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-waiter { background: rgb(255 255 255) !important; }
+#tc-pops .tc-pop.n1 { transform: translate(34px, -40px) rotate(4deg); }
+#tc-pops .tc-pop.n2 { transform: translate(-30px, -70px) rotate(-5deg); }
+#tc-pops .tc-pop.n1, #tc-pops .tc-pop.n2 { pointer-events: none; }
+#tc-pops .tc-pop.n1 .tc-pop-b, #tc-pops .tc-pop.n2 .tc-pop-b, #tc-pops .tc-pop.n1 .tc-pop-bar, #tc-pops .tc-pop.n2 .tc-pop-bar { visibility: hidden; }
+.tc-pop-head { display: flex; justify-content: space-between; align-items: flex-start; }
+html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-ic svg, html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-ic svg * { stroke: rgb(38 33 30) !important; }
+.tc-pop-no { text-align: right; line-height: 1; }
+.tc-pop-no b { display: block; font-size: 60px; font-weight: 500; letter-spacing: -.02em; }
+.tc-pop-no small { display: block; margin-top: 6px; font-size: 14px; font-weight: 600; }
+.tc-pop-what { margin-top: auto; font-size: 32px; line-height: 1.1; font-weight: 600; letter-spacing: -.01em; }
+.tc-pop-d { margin-top: 8px; font-size: 19px; font-weight: 600; }
+.tc-pop-foot { margin-top: 14px; font-size: 14px; font-weight: 600; opacity: .8; }
+html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-e { color: rgb(159 18 57) !important; font-weight: 800; opacity: 1; }
+.tc-pop-b { display: flex; gap: 8px; margin-top: 18px; }
+html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-b .btn { flex: 1; min-height: 54px; justify-content: center; font-size: 16px; font-weight: 700 !important; border-radius: 14px;
+  background: rgb(255 255 255 / .55) !important; color: rgb(38 33 30) !important; border: 1.5px solid rgb(38 33 30 / .25) !important; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-waiter .tc-pop-b .btn { background: rgb(244 241 236) !important; }
+html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-b .btn-primary { flex: 1.5; background: rgb(38 33 30) !important; border-color: rgb(38 33 30) !important; color: rgb(255 255 255) !important; font-weight: 800 !important; }
+.tc-pop-bar { position: absolute; left: 22px; right: 22px; bottom: 9px; height: 4px; border-radius: 4px; background: rgb(38 33 30 / .35); transform-origin: left; animation-name: tc-shrink; animation-timing-function: linear; animation-fill-mode: forwards; }
+@keyframes tc-shrink { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) { #tc-pops .tc-pop.n0 { animation: tc-in .28s cubic-bezier(.2,.9,.3,1.2); } }
+@keyframes tc-in { from { transform: translateY(30px) scale(.94); opacity: 0; } }
+@media (max-height: 560px) { .tc-pop-no b { font-size: 44px; } .tc-pop-what { font-size: 26px; } }
+html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-b .btn { white-space: nowrap; padding: 0 8px; font-size: 15px; }
 
 /* ---------- QR Design Studio (034u) ---------- */
 .screen.qs { padding-bottom: 40px; }
@@ -15194,6 +15248,8 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     }).join('');
     // Tables with two or more separate bills show "2 bills" (owner request 7 Dec 2026).
     tiles = tiles.replace(/(<button class="ttile (?:run|billed)[^"]*" data-act="tableTap" data-arg=")([^"]+)("[^>]*>)/g, function (m, a1, id, a3) { var all = tableOrdersAll(id), n = all.length, cap = n === 1 && all[0].caption; return a1 + id + a3 + (n >= 2 ? '<span class="nb-tag">' + n + ' bills</span>' : cap ? '<span class="nb-tag cap-tag">' + esc(cap) + '</span>' : ''); });
+    // Table calls (034v): a note on the tile of any table that is calling.
+    if (typeof tcTileTags === 'function') tiles = tcTileTags(tiles);
     // Joined tables that are running or billed: add the "T4 + T5 · 12 seats" tag under the table name.
     tiles = tiles.replace(/(<button class="ttile (?:run|billed) joined" data-act="tableTap" data-arg=")([^"]+)("[^>]*>)/g, function (m, a1, id, a3) { var g = joinOf(id); return a1 + id + a3 + (g ? '<span class="jtag">' + ic('link', 13, 2.4) + esc(joinName(g)) + '</span>' : ''); });
     if (sideOn()) {
@@ -34953,13 +35009,73 @@ document.addEventListener('click', function (ev) {
   function tcAlarm(c) {
     try { var ctx = kdAudioCtx(); if (ctx) { var t0 = ctx.currentTime + 0.02; kdBellStrike(ctx, t0); kdBellStrike(ctx, t0 + 0.3); kdBellStrike(ctx, t0 + 0.6); } } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 150]); } catch (e) {}
-    toast((c.escalated ? 'Not taken in 2 min. ' : '') + 'Table ' + c.tableName + ': ' + tcWhat(c).charAt(0).toLowerCase() + tcWhat(c).slice(1), { label: 'I\u2019m going', fn: function () { tcAck(c.id); } });
+    tcPop(c);
+  }
+  // ---------- The call card (owner, 1 Jan 2027: "a note with card for 20 sec", not the small bar) ----------
+  // A big card at the top of the screen for 20 seconds, with the table, what they want and two buttons.
+  // Several calls stack (newest on top, at most 3). It goes away by itself, on "I'm going", or on "Later".
+  var TC_POP_MS = 20000, tcPops = [];
+  function tcShort(c) {
+    var d = { normal: 'Normal', bottle: 'Bottled', warm: 'Warm', cash: 'Cash', upi: 'UPI', card: 'Card' }[c.detail];
+    return c.kind === 'bill' ? 'Bill' + (d ? ' · ' + d : '') : c.kind === 'water' ? 'Water' + (d ? ' · ' + d : '') : c.kind === 'manager' ? 'Wants manager' : 'Calling waiter';
+  }
+  function tcPopHost() {
+    var h = document.getElementById('tc-pops');
+    if (!h) { h = document.createElement('div'); h.id = 'tc-pops'; h.setAttribute('aria-live', 'assertive'); document.body.appendChild(h); }
+    return h;
+  }
+  function tcPopDraw() {
+    var h = tcPopHost(), shown = tcPops.slice(0, 3);
+    h.innerHTML = '<div class="tc-stack">' + shown.slice().reverse().map(function (p) {
+      var c = p.c, k = TC_KIND[c.kind] || TC_KIND.waiter, n = shown.indexOf(p);
+      var foot = c.escalated ? '<span class="tc-pop-e">Not taken in 2 min' + (c.assignedName ? ' by ' + esc(c.assignedName.split(' ')[0]) : '') + '</span>'
+        : (c.forMe ? 'Your table' : c.assignedName ? esc(c.assignedName.split(' ')[0]) + '\u2019s table' : 'Just now');
+      return '<div class="tc-pop n' + n + ' tck-' + esc(c.kind) + (c.escalated ? ' esc' : '') + '" role="alertdialog" aria-label="Table ' + esc(c.tableName) + ', ' + esc(tcWhat(c)) + '"' + (n ? ' aria-hidden="true"' : '') + '>' +
+        '<div class="tc-pop-head"><span class="tc-pop-ic" aria-hidden="true">' + ic(k[1], 64, 1.4) + '</span>' +
+        '<span class="tc-pop-no"><b>' + esc(c.tableName) + '</b><small>Table</small></span></div>' +
+        '<div class="tc-pop-what">' + esc(k[0]) + '</div>' +
+        (TC_DETAIL[c.detail] ? '<div class="tc-pop-d">' + esc(TC_DETAIL[c.detail]) + '</div>' : '') +
+        '<div class="tc-pop-foot">' + foot + '</div>' +
+        '<div class="tc-pop-b"><button class="btn" data-act="tcPopLater" data-arg="' + c.id + '">Later</button>' +
+        (c.kind === 'bill' && can('collect') ? '<button class="btn" data-act="tcPopBill" data-arg="' + c.id + '">Open bill</button>' : '') +
+        '<button class="btn btn-primary" data-act="tcPopGo" data-arg="' + c.id + '">I\u2019m going</button></div>' +
+        '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>';
+    }).join('') + '</div>';
+    h.hidden = !tcPops.length;
+  }
+  function tcPopClose(id) {
+    tcPops = tcPops.filter(function (p) { if (p.c.id === id) clearTimeout(p.t); return p.c.id !== id; });
+    tcPopDraw();
+  }
+  function tcPop(c) {
+    tcPops = tcPops.filter(function (p) { if (p.c.id === c.id) clearTimeout(p.t); return p.c.id !== c.id; });
+    tcPops.unshift({ c: c, t: setTimeout(function () { tcPopClose(c.id); }, TC_POP_MS) });
+    tcPopDraw();
+  }
+  ACT.tcPopGo = function (el) { var id = el.dataset.arg; tcPopClose(id); tcAck(id); };
+  ACT.tcPopLater = function (el) { tcPopClose(el.dataset.arg); };
+  ACT.tcPopBill = function (el) { var id = el.dataset.arg; tcPopClose(id); ACT.tcBill(el); };
+  // The note on the table's tile (Tables screen).
+  function tcTileTags(html) {
+    var live = TC.list.filter(function (c) { return c.status === 'open' || c.status === 'coming'; });
+    if (!live.length) return html;
+    return html.replace(/(<button class="ttile )([^"]*" data-act="tableTap" data-arg=")([^"]+)("[^>]*>)/g, function (m, a0, a1, id, a3) {
+      var mine = live.filter(function (c) { return c.tableId === id; });
+      if (!mine.length) return m;
+      var open = mine.some(function (c) { return c.status === 'open'; });
+      var tag = mine.map(function (c) { return '<span class="tc-tag' + (c.status === 'open' ? '' : ' going') + '">' + ic((TC_KIND[c.kind] || TC_KIND.waiter)[1], 13, 2.4) + esc(tcShort(c)) +
+        (c.status === 'coming' ? ' · ' + esc(String(c.ackName || '').split(' ')[0] || 'going') : '') + '</span>'; }).join('');
+      return a0 + (open ? 'tc-calling ' : '') + a1 + id + a3 + '<span class="tc-tags">' + tag + '</span>';
+    });
   }
   function tcPoll() {
     if (TC.polling || !tcLive()) return Promise.resolve();
     TC.polling = true;
     return tqrRpc('qr_calls', { p_company: tqrCompany() }).then(function (list) {
+      var before = JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
       TC.list = Array.isArray(list) ? list : []; TC.err = null;
+      TC.changed = before !== JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
+      tcPops.slice().forEach(function (p) { var c = tcFind(p.c.id); if (!c || c.status !== 'open') tcPopClose(p.c.id); });
       // 0037: the server says which calls ring on this device (the table's waiter first; owner/manager after 2 min).
       // An older server sends no "ring": then every open call rings, as before.
       TC.list.forEach(function (c) {
@@ -34973,7 +35089,7 @@ document.addEventListener('click', function (ev) {
       else TC.err = m;
     }).then(function () {
       TC.polling = false;
-      if (UI.screen === 'tqrInbox') render();
+      if (UI.screen === 'tqrInbox' || (TC.changed && UI.screen === 'tables' && !UI.sheet)) render();
     });
   }
   function tcFind(id) { return TC.list.filter(function (c) { return c.id === id; })[0]; }
@@ -35076,7 +35192,7 @@ document.addEventListener('click', function (ev) {
       .then(function () { delete TW.busy[tid]; render(); });
   };
   window.__kiroTw = { state: TW, load: twLoad };
-  window.__kiroTc = { poll: tcPoll, state: TC };
+  window.__kiroTc = { poll: tcPoll, state: TC, pops: function () { return tcPops.length; }, popMs: function (ms) { TC_POP_MS = ms; } };
   setInterval(function () { if (S.settings && !document.hidden) tcPoll(); }, 8000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tcPoll(); });
 

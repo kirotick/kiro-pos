@@ -503,6 +503,8 @@
     }).join('');
     // Tables with two or more separate bills show "2 bills" (owner request 7 Dec 2026).
     tiles = tiles.replace(/(<button class="ttile (?:run|billed)[^"]*" data-act="tableTap" data-arg=")([^"]+)("[^>]*>)/g, function (m, a1, id, a3) { var all = tableOrdersAll(id), n = all.length, cap = n === 1 && all[0].caption; return a1 + id + a3 + (n >= 2 ? '<span class="nb-tag">' + n + ' bills</span>' : cap ? '<span class="nb-tag cap-tag">' + esc(cap) + '</span>' : ''); });
+    // Table calls (034v): a note on the tile of any table that is calling.
+    if (typeof tcTileTags === 'function') tiles = tcTileTags(tiles);
     // Joined tables that are running or billed: add the "T4 + T5 · 12 seats" tag under the table name.
     tiles = tiles.replace(/(<button class="ttile (?:run|billed) joined" data-act="tableTap" data-arg=")([^"]+)("[^>]*>)/g, function (m, a1, id, a3) { var g = joinOf(id); return a1 + id + a3 + (g ? '<span class="jtag">' + ic('link', 13, 2.4) + esc(joinName(g)) + '</span>' : ''); });
     if (sideOn()) {
