@@ -248,7 +248,7 @@
       ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
         ['expenses', 'Expenses', 'wallet'], ['credit', 'Credit book', 'book'], ['staff', 'Staff', 'users'], ['attendance', 'Attendance', 'check'], ['roster', 'Shifts', 'clock'], ['payroll', 'Salaries', 'wallet']]],
       ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tablesSetup', 'Tables and areas', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
-        ['upi', 'UPI', 'phone'], ['qrStudio', 'QR designs', 'grid'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
+        ['upi', 'UPI', 'phone'], ['qrStudio', 'QR designs', 'grid'], ['tableWaiters', 'Table waiters', 'users'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
     ];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen;
     var barSid = sideBarStation(), onBar = here === 'kitchen' && barSid && curStation() === barSid;

@@ -11,10 +11,12 @@ def check(n, c, x=''):
     if c: ok += 1; print('PASS', n)
     else: bad += 1; print('FAIL', n, x)
 def J(pg, c): return pg.evaluate(c)
-STUB = """(()=>{window.__calls=[];window.__srv={calls:[],ack:{},missing:false};
+STUB = """(()=>{window.__calls=[];window.__srv={calls:[],ack:{},missing:false,waiters:{canEdit:true,tables:[],people:[{userId:'u-ravi',name:'Ravi Kumar',role:'waiter'},{userId:'u-mani',name:'Mani',role:'manager'}]}};
 window.__kiroTqrRpc((name,args)=>{window.__calls.push({name,args:JSON.parse(JSON.stringify(args))});const s=window.__srv;
  if(s.missing&&name.indexOf('qr_call')===0)return Promise.reject(new Error('Could not find the function public.qr_calls(p_company) in the schema cache'));
  if(name==='qr_inbox')return Promise.resolve([]);
+ if(name==='qr_waiters')return Promise.resolve(JSON.parse(JSON.stringify(s.waiters)));
+ if(name==='qr_waiter_set'){if(args.p_user==='u-bad')return Promise.reject(new Error('invalid_input: pick a waiter, captain or manager who has a login'));s.waiters.tables=s.waiters.tables.filter(r=>r.tableId!==args.p_table_id);if(args.p_user)s.waiters.tables.push({tableId:args.p_table_id,userId:args.p_user});return Promise.resolve({ok:true});}
  if(name==='qr_calls')return Promise.resolve(JSON.parse(JSON.stringify(s.calls)));
  if(name==='qr_call_ack'){const r=s.ack[args.p_id]||{ok:true,id:args.p_id,status:'coming',ackName:'Ravi Kumar'};if(r.ok)s.calls.forEach(c=>{if(c.id===args.p_id){c.status='coming';c.ackName=r.ackName;}});return Promise.resolve(r);}
  if(name==='qr_call_done'){s.calls=s.calls.filter(c=>c.id!==args.p_id);return Promise.resolve({ok:true,id:args.p_id});}
@@ -120,6 +122,44 @@ with sync_playwright() as p:
     pg.click('[data-act=tcBill][data-arg=b1]', timeout=3000); pg.wait_for_timeout(500)
     check('Open bill on a printed bill goes to take payment', J(pg, f"{K}.UI.screen") == 'collect', J(pg, f"{K}.UI.screen"))
     check('payment method is set to what the guest picked (card)', J(pg, f"{K}.UI.payMethod") == 'card', J(pg, f"{K}.UI.payMethod"))
+
+    # ---- 0037: table waiters card + ringing rules ----
+    J(pg, f"{K}.go('tableWaiters')"); pg.wait_for_timeout(500)
+    body = pg.inner_text('body')
+    check('Table waiters screen explains the 2-minute rule', '2 minutes' in body and 'manager' in body)
+    check('one row per table, with a picker', pg.locator('.tw-row').count() == J(pg, f"{K}.S.tables.filter(t=>t.active!==false).length") and pg.locator('select.tw-sel').count() >= 1)
+    check('picker offers Nobody plus the staff', 'Nobody (every waiter)' in pg.inner_html('select.tw-sel >> nth=0') and 'Ravi Kumar' in pg.inner_html('select.tw-sel >> nth=0'))
+    pg.select_option('select.tw-sel >> nth=0', 'u-ravi'); pg.wait_for_timeout(400)
+    st = J(pg, "window.__calls.filter(c=>c.name==='qr_waiter_set').slice(-1)[0]")
+    check('choosing Ravi saves it', st and st['args']['p_user'] == 'u-ravi' and st['args']['p_table_id'] == tid, st)
+    check('toast says Ravi looks after it', 'Ravi Kumar looks after it' in J(pg, "document.getElementById('toast').innerText"))
+    check('the picker keeps Ravi after saving', pg.eval_on_selector('select.tw-sel >> nth=0', 'e=>e.value') == 'u-ravi')
+    pg.select_option('select.tw-sel >> nth=0', ''); pg.wait_for_timeout(400)
+    check('choosing Nobody clears it', J(pg, "window.__calls.filter(c=>c.name==='qr_waiter_set').slice(-1)[0].args.p_user") is None and 'every waiter gets its calls' in J(pg, "document.getElementById('toast').innerText"))
+    J(pg, "window.__srv.waiters.canEdit=false;window.__kiroTw.state.data=null"); J(pg, f"{K}.go('tqrInbox')"); J(pg, f"{K}.go('tableWaiters')"); pg.wait_for_timeout(500)
+    check('a waiter sees the card but cannot change it', pg.locator('select.tw-sel').count() == 0 and 'Only the owner or a manager' in pg.inner_text('body'))
+    J(pg, "window.__srv.waiters.canEdit=true;window.__kiroTw.state.data=null")
+    # Calls screen has a Table waiters button
+    J(pg, f"{K}.go('tqrInbox')"); J(pg, "window.__srv.calls=[]"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(300)
+    check('calls section has a Table waiters button', pg.locator('.tc-tw[data-arg=tableWaiters]').count() == 1)
+    # Ringing: someone else's table, under 2 min → quiet, no ring.
+    def c37(cid, **kw):
+        c = callT(cid, 'waiter'); c.update(kw); return c
+    J(pg, "document.getElementById('toast').className='';document.getElementById('toast').innerText=''")
+    J(pg, "window.__srv.calls=[%s]" % json.dumps(c37('q1', ring=False, assignedName='Ravi Kumar', forMe=False, escalated=False)))
+    J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
+    check('someone else\u2019s table: shown quietly, no ring', 'show' not in J(pg, "document.getElementById('toast').className") and pg.locator('.tc-card.quiet').count() == 1 and 'waiting for them' in pg.inner_text('body'))
+    # 2 minutes later the server escalates → rings with the words.
+    J(pg, "window.__srv.calls=[%s]" % json.dumps(c37('q1', ring=True, assignedName='Ravi Kumar', forMe=False, escalated=True)))
+    J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
+    check('after 2 minutes: rings with "Not taken in 2 min"', 'Not taken in 2 min' in J(pg, "document.getElementById('toast').innerText"), J(pg, "document.getElementById('toast').innerText"))
+    check('escalated card is marked red', pg.locator('.tc-card.esc').count() == 1 and 'Ravi\u2019s table' in pg.inner_text('body'))
+    J(pg, "document.getElementById('toast').className=''"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(300)
+    check('escalation rings only once', 'show' not in J(pg, "document.getElementById('toast').className"))
+    # My table → rings, says Your table.
+    J(pg, "window.__srv.calls=[%s]" % json.dumps(c37('q2', ring=True, assignedName='Ravi Kumar', forMe=True, escalated=False)))
+    J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)
+    check('my table: rings and says Your table', 'show' in J(pg, "document.getElementById('toast').className") and 'Your table' in pg.inner_text('body'))
     # ---- desk width ----
     pg.set_viewport_size({'width': 1280, 'height': 800}); J(pg, "window.__srv.missing=false;window.__kiroTc.state.missing=false")
     J(pg, f"{K}.go('tqrInbox')"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(400)

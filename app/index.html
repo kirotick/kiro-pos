@@ -10348,6 +10348,21 @@ html.dark .tc-card.open, body.dark .tc-card.open { background: rgba(224,106,38,.
 .tc-d { font-style: normal; font-weight: 700; font-size: 15px; color: #B45309; }
 html.dark .tc-d, body.dark .tc-d { color: #F59E0B; }
 .tc-card { flex-wrap: wrap; }:where(html.mx480) .tc-card .tc-b, :where(html.mx480).tc-card .tc-b { flex: 1 1 40%; } 
+.tc-hrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tc-tw { min-height: 44px; gap: 6px; }
+.tc-who { font-style: normal; font-size: 14px; font-weight: 600; color: var(--mute, #6F6760); }
+.tc-esc { font-style: normal; font-size: 14px; font-weight: 800; color: #B91C1C; }
+html.dark .tc-esc, body.dark .tc-esc { color: #F87171; }
+.tc-card.quiet { opacity: .8; border-style: dashed; border-color: var(--line, #E4E2DC); }
+.tc-card.esc { border-color: #DC2626; background: #FEF2F2; }
+html.dark .tc-card.esc, body.dark .tc-card.esc { background: rgba(220,38,38,.14); }
+.tw-intro { margin: 0 2px 12px; }
+.tw-list { display: grid; gap: 0; padding: 4px 14px; }
+.tw-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; border-bottom: 1px solid var(--line, #E4E2DC); }
+.tw-row:last-child { border-bottom: 0; }
+.tw-t { font-weight: 700; font-size: 17px; }
+.tw-sel { min-height: 48px; max-width: 62%; font: inherit; font-size: 16px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--line, #E4E2DC); background: var(--surface, #fff); color: inherit; }
+.tw-name { font-weight: 600; }
 
 /* ---------- QR Design Studio (034u) ---------- */
 .screen.qs { padding-bottom: 40px; }
@@ -27489,7 +27504,7 @@ document.addEventListener('click', function (ev) {
       ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
         ['expenses', 'Expenses', 'wallet'], ['credit', 'Credit book', 'book'], ['staff', 'Staff', 'users'], ['attendance', 'Attendance', 'check'], ['roster', 'Shifts', 'clock'], ['payroll', 'Salaries', 'wallet']]],
       ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tablesSetup', 'Tables and areas', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
-        ['upi', 'UPI', 'phone'], ['qrStudio', 'QR designs', 'grid'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
+        ['upi', 'UPI', 'phone'], ['qrStudio', 'QR designs', 'grid'], ['tableWaiters', 'Table waiters', 'users'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
     ];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen;
     var barSid = sideBarStation(), onBar = here === 'kitchen' && barSid && curStation() === barSid;
@@ -34938,14 +34953,19 @@ document.addEventListener('click', function (ev) {
   function tcAlarm(c) {
     try { var ctx = kdAudioCtx(); if (ctx) { var t0 = ctx.currentTime + 0.02; kdBellStrike(ctx, t0); kdBellStrike(ctx, t0 + 0.3); kdBellStrike(ctx, t0 + 0.6); } } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 150]); } catch (e) {}
-    toast('Table ' + c.tableName + ': ' + tcWhat(c).charAt(0).toLowerCase() + tcWhat(c).slice(1), { label: 'I\u2019m going', fn: function () { tcAck(c.id); } });
+    toast((c.escalated ? 'Not taken in 2 min. ' : '') + 'Table ' + c.tableName + ': ' + tcWhat(c).charAt(0).toLowerCase() + tcWhat(c).slice(1), { label: 'I\u2019m going', fn: function () { tcAck(c.id); } });
   }
   function tcPoll() {
     if (TC.polling || !tcLive()) return Promise.resolve();
     TC.polling = true;
     return tqrRpc('qr_calls', { p_company: tqrCompany() }).then(function (list) {
       TC.list = Array.isArray(list) ? list : []; TC.err = null;
-      TC.list.filter(function (c) { return c.status === 'open' && !TC.seen[c.id]; }).forEach(function (c) { TC.seen[c.id] = true; tcAlarm(c); });
+      // 0037: the server says which calls ring on this device (the table's waiter first; owner/manager after 2 min).
+      // An older server sends no "ring": then every open call rings, as before.
+      TC.list.forEach(function (c) {
+        var rings = c.status === 'open' && (c.ring === undefined ? true : !!c.ring), k = c.id + (c.escalated ? ':esc' : '');
+        if (rings && !TC.seen[k]) { TC.seen[k] = true; tcAlarm(c); }
+      });
     }).catch(function (e) {
       var m = String(e.message || '');
       if (/qr_calls|function|schema cache/i.test(m)) TC.missing = true;   // the server does not have calls yet (0035): stay quiet
@@ -34987,16 +35007,20 @@ document.addEventListener('click', function (ev) {
     else go('order', { orderId: o.id });
   };
   ACT.tcDone = function (el) { tcDone(el.dataset.arg); };
+  function tcHead() { return '<div class="tc-hrow"><h2 class="tc-h">Table calls</h2><button class="btn btn-soft tc-tw" data-act="goto" data-arg="tableWaiters">' + ic('users', 18, 2) + 'Table waiters</button></div>'; }
   function tcCards() {
     if (!tcWho() || TC.missing) return '';
     var list = TC.list.slice().sort(function (a, b) { return (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || (a.createdAt < b.createdAt ? -1 : 1); });
     var err = TC.err ? '<p class="err" role="alert">' + esc(TC.err) + '</p>' : '';
-    if (!list.length) return '<section class="tc-wrap" aria-label="Table calls"><h2 class="tc-h">Table calls</h2>' + err + '<p class="t2 tc-none">No table is calling. A call rings this device.</p></section>';
-    return '<section class="tc-wrap" aria-label="Table calls"><h2 class="tc-h">Table calls</h2>' + err + list.map(function (c) {
+    if (!list.length) return '<section class="tc-wrap" aria-label="Table calls">' + tcHead() + err + '<p class="t2 tc-none">No table is calling. A call rings this device.</p></section>';
+    return '<section class="tc-wrap" aria-label="Table calls">' + tcHead() + err + list.map(function (c) {
       var k = TC_KIND[c.kind] || TC_KIND.waiter, open = c.status === 'open';
-      return '<div class="tc-card' + (open ? ' open' : '') + '" role="group" aria-label="Table ' + esc(c.tableName) + ', ' + k[0] + '">' +
+      var quiet = open && c.ring === false && c.assignedName && !c.forMe;   // someone else's table, not yet 2 minutes
+      var who = c.assignedName && !c.forMe ? (c.escalated && open ? '<em class="tc-esc">Not taken in 2 min · ' + esc(c.assignedName.split(' ')[0]) + '\u2019s table</em>'
+        : '<em class="tc-who">' + esc(c.assignedName.split(' ')[0]) + '\u2019s table' + (quiet ? ' · waiting for them' : '') + '</em>') : (c.forMe ? '<em class="tc-who">Your table</em>' : '');
+      return '<div class="tc-card' + (open && !quiet ? ' open' : '') + (quiet ? ' quiet' : '') + (c.escalated && open ? ' esc' : '') + '" role="group" aria-label="Table ' + esc(c.tableName) + ', ' + k[0] + '">' +
         '<span class="tc-ic" aria-hidden="true">' + ic(k[1], 22, 2.2) + '</span>' +
-        '<span class="tc-tx"><b>Table ' + esc(c.tableName) + '</b>' + (TC_DETAIL[c.detail] ? '<em class="tc-d">' + TC_DETAIL[c.detail] + '</em>' : '') + '<span>' + k[0] + ' · ' + tcAgo(c.createdAt) + (open ? '' : ' · ' + (c.mine ? 'you are going' : esc(String(c.ackName || 'Someone').split(' ')[0]) + ' is going')) + '</span></span>' +
+        '<span class="tc-tx"><b>Table ' + esc(c.tableName) + '</b>' + who + (TC_DETAIL[c.detail] ? '<em class="tc-d">' + TC_DETAIL[c.detail] + '</em>' : '') + '<span>' + k[0] + ' · ' + tcAgo(c.createdAt) + (open ? '' : ' · ' + (c.mine ? 'you are going' : esc(String(c.ackName || 'Someone').split(' ')[0]) + ' is going')) + '</span></span>' +
         (c.kind === 'bill' && can('collect') ? '<button class="btn btn-soft tc-b" data-act="tcBill" data-arg="' + c.id + '">Open bill</button>' : '') +
         (open ? '<button class="btn btn-primary tc-b" data-act="tcAck" data-arg="' + c.id + '"' + (TC.busy[c.id] ? ' disabled' : '') + '>I\u2019m going</button>'
           : '<button class="btn btn-soft tc-b" data-act="tcDone" data-arg="' + c.id + '"' + (TC.busy[c.id] ? ' disabled' : '') + '>Done</button>') + '</div>';
@@ -35008,6 +35032,50 @@ document.addEventListener('click', function (ev) {
     var h = tcInboxBase.apply(this, arguments), cut = h.indexOf('</h1></div>');
     return cut > 0 ? h.slice(0, cut + 11) + tcCards() + h.slice(cut + 11) : h;
   };
+  // ---------- Table waiters card (0037): who looks after each table ----------
+  var TW = { data: null, err: null, busy: {}, loading: false };
+  function twLoad() {
+    if (TW.loading || !tqrCompany()) return;
+    TW.loading = true;
+    tqrRpc('qr_waiters', { p_company: tqrCompany() }).then(function (d) { TW.data = d; TW.err = null; })
+      .catch(function (e) { TW.err = /qr_waiters|function|schema cache/i.test(String(e.message)) ? 'This needs the latest server update. Ask the owner to run the new KIRO update.' : e.message; })
+      .then(function () { TW.loading = false; if (UI.screen === 'tableWaiters') render(); });
+  }
+  function twOf(tid) { var x = ((TW.data && TW.data.tables) || []).filter(function (r) { return r.tableId === tid; })[0]; return x ? x.userId : ''; }
+  SCREENS.tableWaiters = function () {
+    setTop('surface');
+    if (!TW.data && !TW.err && !TW.loading) twLoad();
+    var head = '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Table waiters</h1></div>';
+    var intro = '<p class="t2 tw-intro">A call from a table rings only the person who looks after it. If they do not take it in 2 minutes, it rings the manager and the owner. Tables with nobody set ring every waiter.</p>';
+    if (!tqrCompany()) return '<div class="screen">' + head + '<p class="empty">Sign in to the KIRO cloud first (Table QR needs it).</p></div>';
+    if (TW.err) return '<div class="screen">' + head + intro + '<p class="err" role="alert">' + esc(TW.err) + '</p></div>';
+    if (!TW.data) return '<div class="screen">' + head + intro + '<p class="empty">Loading…</p></div>';
+    var people = TW.data.people || [], edit = !!TW.data.canEdit, tables = (S.tables || []).filter(function (t) { return t.active !== false; });
+    if (!tables.length) return '<div class="screen">' + head + intro + '<p class="empty">No tables yet. Add tables in Settings first.</p></div>';
+    var ROLE = { waiter: 'Waiter', cashier: 'Captain / cashier', manager: 'Manager', owner: 'Owner' };
+    var rows = tables.map(function (t) {
+      var cur = twOf(t.id), name = (people.filter(function (p) { return p.userId === cur; })[0] || {}).name;
+      var ctl = edit ? '<select class="tw-sel" data-ch="twSet" data-arg="' + esc(t.id) + '" aria-label="Who looks after table ' + esc(t.name) + '"' + (TW.busy[t.id] ? ' disabled' : '') + '>' +
+          '<option value="">Nobody (every waiter)</option>' + people.map(function (p) { return '<option value="' + esc(p.userId) + '"' + (p.userId === cur ? ' selected' : '') + '>' + esc(p.name) + ' · ' + (ROLE[p.role] || p.role) + '</option>'; }).join('') + '</select>'
+        : '<span class="tw-name">' + (name ? esc(name) : 'Nobody') + '</span>';
+      return '<div class="tw-row"><span class="tw-t">Table ' + esc(t.name) + '</span>' + ctl + '</div>';
+    }).join('');
+    var note = edit ? (people.length ? '' : '<p class="t2">Only staff with a KIRO login can be picked. Add logins in Settings → Staff.</p>') : '<p class="t2">Only the owner or a manager can change this.</p>';
+    return '<div class="screen">' + head + intro + note + '<div class="card tw-list">' + rows + '</div></div>';
+  };
+  CH.twSet = function (el) {
+    var tid = el.dataset.arg, uid = el.value || null;
+    TW.busy[tid] = true; el.disabled = true;
+    tqrRpc('qr_waiter_set', { p_company: tqrCompany(), p_table_id: tid, p_user: uid }).then(function () {
+      var list = (TW.data.tables || []).filter(function (r) { return r.tableId !== tid; });
+      if (uid) list.push({ tableId: tid, userId: uid });
+      TW.data.tables = list;
+      var t = tableById(tid), p = (TW.data.people || []).filter(function (x) { return x.userId === uid; })[0];
+      toast('Table ' + (t ? t.name : tid) + ': ' + (p ? p.name + ' looks after it.' : 'every waiter gets its calls.'));
+    }).catch(function (e) { toast(e.message.replace(/^invalid_input:\s*/, '')); })
+      .then(function () { delete TW.busy[tid]; render(); });
+  };
+  window.__kiroTw = { state: TW, load: twLoad };
   window.__kiroTc = { poll: tcPoll, state: TC };
   setInterval(function () { if (S.settings && !document.hidden) tcPoll(); }, 8000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tcPoll(); });
