@@ -281,13 +281,16 @@
     // Hide sidebar (kept open), Close sidebar (opened over the page on touch screens and billing screens).
     var pinned = !mini, tog = sideTogState(pinned);
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Sidebar">' +
-      '<div class="erp-top"><button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + tog.label + '" data-tip="' + tog.label + '">' +
-      tog.icon + '<span class="erp-tl">' + tog.label + '</span></button></div>' +
+      // Top row (owner 1 Jan 2027, like the reference): KIRO logo on the left, a small panel button on the right that
+      // opens, keeps or closes the sidebar (its name is read out and shown on hover). Under it, who is signed in and where.
+      '<div class="erp-top"><span class="erp-logo" aria-hidden="true">' + kiroMark('erp-logo-img') + '</span>' +
+      '<button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + tog.label + '" data-tip="' + tog.label + '">' +
+      '<span class="erp-ic-fold">' + SIDE_ICON.burger + '</span><span class="erp-ic-panel">' + SIDE_ICON.panel + '</span><span class="erp-tl sr">' + tog.label + '</span></button></div>' +
+      sideMe() +
       list +
       '<div class="erp-bot">' + sideToday() +
       '<div class="erp-theme"><button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
       '<button class="erp-small' + (dark ? ' on' : '') + '" data-act="theme" data-arg="dark" aria-pressed="' + dark + '" aria-label="Dark colours" data-tip="Dark">' + ic('moon', 16, 2) + '<span class="erp-nl">Dark</span></button></div>' +
-      sideMe() +
       '</div></nav>';
   }
   // ---------- Sidebar groups (owner 31 Dec 2026) ----------
@@ -340,12 +343,14 @@
   function sideMe() {
     var n = sideWho(), ini = n.split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase() || 'K';
     return '<button type="button" class="erp-me" data-act="goto" data-arg="msettings" aria-label="' + esc(n + ', ' + sideRole() + '. Open settings') + '" data-tip="' + esc(n) + '">' +
-      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span></button>';
+      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span>' +
+      '<svg class="erp-ud" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button>';
   }
   var SIDE_ICON = {
     pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>',
     close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     burger: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    panel: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M9.5 4v16"/><path d="M5.6 8h1.4M5.6 11h1.4"/></svg>',
     fold: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16M16 9l-3 3 3 3"/></svg>'
   };
   // Hover and touch state lives here, not in the page, so redrawing a screen keeps it.
@@ -373,7 +378,7 @@
     if (tog && erpMini()) {
       var t = sideTogState(false);
       tog.setAttribute('aria-expanded', String(over));
-      tog.innerHTML = t.icon + '<span class="erp-tl">' + t.label + '</span>'; tog.setAttribute('aria-label', t.label); tog.setAttribute('data-tip', t.label);
+      tog.innerHTML = '<span class="erp-ic-fold">' + SIDE_ICON.burger + '</span><span class="erp-ic-panel">' + SIDE_ICON.panel + '</span><span class="erp-tl sr">' + t.label + '</span>'; tog.setAttribute('aria-label', t.label); tog.setAttribute('data-tip', t.label);
     }
     var scrim = document.getElementById('erp-scrim');
     if (SIDE.open && erpMini() && !scrim) {
