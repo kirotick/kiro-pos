@@ -130,3 +130,33 @@ html body .erp-side.mini.peek { max-height: none; }
 html body .erp-side { display: flex; flex-direction: column; }
 html body .erp-side > * { flex-shrink: 0; }
 html body .erp-side > .erp-bot, html body.kdshell .erp-side > .erp-bot { margin-top: auto !important; padding-bottom: 12px; }
+
+/* ---------- Sidebar top (owner 1 Jan 2027, like the reference): logo left, small panel button right, then the person card ---------- */
+html body #erp-side .erp-top { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 6px 6px 10px 10px !important; min-height: 52px; }
+html body #erp-side .erp-logo { display: flex; align-items: center; min-width: 0; }
+html body #erp-side .erp-logo-img { height: 30px !important; width: auto !important; display: block; }
+html body #erp-side .erp-top .erp-tog { flex: none !important; width: 44px !important; height: 44px !important; min-height: 44px !important; padding: 0 !important; border-radius: 12px !important; justify-content: center !important;
+  background: transparent !important; color: inherit !important; border: 0 !important; box-shadow: none !important; opacity: .7; }
+html body #erp-side .erp-top .erp-tog:hover, html body #erp-side .erp-top .erp-tog:focus-visible { opacity: 1; background: rgba(120,110,100,.12) !important; }
+html body #erp-side.mini:not(.peek) .erp-top { justify-content: center !important; padding: 6px 0 10px !important; }
+html body #erp-side.mini:not(.peek) .erp-logo { display: none !important; }
+/* The person card, under the logo */
+html body #erp-side > .erp-me { margin: 0 6px 14px !important; padding: 12px 12px !important; border-radius: 18px !important; display: flex !important; align-items: center !important; gap: 12px !important;
+  background: var(--surface, #fff) !important; box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 6px 18px rgba(0,0,0,.05) !important; border: 0 !important; width: auto !important; text-align: left; }
+html body #erp-side > .erp-me .erp-av { flex: none; width: 44px !important; height: 44px !important; border-radius: 50% !important; display: grid !important; place-items: center !important; font-weight: 800 !important; font-size: 15px !important;
+  background: #FCE7DF !important; color: #B81104 !important; }
+html body #erp-side > .erp-me .erp-nl { display: grid !important; gap: 2px; flex: 1; min-width: 0; }
+html body #erp-side > .erp-me .erp-nl b { font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #erp-side > .erp-me .erp-nl small { font-size: 13px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html body #erp-side > .erp-me .erp-ud { flex: none; opacity: .55; }
+html body #erp-side.mini:not(.peek) > .erp-me { margin: 0 auto 12px !important; padding: 0 !important; width: 44px !important; height: 44px !important; background: transparent !important; box-shadow: none !important; justify-content: center !important; }
+html body #erp-side.mini:not(.peek) > .erp-me .erp-nl, html body #erp-side.mini:not(.peek) > .erp-me .erp-ud { display: none !important; }
+html body #erp-side.mini.peek > .erp-me .erp-nl { display: grid !important; }
+html body #erp-side.mini.peek > .erp-me .erp-ud { display: block !important; }
+html[data-theme="dark"] body #erp-side > .erp-me .erp-av { background: rgba(184,17,4,.25) !important; color: #FCA5A5 !important; }
+
+html body #erp-side .erp-ic-fold { display: none; }
+html body #erp-side .erp-ic-panel, html body #erp-side.mini:not(.peek) .erp-ic-fold { display: inline-flex; }
+html body #erp-side.mini:not(.peek) .erp-ic-panel { display: none; }
+html body #erp-side > .erp-me .erp-av { width: 40px !important; height: 40px !important; }
+html body #erp-side > .erp-me { padding: 10px 10px !important; gap: 10px !important; }
