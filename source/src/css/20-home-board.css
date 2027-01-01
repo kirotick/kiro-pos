@@ -131,3 +131,7 @@ html body .erp .bd-sizing { outline: 2px solid var(--cr-acc, #E06A26) !important
 html.dark .tc-card.open, body.dark .tc-card.open { background: rgba(224,106,38,.14); }
 @media (prefers-reduced-motion: no-preference) { .tc-card.open { animation: tc-pulse 1.6s ease-in-out 3; } }
 @keyframes tc-pulse { 50% { box-shadow: 0 0 0 6px rgba(224,106,38,.18); } }
+.tc-d { font-style: normal; font-weight: 700; font-size: 15px; color: #B45309; }
+html.dark .tc-d, body.dark .tc-d { color: #F59E0B; }
+.tc-card { flex-wrap: wrap; }
+@media (max-width: 480px) { .tc-card .tc-b { flex: 1 1 40%; } }
