@@ -281,12 +281,11 @@
     // Hide sidebar (kept open), Close sidebar (opened over the page on touch screens and billing screens).
     var pinned = !mini, tog = sideTogState(pinned);
     return '<nav class="erp-side' + (mini ? ' mini' : '') + '" id="erp-side" aria-label="Sidebar">' +
-      // Top row (owner 1 Jan 2027, like the reference): KIRO logo on the left, a small panel button on the right that
-      // opens, keeps or closes the sidebar (its name is read out and shown on hover). Under it, who is signed in and where.
-      '<div class="erp-top"><span class="erp-logo" aria-hidden="true">' + kiroMark('erp-logo-img') + '</span>' +
+      // Top row (owner 1 Jan 2027, 22:32): no logo (it is already at the top of the page). The person card, and on its
+      // right the small panel button that opens, keeps or closes the sidebar (its name is read out and shown on hover).
+      '<div class="erp-top">' + sideMe() +
       '<button type="button" class="erp-tog" data-act="sideToggle" aria-controls="erp-side" aria-expanded="' + pinned + '" aria-label="' + tog.label + '" data-tip="' + tog.label + '">' +
       '<span class="erp-ic-fold">' + SIDE_ICON.burger + '</span><span class="erp-ic-panel">' + SIDE_ICON.panel + '</span><span class="erp-tl sr">' + tog.label + '</span></button></div>' +
-      sideMe() +
       list +
       '<div class="erp-bot">' + sideToday() +
       '<div class="erp-theme"><button class="erp-small' + (dark ? '' : ' on') + '" data-act="theme" data-arg="light" aria-pressed="' + !dark + '" aria-label="Light colours" data-tip="Light">' + ic('sun', 16, 2) + '<span class="erp-nl">Light</span></button>' +
@@ -343,8 +342,7 @@
   function sideMe() {
     var n = sideWho(), ini = n.split(/\s+/).map(function (x) { return x.charAt(0); }).join('').slice(0, 2).toUpperCase() || 'K';
     return '<button type="button" class="erp-me" data-act="goto" data-arg="msettings" aria-label="' + esc(n + ', ' + sideRole() + '. Open settings') + '" data-tip="' + esc(n) + '">' +
-      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span>' +
-      '<svg class="erp-ud" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg></button>';
+      '<span class="erp-av" aria-hidden="true">' + esc(ini) + '</span><span class="erp-nl"><b>' + esc(n) + '</b><small>' + esc(sideRole()) + ' · ' + esc(S.settings.shop.name) + '</small></span>' + '</button>';
   }
   var SIDE_ICON = {
     pin: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>',
