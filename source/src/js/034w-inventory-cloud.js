@@ -233,7 +233,7 @@
     invRpc('inv_recipe_set', { p_company: invCompany(), p_dish: a.dishId, p_variant: a.size, p_lines: lines, p_dish_name: it ? it.name : '' }).then(function () {
       return invRecipesLoad(true);
     }).then(function () {
-      delete INV.noRecipe[a.dishId];
+      delete INV.noRecipe[a.dishId]; INVBK.at = Date.now();
       closeSheet(true); render();
       toast(lines.length ? 'Recipe saved for ' + (it ? it.name : 'the dish') + (a.size ? ' (' + a.size + ')' : '') + '.' : 'Recipe cleared.');
     }).catch(function (e) { if (btn) btn.disabled = false; sheetErr(invWord(e)); });
@@ -282,6 +282,92 @@
       sec('Sold without a recipe', needRows, 'Every dish sold has a recipe.') +
       sec('Cost of one serving', costs, 'Add recipes to see what each dish costs to make.') +
       sec('Waste', waste, 'No waste recorded in the last 7 days.') };
+  };
+
+  // ---------- Recipe book (owner, 1 Jan 2027: "give the kitchen station that button for the recipes", then: "in the kitchen
+  // station sidebar for laptops, PCs, iPads and tabs; for mobile in the settings") ----------
+  // A page of its own ('recipes'): sidebar > Kitchen Station > Recipes on wide screens, Settings > Kitchen and menu on
+  // phones, and the kitchen screen's ... menu for kitchen logins (they have no sidebar). Shown only once central stock is on.
+  // Kitchen logins read recipes (the server allows stock readers); only the owner or a manager sees Edit.
+  // Dishes on today's open tickets come first, so a cook finds the one in front of them.
+  function invBookOk() { return invOn() && (can('kitchen') || can('stock') || can('menu')); }
+  var INVBK = { loading: false, err: null, at: 0 };
+  function invBookLoad() {
+    if (INVBK.loading) return;
+    INVBK.loading = true; INVBK.err = null;
+    invRecipesLoad(true).catch(function (e) { INVBK.err = invWord(e); })
+      .then(function () { INVBK.loading = false; INVBK.at = Date.now(); if (UI.screen === 'recipes') render(); });
+  }
+  ACT.invBook = function () { go('recipes'); };
+  function invAmount(milli, unit) {
+    var small = { kg: ['g', 1], litre: ['ml', 1] }[unit];
+    if (small && milli < 1000) return qtyText(milli * 1000) + ' ' + small[0];   // 0.2 kg -> 200 g
+    return qtyText(milli) + ' ' + unit;
+  }
+  SCREENS.recipes = function () {
+    setTop('surface');
+    var back = staffMode() && UI.user && UI.user.role === 'kitchen' && !isDesk() ? '<button class="back" data-act="goto" data-arg="kitchen" aria-label="Back to the kitchen screen">' + ic('back', 24, 2) + '</button>'
+      : '<button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button>';
+    var page = function (body) { return '<div class="screen inv-book"><div class="topbar">' + back + '<h1>Recipes</h1></div>' + body + '</div>'; };
+    if (!invBookOk()) return page('<p class="empty">Recipes show here once the owner switches on central stock (Stock → Switch on).</p>');
+    if (!INV.recipes && !INVBK.err) { invBookLoad(); return page('<p class="empty">Loading…</p>'); }
+    if (Date.now() - INVBK.at > 60000) setTimeout(invBookLoad, 0);
+    if (INVBK.err && !INV.recipes) return page('<p class="err" role="alert">' + esc(INVBK.err) + '</p>');
+    var by = {};
+    (INV.recipes || []).forEach(function (r) { (by[r.dishId] = by[r.dishId] || {})[r.variant] = (by[r.dishId][r.variant] || []).concat([r]); });
+    var onTicket = {};
+    (S.orders || []).forEach(function (o) { if (o.status === 'open' || o.status === 'billed') liveLines(o).forEach(function (l) { if (l.kotNo) onTicket[l.itemId] = 1; }); });
+    var ids = Object.keys(by).filter(function (id) { return itemById(id); });
+    if (!ids.length) return page('<p class="empty">No recipes yet.' + (can('menu') ? ' Add them in Menu → Edit dish → Recipe.' : ' The owner or manager adds them in the Menu.') + '</p>');
+    ids.sort(function (x, y) { return (onTicket[y] ? 1 : 0) - (onTicket[x] ? 1 : 0) || itemById(x).name.localeCompare(itemById(y).name); });
+    var edit = can('menu');
+    var cards = ids.map(function (id) {
+      var it = itemById(id), sizes = Object.keys(by[id]).sort();
+      return '<article class="inv-bk" data-name="' + esc(it.name.toLowerCase()) + '">' +
+        '<div class="inv-bk-h"><b>' + esc(it.name) + '</b>' + (onTicket[id] ? '<span class="inv-bk-now">On a ticket now</span>' : '') +
+        (edit ? '<button type="button" class="btn btn-soft inv-bk-e" data-act="invRecipe" data-arg="' + esc(id) + '">Edit</button>' : '') + '</div>' +
+        sizes.map(function (v) {
+          return (sizes.length > 1 || v ? '<div class="inv-bk-s">' + (v ? esc(v) : 'Every size') + '</div>' : '') + '<ul class="inv-bk-l">' + by[id][v].map(function (r) {
+            var x = (S.stock || []).filter(function (y) { return y.id === r.itemId; })[0];
+            return '<li><span>' + esc(x ? x.name : 'A removed stock item') + '</span><b class="tnum">' + (x ? invAmount(r.qtyMilli, x.unit) : qtyText(r.qtyMilli)) + '</b></li>';
+          }).join('') + '</ul>';
+        }).join('') + '</article>';
+    }).join('');
+    return page('<input class="input inv-bk-q" id="inv-book-q" type="search" placeholder="Find a dish" aria-label="Find a dish" autocomplete="off">' +
+      '<p class="hint">Amounts are for one serving.</p><div class="inv-bk-list">' + cards + '</div><p class="empty" id="inv-bk-none" hidden>No dish with that name has a recipe.</p>');
+  };
+  // Search filters the cards where they are (no redraw, so the keyboard stays open).
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'inv-book-q') return;
+    var q = String(e.target.value || '').trim().toLowerCase(), shown = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.inv-bk'), function (c) { var ok = !q || c.getAttribute('data-name').indexOf(q) >= 0; c.hidden = !ok; if (ok) shown++; });
+    var n = document.getElementById('inv-bk-none'); if (n) n.hidden = shown > 0;
+  });
+
+  // Sidebar (wide screens): Kitchen Station > Recipes, only when central stock is on and this login may read it.
+  var invDeskLinkBase = deskLinkOk;
+  deskLinkOk = function (key) { return key === 'recipes' ? invBookOk() : invDeskLinkBase(key); };
+  // Settings on phones: Kitchen and menu > Recipes.
+  var invMoreItemsBase = moreItems;
+  moreItems = function () {
+    var items = invMoreItemsBase.apply(this, arguments);
+    if (invBookOk()) {
+      var n = {}; (INV.recipes || []).forEach(function (r) { n[r.dishId] = 1; }); var k = Object.keys(n).length;
+      items.push({ group: 'shop', act: 'goto', arg: 'recipes', icon: 'book', title: 'Recipes', sub: INV.recipes ? k + ' dish' + (k === 1 ? '' : 'es') + ' with a recipe' : 'What goes into each dish',
+        html: '<button class="li" data-act="goto" data-arg="recipes"><span class="aic info" aria-hidden="true">' + ic('book', 20) + '</span><span class="li-main"><span class="li-title">Recipes</span><span class="li-sub">' +
+          (INV.recipes ? k + ' dish' + (k === 1 ? '' : 'es') + ' with a recipe' : 'What goes into each dish') + '</span></span><span class="chev" aria-hidden="true">' + ic('chev', 18) + '</span></button>' });
+    }
+    return items;
+  };
+  // The kitchen screen's ... menu (kitchen logins have no sidebar or Settings).
+  var invKitchenMenuBase = SHEETS.kitchenMenu;
+  SHEETS.kitchenMenu = function (a) {
+    var r = invKitchenMenuBase(a);
+    if (!invBookOk() || !r || !r.body) return r;
+    var opt = '<button class="opt" role="menuitem" data-act="goto" data-arg="recipes"><span style="display:flex;align-items:center;gap:10px">' + ic('book', 20) + 'Recipes</span></button>';
+    var k = r.body.indexOf('<button class="opt"');
+    r.body = k >= 0 ? r.body.slice(0, k) + opt + r.body.slice(k) : r.body + opt;
+    return r;
   };
 
   window.__kiroInv = { state: INV, start: invStart, sync: invSync, collect: invCollect, queue: invQueue, on: invOn };

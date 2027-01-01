@@ -56,3 +56,19 @@ html body.desk .qs .qs-thumb { background: var(--cr-card, #fff); } html body.des
 .inv-rbtn { min-height: 48px; gap: 8px; }
 .inv-h { margin: 16px 0 6px; font-size: 16px; }
 @media (max-width: 420px) { .inv-row { grid-template-columns: 1fr 96px 44px; } }
+/* Recipe book (kitchen screen) */
+.kx-rbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+.inv-bk-q { margin-bottom: 6px; }
+.inv-bk-list { display: grid; gap: 10px; margin-top: 8px; }
+.inv-bk { padding: 14px; border-radius: 14px; border: 1px solid var(--line, #E4E2DC); }
+.inv-bk[hidden] { display: none; }
+.inv-bk-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inv-bk-h b { font-size: 17px; flex: 1 1 auto; }
+.inv-bk-now { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #FEF3C7; color: #92400E; }
+.inv-bk-e { min-height: 40px; }
+.inv-bk-s { margin-top: 10px; font-size: 13px; font-weight: 800; color: var(--mute, #6F6760); }
+.inv-bk-l { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
+.inv-bk-l li { display: flex; justify-content: space-between; gap: 12px; font-size: 16px; padding: 4px 0; border-bottom: 1px dashed var(--line, #E4E2DC); }
+.inv-bk-l li:last-child { border-bottom: 0; }
+.inv-bk-l b { font-weight: 800; white-space: nowrap; }
+.screen.kx .kx-top .kx-rbtn { min-height: 44px !important; height: auto !important; padding: 0 14px !important; font-size: 15px !important; line-height: 1 !important; border-radius: 999px !important; }

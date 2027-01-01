@@ -120,6 +120,34 @@ with sync_playwright() as p:
     check('offline: the stock number still shows the change', J(pg, f"{K}.S.stock.find(y=>y.id==='s-oil').qty") == 6000)
     J(pg, "window.__srv.offline=false"); J(pg, "window.__kiroInv.sync()"); pg.wait_for_timeout(500)
     check('back online: the waiting change is sent', J(pg, "!!window.__srv.moves['mv-off']") and J(pg, f"{K}.S.stock.find(y=>y.id==='s-oil').qty") == 6000)
+
+    # ---- Recipe book: a page of its own; sidebar on wide screens, Settings on phones, kitchen ... menu ----
+    J(pg, f"{K}.go('kitchen')"); pg.wait_for_timeout(400)
+    check('no Recipes button in the kitchen top bar any more', pg.locator('.kx-top [data-act=invBook]').count() == 0)
+    # Phone: Settings > Kitchen and menu > Recipes
+    J(pg, f"{K}.go('more')"); pg.wait_for_timeout(400)
+    check('phone Settings lists Recipes', pg.locator('[data-act=goto][data-arg=recipes]').count() >= 1, pg.inner_text('body')[:200])
+    J(pg, f"{K}.go('recipes')"); pg.wait_for_timeout(600)
+    book = pg.inner_text('#app')
+    check('the Recipes page lists the dish with its stock items', 'Basmati rice' in book and 'Sunflower oil' in book, book[:300])
+    check('small amounts read as grams and ml (200 g, 20 ml)', '200 g' in book and '20 ml' in book, book[:300])
+    check('the owner sees Edit on each dish', pg.locator('.inv-book [data-act=invRecipe]').count() >= 1)
+    pg.fill('#inv-book-q', 'zzzz'); pg.wait_for_timeout(150)
+    check('search with no match says so', pg.locator('.inv-bk:visible').count() == 0 and pg.locator('#inv-bk-none').is_visible())
+    pg.fill('#inv-book-q', ''); pg.wait_for_timeout(150)
+    check('clearing the search shows the dishes again', pg.locator('.inv-bk:visible').count() >= 1)
+    check('typing in search keeps the keyboard (no redraw)', J(pg, "document.activeElement && document.activeElement.id") == 'inv-book-q')
+    # Kitchen login: the ... menu has Recipes; read only
+    J(pg, f"{K}.UI.user=Object.assign({{}},{K}.UI.user,{{role:'kitchen'}})"); J(pg, f"{K}.go('kitchen')"); pg.wait_for_timeout(300)
+    J(pg, f"{K}.openSheet('kitchenMenu',{{}})"); pg.wait_for_timeout(300)
+    check('the kitchen ... menu has Recipes', pg.locator('#sheet-root [data-act=goto][data-arg=recipes]').count() == 1)
+    pg.click('#sheet-root [data-act=goto][data-arg=recipes]'); pg.wait_for_timeout(600)
+    check('a kitchen login sees recipes but no Edit', J(pg, f"{K}.UI.screen") == 'recipes' and 'Basmati rice' in pg.inner_text('#app') and pg.locator('[data-act=invRecipe]').count() == 0)
+    J(pg, f"{K}.UI.user=Object.assign({{}},{K}.UI.user,{{role:'owner'}})")
+    # Wide screen: sidebar > Kitchen Station > Recipes
+    pg.set_viewport_size({'width': 1280, 'height': 800}); J(pg, f"{K}.go('home')"); pg.wait_for_timeout(500)
+    check('laptop sidebar has Recipes under Kitchen Station', pg.locator('#erp-side [data-arg=recipes]').count() == 1, pg.locator('#erp-side').count())
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_timeout(300)
     # Report
     J(pg, f"{K}.go('home')"); J(pg, f"{K}.go('stock')"); pg.wait_for_timeout(300)
     pg.click('[data-act=invReport]'); pg.wait_for_timeout(700)
@@ -133,6 +161,8 @@ with sync_playwright() as p:
     pg2.on('pageerror', lambda e: errs2.append(str(e)))
     link_as_owner(pg2); pg2.goto(F); pg2.wait_for_timeout(700); setup_shop(pg2, 'Old Server Cafe')
     J(pg2, STUB); J(pg2, "window.__srv.missing=true")
+    J(pg2, f"{K}.go('more')"); pg2.wait_for_timeout(300)
+    check('before central stock is on, Settings has no Recipes', pg2.locator('[data-arg=recipes]').count() == 0)
     J(pg2, f"{K}.go('stock')"); pg2.wait_for_timeout(300)
     pg2.click('[data-act=invStart]'); pg2.wait_for_timeout(500)
     check('server without the update: switch-on stays off and the offer goes away', J(pg2, "!window.__kiroInv.on()") and pg2.locator('[data-act=invStart]').count() == 0 and pg2.locator('.inv-strip').count() == 0)
