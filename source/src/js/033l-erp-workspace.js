@@ -242,7 +242,7 @@
     var GROUPS = [
       ['serving', 'Serving Station', 'grid', [['order', 'New bill', 'plus'], ['tables', 'Tables', 'grid'], ['orders', 'Orders', 'bag'], ['resv', 'Reservations', 'calendar'],
         ['tqrInbox', 'QR orders', 'phone'], ['online', 'Online orders', 'bag'], ['bills', 'Bills', 'receipt'], ['history', 'History', 'clock']]],
-      ['kitchen', 'Kitchen Station', 'pot', [['kitchen', 'Kitchen screen', 'pot'], ['menu', 'Menu', 'list'], ['stock', 'Stock', 'box'], ['stockCount', 'Count stock', 'check'],
+      ['kitchen', 'Kitchen Station', 'pot', [['kitchen', 'Kitchen screen', 'pot'], ['menu', 'Menu', 'list'], ['recipes', 'Recipes', 'book'], ['stock', 'Stock', 'box'], ['stockCount', 'Count stock', 'check'],
         ['stations', 'Kitchen stations', 'utensils']]],
       ['liquor', 'Liquor Station', 'cup', [['kitchen', 'Bar orders', 'cup', 'bar'], ['menu', 'Bar menu', 'list', 'barmenu'], ['stock', 'Bar stock', 'box', 'barstock'], ['stations', 'Bar station setup', 'utensils', 'barsetup']]],
       ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
