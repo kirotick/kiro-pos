@@ -15,13 +15,73 @@
   function tcAlarm(c) {
     try { var ctx = kdAudioCtx(); if (ctx) { var t0 = ctx.currentTime + 0.02; kdBellStrike(ctx, t0); kdBellStrike(ctx, t0 + 0.3); kdBellStrike(ctx, t0 + 0.6); } } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 150]); } catch (e) {}
-    toast((c.escalated ? 'Not taken in 2 min. ' : '') + 'Table ' + c.tableName + ': ' + tcWhat(c).charAt(0).toLowerCase() + tcWhat(c).slice(1), { label: 'I\u2019m going', fn: function () { tcAck(c.id); } });
+    tcPop(c);
+  }
+  // ---------- The call card (owner, 1 Jan 2027: "a note with card for 20 sec", not the small bar) ----------
+  // A big card at the top of the screen for 20 seconds, with the table, what they want and two buttons.
+  // Several calls stack (newest on top, at most 3). It goes away by itself, on "I'm going", or on "Later".
+  var TC_POP_MS = 20000, tcPops = [];
+  function tcShort(c) {
+    var d = { normal: 'Normal', bottle: 'Bottled', warm: 'Warm', cash: 'Cash', upi: 'UPI', card: 'Card' }[c.detail];
+    return c.kind === 'bill' ? 'Bill' + (d ? ' · ' + d : '') : c.kind === 'water' ? 'Water' + (d ? ' · ' + d : '') : c.kind === 'manager' ? 'Wants manager' : 'Calling waiter';
+  }
+  function tcPopHost() {
+    var h = document.getElementById('tc-pops');
+    if (!h) { h = document.createElement('div'); h.id = 'tc-pops'; h.setAttribute('aria-live', 'assertive'); document.body.appendChild(h); }
+    return h;
+  }
+  function tcPopDraw() {
+    var h = tcPopHost(), shown = tcPops.slice(0, 3);
+    h.innerHTML = '<div class="tc-stack">' + shown.slice().reverse().map(function (p) {
+      var c = p.c, k = TC_KIND[c.kind] || TC_KIND.waiter, n = shown.indexOf(p);
+      var foot = c.escalated ? '<span class="tc-pop-e">Not taken in 2 min' + (c.assignedName ? ' by ' + esc(c.assignedName.split(' ')[0]) : '') + '</span>'
+        : (c.forMe ? 'Your table' : c.assignedName ? esc(c.assignedName.split(' ')[0]) + '\u2019s table' : 'Just now');
+      return '<div class="tc-pop n' + n + ' tck-' + esc(c.kind) + (c.escalated ? ' esc' : '') + '" role="alertdialog" aria-label="Table ' + esc(c.tableName) + ', ' + esc(tcWhat(c)) + '"' + (n ? ' aria-hidden="true"' : '') + '>' +
+        '<div class="tc-pop-head"><span class="tc-pop-ic" aria-hidden="true">' + ic(k[1], 64, 1.4) + '</span>' +
+        '<span class="tc-pop-no"><b>' + esc(c.tableName) + '</b><small>Table</small></span></div>' +
+        '<div class="tc-pop-what">' + esc(k[0]) + '</div>' +
+        (TC_DETAIL[c.detail] ? '<div class="tc-pop-d">' + esc(TC_DETAIL[c.detail]) + '</div>' : '') +
+        '<div class="tc-pop-foot">' + foot + '</div>' +
+        '<div class="tc-pop-b"><button class="btn" data-act="tcPopLater" data-arg="' + c.id + '">Later</button>' +
+        (c.kind === 'bill' && can('collect') ? '<button class="btn" data-act="tcPopBill" data-arg="' + c.id + '">Open bill</button>' : '') +
+        '<button class="btn btn-primary" data-act="tcPopGo" data-arg="' + c.id + '">I\u2019m going</button></div>' +
+        '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>';
+    }).join('') + '</div>';
+    h.hidden = !tcPops.length;
+  }
+  function tcPopClose(id) {
+    tcPops = tcPops.filter(function (p) { if (p.c.id === id) clearTimeout(p.t); return p.c.id !== id; });
+    tcPopDraw();
+  }
+  function tcPop(c) {
+    tcPops = tcPops.filter(function (p) { if (p.c.id === c.id) clearTimeout(p.t); return p.c.id !== c.id; });
+    tcPops.unshift({ c: c, t: setTimeout(function () { tcPopClose(c.id); }, TC_POP_MS) });
+    tcPopDraw();
+  }
+  ACT.tcPopGo = function (el) { var id = el.dataset.arg; tcPopClose(id); tcAck(id); };
+  ACT.tcPopLater = function (el) { tcPopClose(el.dataset.arg); };
+  ACT.tcPopBill = function (el) { var id = el.dataset.arg; tcPopClose(id); ACT.tcBill(el); };
+  // The note on the table's tile (Tables screen).
+  function tcTileTags(html) {
+    var live = TC.list.filter(function (c) { return c.status === 'open' || c.status === 'coming'; });
+    if (!live.length) return html;
+    return html.replace(/(<button class="ttile )([^"]*" data-act="tableTap" data-arg=")([^"]+)("[^>]*>)/g, function (m, a0, a1, id, a3) {
+      var mine = live.filter(function (c) { return c.tableId === id; });
+      if (!mine.length) return m;
+      var open = mine.some(function (c) { return c.status === 'open'; });
+      var tag = mine.map(function (c) { return '<span class="tc-tag' + (c.status === 'open' ? '' : ' going') + '">' + ic((TC_KIND[c.kind] || TC_KIND.waiter)[1], 13, 2.4) + esc(tcShort(c)) +
+        (c.status === 'coming' ? ' · ' + esc(String(c.ackName || '').split(' ')[0] || 'going') : '') + '</span>'; }).join('');
+      return a0 + (open ? 'tc-calling ' : '') + a1 + id + a3 + '<span class="tc-tags">' + tag + '</span>';
+    });
   }
   function tcPoll() {
     if (TC.polling || !tcLive()) return Promise.resolve();
     TC.polling = true;
     return tqrRpc('qr_calls', { p_company: tqrCompany() }).then(function (list) {
+      var before = JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
       TC.list = Array.isArray(list) ? list : []; TC.err = null;
+      TC.changed = before !== JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
+      tcPops.slice().forEach(function (p) { var c = tcFind(p.c.id); if (!c || c.status !== 'open') tcPopClose(p.c.id); });
       // 0037: the server says which calls ring on this device (the table's waiter first; owner/manager after 2 min).
       // An older server sends no "ring": then every open call rings, as before.
       TC.list.forEach(function (c) {
@@ -35,7 +95,7 @@
       else TC.err = m;
     }).then(function () {
       TC.polling = false;
-      if (UI.screen === 'tqrInbox') render();
+      if (UI.screen === 'tqrInbox' || (TC.changed && UI.screen === 'tables' && !UI.sheet)) render();
     });
   }
   function tcFind(id) { return TC.list.filter(function (c) { return c.id === id; })[0]; }
@@ -138,6 +198,6 @@
       .then(function () { delete TW.busy[tid]; render(); });
   };
   window.__kiroTw = { state: TW, load: twLoad };
-  window.__kiroTc = { poll: tcPoll, state: TC };
+  window.__kiroTc = { poll: tcPoll, state: TC, pops: function () { return tcPops.length; }, popMs: function (ms) { TC_POP_MS = ms; } };
   setInterval(function () { if (S.settings && !document.hidden) tcPoll(); }, 8000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tcPoll(); });
