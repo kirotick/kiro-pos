@@ -35,7 +35,7 @@ with sync_playwright() as p:
     J(pg, SETUP); J(pg, f"{K}.go('qrStudio')"); pg.wait_for_timeout(400)
     tok = J(pg, f"{K}.S.settings.tableQr.tables.map(t=>t.token)")
     check('12 designs in the gallery, each drawn live', J(pg, "[...document.querySelectorAll('.qs-thumb svg.qs-card')].length") == 12)
-    check('sidebar Settings has QR designs', J(pg, "!!document.querySelector('#erp-side [data-arg=qrStudio]')"))
+    check('the sidebar has Table management, not separate QR designs', J(pg, "!!document.querySelector('#erp-side [data-arg=tableMgmt]') && !document.querySelector('#erp-side [data-arg=qrStudio]')"))
     check('Print says one card per table (6 tables)', 'Print 6 on A4' in pg.inner_text('[data-act=qsPrint]'), pg.inner_text('[data-act=qsPrint]'))
     # each table's card carries that table's own link
     links = J(pg, f"""(()=>{{const Q=window.__kiroQs,d=Q.cfg(),s=window.__kiro.S.settings;return s.tableQr.tables.map(t=>{{const m=/data-qr="([^"]+)"/.exec(Q.card('tent',d,t));return m&&m[1];}});}})()""")

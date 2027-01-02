@@ -23,7 +23,7 @@
         tcBell();
         tcPop({ id: 'gc-' + c.id, kind: 'code', tableName: c.tableName, code: c.code, label: (c.name || 'Guest') + ' · mobile ending ' + (c.phoneEnd || '') });
       });
-      if (UI.screen === 'tqrInbox' && before !== JSON.stringify(GD.cfg) && !UI.sheet) render();
+      if ((UI.screen === 'tqrInbox' || UI.screen === 'tableGuard' || UI.screen === 'tableMgmt') && before !== JSON.stringify(GD.cfg) && !UI.sheet) render();
     }).catch(function (e) {
       if (/qr_guest_codes|function|schema cache/i.test(String(e.message || ''))) GD.missing = true;
     }).then(function () { GD.polling = false; });
@@ -38,20 +38,24 @@
   }
   CH.gdAsk = function (el) { gdSet(!!el.checked, !!el.checked && !!(GD.cfg && GD.cfg.guestOtp), el); };
   CH.gdOtp = function (el) { gdSet(true, !!el.checked, el); };
-  function gdSection() {
-    if (GD.missing || !GD.cfg || !tsWho()) return '';
-    var c = GD.cfg, mgr = gdMgr(), codes = c.codes || [];
-    var sw = mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="gdAsk"' + (c.askGuest ? ' checked' : '') + ' aria-describedby="gd-a-h"><span><b>Ask guests for name and mobile</b>' +
+  // Switches and the Guests list live in Table management (owner 2 Jan 2027); QR orders shows only test codes.
+  function gdSwitches() {
+    if (GD.missing || !GD.cfg || !gdMgr()) return '';
+    var c = GD.cfg;
+    return  '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="gdAsk"' + (c.askGuest ? ' checked' : '') + ' aria-describedby="gd-a-h"><span><b>Ask guests for name and mobile</b>' +
         '<small id="gd-a-h">' + (c.askGuest ? 'On: guests give name, mobile and (if they want) birthday before the menu.' : 'Off: guests see the menu straight away.') + '</small></span></label>' +
       (c.askGuest ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="gdOtp"' + (c.guestOtp ? ' checked' : '') + ' aria-describedby="gd-o-h"><span><b>Check the mobile with a code (SMS)</b>' +
-        '<small id="gd-o-h">' + (c.guestOtp ? 'On: a checked phone can order without your Allow once the table is open. Until SMS is set up, codes show here for you to tell the guest.' : 'Off: the mobile number is not checked.') + '</small></span></label>' : '') : '';
+        '<small id="gd-o-h">' + (c.guestOtp ? 'On: a checked phone can order without your Allow once the table is open. Until SMS is set up, codes ring staff phones for them to tell the guest.' : 'Off: the mobile number is not checked.') + '</small></span></label>' : '');
+  }
+  function gdSection() {
+    if (GD.missing || !GD.cfg || !tsWho()) return '';
+    var codes = GD.cfg.codes || [];
     var list = codes.map(function (x) {
       return '<div class="gd-code"><span><b>Table ' + esc(x.tableName) + '</b><small>' + esc(x.name || 'Guest') + ' · mobile ending ' + esc(x.phoneEnd || '') + '</small></span><strong aria-label="Code ' + esc(String(x.code).split('').join(' ')) + '">' + esc(x.code) + '</strong></div>';
     }).join('');
-    if (!sw && !list) return '';
-    return '<section class="ts-wrap gd-wrap" aria-label="Guest details"><div class="tc-hrow"><h2 class="tc-h">Guest details</h2>' +
-      (mgr ? '<button class="btn btn-soft tc-tw" data-act="gdGuests">' + ic('users', 18, 2) + 'Guests</button>' : '') + '</div>' + sw +
-      (list ? '<p class="t2 gd-test">Test mode: SMS is not switched on yet. Tell each guest their own code.</p>' + list : '') + '</section>';
+    if (!list) return '';
+    return '<section class="ts-wrap gd-wrap" aria-label="Guest codes"><h2 class="tc-h">Guest codes</h2>' +
+      '<p class="t2 gd-test">Test mode: SMS is not switched on yet. Tell each guest their own code.</p>' + list + '</section>';
   }
   var gdInboxBase = SCREENS.tqrInbox;
   SCREENS.tqrInbox = function () {

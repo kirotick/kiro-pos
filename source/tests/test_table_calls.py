@@ -148,7 +148,10 @@ with sync_playwright() as p:
     J(pg, "window.__srv.waiters.canEdit=true;window.__kiroTw.state.data=null")
     # Calls screen has a Table waiters button
     J(pg, f"{K}.go('tqrInbox')"); J(pg, "window.__srv.calls=[]"); J(pg, "window.__kiroTc.poll()"); pg.wait_for_timeout(300)
-    check('calls section has a Table waiters button', pg.locator('.tc-tw[data-arg=tableWaiters]').count() == 1)
+    check('Table waiters is not on the calls screen any more', pg.locator('.tc-tw[data-arg=tableWaiters]').count() == 0)
+    J(pg, f"{K}.go('tableMgmt')"); pg.wait_for_timeout(300)
+    check('Table waiters is in Table management', pg.locator('[data-arg=tableWaiters]').count() == 1)
+    J(pg, f"{K}.go('tqrInbox')"); pg.wait_for_timeout(300)
     # Ringing: someone else's table, under 2 min → quiet, no ring.
     def c37(cid, **kw):
         c = callT(cid, 'waiter'); c.update(kw); return c

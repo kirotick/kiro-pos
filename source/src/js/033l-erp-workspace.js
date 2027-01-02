@@ -200,8 +200,8 @@
       links = wsLinks('Team', [['Staff and logins', 'Roles, PINs, passwords', 'staff', 'staff'], ['Attendance', 'Present, half day, leave', 'attendance', 'staff']]) +
         wsLinks('Pay', [['Shifts', '', 'roster', 'staff'], ['Salaries', 'From days present', 'payroll', 'staff']]);
     } else {
-      tiles = can('settings') ? wsTile('Shop', 'gear', 'goto', 'shop', 0) + wsTile('Printers', 'printer', 'goto', 'printers', 0) + wsTile('Tables', 'table', 'goto', 'tablesSetup', 0) + wsTile('Outlets', 'pin', 'goto', 'branches', 0) : '';
-      links = wsLinks('Shop', [['Shop details', 'Name, address, tax number', 'shop', 'settings'], ['Tables and areas', '', 'tablesSetup', 'settings'], ['Outlets', '', 'branches', 'settings'], ['Channels', '', 'channels', 'settings']]) +
+      tiles = can('settings') ? wsTile('Shop', 'gear', 'goto', 'shop', 0) + wsTile('Printers', 'printer', 'goto', 'printers', 0) + wsTile('Tables', 'table', 'goto', 'tableMgmt', 0) + wsTile('Outlets', 'pin', 'goto', 'branches', 0) : '';
+      links = wsLinks('Shop', [['Shop details', 'Name, address, tax number', 'shop', 'settings'], ['Table management', 'Tables, QR, designs, waiters, guests', 'tableMgmt', ''], ['Outlets', '', 'branches', 'settings'], ['Channels', '', 'channels', 'settings']]) +
         wsLinks('Devices and payments', [['Bill design', 'Paper size, what prints', 'billDesign', 'settings'], ['Printers', '', 'printers', 'settings'], ['UPI', 'Your payment QR', 'upi', 'settings'], ['Kitchen stations', '', 'stations', 'settings']]) +
         wsLinks('App', [['Plan', '', 'plan', 'settings'], ['Language', '', 'language', ''], ['Colours', '', 'colours', ''], ['All settings', '', 'msettings', '']]);
     }
@@ -247,8 +247,8 @@
       ['liquor', 'Liquor Station', 'cup', [['kitchen', 'Bar orders', 'cup', 'bar'], ['menu', 'Bar menu', 'list', 'barmenu'], ['stock', 'Bar stock', 'box', 'barstock'], ['stations', 'Bar station setup', 'utensils', 'barsetup']]],
       ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
         ['expenses', 'Expenses', 'wallet'], ['credit', 'Credit book', 'book'], ['staff', 'Staff', 'users'], ['attendance', 'Attendance', 'check'], ['roster', 'Shifts', 'clock'], ['payroll', 'Salaries', 'wallet']]],
-      ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tablesSetup', 'Tables and areas', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
-        ['upi', 'UPI', 'phone'], ['qrStudio', 'QR designs', 'grid'], ['tableWaiters', 'Table waiters', 'users'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
+      ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tableMgmt', 'Table management', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
+        ['upi', 'UPI', 'phone'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
     ];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen;
     var barSid = sideBarStation(), onBar = here === 'kitchen' && barSid && curStation() === barSid;
