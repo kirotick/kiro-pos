@@ -75,8 +75,10 @@
       (skipped ? '<p class="t2" style="margin:0">' + skipped + ' dish' + (skipped === 1 ? ' is' : 'es are') + ' not shown to customers: items sold by weight, liquor and packs need the cashier.</p>' : '') +
       '</form>';
     var rows = (t.tables || []).map(function (x) {
-      return '<div class="card tqr-row"><div class="tqr-qr">' + qrSvg(tqrLink(x.token), 96).replace('aria-label="UPI QR code"', 'aria-label="QR code for table ' + esc(x.name) + '"') + '</div>' +
+      // The saved QR design (QR designs), one card per table (owner 2 Jan 2027).
+      return '<div class="card tqr-row"><div class="tqr-qr tqr-card">' + (typeof qsTableCard === 'function' ? qsTableCard(x) : qrSvg(tqrLink(x.token), 96).replace('aria-label="UPI QR code"', 'aria-label="QR code for table ' + esc(x.name) + '"')) + '</div>' +
         '<div class="grow"><span class="t1">Table ' + esc(x.name) + '</span><span class="t2">' + esc(x.area || '') + '</span>' +
+        '<span class="t2">Your saved design · <button type="button" class="link" data-act="qrStudio">Change</button></span>' +
         '<div class="row" style="gap:8px;margin-top:8px"><button class="btn btn-soft btn-sm" data-act="tqrPrint" data-arg="' + esc(x.tableId) + '">' + ic('printer', 18) + 'Print</button>' +
         '<button class="btn btn-soft btn-sm" data-act="tqrRotate" data-arg="' + esc(x.tableId) + '">New QR</button></div></div></div>';
     }).join('');
