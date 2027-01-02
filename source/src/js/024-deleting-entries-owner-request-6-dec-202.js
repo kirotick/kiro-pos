@@ -592,7 +592,7 @@
   // Used per day over the last 14 days (thousandths), from Out moves except corrections.
   function stockDaily(x) {
     var since = Date.now() - 14 * 864e5, used = 0;
-    (S.stockMoves || []).forEach(function (m) { if (m.itemId === x.id && m.kind === 'out' && Date.parse(m.at) >= since) used += -m.delta; });
+    (S.stockMoves || []).forEach(function (m) { if (m.itemId === x.id && m.kind === 'out' && m.why !== 'reversed' && Date.parse(m.at) >= since) used += -m.delta; });
     return used / 14;
   }
   function stockDaysLeft(x) { var d = stockDaily(x); return d > 0 ? Math.floor(x.qty / d) : null; }
