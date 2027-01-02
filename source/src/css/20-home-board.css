@@ -204,3 +204,26 @@ html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-b .btn-primary { flex: 1.5;
 @keyframes tc-in { from { transform: translateY(30px) scale(.94); opacity: 0; } }
 @media (max-height: 560px) { .tc-pop-no b { font-size: 44px; } .tc-pop-what { font-size: 26px; } }
 html:root:root body #tc-pops#tc-pops .tc-pop .tc-pop-b .btn { white-space: nowrap; padding: 0 8px; font-size: 15px; }
+
+/* Table tile: only small icons for calls (owner 2 Jan 2027) */
+html:root:root body .ttile.ttile.ttile span.tc-tag.tc-tag.tc-tag.tc-ico { width: 30px; height: 30px; padding: 0; justify-content: center; border-radius: 50%; background: rgb(234 88 12) !important; color: rgb(255 255 255) !important; box-shadow: 0 0 0 3px rgb(254 215 170); animation: tcIcoPulse 1.4s ease-in-out infinite; }
+html:root:root body .ttile.ttile.ttile span.tc-tag.tc-tag.tc-tag.tc-ico.going { background: rgb(22 163 74) !important; color: rgb(255 255 255) !important; box-shadow: 0 0 0 3px rgb(187 247 208); animation: none; }
+.ttile .tc-tags { gap: 6px; }
+@keyframes tcIcoPulse { 50% { box-shadow: 0 0 0 7px rgb(254 215 170 / .35); } }
+@media (prefers-reduced-motion: reduce) { html:root:root body .ttile span.tc-tag.tc-ico { animation: none !important; } }
+/* Alerts button on the bill */
+html body .tc-al-btn { position: relative; margin-left: auto; }
+html body .ow-row > .tc-al-side { margin-left: auto; }
+html body .tc-al-side .tc-al-btn { margin-left: 0; }
+html body .tc-al-btn.on { color: rgb(22 101 52) !important; border-color: rgb(134 239 172) !important; background: rgb(240 253 244) !important; }
+html body .tc-al-btn.calling { color: rgb(255 255 255) !important; border-color: rgb(234 88 12) !important; background: rgb(234 88 12) !important; }
+html body .tc-al-btn.calling svg, html body .tc-al-btn.calling .cap { color: rgb(255 255 255) !important; stroke: currentColor; }
+html body .tc-al-btn .tc-al-n { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: rgb(185 28 28); color: rgb(255 255 255); font: 800 12px/20px inherit; font-style: normal; text-align: center; box-sizing: border-box; }
+html body .tc-al { display: grid; gap: 10px; }
+html body .tc-al .tc-card { display: flex !important; flex-wrap: wrap !important; align-items: center; gap: 12px; }
+html body .tc-al .tc-card .tc-tx { flex: 1 1 calc(100% - 80px) !important; min-width: 0; }
+html body .tc-al .tc-card .tc-tx b { white-space: nowrap; }
+html body .tc-al .tc-card .tc-b { flex: 1 1 100% !important; width: 100% !important; margin: 0 !important; }
+html:root:root body .tc-al-btn.tc-al-btn.calling svg, html:root:root body .tc-al-btn.tc-al-btn.calling svg * { stroke: rgb(255 255 255) !important; color: rgb(255 255 255) !important; }
+html:root:root body .tc-al-btn.tc-al-btn .tc-al-n { top: 3px; right: 3px; min-width: 18px; height: 18px; line-height: 18px; font-size: 11px; background: rgb(255 255 255); color: rgb(194 65 12); }
+html:root:root body .tc-al-btn.tc-al-btn:not(.calling) .tc-al-n { background: rgb(22 101 52); color: rgb(255 255 255); }
