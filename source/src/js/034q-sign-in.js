@@ -688,7 +688,7 @@
       var card = siCard().replace('</section>', back + '</section>')
         .replace('<p class="t2">Log in to your restaurant</p></div>',
           '<p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your mobile number or email, and password.</p></div>');
-      return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
+      return '<div class="screen auth-screen auth-mos wc-screen">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
     }
     var h = signinLocal();
     var link = '<button type="button" class="link si-online" data-act="siOnline">' + ic('lock', 18, 2.2) + 'Sign in with username or email</button>';

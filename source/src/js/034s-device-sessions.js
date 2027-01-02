@@ -163,7 +163,7 @@
       '<button type="submit" class="btn btn-primary block si-go"' + (wait || DS.busy ? ' disabled' : '') + '>Unlock</button>' +
       '<button type="button" class="link si-online" data-act="dsOther">' + ic('lock', 18, 2.2) + 'Log in with password</button>' +
       '</form></section>';
-    return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
+    return '<div class="screen auth-screen auth-mos wc-screen">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
   }
   var dsSigninBase = SCREENS.signin;
   SCREENS.signin = function () {

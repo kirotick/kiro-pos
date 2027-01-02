@@ -43,8 +43,9 @@
       '<button type="button" class="link pw-forgot" data-act="pwForgot">Forgot password?</button>' + backToChoice() + '</form>';
   }
   // ----- Computers, laptops, iPads and tablets -----
-  // One white card in the middle, the same look as the passcode screen (owner 2 Jan 2027: the old left side with the
-  // round logo, the country list and the team row was removed). Help from KIRO stays at the bottom. Phones keep their own layout.
+  // The same screen as the first log-in (owner 2 Jan 2027): the KIRO side (red, white or black, as the owner picked)
+  // and the form beside it. The old left side with the round logo, the country list and the team row is gone.
+  // Help from KIRO stays at the bottom. Phones keep their own layout.
   function ksPhone() { var dv = document.documentElement.getAttribute('data-dv'); return dv ? dv === 'phone' : (window.innerWidth || 390) < 600; }
   function ksShell(title, sub, inner) {
     setTop('brand');
@@ -59,7 +60,7 @@
     var head = '<div class="ks-head">' + (hasBack ? '<button type="button" class="ks-back" data-act="signinWho" data-arg="" aria-label="Back to Owner or Staff" title="Back">' + ic('back', 22, 2.4) + '</button>' : '') +
       '<h1 tabindex="-1">' + title + '</h1><p>' + esc(sh.name || 'Your shop') + ' · ' + sub + '</p></div>';
     var body = '<div class="ks-body">' + (multiBranch() && inner.indexOf('of-chosen') < 0 ? outletChip() : '') + inner + '</div>';
-    return '<div class="screen auth-screen auth-mos ks-screen">' + banner() + kiroMosaic(144) + '<div class="auth"><section class="auth-form ks-main ks-one">' + head + body + help + '</section></div></div>';
+    return '<div class="screen auth-screen auth-mos wc-screen ks-screen">' + banner() + kiroMosaic(144) + '<div class="auth"><section class="auth-form ks-main ks-one">' + head + body + help + '</section></div></div>';
   }
   function ksStaffList() {
     var l = pinListStaff();

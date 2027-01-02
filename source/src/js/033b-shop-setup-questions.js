@@ -421,6 +421,8 @@
     // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
     // The letters come in one by one (K, i, R, O), then the line, the words and Tick · Paid · Done (owner videos
     // 28 Dec 2026). Each letter is the real logo cut to that letter. It plays once per visit.
+    // Every log-in screen follows the app's light or dark look: white side with a black KIRO, or black side with a white KIRO (owner 2 Jan 2027).
+    if (typeof siLook === 'function') document.documentElement.setAttribute('data-login-look', siLook());
     if (!UI.mosLogoT) UI.mosLogoT = setTimeout(function () { document.documentElement.classList.add('login-played'); }, 3200);
     var cuts = [[0, 71], [29, 58.7], [41.3, 29.6], [70.4, 0]];
     var word = '<span class="mos-word">' + kiroMark('mos-logo mos-size') + cuts.map(function (c, k) {

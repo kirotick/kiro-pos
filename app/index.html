@@ -8375,9 +8375,6 @@ html body .mos .mos-flag.on { box-shadow: inset 0 0 0 5px #F7B21E, inset 0 0 0 8
 html:not([data-dv="phone"]) body .auth-screen.auth-mos:not(.wc-screen) > .mos .mos-tag { font-size: clamp(9px, calc(1.5vh / var(--kz, 1)), 13px) !important; white-space: nowrap; }
 html:not([data-dv="phone"]) body .auth-screen.auth-mos:not(.wc-screen) > .mos .mos-badge { z-index: 2; }
 /* ===== Sign-in on computers, laptops, iPads and tablets: one card, side by side (owner 18 Dec 2026) ===== */
-html body .ks-screen > .mos { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 0; filter: saturate(.85) brightness(.55); }
-html body .ks-screen > .mos .mos-grid { top: 0 !important; transform: none !important; }
-html body .ks-screen > .mos .mos-badge { display: none !important; }
 html body .ks-wrap { position: relative; z-index: 1; min-height: calc(100vh / var(--kz, 1)); min-height: calc(100dvh / var(--kz, 1)); display: grid; place-items: center; padding: 28px; box-sizing: border-box; }
 html body .ks-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); width: min(1060px, 100%); min-height: min(640px, calc(calc(100dvh / var(--kz, 1)) - 56px));
   border-radius: 28px; overflow: hidden; background: var(--surface, #FFFFFF); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
@@ -9543,8 +9540,8 @@ html body .erp-side.mini.peek .erp-gn { position: static; margin-left: auto; }
 
 /* Old sign-in card replaced by one card in the middle, like the passcode screen (owner 2 Jan 2027) */
 html body .ks-screen .ks-main.ks-one { padding: 28px 26px 22px; gap: 16px; width: min(520px, 100%); box-sizing: border-box; }
-html:not([data-dv="phone"]) body .auth-screen.auth-mos.ks-screen .auth { padding: 28px 14px !important; min-height: calc(100vh / var(--kz, 1)); min-height: calc(100dvh / var(--kz, 1)); align-content: center !important; box-sizing: border-box; }
-html body .ks-screen > .mos .mos-sub { display: none !important; }
+
+html body .ks-screen .ks-main.ks-one { width: min(480px, 100%); margin: 0 auto; background: none; box-shadow: none; }
 
 /* ---------- Table reservations (owner 26 Dec 2026) ---------- */
 .rv-screen .rv-wrap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 120px; }
@@ -26210,6 +26207,8 @@ document.addEventListener('click', function (ev) {
     // Owner request 28 Dec 2026: on every log-in screen, only the KIRO logo and "TICK. PAID. DONE." (no picture tiles).
     // The letters come in one by one (K, i, R, O), then the line, the words and Tick · Paid · Done (owner videos
     // 28 Dec 2026). Each letter is the real logo cut to that letter. It plays once per visit.
+    // Every log-in screen follows the app's light or dark look: white side with a black KIRO, or black side with a white KIRO (owner 2 Jan 2027).
+    if (typeof siLook === 'function') document.documentElement.setAttribute('data-login-look', siLook());
     if (!UI.mosLogoT) UI.mosLogoT = setTimeout(function () { document.documentElement.classList.add('login-played'); }, 3200);
     var cuts = [[0, 71], [29, 58.7], [41.3, 29.6], [70.4, 0]];
     var word = '<span class="mos-word">' + kiroMark('mos-logo mos-size') + cuts.map(function (c, k) {
@@ -27983,8 +27982,9 @@ document.addEventListener('click', function (ev) {
       '<button type="button" class="link pw-forgot" data-act="pwForgot">Forgot password?</button>' + backToChoice() + '</form>';
   }
   // ----- Computers, laptops, iPads and tablets -----
-  // One white card in the middle, the same look as the passcode screen (owner 2 Jan 2027: the old left side with the
-  // round logo, the country list and the team row was removed). Help from KIRO stays at the bottom. Phones keep their own layout.
+  // The same screen as the first log-in (owner 2 Jan 2027): the KIRO side (red, white or black, as the owner picked)
+  // and the form beside it. The old left side with the round logo, the country list and the team row is gone.
+  // Help from KIRO stays at the bottom. Phones keep their own layout.
   function ksPhone() { var dv = document.documentElement.getAttribute('data-dv'); return dv ? dv === 'phone' : (window.innerWidth || 390) < 600; }
   function ksShell(title, sub, inner) {
     setTop('brand');
@@ -27999,7 +27999,7 @@ document.addEventListener('click', function (ev) {
     var head = '<div class="ks-head">' + (hasBack ? '<button type="button" class="ks-back" data-act="signinWho" data-arg="" aria-label="Back to Owner or Staff" title="Back">' + ic('back', 22, 2.4) + '</button>' : '') +
       '<h1 tabindex="-1">' + title + '</h1><p>' + esc(sh.name || 'Your shop') + ' · ' + sub + '</p></div>';
     var body = '<div class="ks-body">' + (multiBranch() && inner.indexOf('of-chosen') < 0 ? outletChip() : '') + inner + '</div>';
-    return '<div class="screen auth-screen auth-mos ks-screen">' + banner() + kiroMosaic(144) + '<div class="auth"><section class="auth-form ks-main ks-one">' + head + body + help + '</section></div></div>';
+    return '<div class="screen auth-screen auth-mos wc-screen ks-screen">' + banner() + kiroMosaic(144) + '<div class="auth"><section class="auth-form ks-main ks-one">' + head + body + help + '</section></div></div>';
   }
   function ksStaffList() {
     var l = pinListStaff();
@@ -34075,7 +34075,7 @@ document.addEventListener('click', function (ev) {
       var card = siCard().replace('</section>', back + '</section>')
         .replace('<p class="t2">Log in to your restaurant</p></div>',
           '<p class="t2">' + esc(S.settings.shop.name) + '. Staff: your username and passcode. Owners: your mobile number or email, and password.</p></div>');
-      return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
+      return '<div class="screen auth-screen auth-mos wc-screen">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
     }
     var h = signinLocal();
     var link = '<button type="button" class="link si-online" data-act="siOnline">' + ic('lock', 18, 2.2) + 'Sign in with username or email</button>';
@@ -34270,7 +34270,7 @@ document.addEventListener('click', function (ev) {
       '<button type="submit" class="btn btn-primary block si-go"' + (wait || DS.busy ? ' disabled' : '') + '>Unlock</button>' +
       '<button type="button" class="link si-online" data-act="dsOther">' + ic('lock', 18, 2.2) + 'Log in with password</button>' +
       '</form></section>';
-    return '<div class="screen auth-screen auth-mos">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
+    return '<div class="screen auth-screen auth-mos wc-screen">' + banner() + kiroMosaic(144) + '<div class="auth">' + card + '</div></div>';
   }
   var dsSigninBase = SCREENS.signin;
   SCREENS.signin = function () {
