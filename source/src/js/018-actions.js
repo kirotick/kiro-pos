@@ -1223,7 +1223,8 @@ document.addEventListener('click', function (ev) {
     return S.settings.menu.url + sep + 'table=' + encodeURIComponent(t.name);
   }
   function tableCardHtml(style, t, shop) {
-    var qr = qrSvg(tableCardLink(t), 150);
+    // The QR in the saved QR design (dots, corners, colours, logo), owner 2 Jan 2027.
+    var qr = typeof qsStyledQr === 'function' ? qsStyledQr(tableCardLink(t), 150, 'QR code for table ' + t.name) : qrSvg(tableCardLink(t), 150);
     var nm = esc(t.name), sh = esc(shop);
     var wrap = 'width:60mm;box-sizing:border-box;text-align:center;font-family:Arial,Helvetica,sans-serif;margin:0 auto 6mm;page-break-inside:avoid;';
     if (style === 'sticker') return '<div style="' + wrap + 'height:60mm;border-radius:50%;background:#FFFFFF;border:2.5mm solid #F3E7D3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm;color:#000"><div style="font-size:8px;font-weight:700">Scan for menu</div><div style="width:30mm">' + qr + '</div><div style="font-size:12px;font-weight:800">Table ' + nm + '</div></div>';

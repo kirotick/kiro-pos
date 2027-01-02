@@ -136,3 +136,7 @@ html:root:root body .gd-tx a { color: var(--ink); font-weight: 600; text-decorat
 html:root:root body .gd-tx small { color: var(--ink-2); }
 html:root:root body .gd-ok { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-style: normal; font-size: 12px; font-weight: 700; color: rgb(21 128 61); }
 html:root:root body .gd-rm { flex: none; min-height: 44px; }
+/* Table list in QR orders: each table's card in the saved QR design (2 Jan 2027) */
+html:root:root body .tqr-qr.tqr-card { width: 112px; height: auto; padding: 0; background: none; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
+html:root:root body .tqr-qr.tqr-card svg { width: 100%; height: auto; }
+html body .tqr-row { align-items: flex-start; }

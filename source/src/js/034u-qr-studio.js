@@ -412,6 +412,36 @@
     persist([auditOp('QR designs printed', QS_TPL[d.tpl].name + ': ' + s.count + ' on ' + s.pages + ' A4 ' + (s.pages === 1 ? 'page' : 'pages') + (s.scale < 1 ? ' at ' + Math.round(s.scale * 100) + '%' : ''))]);
     if (s.scale < 1) toast('Printed at ' + Math.round(s.scale * 100) + '% so ' + s.per + ' fit on each A4 page.');
   };
+
+  // ---------- The saved design everywhere a table QR shows (owner 2 Jan 2027) ----------
+  // "All the QR styles must be in the tables too: the same saved, selected QR." The table list in QR orders,
+  // Print / Print all there, and the Table QR cards in Tables now use the design saved in QR designs:
+  // its card (when it is a table card; else the Tent card), colours, dot and corner style, and logo.
+  function qsTableTpl(d) { var t = QS_TPL[d.tpl]; return t && t.num && !t.target ? d.tpl : 'tent'; }
+  function qsTableCfg(ids) { var d = qsCfg(); d.tpl = qsTableTpl(d); d.target = 'table'; d.tables = ids || 'all'; return d; }
+  // One table's card (saved design) for the QR orders list.
+  function qsTableCard(x) { var d = qsTableCfg(); return qsCard(d.tpl, d, x); }
+  // Just the QR, in the saved dot/corner style, colours and logo, for any link (Table QR cards in Tables).
+  function qsStyledQr(text, px, label) {
+    var d = qsCfg(), q = qsQrColours(qsPalOf(d));
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="' + px + '" height="' + px + '" role="img" aria-label="' + esc(label || 'QR code') + '">' +
+      qsQrSvg(text, { size: 100, x: 0, y: 0, dark: q.dark, light: q.light, shape: d.shape, finder: d.finder, logo: qsLogoMark(d) }) + '</svg>';
+  }
+  // Print / Print all in QR orders: the saved design on A4, one card per table, with cut lines.
+  ACT.tqrPrint = function (el) {
+    var id = el && el.dataset ? el.dataset.arg : '';
+    var d = qsTableCfg(id ? [id] : 'all');
+    if (!qsTables().some(function (x) { return !id || x.tableId === id; })) return;
+    var s = qsSheets(d); if (!s.count) return;
+    var st = document.getElementById('qs-page-css') || document.createElement('style');
+    st.id = 'qs-page-css';
+    st.textContent = '@media print { @page { size: A4; margin: 8mm; } #print-area { width: auto !important; max-width: 100% !important; padding: 0 !important; } #print-area .qs-cut svg { width: 100%; height: 100%; } }';
+    document.head.appendChild(st);
+    var done = function () { var x = document.getElementById('qs-page-css'); if (x) x.remove(); window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done); setTimeout(done, 120000);
+    printHtml(s.html, 'report', null, { width: 194, name: 'A4' });
+    persist([auditOp('QR designs printed', QS_TPL[d.tpl].name + ': ' + s.count + ' table ' + (s.count === 1 ? 'card' : 'cards') + ' from QR orders')]);
+  };
   // One card as a 300 dpi PNG (fonts inside the picture), for a print shop.
   function qsFontCss() {
     var css = '';
