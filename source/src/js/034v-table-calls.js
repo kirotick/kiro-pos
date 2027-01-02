@@ -74,8 +74,10 @@
       var mine = live.filter(function (c) { return c.tableId === id; });
       if (!mine.length) return m;
       var open = mine.some(function (c) { return c.status === 'open'; });
-      var tag = mine.map(function (c) { return '<span class="tc-tag' + (c.status === 'open' ? '' : ' going') + '">' + ic((TC_KIND[c.kind] || TC_KIND.waiter)[1], 13, 2.4) + esc(tcShort(c)) +
-        (c.status === 'coming' ? ' · ' + esc(String(c.ackName || '').split(' ')[0] || 'going') : '') + '</span>'; }).join('');
+      // Only small icons on the tile (owner 2 Jan 2027): orange and pulsing while nobody is going, green once someone is.
+      // The words stay for screen readers; the details are in the bill's Alerts button.
+      var tag = mine.map(function (c) { var w = tcShort(c) + (c.status === 'coming' ? ' · ' + (String(c.ackName || '').split(' ')[0] || 'going') : '');
+        return '<span class="tc-tag tc-ico' + (c.status === 'open' ? '' : ' going') + '" title="' + esc(w) + '">' + ic((TC_KIND[c.kind] || TC_KIND.waiter)[1], 16, 2.4) + '<span class="sr-only">' + esc(w) + '</span></span>'; }).join('');
       return a0 + (open ? 'tc-calling ' : '') + a1 + id + a3 + '<span class="tc-tags">' + tag + '</span>';
     });
   }
@@ -110,14 +112,14 @@
     return tqrRpc('qr_call_ack', { p_id: id }).then(function (r) {
       if (r && r.ok) { c.status = 'coming'; c.mine = true; c.ackName = r.ackName; if (!quiet) toast('Table ' + c.tableName + ': they see that ' + String(r.ackName || 'you').split(' ')[0] + ' is coming.'); }
       else { c.status = (r && r.status) || c.status; c.ackName = r && r.ackName; toast(r && r.ackName ? r.ackName + ' is already going to table ' + c.tableName + '.' : 'Someone already answered this call.'); }
-    }).catch(function (e) { toast(e.message); }).then(function () { delete TC.busy[id]; render(); });
+    }).catch(function (e) { toast(e.message); }).then(function () { delete TC.busy[id]; render(); tcSheetRedraw(); });
   }
   function tcDone(id) {
     var c = tcFind(id); if (!c || TC.busy[id]) return Promise.resolve();
     TC.busy[id] = true;
     return tqrRpc('qr_call_done', { p_id: id }).then(function () {
       TC.list = TC.list.filter(function (x) { return x.id !== id; });
-    }).catch(function (e) { toast(e.message); }).then(function () { delete TC.busy[id]; render(); });
+    }).catch(function (e) { toast(e.message); }).then(function () { delete TC.busy[id]; render(); tcSheetRedraw(); });
   }
   ACT.tcAck = function (el) { tcAck(el.dataset.arg); };
   // Ask for the bill: go straight to that table's bill (print it or take the payment), and tell the guest someone is coming.
@@ -140,7 +142,9 @@
     var list = TC.list.slice().sort(function (a, b) { return (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || (a.createdAt < b.createdAt ? -1 : 1); });
     var err = TC.err ? '<p class="err" role="alert">' + esc(TC.err) + '</p>' : '';
     if (!list.length) return '<section class="tc-wrap" aria-label="Table calls">' + tcHead() + err + '<p class="t2 tc-none">No table is calling. A call rings this device.</p></section>';
-    return '<section class="tc-wrap" aria-label="Table calls">' + tcHead() + err + list.map(function (c) {
+    return '<section class="tc-wrap" aria-label="Table calls">' + tcHead() + err + list.map(tcCard).join('') + '</section>';
+  }
+  function tcCard(c) {
       var k = TC_KIND[c.kind] || TC_KIND.waiter, open = c.status === 'open';
       var quiet = open && c.ring === false && c.assignedName && !c.forMe;   // someone else's table, not yet 2 minutes
       var who = c.assignedName && !c.forMe ? (c.escalated && open ? '<em class="tc-esc">Not taken in 2 min · ' + esc(c.assignedName.split(' ')[0]) + '\u2019s table</em>'
@@ -151,7 +155,6 @@
         (c.kind === 'bill' && can('collect') ? '<button class="btn btn-soft tc-b" data-act="tcBill" data-arg="' + c.id + '">Open bill</button>' : '') +
         (open ? '<button class="btn btn-primary tc-b" data-act="tcAck" data-arg="' + c.id + '"' + (TC.busy[c.id] ? ' disabled' : '') + '>I\u2019m going</button>'
           : '<button class="btn btn-soft tc-b" data-act="tcDone" data-arg="' + c.id + '"' + (TC.busy[c.id] ? ' disabled' : '') + '>Done</button>') + '</div>';
-    }).join('') + '</section>';
   }
   // The QR orders screen gets the calls on top (calls are quick; orders need a look).
   var tcInboxBase = SCREENS.tqrInbox;
@@ -203,6 +206,31 @@
       .then(function () { delete TW.busy[tid]; render(); });
   };
   window.__kiroTw = { state: TW, load: twLoad };
+
+  // ---------- Alerts on the bill (owner 2 Jan 2027) ----------
+  // A table bill gets an "Alerts" button (beside Customer, or before Options): this table's calls with
+  // I'm going / Done. It is highlighted with a count while the table is calling.
+  function tcOfTable(tid) { return TC.list.filter(function (c) { return c.tableId === tid && (c.status === 'open' || c.status === 'coming'); }); }
+  function tcSheetRedraw() { if (document.querySelector('.tc-al')) renderSheet(); }
+  var tcOrderBase = SCREENS.order;
+  SCREENS.order = function () {
+    var h = tcOrderBase.apply(this, arguments), o = curOrder();
+    if (!o || o.type !== 'dine_in' || !o.tableId || !tcLive()) return h;
+    var mine = tcOfTable(o.tableId), n = mine.length, open = mine.some(function (c) { return c.status === 'open'; });
+    var btn = '<button type="button" class="iconbtn cap-btn tc-al-btn' + (n ? ' on' : '') + (open ? ' calling' : '') + '" data-act="tcAlerts" aria-label="Alerts: ' +
+      (n ? n + ' from this table' : 'none from this table') + '">' + ic('bell', 20, 2) + '<span class="cap" aria-hidden="true">Alerts</span>' + (n ? '<i class="tc-al-n" aria-hidden="true">' + n + '</i>' : '') + '</button>';
+    var row = h.indexOf('<div class="ow-side">');
+    if (row >= 0) { var end = h.indexOf('</div></div>', row); if (end > 0) return h.slice(0, end + 6) + '<div class="ow-side tc-al-side">' + btn + '</div>' + h.slice(end + 6); }
+    var bo = h.indexOf('<button type="button" class="iconbtn cap-btn bo-btn"');
+    if (bo >= 0) return h.slice(0, bo) + btn + h.slice(bo);
+    var g = h.indexOf('<div class="otype"'), i = g >= 0 ? h.indexOf('</div>', g) + 6 : -1;
+    return i > 5 ? h.slice(0, i) + btn + h.slice(i) : h;
+  };
+  ACT.tcAlerts = function () { var o = curOrder(); if (o && o.tableId) openSheet('tcAlerts', { tableId: o.tableId }); };
+  SHEETS.tcAlerts = function (a) {
+    var t = tableById(a.tableId), list = tcOfTable(a.tableId).sort(function (x, y) { return (x.status === 'open' ? 0 : 1) - (y.status === 'open' ? 0 : 1) || (x.createdAt < y.createdAt ? -1 : 1); });
+    return { title: 'Alerts' + (t ? ' · ' + t.name : ''), body: '<div class="tc-al">' + (list.length ? list.map(tcCard).join('') : '<p class="t2 tc-none">No calls from this table right now. A call rings this device.</p>') + '</div>' };
+  };
   window.__kiroTc = { poll: tcPoll, state: TC, pops: function () { return tcPops.length; }, popMs: function (ms) { TC_POP_MS = ms; } };
   setInterval(function () { if (S.settings && !document.hidden) tcPoll(); }, 8000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tcPoll(); });
