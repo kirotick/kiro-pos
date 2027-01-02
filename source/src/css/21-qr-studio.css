@@ -105,3 +105,16 @@ html:root body .mn-rcp, html:root body .mn-rcp span { color: rgb(21 128 61) !imp
 html:root body .mn-rcp.none, html:root body .mn-rcp.none span { color: rgb(180 83 9) !important; }
 html:root[data-theme="dark"] body .mn-rcp, html:root[data-theme="dark"] body .mn-rcp span { color: rgb(74 222 128) !important; }
 html:root[data-theme="dark"] body .mn-rcp.none, html:root[data-theme="dark"] body .mn-rcp.none span { color: rgb(251 191 36) !important; }
+/* Secure table sessions (034y) */
+.ts-wrap { display: grid; gap: 10px; margin: 0 0 18px; }
+.ts-sw { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, #E4E2DC); background: var(--surface, #fff); cursor: pointer; }
+.ts-sw span { display: grid; gap: 2px; } .ts-sw small { color: var(--mute, #6F6760); font-size: 13px; }
+.ts-card { display: grid; gap: 8px; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line, #E4E2DC); background: var(--surface, #fff); }
+.ts-card.ask { border-color: #E06A26; }
+.ts-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; } .ts-h b { font-size: 17px; } .ts-st { flex: 1; font-size: 13px; color: var(--mute, #6F6760); }
+.ts-close { min-height: 44px; }
+.ts-ph { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--line, #E4E2DC); }
+.ts-ph.wait .ts-pt b { color: #C2410C; }
+.ts-pt { flex: 1 1 160px; display: grid; gap: 2px; } .ts-pt small { font-size: 12.5px; color: var(--mute, #6F6760); }
+.ts-ph .btn { min-height: 44px; }
+html:root:root body #tc-pops#tc-pops .tc-pop.tck-phone { background: rgb(191 219 254) !important; }

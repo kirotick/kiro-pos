@@ -109,6 +109,7 @@
  "js/034v-table-calls.js",
  "js/034w-inventory-cloud.js",
  "js/034x-count-report.js",
+ "js/034y-table-sessions.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"

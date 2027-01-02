@@ -5,7 +5,7 @@
   // "Call the manager" reaches only the owner and managers (the server filters it, 0036).
   // Accepting QR orders (KOT to the kitchen) is unchanged (034i).
   var TC = { list: [], seen: {}, busy: {}, polling: false, off: false, missing: false, err: null };
-  var TC_KIND = { waiter: ['Calling a waiter', 'bell'], bill: ['Asks for the bill', 'receipt'], water: ['Asks for water', 'cup'], manager: ['Asks for the manager', 'user'] };
+  var TC_KIND = { waiter: ['Calling a waiter', 'bell'], bill: ['Asks for the bill', 'receipt'], water: ['Asks for water', 'cup'], manager: ['Asks for the manager', 'user'], phone: ['New phone wants to order', 'phone'] };
   // 0036: what the guest picked. Water: normal / bottled / warm. Bill: how they will pay.
   var TC_DETAIL = { normal: 'Normal water', bottle: 'Bottled water', warm: 'Warm water', cash: 'Will pay by cash', upi: 'Will pay by UPI', card: 'Will pay by card: take the card machine' };
   function tcWhat(c) { return (TC_KIND[c.kind] || TC_KIND.waiter)[0] + (TC_DETAIL[c.detail] ? ' (' + TC_DETAIL[c.detail].replace(/^Will pay/, 'pays').replace(': take the card machine', '') + ')' : ''); }
@@ -41,11 +41,16 @@
         '<span class="tc-pop-no"><b>' + esc(c.tableName) + '</b><small>Table</small></span></div>' +
         '<div class="tc-pop-what">' + esc(k[0]) + '</div>' +
         (TC_DETAIL[c.detail] ? '<div class="tc-pop-d">' + esc(TC_DETAIL[c.detail]) + '</div>' : '') +
-        '<div class="tc-pop-foot">' + foot + '</div>' +
+        (c.kind === 'phone' ? '<div class="tc-pop-d">' + esc(c.label || 'A phone') + (c.opens ? ' · this opens the table' : '') + '</div>' : '') +
+        '<div class="tc-pop-foot">' + (c.kind === 'phone' ? 'Allow only phones you can see at the table' : foot) + '</div>' +
+        // 0039: a phone asking to order gets Allow / Don't allow instead of I'm going.
+        (c.kind === 'phone' ? '<div class="tc-pop-b"><button class="btn" data-act="tsDeny" data-arg="' + esc(c.deviceId) + '">Don\u2019t allow</button>' +
+          '<button class="btn btn-primary" data-act="tsAllow" data-arg="' + esc(c.deviceId) + '">Allow</button></div>' +
+          '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>' :
         '<div class="tc-pop-b"><button class="btn" data-act="tcPopLater" data-arg="' + c.id + '">Later</button>' +
         (c.kind === 'bill' && can('collect') ? '<button class="btn" data-act="tcPopBill" data-arg="' + c.id + '">Open bill</button>' : '') +
         '<button class="btn btn-primary" data-act="tcPopGo" data-arg="' + c.id + '">I\u2019m going</button></div>' +
-        '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>';
+        '<span class="tc-pop-bar" style="animation-duration:' + TC_POP_MS + 'ms" aria-hidden="true"></span></div>');
     }).join('') + '</div>';
     h.hidden = !tcPops.length;
   }
@@ -81,7 +86,7 @@
       var before = JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
       TC.list = Array.isArray(list) ? list : []; TC.err = null;
       TC.changed = before !== JSON.stringify(TC.list.map(function (c) { return c.id + c.status; }));
-      tcPops.slice().forEach(function (p) { var c = tcFind(p.c.id); if (!c || c.status !== 'open') tcPopClose(p.c.id); });
+      tcPops.slice().forEach(function (p) { if (p.c.kind === 'phone') return; var c = tcFind(p.c.id); if (!c || c.status !== 'open') tcPopClose(p.c.id); });
       // 0037: the server says which calls ring on this device (the table's waiter first; owner/manager after 2 min).
       // An older server sends no "ring": then every open call rings, as before.
       TC.list.forEach(function (c) {
