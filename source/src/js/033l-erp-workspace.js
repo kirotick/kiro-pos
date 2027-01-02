@@ -245,7 +245,7 @@
       ['kitchen', 'Kitchen Station', 'pot', [['kitchen', 'Kitchen screen', 'pot'], ['menu', 'Menu', 'list'], ['stock', 'Stock', 'box'], ['stockCount', 'Count stock', 'check'],
         ['stations', 'Kitchen stations', 'utensils']]],
       ['liquor', 'Liquor Station', 'cup', [['kitchen', 'Bar orders', 'cup', 'bar'], ['menu', 'Bar menu', 'list', 'barmenu'], ['stock', 'Bar stock', 'box', 'barstock'], ['stations', 'Bar station setup', 'utensils', 'barsetup']]],
-      ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
+      ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['taxes', 'Taxes', 'receipt'], ['closeday', 'Close day', 'moon'],
         ['expenses', 'Expenses', 'wallet'], ['credit', 'Credit book', 'book'], ['staff', 'Staff', 'users'], ['attendance', 'Attendance', 'check'], ['roster', 'Shifts', 'clock'], ['payroll', 'Salaries', 'wallet']]],
       ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tableMgmt', 'Table management', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
         ['upi', 'UPI', 'phone'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]

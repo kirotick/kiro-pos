@@ -1880,7 +1880,7 @@
     var SGROUPS = [
       ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'stockCount', 'tableMgmt', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, table management and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
-      ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
+      ['business', 'Business', 'store', ['shop', 'taxes', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
       ['look', 'Look and language', 'globe', ['language', 'layoutAsk', 'colours', 'shortcutsEdit'], 'Language, screen layout, dark mode, colours'],
       ['data', 'Backup and reports', 'download', ['reportPdf', 'backup', 'restore', 'resetAsk'], 'Report, backup and reset'],
@@ -2160,19 +2160,9 @@
       field('sh-regnum', 'Other registration number (optional)', '<input class="input" id="sh-regnum" maxlength="40" value="' + esc(sh.regNumber) + '">', 'For example a Shop and Establishment or MSME number.') +
       sectionHead('Opening hours') +
       '<div class="hrs">' + hours + '</div><span class="err" id="hrs-err" role="alert"></span>' +
+      // Bill and tax settings moved to Taxes (owner 2 Jan 2027: "this must be in Taxes, in the Office section").
       sectionHead('Bill and tax settings') +
-      (isIN() ? '<div class="field"><span class="flabel" id="regime-label">GST type</span><div class="seg" role="group" aria-labelledby="regime-label">' +
-      '<button type="button" data-act="formRegime" data-arg="regular" aria-pressed="' + (regime === 'regular') + '">Regular GST</button><button type="button" data-act="formRegime" data-arg="composition" aria-pressed="' + (regime === 'composition') + '">Composition</button></div>' +
-      '<span class="hint">' + (regime === 'regular' ? 'Most restaurants: 5% (CGST + SGST).' : 'No GST is added. Bills say “Bill of supply”, as the law requires.') + '</span></div>' : taxRatesEditor()) +
-      '<label class="switchrow"><span class="grow"><span class="t1">Menu prices already include ' + taxWord() + '</span><span class="t2">Off: ' + taxWord() + ' is added on top of the menu price.</span></span><input type="checkbox" class="switch" id="sh-incl"' + (t.pricesIncludeTax ? ' checked' : '') + '></label>' +
-      '<label class="switchrow"><span class="grow"><span class="t1">Round the total to the nearest ' + CURSYM() + '1</span><span class="t2">Adds a round-off line.</span></span><input type="checkbox" class="switch" id="sh-round"' + (t.roundToRupee ? ' checked' : '') + '></label>' +
-      '<div class="row2">' + field('sh-sc', 'Service charge %', '<input class="input" id="sh-sc" inputmode="decimal" maxlength="5" value="' + (t.serviceChargeBp ? t.serviceChargeBp / 100 : '') + '" placeholder="Off">', 'Must be optional by law.') +
-      field('sh-limit', 'Cashier discount limit %', '<input class="input" id="sh-limit" inputmode="decimal" maxlength="5" value="' + t.cashierDiscountLimitBp / 100 + '">', 'More than this needs the manager PIN.') + '</div>' +
-      '<div class="row2">' + field('sh-lg', 'Convenience fee %', '<input class="input" id="sh-lg" inputmode="decimal" maxlength="4" value="' + (t.largeBillBp ? t.largeBillBp / 100 : '') + '" placeholder="Off">', 'Of the total with GST. Empty = off.') +
-      field('sh-lgabove', 'When the bill total (with ' + taxWord() + ') is more than ' + CURSYM(), '<input class="input" id="sh-lgabove" inputmode="decimal" maxlength="9" value="' + E.paiseToDecimal(t.largeBillAbovePaise || 200000).replace(/\.00$/, '') + '">', 'Mention it on your menu.') + '</div>' +
-      field('sh-footer', 'Last line on the bill', '<input class="input" id="sh-footer" maxlength="80" value="' + esc(s.print.footer) + '">') +
-      // Paper size moved to Settings → Bill design (owner 21 Dec 2026), with everything else about how the bill looks.
-      '<button type="button" class="btn btn-outline block" data-act="billDesign">Bill design: paper size, what prints, your own layout</button>' +
+      '<button type="button" class="btn btn-outline block" data-act="goto" data-arg="taxes">' + ic('receipt', 20, 1.9) + 'Open Taxes: ' + (isIN() ? 'GST type' : 'tax rates') + ', service charge, discount limit, fees, last line</button>' +
       '<p class="hint" style="margin:0">' + (isIN() ? 'Currency: Indian rupee (₹). This is fixed for now.' : 'Country: ' + esc(ctry().name) + '. Currency: ' + esc(E.currency().code) + ' (' + esc(CURSYM()) + '). Time zone: ' + esc(TZ.replace(/_/g, ' ')) + '. These are set when the business is created.') + '</p>' +
       '<button class="btn btn-primary block" type="submit">Save changes</button></form></div>';
   };

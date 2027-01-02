@@ -43,15 +43,28 @@
     setTop('surface');
     var c = ctry(), sh = S.settings.shop || {}, t = S.settings.tax || {}, edit = can('settings') || can('menu');
     // 1. The shop's own tax
-    var main = '<section class="card tx-card"><h2 class="h2" style="margin:0">' + esc(c.tax) + ' · ' + esc(countryName(ccode())) + '</h2>' +
+    // All bill and tax settings live here (owner 2 Jan 2027, moved from Business profile): tax type, prices with or
+    // without tax, round-off, service charge, cashier discount limit, convenience fee and the last line on the bill.
+    // Tax type and "prices include tax": owner, manager (settings) or menu keepers, as before. The bill settings
+    // (charges, fees, discount limit, last line): only people who can change settings.
+    var bill = can('settings'), dis = function (ok) { return ok ? '' : ' disabled'; };
+    var main = '<section class="card tx-card"><h2 class="h2" style="margin:0">' + esc(c.tax) + ' and bill settings · ' + esc(countryName(ccode())) + '</h2>' +
       '<div class="tx-kv"><span>' + esc(c.taxId) + '</span><b>' + (sh.gstin ? esc(sh.gstin) : 'Not added') + '</b></div>' +
       '<form class="form" data-submit="taxMain" novalidate>' +
       (isIN() ? '<fieldset class="tx-set"><legend class="t1">GST type</legend>' +
-        '<label class="tx-opt"><input type="radio" name="tx-regime" value="regular"' + (t.regime !== 'composition' ? ' checked' : '') + (edit ? '' : ' disabled') + '><span><b>Regular GST</b><em>CGST + SGST on bills</em></span></label>' +
-        '<label class="tx-opt"><input type="radio" name="tx-regime" value="composition"' + (t.regime === 'composition' ? ' checked' : '') + (edit ? '' : ' disabled') + '><span><b>Composition</b><em>No GST added. Bill of supply.</em></span></label></fieldset>' : '') +
+        '<label class="tx-opt"><input type="radio" name="tx-regime" value="regular"' + (t.regime !== 'composition' ? ' checked' : '') + dis(edit) + '><span><b>Regular GST</b><em>CGST + SGST on bills. Most restaurants: 5%.</em></span></label>' +
+        '<label class="tx-opt"><input type="radio" name="tx-regime" value="composition"' + (t.regime === 'composition' ? ' checked' : '') + dis(edit) + '><span><b>Composition</b><em>No GST added. Bills say Bill of supply.</em></span></label></fieldset>'
+        : (bill ? taxRatesEditor() : '')) +
       '<label class="switchrow"><span class="grow"><span class="t1">Menu prices include ' + esc(c.tax) + '</span><span class="t2">Off: ' + esc(c.tax) + ' is added on top of the price</span></span>' +
-        '<input type="checkbox" class="switch" id="tx-incl"' + (t.pricesIncludeTax ? ' checked' : '') + (edit ? '' : ' disabled') + '></label>' +
-      (edit ? '<span class="err" id="tx-err" role="alert"></span><button class="btn btn-outline">Save</button>' : '') + '</form>' +
+        '<input type="checkbox" class="switch" id="tx-incl"' + (t.pricesIncludeTax ? ' checked' : '') + dis(edit) + '></label>' +
+      '<label class="switchrow"><span class="grow"><span class="t1">Round the total to the nearest ' + CURSYM() + '1</span><span class="t2">Adds a round-off line.</span></span><input type="checkbox" class="switch" id="tx-round"' + (t.roundToRupee ? ' checked' : '') + dis(bill) + '></label>' +
+      '<div class="row2">' + field('tx-sc', 'Service charge %', '<input class="input" id="tx-sc" inputmode="decimal" maxlength="5" value="' + (t.serviceChargeBp ? t.serviceChargeBp / 100 : '') + '" placeholder="Off"' + dis(bill) + '>', 'Must be optional by law.') +
+      field('tx-limit', 'Cashier discount limit %', '<input class="input" id="tx-limit" inputmode="decimal" maxlength="5" value="' + ((t.cashierDiscountLimitBp || 0) / 100) + '"' + dis(bill) + '>', 'More than this needs the manager PIN.') + '</div>' +
+      '<div class="row2">' + field('tx-lg', 'Convenience fee %', '<input class="input" id="tx-lg" inputmode="decimal" maxlength="4" value="' + (t.largeBillBp ? t.largeBillBp / 100 : '') + '" placeholder="Off"' + dis(bill) + '>', 'Of the total with ' + esc(taxWord()) + '. Empty = off.') +
+      field('tx-lgabove', 'When the bill total (with ' + esc(taxWord()) + ') is more than ' + CURSYM(), '<input class="input" id="tx-lgabove" inputmode="decimal" maxlength="9" value="' + E.paiseToDecimal(t.largeBillAbovePaise || 200000).replace(/\.00$/, '') + '"' + dis(bill) + '>', 'Mention it on your menu.') + '</div>' +
+      field('tx-footer', 'Last line on the bill', '<input class="input" id="tx-footer" maxlength="80" value="' + esc((S.settings.print || {}).footer || '') + '"' + dis(bill) + '>') +
+      (edit ? '<span class="err" id="tx-err" role="alert"></span><button class="btn btn-primary block">Save</button>' : '') + '</form>' +
+      (bill ? '<button type="button" class="btn btn-outline block" data-act="billDesign">Bill design: paper size, what prints, your own layout</button>' : '') +
       '<button type="button" class="link" data-act="goto" data-arg="shop">Change ' + esc(c.taxId) + ' in Business profile</button></section>';
     // 2. Alcohol and liquor tax, per state
     var r = lqRates(), here = lqHereKey(), ccs = taxCountries(), secs = S.categories.filter(function (x) { return x.alcohol; });
@@ -82,11 +95,44 @@
   CH.taxCc = function (el) { UI.txCc = el.value; render(); };
   SUB.taxMain = function (form) {
     if (!(can('settings') || can('menu'))) return toast('Only the owner or a manager can change tax.');
-    var t = S.settings.tax = S.settings.tax || {}, rg = form.querySelector('input[name="tx-regime"]:checked');
+    var val = function (id) { var el = form.querySelector('#' + id); return el ? el.value.trim() : ''; };
+    var e = document.getElementById('tx-err'), bad = function (id, m) { if (e) e.textContent = m; var f = form.querySelector('#' + id); if (f) try { f.focus(); } catch (x) {} };
+    if (e) e.textContent = '';
+    var bill = can('settings'), t = S.settings.tax = S.settings.tax || {}, rg = form.querySelector('input[name="tx-regime"]:checked');
+    var newRates = null, sc, lg, lgAbove, lim;
+    if (bill) {
+      if (!isIN() && form.querySelector('#tr-count')) {
+        newRates = S.taxRates.filter(function (r) { return r.id === 'none'; });
+        var n = +(val('tr-count') || 0);
+        for (var ti = 0; ti < n; ti++) {
+          var tn = val('tr-name-' + ti), tp = val('tr-pct-' + ti), tid = val('tr-id-' + ti);
+          if (!tid && !tn && tp === '') continue;
+          var bp = tp === '' ? 0 : E.parsePercentBp(tp);
+          if (!tn) return bad('tr-name-' + ti, 'Give each tax rate a name, like ' + ctry().tax + '.');
+          if (bp == null || bp > 5000) return bad('tr-pct-' + ti, tn + ': type a rate from 0 to 50%, like 8.25.');
+          newRates.push({ id: tid || ('tx' + uid().slice(0, 8)), name: tn + ' ' + E.percentLabel(bp), components: bp ? [{ code: tn, bp: bp }] : [] });
+        }
+      }
+      sc = val('tx-sc') === '' ? 0 : E.parsePercentBp(val('tx-sc'));
+      if (sc == null || sc > 2500) return bad('tx-sc', 'Service charge: type a percent from 0 to 25, or leave it empty.');
+      lim = E.parsePercentBp(val('tx-limit'));
+      if (lim == null || lim > 10000) return bad('tx-limit', 'Cashier discount limit: type a percent from 0 to 100.');
+      lg = val('tx-lg') === '' ? 0 : E.parsePercentBp(val('tx-lg'));
+      if (lg == null || lg > 1000) return bad('tx-lg', 'Convenience fee: type a percent from 0 to 10, like 0.4, or leave it empty.');
+      lgAbove = E.parseRupees(val('tx-lgabove') || '0');
+      if (lgAbove == null || lgAbove < 0) return bad('tx-lgabove', 'Type the amount' + inCur() + ', like 2000.');
+    }
     if (isIN() && rg) t.regime = rg.value === 'composition' ? 'composition' : 'regular';
     t.pricesIncludeTax = !!form.querySelector('#tx-incl').checked;
-    persist([kvOp('settings'), auditOp('Tax settings changed', (isIN() ? 'GST type ' + t.regime + ', ' : '') + (t.pricesIncludeTax ? 'prices include tax' : 'tax added on top'))]);
-    render(); toast('Tax saved. New bills use it.');
+    if (bill) {
+      if (newRates) S.taxRates = newRates;
+      t.roundToRupee = !!form.querySelector('#tx-round').checked;
+      t.serviceChargeBp = sc; t.cashierDiscountLimitBp = lim; t.largeBillBp = lg; t.largeBillAbovePaise = lgAbove;
+      S.settings.print = S.settings.print || {}; S.settings.print.footer = val('tx-footer').slice(0, 80);
+    }
+    persist([kvOp('settings')].concat(newRates ? [kvOp('taxRates')] : []).concat([auditOp('Tax settings changed', (isIN() ? 'GST type ' + t.regime + ', ' : '') + (t.pricesIncludeTax ? 'prices include tax' : 'tax added on top') +
+      (bill ? ', service charge ' + E.percentLabel(t.serviceChargeBp || 0) + ', convenience fee ' + E.percentLabel(t.largeBillBp || 0) + ', discount limit ' + E.percentLabel(t.cashierDiscountLimitBp || 0) : ''))]));
+    render(); toast('Saved. New bills use it.');
   };
   SUB.taxLq = function (form) {
     if (!(can('settings') || can('menu'))) return toast('Only the owner or a manager can change the liquor tax.');

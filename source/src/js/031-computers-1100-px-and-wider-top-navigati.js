@@ -34,6 +34,7 @@
   // shortcuts left side, remove that top buttons"). Same rules as the old top links: role and plan.
   function deskLinksInSide() { return isDesk() && typeof dashOn === 'function' && dashOn(); }
   function deskLinkOk(key) {
+    if (key === 'taxes') return can('settings') || can('menu') || can('reports');   // Office > Taxes (2 Jan 2027)
     if (key !== 'msettings' && !can(SCREEN_PERM[key] || key)) return false;
     return !(FEAT_PLAN[key] && !featOK(key));
   }
