@@ -118,3 +118,21 @@ html:root[data-theme="dark"] body .mn-rcp.none, html:root[data-theme="dark"] bod
 .ts-pt { flex: 1 1 160px; display: grid; gap: 2px; } .ts-pt small { font-size: 12.5px; color: var(--mute, #6F6760); }
 .ts-ph .btn { min-height: 44px; }
 html:root:root body #tc-pops#tc-pops .tc-pop.tck-phone { background: rgb(191 219 254) !important; }
+/* Guest details on the table QR (2 Jan 2027, server 0040) */
+html:root:root body .tc-pop .tc-pop-code { display: block; margin-top: 10px; font-size: 52px; font-weight: 800; letter-spacing: .16em; font-variant-numeric: tabular-nums; line-height: 1.1; color: var(--ink); }
+html body .tc-pop.tck-code { border-color: rgb(217 119 6) !important; }
+html body .gd-wrap .ts-sw + .ts-sw { margin-top: 8px; }
+html body .gd-test { margin: 12px 0 6px; font-weight: 600; }
+html:root:root body .gd-code { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; margin-top: 8px; border-radius: 14px; border: 2px dashed rgb(217 119 6); background: var(--surface); }
+html:root:root body .gd-code > span { display: grid; gap: 2px; min-width: 0; }
+html:root:root body .gd-code small { color: var(--ink-2); }
+html:root:root body .gd-code strong { font-size: 28px; font-weight: 800; letter-spacing: .14em; font-variant-numeric: tabular-nums; }
+html:root:root body .gd-sheet { display: grid; gap: 8px; }
+html:root:root body .gd-find .input { width: 100%; min-height: 48px; box-sizing: border-box; }
+html:root:root body .gd-h { margin: 10px 0 0; font-size: 16px; }
+html:root:root body .gd-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+html:root:root body .gd-tx { flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; }
+html:root:root body .gd-tx a { color: var(--ink); font-weight: 600; text-decoration: none; font-variant-numeric: tabular-nums; }
+html:root:root body .gd-tx small { color: var(--ink-2); }
+html:root:root body .gd-ok { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-style: normal; font-size: 12px; font-weight: 700; color: rgb(21 128 61); }
+html:root:root body .gd-rm { flex: none; min-height: 44px; }
