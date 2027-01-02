@@ -532,7 +532,7 @@
       (S.areas.length ? '<div class="subbar" style="padding-top:12px"><div class="seg apill" role="group" aria-label="Area">' + S.areas.map(function (a) { var on = UI.area === a.id; return '<button class="ap' + (on ? ' on' : '') + '" data-act="area" data-arg="' + a.id + '" aria-pressed="' + on + '">' + ic(areaIcon(a.name), 20, 2) + '<span>' + esc(a.name) + '</span></button>'; }).join('') + '</div></div>' : '') +
       '<div class="legend2 lg-row"><span class="lg-items"><span><i style="border:1.5px dashed var(--free-line);background:var(--surface)"></i>Free ' + counts.free + '</span><span><i style="border:2px solid #B81104;background:#B81104"></i>Running ' + counts.run + '</span><span><i style="border:2px solid #7A0B03;background:#7A0B03"></i>Bill printed ' + counts.billed + '</span>' + (counts.joined ? '<span><i class="jlegend"></i>Joined ' + counts.joined + '</span>' : '') + '</span>' +
         (pick ? '' : '<button class="chipbtn sm" data-act="joinStart">' + ic('link', 16, 2.2) + '<span>Join</span></button>') +
-        (can('menu') ? '<button class="chipbtn sm" data-act="goto" data-arg="tablesSetup">' + ic('pencil', 16) + '<span>Edit</span></button>' : '') + '</div>' +
+        (can('menu') ? '<button class="chipbtn sm" data-act="goto" data-arg="tableMgmt">' + ic('pencil', 16) + '<span>Manage</span></button>' : '') + '</div>' +
       (pick ? joinBar(pick) : '') +
       (list.length ? '<div class="ttiles">' + tiles + '</div>' : '<p class="empty">' + (can('menu') ? 'No tables here yet. Tap Edit to add some.' : 'No tables here yet. Ask the owner or manager to add them.') + '</p>') +
       (pick ? '<p class="hint" style="padding:0 20px">Tap the tables pushed together for one group. They share one bill.</p>' : '') + '</div>' + navHtml('tables');
@@ -1810,7 +1810,8 @@
     item('shop', 'goto', 'menu', 'list', 'Menu and prices', S.items.filter(function (i) { return i.active; }).length + ' dishes');
     item('shop', 'goto', 'stock', 'box', 'Stock', (S.stock || []).length + ' items' + (stockLowList().length ? ', ' + stockLowList().length + ' low' : ''));
     if (featOK('scale')) item('shop', 'scaleSetup', '', 'scale', 'Weighing scale', scaleOn() ? 'Connected: ' + esc(SCALE.name) : (S.settings.scale && S.settings.scale.kind) ? 'Set up, tap Connect when weighing' : 'Weigh items straight into bills and stock');
-    item('shop', 'goto', 'tablesSetup', 'grid', 'Tables and areas', S.tables.length + ' tables');
+    // One place for everything about tables (owner 2 Jan 2027): Table management.
+    item('shop', 'goto', 'tableMgmt', 'grid', 'Table management', S.tables.length + ' tables · QR, designs, waiters, guests');
     item('shop', 'goto', 'shop', 'store', 'Business profile', S.settings.shop.gstin ? 'GSTIN ' + esc(S.settings.shop.gstin) : 'Add GSTIN and FSSAI number');
     if (can('settings') || can('menu')) item('shop', 'goto', 'taxes', 'receipt', 'Taxes', (S.settings.tax && S.settings.tax.pricesIncludeTax ? 'Prices include ' : 'Added on top: ') + esc(ctry().tax) + (anyAlcohol() ? ' · liquor tax by state' : ''));
     item('shop', 'goto', 'upi', 'qr', 'Payment methods', S.settings.pay.upiId ? esc(S.settings.pay.upiId) : 'Not set up');
@@ -1855,7 +1856,7 @@
   }
   // Every setting on one page, in colour-coded groups, so nothing hides behind a menu.
   // Bright colours written as rgb(r g b) so the soft Sage filter does not dull them (owner request 1 Dec 2026: "bright like last time").
-  var MORE_COLOURS = { branches: 'rgb(13 184 166)', chanPicsOpen: 'rgb(244 40 94)', menu: 'rgb(255 122 20)', tablesSetup: 'rgb(139 92 246)', shop: 'rgb(14 165 233)', upi: 'rgb(16 196 129)', counter: 'rgb(217 70 239)', scaleSetup: 'rgb(234 88 12)', reminders: 'rgb(250 168 12)',
+  var MORE_COLOURS = { branches: 'rgb(13 184 166)', chanPicsOpen: 'rgb(244 40 94)', menu: 'rgb(255 122 20)', tablesSetup: 'rgb(139 92 246)', tableMgmt: 'rgb(139 92 246)', shop: 'rgb(14 165 233)', upi: 'rgb(16 196 129)', counter: 'rgb(217 70 239)', scaleSetup: 'rgb(234 88 12)', reminders: 'rgb(250 168 12)',
     staff: 'rgb(37 99 235)', attendance: 'rgb(20 194 172)', payroll: 'rgb(22 178 74)', nfc: 'rgb(124 58 237)', pinSetup: 'rgb(239 38 38)', lockSetup: 'rgb(56 102 255)', language: 'rgb(6 170 212)', colours: 'rgb(236 40 140)',
     activity: 'rgb(99 102 241)', errors: 'rgb(249 115 22)', backup: 'rgb(5 170 110)', reportPdf: 'rgb(220 30 20)', restore: 'rgb(2 140 220)', resetAsk: 'rgb(239 38 38)', plan: 'rgb(168 85 247)',
     shortcutsEdit: 'rgb(250 168 12)', setupReopen: 'rgb(34 197 94)', installApp: 'rgb(200 16 46)', keysHelp: 'rgb(71 85 105)', aboutKiro: 'rgb(99 102 241)', ledger: 'rgb(13 148 136)', stock: 'rgb(217 119 6)', kitchenToggle: 'rgb(255 106 20)', accounts: 'rgb(13 148 136)', expenses: 'rgb(255 106 20)', credit: 'rgb(22 178 74)', money: 'rgb(124 58 237)', closeday: 'rgb(79 70 229)' };
@@ -1871,13 +1872,13 @@
     var items = moreItems();
     var key = function (i) { return i.act === 'goto' ? i.arg : i.act; };
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
-    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'stockCount', 'tablesSetup', 'tqrInbox', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
+    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'stockCount', 'tableMgmt', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
       ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
-      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'stockCount', 'tablesSetup', 'resv', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
+      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'stockCount', 'tableMgmt', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, table management and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
@@ -1909,7 +1910,7 @@
         '<button class="btn btn-soft" data-act="signOut">' + ic('lock', 20) + 'Sign out</button></div></div>'
       : '';
     // PhonePe-style: one white card per group, 4 icons per row, one short name under each icon.
-    var SHORT = { branches: 'Branches', menu: 'Menu', stock: 'Stock', tablesSetup: 'Tables', upi: 'UPI', accounts: 'Accounts', expenses: 'Expenses', credit: 'Credit book', closeday: 'Close day', staff: 'Staff', attendance: 'Attendance', payroll: 'Salaries',
+    var SHORT = { branches: 'Branches', menu: 'Menu', stock: 'Stock', tablesSetup: 'Tables', tableMgmt: 'Tables', upi: 'UPI', accounts: 'Accounts', expenses: 'Expenses', credit: 'Credit book', closeday: 'Close day', staff: 'Staff', attendance: 'Attendance', payroll: 'Salaries',
       kitchenToggle: 'Kitchen', stations: 'Kitchens', scaleSetup: 'Scale', nfc: 'NFC card' };
     // Phones and tablets (owner request 6 Dec 2026): every setting as words, not icons. Each row has the full
     // name, one line saying what it is, and an arrow. Same look as a phone's own Settings app.
@@ -2095,7 +2096,7 @@
       (tablesOn() ? '<button class="chipbtn" data-act="areaEdit" data-arg="">' + ic('plus', 18, 2) + '<span>Area</span></button>' : '') + '</div>' +
       '<div class="content zs-wrap">' +
         sgGroup(sgRow({ icon: 'dinein', tone: tablesOn() ? 'green' : 'grey', title: 'Use tables', sub: tablesOn() ? 'On. Tables tab and dine-in bills are shown.' : 'Off. Takeaway and counter bills only. Your tables are kept.', right: sgSwitch('tablesSet', tablesOn(), 'Use tables', tablesOn() ? 'off' : 'on') }) +
-          (tablesOn() && S.tables.length ? sgRow({ icon: 'qr', tone: 'blue', title: 'Table QR cards', sub: 'Print a QR card for every table.', act: 'tableCards' }) : '')) +
+          '') +  // Table QR cards moved to Table management (owner 2 Jan 2027)
         (!tablesOn() ? '' : (S.areas.length ? sgHead('Add a table') + '<form class="zs zs-form form" data-submit="tableAdd" novalidate>' +
         '<div class="field"><label for="tb-area">Area</label><select class="input" id="tb-area">' + S.areas.map(function (a) { return '<option value="' + a.id + '"' + (UI.area === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div>' +
         '<div class="row2">' + field('tb-name', 'Table name', '<input class="input" id="tb-name" maxlength="8" autocomplete="off" placeholder="T9">') + field('tb-seats', 'Seats', '<input class="input" id="tb-seats" inputmode="numeric" maxlength="2" value="4">') + '</div>' +

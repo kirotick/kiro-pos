@@ -64,12 +64,17 @@
       .then(function () { el.disabled = false; render(); });
   };
   function tsAgo(at) { var m = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  // The switch lives in Table management (owner 2 Jan 2027); QR orders shows only the live list.
+  function tsSwitch() {
+    if (TS.missing || !TS.data) return '';
+    var d = TS.data, mgr = can('settings') || (UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager')) || !staffMode();
+    return mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="tsCheck"' + (d.checkPhones ? ' checked' : '') + ' aria-describedby="ts-sw-h"><span><b>Check phones at the table</b>' +
+      '<small id="ts-sw-h">' + (d.checkPhones ? 'On: a phone orders only after staff tap Allow.' : 'Off: any phone with the QR can send orders for you to accept.') + '</small></span></label>' : '';
+  }
   function tsSection() {
     if (TS.missing || !tsWho() || !TS.data) return '';
-    var d = TS.data, mgr = can('settings') || (UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager')) || !staffMode();
-    var sw = mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="tsCheck"' + (d.checkPhones ? ' checked' : '') + ' aria-describedby="ts-sw-h"><span><b>Check phones at the table</b>' +
-      '<small id="ts-sw-h">' + (d.checkPhones ? 'On: a phone orders only after staff tap Allow.' : 'Off: any phone with the QR can send orders for you to accept.') + '</small></span></label>' : '';
-    if (!d.checkPhones) return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + sw + '</section>';
+    var d = TS.data;
+    if (!d.checkPhones) return '';
     var list = (d.sessions || []).map(function (s) {
       var phones = (s.devices || []).map(function (dv) {
         var wait = dv.status === 'waiting';
@@ -82,7 +87,7 @@
         (s.status === 'requested' ? 'Asking to start' : 'Open' + (s.openedBy ? ' · opened by ' + esc(String(s.openedBy).split(' ')[0]) : '') + ' · ' + tsAgo(s.openedAt)) + '</span>' +
         '<button class="btn btn-soft ts-close" data-act="tsClose" data-arg="' + s.id + '">Close table</button></div>' + (phones || '<p class="t2">No phones at this table.</p>') + '</div>';
     }).join('');
-    return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + sw + (TS.err ? '<p class="err" role="alert">' + esc(TS.err) + '</p>' : '') +
+    return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + (TS.err ? '<p class="err" role="alert">' + esc(TS.err) + '</p>' : '') +
       (list || '<p class="t2 tc-none">No table is open for QR ordering. When guests tap Start ordering, they show here and ring this device.</p>') + '</section>';
   }
   var tsInboxBase = SCREENS.tqrInbox;

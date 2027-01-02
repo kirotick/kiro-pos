@@ -36,7 +36,15 @@ with sync_playwright() as p:
 
     # ---- menu entry ----
     J(pg, f"{K}.go('msettings')"); pg.wait_for_timeout(300)
-    check('Settings lists "Table QR ordering" under Kitchen and menu', pg.locator('[data-act=tqrOpen]').count() >= 1)
+    check('Settings has one Table management row, no separate table rows', pg.locator('[data-arg=tableMgmt]').count() >= 1 and pg.locator('[data-act=tqrOpen]').count() == 0 and pg.locator('[data-arg=tablesSetup]').count() == 0 and pg.locator('[data-arg=tqrInbox]').count() == 0)
+    J(pg, f"{K}.go('tableMgmt')"); pg.wait_for_timeout(300)
+    tm = pg.inner_text('.tm-wrap')
+    J(pg, f"{K}.go('tablesSetup')"); pg.wait_for_timeout(300)
+    check('Tables and areas no longer has its own QR cards row', pg.locator('[data-act=tableCards]').count() == 0)
+    J(pg, f"{K}.go('tables')"); pg.wait_for_timeout(300)
+    check('the Tables screen button opens Table management', pg.locator('[data-act=goto][data-arg=tableMgmt]').count() >= 1 and pg.locator('[data-act=goto][data-arg=tablesSetup]').count() == 0)
+    J(pg, f"{K}.go('tableMgmt')"); pg.wait_for_timeout(300)
+    check('Table management holds tables, QR ordering, designs and menu cards', all(x in tm for x in ['Tables and areas', 'Table QR ordering', 'Table QR designs', 'Menu-link table cards']), tm[:300])
     # ---- publish ----
     J(pg, f"{K}.ACT.tqrOpen()"); pg.wait_for_timeout(300)
     check('Table QR screen opens', J(pg, f"{K}.UI.screen") == 'tableQr')

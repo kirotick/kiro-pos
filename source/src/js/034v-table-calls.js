@@ -172,7 +172,7 @@
     else go('order', { orderId: o.id });
   };
   ACT.tcDone = function (el) { tcDone(el.dataset.arg); };
-  function tcHead() { return '<div class="tc-hrow"><h2 class="tc-h">Table calls</h2><button class="btn btn-soft tc-tw" data-act="goto" data-arg="tableWaiters">' + ic('users', 18, 2) + 'Table waiters</button></div>'; }
+  function tcHead() { return '<div class="tc-hrow"><h2 class="tc-h">Table calls</h2></div>'; }  // Table waiters: in Table management (owner 2 Jan 2027)
   function tcCards() {
     if (!tcWho() || TC.missing) return '';
     var list = TC.list.slice().sort(function (a, b) { return (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || (a.createdAt < b.createdAt ? -1 : 1); });

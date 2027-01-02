@@ -31,7 +31,9 @@ with sync_playwright() as p:
     J(pg, "window.__kiroTs.state.missing=false"); J(pg, "window.__kiroTs.poll()"); J(pg, "window.__kiroGd.state.missing=false"); J(pg, "window.__kiroGd.poll()"); pg.wait_for_timeout(300)
     check('polls qr_guest_codes when table QR is live', J(pg, "window.__calls.some(c=>c.name==='qr_guest_codes')"))
     J(pg, f"{K}.go('tqrInbox')"); pg.wait_for_timeout(400)
-    check('QR orders shows Guest details with the Ask switch, off', pg.locator('.gd-wrap').count() == 1 and pg.locator('[data-ch=gdAsk]').count() == 1 and not pg.is_checked('[data-ch=gdAsk]'))
+    check('QR orders has no guest switches now (they moved to Table management)', pg.locator('[data-ch=gdAsk]').count() == 0 and pg.locator('[data-act=gdGuests]').count() == 0)
+    J(pg, f"{K}.go('tableGuard')"); pg.wait_for_timeout(400)
+    check('Phone check and guest details shows Guest details with the Ask switch, off', pg.locator('.gd-wrap').count() == 1 and pg.locator('[data-ch=gdAsk]').count() == 1 and not pg.is_checked('[data-ch=gdAsk]'))
     check('the OTP switch is hidden while asking is off', pg.locator('[data-ch=gdOtp]').count() == 0)
     check('off: it says guests see the menu straight away', 'see the menu straight away' in pg.inner_text('.gd-wrap'))
     pg.click('.gd-wrap .ts-sw >> nth=0'); pg.wait_for_timeout(400)
@@ -48,6 +50,7 @@ with sync_playwright() as p:
     pop = J(pg, "(document.getElementById('tc-pops')||{innerText:''}).innerText")
     check('a big card shows the table, the code, the guest and the last 4 digits', '482913' in pop and 'T4' in pop and 'Asha' in pop and '2345' in pop and 'Tell the guest this code' in pop, pop)
     check('the card says it is test mode', 'Test mode' in pop)
+    J(pg, f"{K}.go('tqrInbox')"); pg.wait_for_timeout(300)
     check('the code is listed on QR orders too', '482913' in pg.inner_text('.gd-wrap') and 'Test mode' in pg.inner_text('.gd-wrap'))
     J(pg, "window.__kiroGd.poll()"); pg.wait_for_timeout(300)
     check('the same code does not ring twice', J(pg, "window.__kiroTc.bells()") == b0 + 1)
@@ -63,6 +66,8 @@ with sync_playwright() as p:
     J(pg, "window.__srv.guests=%s" % json.dumps([
         {'id': 'g1', 'name': 'Asha Rao', 'phone': '9876512345', 'bdayMonth': m, 'bdayDay': 14, 'visits': 3, 'firstSeen': '2026-12-01T10:00:00Z', 'lastSeen': '2027-01-02T10:00:00Z', 'checked': True},
         {'id': 'g2', 'name': 'Bala K', 'phone': '9123456780', 'bdayMonth': None, 'bdayDay': None, 'visits': 1, 'firstSeen': '2027-01-01T10:00:00Z', 'lastSeen': '2027-01-01T10:00:00Z', 'checked': False}]))
+    J(pg, f"{K}.go('tableMgmt')"); pg.wait_for_timeout(300)
+    check('Table management lists Guests', pg.locator('.zs-row[data-act=gdGuests]').count() == 1)
     pg.click('[data-act=gdGuests]'); pg.wait_for_timeout(600)
     sh = pg.inner_text('.gd-sheet') if pg.locator('.gd-sheet').count() else ''
     check('Guests opens the list with a count and who can see it', '2 guests' in sh and 'Only owners and managers' in sh, sh[:200])
@@ -83,6 +88,9 @@ with sync_playwright() as p:
     # A waiter: no switches, no guest list, but sees test codes
     J(pg, f"{K}.UI.user.role='waiter'"); J(pg, f"{K}.go('tables')"); J(pg, f"{K}.go('tqrInbox')"); pg.wait_for_timeout(400)
     check('a waiter sees no switches and no Guests button', pg.locator('[data-ch=gdAsk]').count() == 0 and pg.locator('[data-act=gdGuests]').count() == 0)
+    J(pg, f"{K}.go('tableMgmt')"); pg.wait_for_timeout(300)
+    check('a waiter\u2019s Table management: no QR settings, no Guests, but live Tables and QR orders', pg.locator('[data-act=tqrOpen]').count() == 0 and pg.locator('[data-act=gdGuests]').count() == 0 and pg.locator('[data-arg=tqrInbox]').count() == 1)
+    J(pg, f"{K}.go('tqrInbox')"); pg.wait_for_timeout(300)
     check('a waiter still sees the codes to read out', '771234' in pg.inner_text('.gd-wrap'))
     J(pg, f"{K}.UI.user.role='owner'")
     # Older server without 0040: quiet

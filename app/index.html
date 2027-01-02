@@ -10605,6 +10605,12 @@ html:root:root body .gd-rm { flex: none; min-height: 44px; }
 html:root:root body .tqr-qr.tqr-card { width: 112px; height: auto; padding: 0; background: none; border-radius: 6px; overflow: hidden; box-shadow: 0 1px 4px rgb(0 0 0 / .18); }
 html:root:root body .tqr-qr.tqr-card svg { width: 100%; height: auto; }
 html body .tqr-row { align-items: flex-start; }
+/* Table management (2 Jan 2027) */
+html body .tm-lead { margin: 4px 2px 8px; }
+html body .tm-guard { display: grid; gap: 16px; }
+html body .tm-guests { margin-top: 12px; min-height: 48px; }
+html:root:root body .tm-wrap .zs { width: 100%; box-sizing: border-box; }
+html:root:root body .tm-wrap .zs-h { width: 100%; }
 
 /* ---------- App font (owner, 1 Jan 2027): one clean grotesque everywhere, like the reference picture ----------
    "KIRO Sans" = DM Sans, trimmed to Latin letters, numbers, the rupee sign and punctuation (all weights 100-1000),
@@ -15433,7 +15439,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       (S.areas.length ? '<div class="subbar" style="padding-top:12px"><div class="seg apill" role="group" aria-label="Area">' + S.areas.map(function (a) { var on = UI.area === a.id; return '<button class="ap' + (on ? ' on' : '') + '" data-act="area" data-arg="' + a.id + '" aria-pressed="' + on + '">' + ic(areaIcon(a.name), 20, 2) + '<span>' + esc(a.name) + '</span></button>'; }).join('') + '</div></div>' : '') +
       '<div class="legend2 lg-row"><span class="lg-items"><span><i style="border:1.5px dashed var(--free-line);background:var(--surface)"></i>Free ' + counts.free + '</span><span><i style="border:2px solid #B81104;background:#B81104"></i>Running ' + counts.run + '</span><span><i style="border:2px solid #7A0B03;background:#7A0B03"></i>Bill printed ' + counts.billed + '</span>' + (counts.joined ? '<span><i class="jlegend"></i>Joined ' + counts.joined + '</span>' : '') + '</span>' +
         (pick ? '' : '<button class="chipbtn sm" data-act="joinStart">' + ic('link', 16, 2.2) + '<span>Join</span></button>') +
-        (can('menu') ? '<button class="chipbtn sm" data-act="goto" data-arg="tablesSetup">' + ic('pencil', 16) + '<span>Edit</span></button>' : '') + '</div>' +
+        (can('menu') ? '<button class="chipbtn sm" data-act="goto" data-arg="tableMgmt">' + ic('pencil', 16) + '<span>Manage</span></button>' : '') + '</div>' +
       (pick ? joinBar(pick) : '') +
       (list.length ? '<div class="ttiles">' + tiles + '</div>' : '<p class="empty">' + (can('menu') ? 'No tables here yet. Tap Edit to add some.' : 'No tables here yet. Ask the owner or manager to add them.') + '</p>') +
       (pick ? '<p class="hint" style="padding:0 20px">Tap the tables pushed together for one group. They share one bill.</p>' : '') + '</div>' + navHtml('tables');
@@ -16711,7 +16717,8 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     item('shop', 'goto', 'menu', 'list', 'Menu and prices', S.items.filter(function (i) { return i.active; }).length + ' dishes');
     item('shop', 'goto', 'stock', 'box', 'Stock', (S.stock || []).length + ' items' + (stockLowList().length ? ', ' + stockLowList().length + ' low' : ''));
     if (featOK('scale')) item('shop', 'scaleSetup', '', 'scale', 'Weighing scale', scaleOn() ? 'Connected: ' + esc(SCALE.name) : (S.settings.scale && S.settings.scale.kind) ? 'Set up, tap Connect when weighing' : 'Weigh items straight into bills and stock');
-    item('shop', 'goto', 'tablesSetup', 'grid', 'Tables and areas', S.tables.length + ' tables');
+    // One place for everything about tables (owner 2 Jan 2027): Table management.
+    item('shop', 'goto', 'tableMgmt', 'grid', 'Table management', S.tables.length + ' tables · QR, designs, waiters, guests');
     item('shop', 'goto', 'shop', 'store', 'Business profile', S.settings.shop.gstin ? 'GSTIN ' + esc(S.settings.shop.gstin) : 'Add GSTIN and FSSAI number');
     if (can('settings') || can('menu')) item('shop', 'goto', 'taxes', 'receipt', 'Taxes', (S.settings.tax && S.settings.tax.pricesIncludeTax ? 'Prices include ' : 'Added on top: ') + esc(ctry().tax) + (anyAlcohol() ? ' · liquor tax by state' : ''));
     item('shop', 'goto', 'upi', 'qr', 'Payment methods', S.settings.pay.upiId ? esc(S.settings.pay.upiId) : 'Not set up');
@@ -16756,7 +16763,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
   }
   // Every setting on one page, in colour-coded groups, so nothing hides behind a menu.
   // Bright colours written as rgb(r g b) so the soft Sage filter does not dull them (owner request 1 Dec 2026: "bright like last time").
-  var MORE_COLOURS = { branches: 'rgb(13 184 166)', chanPicsOpen: 'rgb(244 40 94)', menu: 'rgb(255 122 20)', tablesSetup: 'rgb(139 92 246)', shop: 'rgb(14 165 233)', upi: 'rgb(16 196 129)', counter: 'rgb(217 70 239)', scaleSetup: 'rgb(234 88 12)', reminders: 'rgb(250 168 12)',
+  var MORE_COLOURS = { branches: 'rgb(13 184 166)', chanPicsOpen: 'rgb(244 40 94)', menu: 'rgb(255 122 20)', tablesSetup: 'rgb(139 92 246)', tableMgmt: 'rgb(139 92 246)', shop: 'rgb(14 165 233)', upi: 'rgb(16 196 129)', counter: 'rgb(217 70 239)', scaleSetup: 'rgb(234 88 12)', reminders: 'rgb(250 168 12)',
     staff: 'rgb(37 99 235)', attendance: 'rgb(20 194 172)', payroll: 'rgb(22 178 74)', nfc: 'rgb(124 58 237)', pinSetup: 'rgb(239 38 38)', lockSetup: 'rgb(56 102 255)', language: 'rgb(6 170 212)', colours: 'rgb(236 40 140)',
     activity: 'rgb(99 102 241)', errors: 'rgb(249 115 22)', backup: 'rgb(5 170 110)', reportPdf: 'rgb(220 30 20)', restore: 'rgb(2 140 220)', resetAsk: 'rgb(239 38 38)', plan: 'rgb(168 85 247)',
     shortcutsEdit: 'rgb(250 168 12)', setupReopen: 'rgb(34 197 94)', installApp: 'rgb(200 16 46)', keysHelp: 'rgb(71 85 105)', aboutKiro: 'rgb(99 102 241)', ledger: 'rgb(13 148 136)', stock: 'rgb(217 119 6)', kitchenToggle: 'rgb(255 106 20)', accounts: 'rgb(13 148 136)', expenses: 'rgb(255 106 20)', credit: 'rgb(22 178 74)', money: 'rgb(124 58 237)', closeday: 'rgb(79 70 229)' };
@@ -16772,13 +16779,13 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
     var items = moreItems();
     var key = function (i) { return i.act === 'goto' ? i.arg : i.act; };
     // Order (owner request 3 Dec 2026): everyday things first, then business set-up, look, security, data and app.
-    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'stockCount', 'tablesSetup', 'tqrInbox', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
+    var DAILY = [['shop', 'Menu and kitchen', ['menu', 'stock', 'stockCount', 'tableMgmt', 'kitchenToggle', 'stations', 'scaleSetup']], ['team', 'Team', ['staff', 'attendance', 'roster', 'payroll']]]; // Money items live on Home (Accounting) and the Accounts tab
     var SET = [['details', 'Your business', ['shop', 'branches', 'counter', 'upi', 'reminders']], ['look', 'Look', ['language', 'colours']],
       ['safety', 'Security', ['pinSetup', 'lockSetup', 'activity', 'errors']], ['data', 'Backup and data', ['backup', 'restore', 'reportPdf', 'resetAsk']], ['app', 'App', ['shortcutsEdit', 'setupReopen', 'reviewToggle', 'plan', 'installApp', 'keysHelp', 'aboutKiro', 'privacyOpen', 'deleteAccount']]];
     // Settings in seven plain groups that fold open and shut (owner request 9 Dec 2026). Each group: id, name,
     // icon, the settings inside it in a fixed sensible order, and one line saying what is inside.
     var SGROUPS = [
-      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'stockCount', 'tablesSetup', 'resv', 'tqrOpen', 'tqrInbox', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, tables, table QR and kitchen'],
+      ['kitchen', 'Kitchen and menu', 'pot', ['menu', 'stock', 'stockCount', 'tableMgmt', 'kitchenToggle', 'stations', 'reviewToggle', 'scaleSetup'], 'Dishes, stock, table management and kitchen'],
       ['team', 'Staff', 'userplus', ['staff', 'attendance', 'roster', 'payroll'], 'People, attendance and salaries'],
       ['business', 'Business', 'store', ['shop', 'billDesign', 'branches', 'counter', 'upi', 'onlinePay', 'bqSetup', 'billPays', 'reminders', 'plan'], 'Shop details, bill design, UPI and plan'],
       ['safety', 'Security', 'lock', ['pinSetup', 'lockSetup', 'devices', 'activity', 'errors'], 'PIN, screen lock, devices and logs'],
@@ -16810,7 +16817,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
         '<button class="btn btn-soft" data-act="signOut">' + ic('lock', 20) + 'Sign out</button></div></div>'
       : '';
     // PhonePe-style: one white card per group, 4 icons per row, one short name under each icon.
-    var SHORT = { branches: 'Branches', menu: 'Menu', stock: 'Stock', tablesSetup: 'Tables', upi: 'UPI', accounts: 'Accounts', expenses: 'Expenses', credit: 'Credit book', closeday: 'Close day', staff: 'Staff', attendance: 'Attendance', payroll: 'Salaries',
+    var SHORT = { branches: 'Branches', menu: 'Menu', stock: 'Stock', tablesSetup: 'Tables', tableMgmt: 'Tables', upi: 'UPI', accounts: 'Accounts', expenses: 'Expenses', credit: 'Credit book', closeday: 'Close day', staff: 'Staff', attendance: 'Attendance', payroll: 'Salaries',
       kitchenToggle: 'Kitchen', stations: 'Kitchens', scaleSetup: 'Scale', nfc: 'NFC card' };
     // Phones and tablets (owner request 6 Dec 2026): every setting as words, not icons. Each row has the full
     // name, one line saying what it is, and an arrow. Same look as a phone's own Settings app.
@@ -16996,7 +17003,7 @@ window.KIRO_CLOUD = window.KIRO_CLOUD || { url: '', anonKey: '' };
       (tablesOn() ? '<button class="chipbtn" data-act="areaEdit" data-arg="">' + ic('plus', 18, 2) + '<span>Area</span></button>' : '') + '</div>' +
       '<div class="content zs-wrap">' +
         sgGroup(sgRow({ icon: 'dinein', tone: tablesOn() ? 'green' : 'grey', title: 'Use tables', sub: tablesOn() ? 'On. Tables tab and dine-in bills are shown.' : 'Off. Takeaway and counter bills only. Your tables are kept.', right: sgSwitch('tablesSet', tablesOn(), 'Use tables', tablesOn() ? 'off' : 'on') }) +
-          (tablesOn() && S.tables.length ? sgRow({ icon: 'qr', tone: 'blue', title: 'Table QR cards', sub: 'Print a QR card for every table.', act: 'tableCards' }) : '')) +
+          '') +  // Table QR cards moved to Table management (owner 2 Jan 2027)
         (!tablesOn() ? '' : (S.areas.length ? sgHead('Add a table') + '<form class="zs zs-form form" data-submit="tableAdd" novalidate>' +
         '<div class="field"><label for="tb-area">Area</label><select class="input" id="tb-area">' + S.areas.map(function (a) { return '<option value="' + a.id + '"' + (UI.area === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select></div>' +
         '<div class="row2">' + field('tb-name', 'Table name', '<input class="input" id="tb-name" maxlength="8" autocomplete="off" placeholder="T9">') + field('tb-seats', 'Seats', '<input class="input" id="tb-seats" inputmode="numeric" maxlength="2" value="4">') + '</div>' +
@@ -27671,8 +27678,8 @@ document.addEventListener('click', function (ev) {
       links = wsLinks('Team', [['Staff and logins', 'Roles, PINs, passwords', 'staff', 'staff'], ['Attendance', 'Present, half day, leave', 'attendance', 'staff']]) +
         wsLinks('Pay', [['Shifts', '', 'roster', 'staff'], ['Salaries', 'From days present', 'payroll', 'staff']]);
     } else {
-      tiles = can('settings') ? wsTile('Shop', 'gear', 'goto', 'shop', 0) + wsTile('Printers', 'printer', 'goto', 'printers', 0) + wsTile('Tables', 'table', 'goto', 'tablesSetup', 0) + wsTile('Outlets', 'pin', 'goto', 'branches', 0) : '';
-      links = wsLinks('Shop', [['Shop details', 'Name, address, tax number', 'shop', 'settings'], ['Tables and areas', '', 'tablesSetup', 'settings'], ['Outlets', '', 'branches', 'settings'], ['Channels', '', 'channels', 'settings']]) +
+      tiles = can('settings') ? wsTile('Shop', 'gear', 'goto', 'shop', 0) + wsTile('Printers', 'printer', 'goto', 'printers', 0) + wsTile('Tables', 'table', 'goto', 'tableMgmt', 0) + wsTile('Outlets', 'pin', 'goto', 'branches', 0) : '';
+      links = wsLinks('Shop', [['Shop details', 'Name, address, tax number', 'shop', 'settings'], ['Table management', 'Tables, QR, designs, waiters, guests', 'tableMgmt', ''], ['Outlets', '', 'branches', 'settings'], ['Channels', '', 'channels', 'settings']]) +
         wsLinks('Devices and payments', [['Bill design', 'Paper size, what prints', 'billDesign', 'settings'], ['Printers', '', 'printers', 'settings'], ['UPI', 'Your payment QR', 'upi', 'settings'], ['Kitchen stations', '', 'stations', 'settings']]) +
         wsLinks('App', [['Plan', '', 'plan', 'settings'], ['Language', '', 'language', ''], ['Colours', '', 'colours', ''], ['All settings', '', 'msettings', '']]);
     }
@@ -27718,8 +27725,8 @@ document.addEventListener('click', function (ev) {
       ['liquor', 'Liquor Station', 'cup', [['kitchen', 'Bar orders', 'cup', 'bar'], ['menu', 'Bar menu', 'list', 'barmenu'], ['stock', 'Bar stock', 'box', 'barstock'], ['stations', 'Bar station setup', 'utensils', 'barsetup']]],
       ['office', 'Office', 'book', [['accounting', 'Money overview', 'chart', 'ws'], ['reports', 'Reports', 'chart'], ['accounts', 'Accounts', 'book'], ['closeday', 'Close day', 'moon'],
         ['expenses', 'Expenses', 'wallet'], ['credit', 'Credit book', 'book'], ['staff', 'Staff', 'users'], ['attendance', 'Attendance', 'check'], ['roster', 'Shifts', 'clock'], ['payroll', 'Salaries', 'wallet']]],
-      ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tablesSetup', 'Tables and areas', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
-        ['upi', 'UPI', 'phone'], ['qrStudio', 'QR designs', 'grid'], ['tableWaiters', 'Table waiters', 'users'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
+      ['settings', 'Settings', 'gear', [['shop', 'Shop details', 'gear'], ['tableMgmt', 'Table management', 'table'], ['printers', 'Printers', 'printer'], ['billDesign', 'Bill design', 'receipt'],
+        ['upi', 'UPI', 'phone'], ['channels', 'Channels', 'bag'], ['branches', 'Outlets', 'pin'], ['plan', 'Plan', 'star'], ['msettings', 'All settings', 'gear']]]
     ];
     var here = UI.screen === 'more' ? 'msettings' : UI.screen;
     var barSid = sideBarStation(), onBar = here === 'kitchen' && barSid && curStation() === barSid;
@@ -35351,7 +35358,7 @@ document.addEventListener('click', function (ev) {
     else go('order', { orderId: o.id });
   };
   ACT.tcDone = function (el) { tcDone(el.dataset.arg); };
-  function tcHead() { return '<div class="tc-hrow"><h2 class="tc-h">Table calls</h2><button class="btn btn-soft tc-tw" data-act="goto" data-arg="tableWaiters">' + ic('users', 18, 2) + 'Table waiters</button></div>'; }
+  function tcHead() { return '<div class="tc-hrow"><h2 class="tc-h">Table calls</h2></div>'; }  // Table waiters: in Table management (owner 2 Jan 2027)
   function tcCards() {
     if (!tcWho() || TC.missing) return '';
     var list = TC.list.slice().sort(function (a, b) { return (a.status === 'open' ? 0 : 1) - (b.status === 'open' ? 0 : 1) || (a.createdAt < b.createdAt ? -1 : 1); });
@@ -36016,12 +36023,17 @@ document.addEventListener('click', function (ev) {
       .then(function () { el.disabled = false; render(); });
   };
   function tsAgo(at) { var m = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : Math.round(m / 60) + ' h ago'; }
+  // The switch lives in Table management (owner 2 Jan 2027); QR orders shows only the live list.
+  function tsSwitch() {
+    if (TS.missing || !TS.data) return '';
+    var d = TS.data, mgr = can('settings') || (UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager')) || !staffMode();
+    return mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="tsCheck"' + (d.checkPhones ? ' checked' : '') + ' aria-describedby="ts-sw-h"><span><b>Check phones at the table</b>' +
+      '<small id="ts-sw-h">' + (d.checkPhones ? 'On: a phone orders only after staff tap Allow.' : 'Off: any phone with the QR can send orders for you to accept.') + '</small></span></label>' : '';
+  }
   function tsSection() {
     if (TS.missing || !tsWho() || !TS.data) return '';
-    var d = TS.data, mgr = can('settings') || (UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager')) || !staffMode();
-    var sw = mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="tsCheck"' + (d.checkPhones ? ' checked' : '') + ' aria-describedby="ts-sw-h"><span><b>Check phones at the table</b>' +
-      '<small id="ts-sw-h">' + (d.checkPhones ? 'On: a phone orders only after staff tap Allow.' : 'Off: any phone with the QR can send orders for you to accept.') + '</small></span></label>' : '';
-    if (!d.checkPhones) return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + sw + '</section>';
+    var d = TS.data;
+    if (!d.checkPhones) return '';
     var list = (d.sessions || []).map(function (s) {
       var phones = (s.devices || []).map(function (dv) {
         var wait = dv.status === 'waiting';
@@ -36034,7 +36046,7 @@ document.addEventListener('click', function (ev) {
         (s.status === 'requested' ? 'Asking to start' : 'Open' + (s.openedBy ? ' · opened by ' + esc(String(s.openedBy).split(' ')[0]) : '') + ' · ' + tsAgo(s.openedAt)) + '</span>' +
         '<button class="btn btn-soft ts-close" data-act="tsClose" data-arg="' + s.id + '">Close table</button></div>' + (phones || '<p class="t2">No phones at this table.</p>') + '</div>';
     }).join('');
-    return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + sw + (TS.err ? '<p class="err" role="alert">' + esc(TS.err) + '</p>' : '') +
+    return '<section class="ts-wrap" aria-label="Tables open for QR"><h2 class="tc-h">Tables open for QR</h2>' + (TS.err ? '<p class="err" role="alert">' + esc(TS.err) + '</p>' : '') +
       (list || '<p class="t2 tc-none">No table is open for QR ordering. When guests tap Start ordering, they show here and ring this device.</p>') + '</section>';
   }
   var tsInboxBase = SCREENS.tqrInbox;
@@ -36076,7 +36088,7 @@ document.addEventListener('click', function (ev) {
         tcBell();
         tcPop({ id: 'gc-' + c.id, kind: 'code', tableName: c.tableName, code: c.code, label: (c.name || 'Guest') + ' · mobile ending ' + (c.phoneEnd || '') });
       });
-      if (UI.screen === 'tqrInbox' && before !== JSON.stringify(GD.cfg) && !UI.sheet) render();
+      if ((UI.screen === 'tqrInbox' || UI.screen === 'tableGuard' || UI.screen === 'tableMgmt') && before !== JSON.stringify(GD.cfg) && !UI.sheet) render();
     }).catch(function (e) {
       if (/qr_guest_codes|function|schema cache/i.test(String(e.message || ''))) GD.missing = true;
     }).then(function () { GD.polling = false; });
@@ -36091,20 +36103,24 @@ document.addEventListener('click', function (ev) {
   }
   CH.gdAsk = function (el) { gdSet(!!el.checked, !!el.checked && !!(GD.cfg && GD.cfg.guestOtp), el); };
   CH.gdOtp = function (el) { gdSet(true, !!el.checked, el); };
-  function gdSection() {
-    if (GD.missing || !GD.cfg || !tsWho()) return '';
-    var c = GD.cfg, mgr = gdMgr(), codes = c.codes || [];
-    var sw = mgr ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="gdAsk"' + (c.askGuest ? ' checked' : '') + ' aria-describedby="gd-a-h"><span><b>Ask guests for name and mobile</b>' +
+  // Switches and the Guests list live in Table management (owner 2 Jan 2027); QR orders shows only test codes.
+  function gdSwitches() {
+    if (GD.missing || !GD.cfg || !gdMgr()) return '';
+    var c = GD.cfg;
+    return  '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="gdAsk"' + (c.askGuest ? ' checked' : '') + ' aria-describedby="gd-a-h"><span><b>Ask guests for name and mobile</b>' +
         '<small id="gd-a-h">' + (c.askGuest ? 'On: guests give name, mobile and (if they want) birthday before the menu.' : 'Off: guests see the menu straight away.') + '</small></span></label>' +
       (c.askGuest ? '<label class="ts-sw"><input type="checkbox" class="switch" data-ch="gdOtp"' + (c.guestOtp ? ' checked' : '') + ' aria-describedby="gd-o-h"><span><b>Check the mobile with a code (SMS)</b>' +
-        '<small id="gd-o-h">' + (c.guestOtp ? 'On: a checked phone can order without your Allow once the table is open. Until SMS is set up, codes show here for you to tell the guest.' : 'Off: the mobile number is not checked.') + '</small></span></label>' : '') : '';
+        '<small id="gd-o-h">' + (c.guestOtp ? 'On: a checked phone can order without your Allow once the table is open. Until SMS is set up, codes ring staff phones for them to tell the guest.' : 'Off: the mobile number is not checked.') + '</small></span></label>' : '');
+  }
+  function gdSection() {
+    if (GD.missing || !GD.cfg || !tsWho()) return '';
+    var codes = GD.cfg.codes || [];
     var list = codes.map(function (x) {
       return '<div class="gd-code"><span><b>Table ' + esc(x.tableName) + '</b><small>' + esc(x.name || 'Guest') + ' · mobile ending ' + esc(x.phoneEnd || '') + '</small></span><strong aria-label="Code ' + esc(String(x.code).split('').join(' ')) + '">' + esc(x.code) + '</strong></div>';
     }).join('');
-    if (!sw && !list) return '';
-    return '<section class="ts-wrap gd-wrap" aria-label="Guest details"><div class="tc-hrow"><h2 class="tc-h">Guest details</h2>' +
-      (mgr ? '<button class="btn btn-soft tc-tw" data-act="gdGuests">' + ic('users', 18, 2) + 'Guests</button>' : '') + '</div>' + sw +
-      (list ? '<p class="t2 gd-test">Test mode: SMS is not switched on yet. Tell each guest their own code.</p>' + list : '') + '</section>';
+    if (!list) return '';
+    return '<section class="ts-wrap gd-wrap" aria-label="Guest codes"><h2 class="tc-h">Guest codes</h2>' +
+      '<p class="t2 gd-test">Test mode: SMS is not switched on yet. Tell each guest their own code.</p>' + list + '</section>';
   }
   var gdInboxBase = SCREENS.tqrInbox;
   SCREENS.tqrInbox = function () {
@@ -36161,6 +36177,67 @@ document.addEventListener('click', function (ev) {
   window.__kiroGd = { poll: gdPoll, state: GD };
   setInterval(function () { if (S.settings && !document.hidden) gdPoll(); }, 8000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) gdPoll(); });
+
+  // ---------- Table management (owner 2 Jan 2027) ----------
+  // "All table related stuff in one table management system. Sub branches: table entry, table QR, custom table
+  // designs, and other table stuff. Anywhere else, delete it and put it here." One screen, reached from Settings,
+  // the computer sidebar, the Tables screen (Manage) and the shortcuts. The separate Settings rows for Tables and
+  // areas, Table QR ordering, QR orders and Reservations, and the sidebar rows for QR designs and Table waiters,
+  // are gone; the switches for phone check and guest details moved here from QR orders.
+  // Live work (the Tables floor, QR orders, Reservations) stays where staff serve from; this screen links to it.
+  SCREEN_PERM.tableMgmt = 'tables';
+  SCREEN_PERM.tableGuard = 'settings';
+  if (typeof SCREEN_NAME !== 'undefined') { SCREEN_NAME.tableMgmt = 'Table management'; SCREEN_NAME.tableGuard = 'Phone check and guest details'; }
+  if (typeof WS_OF !== 'undefined') { WS_OF.tableMgmt = 'setup'; WS_OF.tableGuard = 'setup'; }
+  if (typeof GROUP_OF !== 'undefined') { GROUP_OF.tableMgmt = 'shop'; GROUP_OF.tableGuard = 'shop'; }
+  if (typeof SEARCH_PAGES !== 'undefined' && SEARCH_PAGES.indexOf('tableMgmt') < 0) SEARCH_PAGES.push('tableMgmt');
+  function tmOk(screen) { return screenAllowed(screen) && !(typeof FEAT_PLAN !== 'undefined' && FEAT_PLAN[screen] && !featOK(screen)); }
+  function tmMgr() { return can('settings') || (UI.user && (UI.user.role === 'owner' || UI.user.role === 'manager')) || !staffMode(); }
+  SCREENS.tableMgmt = function () {
+    setTop('surface');
+    var t = typeof tqr === 'function' ? tqr() : {}, live = typeof tqrLive === 'function' && tqrLive();
+    var areas = (S.areas || []).length, tables = (S.tables || []).length;
+    var d = typeof qsCfg === 'function' ? qsCfg() : null;
+    var ts = typeof TS !== 'undefined' && TS.data ? TS.data : null, gd = typeof GD !== 'undefined' && GD.cfg ? GD.cfg : null;
+    var onOff = function (v) { return v ? 'On' : 'Off'; };
+    var row = function (o) { return o ? sgRow(o) : ''; };
+    var setup = [
+      tmOk('tablesSetup') ? row({ icon: 'grid', tone: 'violet', title: 'Tables and areas', sub: (tablesOn() ? 'On' : 'Off') + ' · ' + plural(tables, 'table', 'tables') + ' in ' + plural(areas, 'area', 'areas') + ' · add, rename, seats, barcode labels', act: 'goto', arg: 'tablesSetup' }) : '',
+      tmOk('tableWaiters') && live ? row({ icon: 'users', tone: 'blue', title: 'Table waiters', sub: 'Who answers each table\u2019s calls; the manager after 2 minutes', act: 'goto', arg: 'tableWaiters' }) : ''
+    ].join('');
+    var qr = can('settings') ? [
+      row({ icon: 'qr', tone: 'green', title: 'Table QR ordering', sub: t.on && t.version ? (t.mode === 'pay_first' ? 'On · customers pay first' : 'On · staff accepts each order') + ' · publish menu and tables' : 'Off · customers order from their own phone', act: 'tqrOpen', arg: '' }),
+      d ? row({ icon: 'grid', tone: 'violet', title: 'Table QR designs', sub: 'Your design: ' + esc((QS_TPL[qsTableTpl(d)] || {}).name || 'Tent card') + ' · colours, dots, logo, print on A4', act: 'qrStudio', arg: '' }) : '',
+      tablesOn() && tables ? row({ icon: 'printer', tone: 'amber', title: 'Menu-link table cards', sub: 'Cards that open your own menu website, one per table', act: 'tableCards', arg: '' }) : '',
+      live ? row({ icon: 'lock', tone: 'blue', title: 'Phone check and guest details', sub: 'Check phones ' + onOff(ts && ts.checkPhones) + ' · Guest details ' + onOff(gd && gd.askGuest) + (gd && gd.guestOtp ? ' · SMS code on' : ''), act: 'goto', arg: 'tableGuard' }) : ''
+    ].join('') : '';
+    var daily = [
+      tmOk('tables') ? row({ icon: 'dinein', tone: 'grey', title: 'Tables (live)', sub: 'Who is sitting where, join and move tables', act: 'goto', arg: 'tables' }) : '',
+      live && tmOk('tqrInbox') ? row({ icon: 'phone', tone: 'grey', title: 'QR orders', sub: 'Orders, calls and phones from the tables', act: 'goto', arg: 'tqrInbox' }) : '',
+      tmOk('resv') ? row({ icon: 'calendar', tone: 'grey', title: 'Reservations', sub: 'Book tables ahead', act: 'goto', arg: 'resv' }) : '',
+      live && tmMgr() && gd && !(typeof GD !== 'undefined' && GD.missing) ? row({ icon: 'users', tone: 'grey', title: 'Guests', sub: 'Names, mobiles and birthdays from the table QR', act: 'gdGuests', arg: '' }) : ''
+    ].join('');
+    var body = (setup ? sgHead('Tables') + sgGroup(setup) : '') + (qr ? sgHead('QR at the table') + sgGroup(qr) : '') + (daily ? sgHead('Every day') + sgGroup(daily) : '');
+    return '<div class="screen">' + banner() +
+      '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Table management</h1></div>' +
+      '<div class="content zs-wrap tm-wrap"><p class="t2 tm-lead">Everything about your tables, in one place.</p>' + (body || '<p class="empty">Nothing here for your role. Ask the owner or a manager.</p>') + '</div></div>';
+  };
+  // Phone check and guest details: the switches that used to sit on the QR orders screen.
+  SCREENS.tableGuard = function () {
+    setTop('surface');
+    if (typeof tsPoll === 'function' && !(TS && TS.data)) setTimeout(tsPoll, 0);
+    if (typeof gdPoll === 'function' && !(GD && GD.cfg)) setTimeout(gdPoll, 0);
+    var a = typeof tsSwitch === 'function' ? tsSwitch() : '', b = typeof gdSwitches === 'function' ? gdSwitches() : '';
+    var guests = b && tmMgr() ? '<button class="btn btn-soft block tm-guests" data-act="gdGuests">' + ic('users', 18, 2) + 'Guests</button>' : '';
+    return '<div class="screen">' + banner() +
+      '<div class="topbar"><button class="back" data-act="back" aria-label="Back">' + ic('back', 24, 2) + '</button><h1>Phone check and guest details</h1></div>' +
+      '<div class="content tm-guard">' +
+        (a ? '<section class="ts-wrap" aria-label="Phones at the table"><h2 class="tc-h">Phones at the table</h2>' + a + '</section>' : '') +
+        (b ? '<section class="ts-wrap gd-wrap" aria-label="Guest details"><h2 class="tc-h">Guest details</h2>' + b + guests + '</section>' : '') +
+        (!a && !b ? '<p class="t2">Loading… If this stays empty, switch on Table QR ordering first, and make sure the latest KIRO update is on the server.</p>' : '') +
+      '</div></div>';
+  };
+  window.__kiroTm = { ok: true };
 
   // ---------- events ----------
   document.addEventListener('click', function (ev) {
