@@ -121,7 +121,7 @@
     }
     document.body.setAttribute('data-chrome', ['home', 'tables', 'kitchen', 'bills', 'reports', 'more'].indexOf(UI.screen) >= 0 ? 'nav' : UI.screen === 'order' ? 'bar' : 'none');
     deskCartFit();
-    if (UI.sheet) renderSheet();
+    if (UI.sheet && !sheetKeep()) renderSheet();  // a form being filled in is left as it is
     if (UI.scrollTop) { window.scrollTo(0, 0); UI.scrollTop = false; }
     else if (UI.backScroll) {
       // Back: put the page where it was when the person left it. Again after the next paint and a moment later,
