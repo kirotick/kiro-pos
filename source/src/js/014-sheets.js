@@ -17,8 +17,17 @@
     UI.sheet = { name: name, args: args || {}, state: {}, returnTo: returnTo };
     renderSheet(true);
   }
+  // Background refreshes must not wipe what someone is typing (owner video 2 Jan 2027: the expense amount went back
+  // to 0 and the ledger back to the first one a second after picking it, because a sync or table-call refresh redrew
+  // the open form). Once a person types or picks anything in an open form, render() leaves that form alone; the
+  // form's own buttons still redraw it, and a new form starts clean.
+  var sheetDirty = false;
+  document.addEventListener('input', function (ev) { if (sheetRoot.contains(ev.target)) sheetDirty = true; }, true);
+  document.addEventListener('change', function (ev) { if (sheetRoot.contains(ev.target)) sheetDirty = true; }, true);
+  function sheetKeep() { return sheetDirty && !!sheetRoot.querySelector('.sheet form'); }
   function renderSheet(first) {
-    if (!UI.sheet) { sheetRoot.innerHTML = ''; return; }
+    if (first) sheetDirty = false;
+    if (!UI.sheet) { sheetRoot.innerHTML = ''; sheetDirty = false; return; }
     var def = SHEETS[UI.sheet.name](UI.sheet.args, UI.sheet.state);
     var active = document.activeElement, key = !first && sheetRoot.contains(active) ? focusKey(active) : null;
     var sel = null;
