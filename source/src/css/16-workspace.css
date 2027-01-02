@@ -190,9 +190,6 @@ html body .mos .mos-flag.on { box-shadow: inset 0 0 0 5px #F7B21E, inset 0 0 0 8
 html:not([data-dv="phone"]) body .auth-screen.auth-mos:not(.wc-screen) > .mos .mos-tag { font-size: clamp(9px, 1.5vh, 13px) !important; white-space: nowrap; }
 html:not([data-dv="phone"]) body .auth-screen.auth-mos:not(.wc-screen) > .mos .mos-badge { z-index: 2; }
 /* ===== Sign-in on computers, laptops, iPads and tablets: one card, side by side (owner 18 Dec 2026) ===== */
-html body .ks-screen > .mos { position: fixed !important; inset: 0 !important; height: auto !important; z-index: 0; filter: saturate(.85) brightness(.55); }
-html body .ks-screen > .mos .mos-grid { top: 0 !important; transform: none !important; }
-html body .ks-screen > .mos .mos-badge { display: none !important; }
 html body .ks-wrap { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 28px; box-sizing: border-box; }
 html body .ks-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); width: min(1060px, 100%); min-height: min(640px, calc(100dvh - 56px));
   border-radius: 28px; overflow: hidden; background: var(--surface, #FFFFFF); box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
@@ -1415,5 +1412,5 @@ html body .erp-side.mini.peek .erp-gn { position: static; margin-left: auto; }
 
 /* Old sign-in card replaced by one card in the middle, like the passcode screen (owner 2 Jan 2027) */
 html body .ks-screen .ks-main.ks-one { padding: 28px 26px 22px; gap: 16px; width: min(520px, 100%); box-sizing: border-box; }
-html:not([data-dv="phone"]) body .auth-screen.auth-mos.ks-screen .auth { padding: 28px 14px !important; min-height: 100vh; min-height: 100dvh; align-content: center !important; box-sizing: border-box; }
-html body .ks-screen > .mos .mos-sub { display: none !important; }
+
+html body .ks-screen .ks-main.ks-one { width: min(480px, 100%); margin: 0 auto; background: none; box-shadow: none; }
