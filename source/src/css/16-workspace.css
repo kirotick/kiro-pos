@@ -1412,3 +1412,8 @@ html body .erp-side.mini.peek .erp-gn { position: static; margin-left: auto; }
 /* Touch screens: a tap outside closes it. */
 .erp-scrim { position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .28); }
 @media (prefers-reduced-motion: reduce) { html body .erp-side, html body.kdshell .kd-shell.erp-frame { transition: none !important; } }
+
+/* Old sign-in card replaced by one card in the middle, like the passcode screen (owner 2 Jan 2027) */
+html body .ks-screen .ks-main.ks-one { padding: 28px 26px 22px; gap: 16px; width: min(520px, 100%); box-sizing: border-box; }
+html:not([data-dv="phone"]) body .auth-screen.auth-mos.ks-screen .auth { padding: 28px 14px !important; min-height: 100vh; min-height: 100dvh; align-content: center !important; box-sizing: border-box; }
+html body .ks-screen > .mos .mos-sub { display: none !important; }

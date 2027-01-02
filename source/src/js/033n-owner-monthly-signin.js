@@ -42,35 +42,24 @@
       '<button type="submit" class="pw-go"' + (lock ? ' disabled' : '') + '>Sign in<span class="pw-go-ic">' + ic('chevron', 20, 2.6) + '</span></button>' +
       '<button type="button" class="link pw-forgot" data-act="pwForgot">Forgot password?</button>' + backToChoice() + '</form>';
   }
-  // ----- Computers, laptops, iPads and tablets (owner 18 Dec 2026): one card, side by side -----
-  // Left: the big round KIRO logo, the shop, the six countries KIRO works in (the shop's own marked), and the team.
-  // Right: the sign-in itself, with help from KIRO at the bottom. Phones keep their own layout.
+  // ----- Computers, laptops, iPads and tablets -----
+  // One white card in the middle, the same look as the passcode screen (owner 2 Jan 2027: the old left side with the
+  // round logo, the country list and the team row was removed). Help from KIRO stays at the bottom. Phones keep their own layout.
   function ksPhone() { var dv = document.documentElement.getAttribute('data-dv'); return dv ? dv === 'phone' : (window.innerWidth || 390) < 600; }
-  var KS_COUNTRIES = [['IN', 'India'], ['AE', 'UAE'], ['GB', 'United Kingdom'], ['US', 'United States'], ['CA', 'Canada'], ['AU', 'Australia']];
   function ksShell(title, sub, inner) {
     setTop('brand');
-    var sh = S.settings.shop || {}, mine = ccode(), team = loginStaff();
-    var day = new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    var flag = function (c) { return String((typeof SU_FLAGS !== 'undefined' && SU_FLAGS[c]) || '').replace('xMidYMid slice', 'xMidYMid meet'); };
-    var ctry = KS_COUNTRIES.map(function (c) {
-      var on = c[0] === mine;
-      return '<li class="ks-c' + (on ? ' on' : '') + '"><span class="ks-fl">' + flag(c[0]) + '</span><span class="ks-cn">' + c[1] + '</span>' + (on ? '<span class="ks-you">Your country</span>' : '') + '</li>';
-    }).join('');
-    if (KS_COUNTRIES.every(function (c) { return c[0] !== mine; })) ctry += '<li class="ks-c on"><span class="ks-fl">' + flag('ZZ') + '</span><span class="ks-cn">' + esc((typeof ctryName === 'function' ? ctryName() : '') || 'Your country') + '</span><span class="ks-you">Your country</span></li>';
-    var av = team.slice(0, 5).map(function (x) { return '<span class="ks-av" title="' + esc(x.name) + '">' + esc(initials(x.name)) + '</span>'; }).join('') + (team.length > 5 ? '<span class="ks-av ks-more">+' + (team.length - 5) + '</span>' : '');
+    var sh = S.settings.shop || {};
     var ph = String(SUPPORT.phone || '').replace(/\D/g, '');
     var help = '<div class="ks-help"><span>Need help?</span>' +
       (ph ? '<a href="https://wa.me/' + ph + '" target="_blank" rel="noopener">WhatsApp</a><a href="tel:+' + ph + '">Call KIRO</a>' : '') +
       (SUPPORT.email ? '<a href="mailto:' + esc(SUPPORT.email) + '">Email</a>' : '') + '</div>';
-    var left = '<aside class="ks-brand"><div class="ks-badge"><span class="ks-ring"></span>' + kiroMark('ks-logo') + '<span class="ks-tag">TICK. PAID. DONE.</span></div>' +
-      '<div class="ks-shop"><p class="ks-sn">' + esc(sh.name || 'Your shop') + '</p><p class="ks-sd">' + esc([multiBranch() && siOutlet() ? siOutlet().name : '', sh.city].filter(Boolean).join(' · ') || day) + '</p>' + (sh.city || multiBranch() ? '<p class="ks-sd">' + esc(day) + '</p>' : '') + '</div>' +
-      '<div class="ks-sec"><p class="ks-h">KIRO works in</p><ul class="ks-cs">' + ctry + '</ul></div>' +
-      '<div class="ks-sec"><p class="ks-h">Your team</p><div class="ks-team">' + av + '<span class="ks-tn">' + plural(team.length, 'person signs', 'people sign') + ' in here</span></div></div></aside>';
-    // Back to Owner / Staff: a classic round arrow before the title, not a text link at the bottom (owner 18 Dec 2026).
+    // Back to Owner / Staff: a round arrow before the title, not a text link at the bottom (owner 18 Dec 2026).
     var hasBack = inner.indexOf('who-back') >= 0;
     if (hasBack) inner = inner.replace(backToChoice(), '');
-    var right = '<section class="ks-main"><div class="ks-head">' + (hasBack ? '<button type="button" class="ks-back" data-act="signinWho" data-arg="" aria-label="Back to Owner or Staff" title="Back">' + ic('back', 22, 2.4) + '</button>' : '') + '<h1 tabindex="-1">' + title + '</h1><p>' + sub + '</p></div><div class="ks-body">' + (multiBranch() && inner.indexOf('of-chosen') < 0 ? outletChip() : '') + inner + '</div>' + help + '</section>';
-    return '<div class="screen auth-screen auth-mos ks-screen">' + banner() + kiroMosaic(144) + '<div class="ks-wrap"><div class="ks-card">' + left + right + '</div></div></div>';
+    var head = '<div class="ks-head">' + (hasBack ? '<button type="button" class="ks-back" data-act="signinWho" data-arg="" aria-label="Back to Owner or Staff" title="Back">' + ic('back', 22, 2.4) + '</button>' : '') +
+      '<h1 tabindex="-1">' + title + '</h1><p>' + esc(sh.name || 'Your shop') + ' · ' + sub + '</p></div>';
+    var body = '<div class="ks-body">' + (multiBranch() && inner.indexOf('of-chosen') < 0 ? outletChip() : '') + inner + '</div>';
+    return '<div class="screen auth-screen auth-mos ks-screen">' + banner() + kiroMosaic(144) + '<div class="auth"><section class="auth-form ks-main ks-one">' + head + body + help + '</section></div></div>';
   }
   function ksStaffList() {
     var l = pinListStaff();
