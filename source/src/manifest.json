@@ -112,6 +112,7 @@
  "js/034y-table-sessions.js",
  "js/034z-guest-details.js",
  "js/034zb-table-management.js",
+ "js/034zc-purchase-stock.js",
  "js/034-events.js",
  "js/035-start.js",
  "html/90-tail.html"

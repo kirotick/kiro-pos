@@ -146,3 +146,16 @@ html body .tm-guard { display: grid; gap: 16px; }
 html body .tm-guests { margin-top: 12px; min-height: 48px; }
 html:root:root body .tm-wrap .zs { width: 100%; box-sizing: border-box; }
 html:root:root body .tm-wrap .zs-h { width: 100%; }
+/* Office stage 1: items bought on an expense (2 Jan 2027) */
+html:root:root body .exp-modern .pb-wrap { margin-bottom: 16px !important; }
+html:root:root body .exp-modern .pb-lines { display: grid; gap: 8px; margin-top: 10px; }
+html:root:root body .exp-modern .pb-lines[hidden] { display: none; }
+html:root:root body .exp-modern .pb-list { display: grid; gap: 8px; }
+html:root:root body .exp-modern .pb-row { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .8fr) minmax(0, 1fr) 44px; gap: 6px; align-items: center; }
+html:root:root body .exp-modern .pb-row .input { min-height: 48px !important; }
+html:root:root body .exp-modern .pb-amtw { margin: 0; }
+html:root:root body .exp-modern .pb-x { width: 44px; height: 44px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); display: grid; place-items: center; }
+html:root:root body .exp-modern .pb-more { justify-self: start; min-height: 44px; font-weight: 700; }
+html:root:root body .exp-modern .pb-sum { margin: 0; font-weight: 600; }
+html:root:root body .exp-modern .pb-none { margin: 0 0 16px; }
+@media (max-width: 420px) { html:root:root body .exp-modern .pb-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; } html:root:root body .exp-modern .pb-row .pb-item { grid-column: 1 / -1; } }

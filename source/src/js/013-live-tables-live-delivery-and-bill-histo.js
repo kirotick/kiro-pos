@@ -1489,6 +1489,7 @@
         mv.forEach(function (y) { var d = dayKeyOf(y.at); if (d < start || d > end) return;
           var start0 = y.kind === 'count' && /^Starting stock/.test(y.reason || '');
           if (y.kind === 'in' || start0) inn += y.delta;
+          else if (y.kind === 'out' && y.why === 'reversed') inn += y.delta;   // a deleted purchase: bought less, not used
           else if (y.kind === 'out') { if (y.why === 'expired' || y.why === 'wasted' || y.why === 'broken') waste += -y.delta; else used += -y.delta; }
           else if (y.delta < 0) lost += -y.delta; else gain += y.delta; });
         var close = x.qty - after; open = close - inn + used + waste + lost - gain;
