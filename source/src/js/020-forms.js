@@ -99,7 +99,7 @@
   SUB.shop = function (form) {
     var val = function (id) { var el = form.querySelector('#' + id); return el ? el.value.trim() : ''; };
     var chk = function (id) { var el = form.querySelector('#' + id); return !!(el && el.checked); };
-    ['sh-name', 'sh-phone', 'sh-email', 'sh-google', 'sh-pin', 'sh-pan', 'sh-gstin', 'sh-fssai', 'sh-sc', 'sh-limit'].forEach(function (id) { showErr(id, ''); });
+    ['sh-name', 'sh-phone', 'sh-email', 'sh-google', 'sh-pin', 'sh-pan', 'sh-gstin', 'sh-fssai'].forEach(function (id) { showErr(id, ''); });
     showErr('hrs', '');
     var name = val('sh-name');
     var gstin = val('sh-gstin').toUpperCase(), pan = val('sh-pan').toUpperCase(), fssai = val('sh-fssai');
@@ -115,20 +115,6 @@
     if (!isIN()) gstin = gstin.replace(/\s/g, '');
     if (gstin && isIN() && !E.valid.gstin(gstin)) return showErr('sh-gstin', 'A GSTIN has 15 characters, like 29ABCDE1234F1Z5.');
     if (gstin && !isIN() && ctry().re && !ctry().re.test(gstin)) return showErr('sh-gstin', 'This ' + ctry().taxId + ' does not look right. Check it and try again.');
-    var newRates = null;
-    if (!isIN()) {
-      newRates = S.taxRates.filter(function (r) { return r.id === 'none'; });
-      var n = +(val('tr-count') || 0);
-      for (var ti = 0; ti < n; ti++) {
-        var tn = val('tr-name-' + ti), tp = val('tr-pct-' + ti), tid = val('tr-id-' + ti);
-        if (!tid && !tn && tp === '') continue;
-        var bp = tp === '' ? 0 : E.parsePercentBp(tp);
-        if (!tn) return showErr('sh-gstin', 'Give each tax rate a name, like ' + ctry().tax + '.');
-        if (bp == null || bp > 5000) return showErr('sh-gstin', tn + ': type a rate from 0 to 50%, like 8.25.');
-        var rid = tid || ('tx' + uid().slice(0, 8));
-        newRates.push({ id: rid, name: tn + ' ' + E.percentLabel(bp), components: bp ? [{ code: tn, bp: bp }] : [] });
-      }
-    }
     if (fssai && !E.valid.fssai(fssai)) return showErr('sh-fssai', 'The FSSAI number has 14 digits.');
     var hours = [];
     for (var i = 0; i < 7; i++) {
@@ -136,29 +122,12 @@
       if (open && (!TIME_RE.test(from) || !TIME_RE.test(to) || to <= from)) return showErr('hrs', WEEK_DAYS[i] + ': set the opening and closing time. Closing must be after opening.');
       hours.push({ day: WEEK_DAYS[i], open: open, from: TIME_RE.test(from) ? from : '09:00', to: TIME_RE.test(to) ? to : '22:00' });
     }
-    var sc = val('sh-sc') === '' ? 0 : E.parsePercentBp(val('sh-sc'));
-    if (sc == null || sc > 2500) return showErr('sh-sc', 'Type a percent from 0 to 25, or leave it empty.');
-    var lg = val('sh-lg') === '' ? 0 : E.parsePercentBp(val('sh-lg'));
-    if (lg == null || lg > 1000) return showErr('sh-lg', 'Type a percent from 0 to 10, like 0.4, or leave it empty.');
-    var lgAbove = E.parseRupees(val('sh-lgabove') || '0');
-    if (lgAbove == null || lgAbove < 0) return showErr('sh-lgabove', 'Type the amount' + inCur() + ', like 2000.');
-    var lim = E.parsePercentBp(val('sh-limit'));
-    if (lim == null) return showErr('sh-limit', 'Type a percent from 0 to 100.');
     var s = S.settings, sh = s.shop;
     sh.name = name; sh.legalName = val('sh-legal'); sh.category = val('sh-category'); sh.ownerName = val('sh-owner');
     sh.phone = phone; sh.email = email; sh.googleUrl = gUrl; sh.address = val('sh-address'); sh.city = val('sh-city'); sh.state = val('sh-state'); sh.pin = pin;
     sh.gstin = gstin; sh.pan = pan; sh.fssai = fssai; sh.regNumber = val('sh-regnum'); sh.hours = hours;
-    if (newRates) S.taxRates = newRates;
-    s.tax.regime = UI.formRegime || s.tax.regime;
-    s.tax.pricesIncludeTax = chk('sh-incl');
-    s.tax.roundToRupee = chk('sh-round');
-    s.tax.serviceChargeBp = sc;
-    s.tax.largeBillBp = lg; s.tax.largeBillAbovePaise = lgAbove;
-    s.tax.cashierDiscountLimitBp = lim;
-    s.print.footer = val('sh-footer');
-    s.print.width = UI.formPaper || s.print.width;
     UI.formRegime = null; UI.formPaper = null;
-    persist([kvOp('settings')].concat(newRates ? [kvOp('taxRates')] : []).concat([auditOp('Business profile changed', name + ', ' + (isIN() ? 'GST type ' : 'tax ') + s.tax.regime + ', prices ' + (s.tax.pricesIncludeTax ? 'include' : 'exclude') + ' ' + taxWord() + ', service charge ' + E.percentLabel(sc) + ', convenience fee ' + (lg ? E.percentLabel(lg) + ' above ' + money(lgAbove) : 'off') + ', cashier discount limit ' + E.percentLabel(lim))]));
+    persist([kvOp('settings'), auditOp('Business profile changed', name)]);  // bill and tax settings: Taxes (2 Jan 2027)
     render();
     toast('Saved. New bills use these details.');
   };
