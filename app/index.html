@@ -35128,7 +35128,7 @@ document.addEventListener('click', function (ev) {
   // Owner, manager, cashier and waiter get calls; the kitchen does not (the server decides; this only saves asking).
   // "Call the manager" reaches only the owner and managers (the server filters it, 0036).
   // Accepting QR orders (KOT to the kitchen) is unchanged (034i).
-  var TC = { list: [], seen: {}, busy: {}, polling: false, off: false, missing: false, err: null };
+  var TC = { list: [], seen: {}, busy: {}, rings: {}, polling: false, off: false, missing: false, err: null };
   var TC_KIND = { waiter: ['Calling a waiter', 'bell'], bill: ['Asks for the bill', 'receipt'], water: ['Asks for water', 'cup'], manager: ['Asks for the manager', 'user'], phone: ['New phone wants to order', 'phone'] };
   // 0036: what the guest picked. Water: normal / bottled / warm. Bill: how they will pay.
   var TC_DETAIL = { normal: 'Normal water', bottle: 'Bottled water', warm: 'Warm water', cash: 'Will pay by cash', upi: 'Will pay by UPI', card: 'Will pay by card: take the card machine' };
@@ -35136,11 +35136,43 @@ document.addEventListener('click', function (ev) {
   function tcWho() { return !!(UI.user && UI.user.role !== 'kitchen' && (can('kot') || can('collect'))); }
   function tcLive() { return tqrLive() && tcWho() && !TC.missing; }
   function tcAgo(at) { var m = Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60000)); return m < 1 ? 'just now' : m + ' min ago'; }
-  function tcAlarm(c) {
+  // ---------- Sound for the waiter (owner 2 Jan 2027: "I need sound for the captain") ----------
+  // iPhones play no sound until the screen has been touched once, and the silent switch mutes web sound.
+  // So: on the first touch the sound is switched on (a silent note), the sound is set to play like music
+  // (iOS 17+: rings even with the silent switch on), and an unanswered call rings again every 15 seconds,
+  // 4 times (1 minute), until someone taps I'm going or Later. Sound needs the app open on screen:
+  // a locked phone or an app in the background cannot ring (that needs push notifications, a later stage).
+  function tcSession() { try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) {} }
+  function tcUnlock() {
+    tcSession();
+    try {
+      var ctx = kdAudioCtx(); if (!ctx) return;
+      var b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0);
+      if (ctx.state === 'running') { document.removeEventListener('pointerdown', tcUnlock, true); document.removeEventListener('keydown', tcUnlock, true); TC.soundOn = true; }
+    } catch (e) {}
+  }
+  document.addEventListener('pointerdown', tcUnlock, true); document.addEventListener('keydown', tcUnlock, true);
+  function tcBell() {
+    TC.bellCount = (TC.bellCount || 0) + 1;
+    tcSession();
     try { var ctx = kdAudioCtx(); if (ctx) { var t0 = ctx.currentTime + 0.02; kdBellStrike(ctx, t0); kdBellStrike(ctx, t0 + 0.3); kdBellStrike(ctx, t0 + 0.6); } } catch (e) {}
     try { if (navigator.vibrate) navigator.vibrate([150, 80, 150, 80, 150]); } catch (e) {}
+  }
+  var TC_AGAIN_MS = 15000, TC_AGAIN_MAX = 4;
+  function tcAlarm(c) {
+    tcBell();
+    TC.rings[c.id] = { at: Date.now(), n: 0 };
     tcPop(c);
   }
+  function tcRingAgain() {
+    var now = Date.now();
+    Object.keys(TC.rings).forEach(function (id) {
+      var r = TC.rings[id], c = tcFind(id);
+      if (!c || c.status !== 'open' || r.stop || r.n >= TC_AGAIN_MAX) { delete TC.rings[id]; return; }
+      if (now - r.at >= TC_AGAIN_MS) { r.at = now; r.n++; tcBell(); }
+    });
+  }
+  function tcQuiet(id) { if (TC.rings[id]) TC.rings[id].stop = true; }
   // ---------- The call card (owner, 1 Jan 2027: "a note with card for 20 sec", not the small bar) ----------
   // A big card at the top of the screen for 20 seconds, with the table, what they want and two buttons.
   // Several calls stack (newest on top, at most 3). It goes away by itself, on "I'm going", or on "Later".
@@ -35187,8 +35219,8 @@ document.addEventListener('click', function (ev) {
     tcPops.unshift({ c: c, t: setTimeout(function () { tcPopClose(c.id); }, TC_POP_MS) });
     tcPopDraw();
   }
-  ACT.tcPopGo = function (el) { var id = el.dataset.arg; tcPopClose(id); tcAck(id); };
-  ACT.tcPopLater = function (el) { tcPopClose(el.dataset.arg); };
+  ACT.tcPopGo = function (el) { var id = el.dataset.arg; tcQuiet(id); tcPopClose(id); tcAck(id); };
+  ACT.tcPopLater = function (el) { tcQuiet(el.dataset.arg); tcPopClose(el.dataset.arg); };
   ACT.tcPopBill = function (el) { var id = el.dataset.arg; tcPopClose(id); ACT.tcBill(el); };
   // The note on the table's tile (Tables screen).
   function tcTileTags(html) {
@@ -35245,7 +35277,7 @@ document.addEventListener('click', function (ev) {
       TC.list = TC.list.filter(function (x) { return x.id !== id; });
     }).catch(function (e) { toast(e.message); }).then(function () { delete TC.busy[id]; render(); tcSheetRedraw(); });
   }
-  ACT.tcAck = function (el) { tcAck(el.dataset.arg); };
+  ACT.tcAck = function (el) { tcQuiet(el.dataset.arg); tcAck(el.dataset.arg); };
   // Ask for the bill: go straight to that table's bill (print it or take the payment), and tell the guest someone is coming.
   ACT.tcBill = function (el) {
     var c = tcFind(el.dataset.arg); if (!c) return;
@@ -35355,8 +35387,9 @@ document.addEventListener('click', function (ev) {
     var t = tableById(a.tableId), list = tcOfTable(a.tableId).sort(function (x, y) { return (x.status === 'open' ? 0 : 1) - (y.status === 'open' ? 0 : 1) || (x.createdAt < y.createdAt ? -1 : 1); });
     return { title: 'Alerts' + (t ? ' · ' + t.name : ''), body: '<div class="tc-al">' + (list.length ? list.map(tcCard).join('') : '<p class="t2 tc-none">No calls from this table right now. A call rings this device.</p>') + '</div>' };
   };
-  window.__kiroTc = { poll: tcPoll, state: TC, pops: function () { return tcPops.length; }, popMs: function (ms) { TC_POP_MS = ms; } };
+  window.__kiroTc = { poll: tcPoll, state: TC, again: function (ms, max) { TC_AGAIN_MS = ms; if (max != null) TC_AGAIN_MAX = max; }, bells: function () { return TC.bellCount || 0; }, pops: function () { return tcPops.length; }, popMs: function (ms) { TC_POP_MS = ms; } };
   setInterval(function () { if (S.settings && !document.hidden) tcPoll(); }, 8000);
+  setInterval(function () { if (!document.hidden) tcRingAgain(); }, 1000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) tcPoll(); });
 
   // ---------- Central stock and recipes (roadmap phase 1, 1 Jan 2027; server: kiro-database 0038) ----------
